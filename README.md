@@ -9,7 +9,11 @@
 **Cosmic endgame utility for Minecraft 1.21.1 (NeoForge).**
 
 A small, self-contained endgame mod about a hubristic mind that tries to imitate the
+<<<<<<< HEAD
 fundamentals of Creation — expensive machines, nine right-click "core" curios, and a
+=======
+fundamentals of Creation — expensive machines, nine right-click "core" curios,and a
+>>>>>>> 778a28772370f2f2be268626dd55542a55ee8289
 large-grid crafting table.
 
 Category: **Utility / Miscellaneous**. The mod adds no world generation, no new
@@ -18,7 +22,11 @@ toolbox you can drop into almost any pack.
 
 > 一个关于"狂妄者模仿造物主"的终局**实用 / 杂项**模组：精密的机器、九种核心、
 > 大网格精密合成。
+<<<<<<< HEAD
 > 本模组不添加世界生成、维度或独立的科技树，属于可选的终局辅助内容。
+=======
+> 本模组不添加世界生成、维度或独立的科技树，属于可选的Endgame辅助内容。
+>>>>>>> 778a28772370f2f2be268626dd55542a55ee8289
 
 ---
 
