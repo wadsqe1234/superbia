@@ -9,16 +9,16 @@
 **Cosmic endgame utility for Minecraft 1.21.1 (NeoForge).**
 
 A small, self-contained endgame mod about a hubristic mind that tries to imitate the
-fundamentals of Creation — expensive machines, nine right-click "core" curios, a
-large-grid crafting table, and a gear set made of *artificial bedrock*.
+fundamentals of Creation — expensive machines, nine right-click "core" curios,and a
+large-grid crafting table.
 
 Category: **Utility / Miscellaneous**. The mod adds no world generation, no new
 dimension and no tech-tree progression on its own — it is an optional late-game
 toolbox you can drop into almost any pack.
 
 > 一个关于"狂妄者模仿造物主"的终局**实用 / 杂项**模组：精密的机器、九种核心、
-> 大网格精密合成，以及一整套以"人造基岩"打造的装备。
-> 本模组不添加世界生成、维度或独立的科技树，属于可选的终局工具箱。
+> 大网格精密合成。
+> 本模组不添加世界生成、维度或独立的科技树，属于可选的Endgame辅助内容。
 
 ---
 
@@ -52,8 +52,8 @@ Multiplayer: install the jar on **both** the server and every client.
 | **Origin Analyst / 本源解析器** | Converts materials into the nine "cores" |
 | **Nether Pressure Cooker / 下界高压锅** | A 3×3×3 multiblock that cooks nether materials with lava |
 | **Nine cores / 九种核心** | Right-click curios: lightning, tools, wealth, treasure, villagers, smelting, inspiration, enchanting, memory |
-| **Superbia set / 傲慢套装** | Sword, tools, bow, full armour — extremely expensive, extremely strong |
-| **Artificial Bedrock set / 人造基岩套装** | Upgraded diamond gear: 3× durability, 2× damage, no gimmicks |
+| **Superbia set / 傲慢系列装备** | Sword, tools, bow, full armour — extremely expensive, extremely strong |
+| **Artificial Bedrock set / 人造基岩系列装备** | Upgraded diamond gear: 3× durability, 2× damage, no gimmicks |
 | **Micro black hole / 微型人造黑洞** | Thrown item that briefly bends everything nearby |
 
 Everything is balanced around a long, deliberately absurd resource chain — you are
@@ -63,8 +63,7 @@ meant to automate it, not hand-craft it.
 
 * **Author / 作者:** [wadsqe1234](https://github.com/wadsqe1234)
 
-* Inspired by the design philosophy of **Avaritia** and its 1.21 port — no code or
-  assets from those projects are used.
+* Inspired by the design philosophy of **Avaritia** and its 1.21 port.
 * Vanilla textures © Mojang Studios / Microsoft; modified textures are used under the
   terms that allow mods to work with the game's assets.
 
