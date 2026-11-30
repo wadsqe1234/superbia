@@ -55,6 +55,8 @@ meant to automate it, not hand-craft it.
 
 ## Credits / 致谢
 
+* **Author / 作者:** [wadsqe1234](https://github.com/wadsqe1234)
+
 * Inspired by the design philosophy of **Avaritia** and its 1.21 port — no code or
   assets from those projects are used.
 * Vanilla textures © Mojang Studios / Microsoft; modified textures are used under the

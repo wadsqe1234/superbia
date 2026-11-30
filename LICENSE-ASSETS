@@ -1,5 +1,7 @@
 # Superbia — Art & Asset License
 
+The source code is licensed under MIT (see LICENSE).
+
 This file covers the **art, textures, UI graphics and icon** shipped with Superbia
 (everything under `src/main/resources/assets/` and `art/`), which are **not** covered
 by the MIT license that applies to the source code.
@@ -44,7 +46,7 @@ Therefore:
 
 * Vanilla Minecraft textures: © Mojang Studios / Microsoft — used under the terms
   that permit mods to use the game's assets.
-* Everything else: © 2026 Superbia contributors.
+* Everything else: © 2026 wadsqe1234 (Superbia).
 
 If you are unsure whether a specific file is original or vanilla-derived, ask first —
 we will answer with the exact provenance of that file.
