@@ -1,0 +1,32 @@
+{
+  "type": "superbia:pride_forge",
+  "pattern": [
+    "         ",
+    "         ",
+    "  NDDDN  ",
+    "  NOBON  ",
+    "  NOBON  ",
+    "  NOOON  ",
+    "  NNNNN  ",
+    "         ",
+    "         "
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "D": {
+      "item": "minecraft:deepslate"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "B": {
+      "item": "superbia:artificial_bedrock"
+    }
+  },
+  "result": {
+    "id": "superbia:artificial_bedrock_smithing_template",
+    "count": 1
+  }
+}

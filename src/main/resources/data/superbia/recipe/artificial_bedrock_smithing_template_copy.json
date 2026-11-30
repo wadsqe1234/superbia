@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OTO",
+    "OBO",
+    "OOO"
+  ],
+  "key": {
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "T": {
+      "item": "superbia:artificial_bedrock_smithing_template"
+    },
+    "B": {
+      "item": "superbia:artificial_bedrock"
+    }
+  },
+  "result": {
+    "id": "superbia:artificial_bedrock_smithing_template",
+    "count": 2
+  }
+}

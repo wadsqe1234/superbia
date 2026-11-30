@@ -1,0 +1,32 @@
+{
+  "type": "superbia:pride_forge",
+  "pattern": [
+    "BBBBBBBBB",
+    " BBBBBBB ",
+    "BSJOOOJSB",
+    "BSSJOJSSB",
+    "BSSOJOSSB",
+    "BSSOJOSSB",
+    "BSSJOJSSB",
+    "BSJOOOJSB",
+    "BBBBBBBBB"
+  ],
+  "key": {
+    "B": {
+      "item": "superbia:artificial_bedrock"
+    },
+    "S": {
+      "item": "minecraft:nether_star"
+    },
+    "J": {
+      "item": "superbia:galaxy_in_jar"
+    },
+    "O": {
+      "item": "superbia:tiny_artificial_blackhole"
+    }
+  },
+  "result": {
+    "id": "superbia:virtual_universe",
+    "count": 1
+  }
+}

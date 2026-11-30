@@ -1,0 +1,29 @@
+{
+  "type": "superbia:pride_forge",
+  "pattern": [
+    " BB   BB ",
+    "BBB   BBB",
+    "BBBBBBBBB",
+    " BSSSSSB ",
+    " BSUSUSB ",
+    " BSSSSSB ",
+    " BSSSSSB ",
+    " BSSSSSB ",
+    "  BBBBB  "
+  ],
+  "key": {
+    "B": {
+      "item": "superbia:artificial_bedrock"
+    },
+    "S": {
+      "item": "superbia:superbia_ingot"
+    },
+    "U": {
+      "item": "superbia:virtual_universe"
+    }
+  },
+  "result": {
+    "id": "superbia:superbia_chestplate",
+    "count": 1
+  }
+}

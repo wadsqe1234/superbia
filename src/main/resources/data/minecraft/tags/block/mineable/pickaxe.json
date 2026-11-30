@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "superbia:pride_crafting_table",
+    "superbia:pride_matter_compressor",
+    "superbia:dark_matter_lab",
+    "superbia:pride_origin_analyst",
+    "superbia:artificial_bedrock",
+    "superbia:nether_pressure_core",
+    "superbia:nether_pressure_shell",
+    "superbia:nether_pressure_port",
+    "superbia:superbia_block"
+  ]
+}

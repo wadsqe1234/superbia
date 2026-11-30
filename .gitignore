@@ -1,0 +1,51 @@
+# ── Gradle / 构建产物 ─────────────────────────────────────────────
+build/
+.gradle/
+out/
+!gradle/wrapper/gradle-wrapper.jar
+
+# ── 运行目录（开发客户端/服务器、测试世界、JEI 缓存、日志） ─────────
+run/
+run-*/
+runs/
+*.log
+logs/
+crash-reports/
+local/
+
+# ── IDE ──────────────────────────────────────────────────────────
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+bin/
+
+# ── 系统 / 编辑器 ────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.vscode/
+
+# ── 发布物（jar 走 GitHub Releases，不进仓库） ────────────────────
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# ── 生成脚本的中间产物（预览图保留，临时文件忽略） ────────────────
+tools/pixelgen/__pycache__/
+*.pyc
+.tmp/
+*.tmp
+
+# ── 本地工具链（部分机器把 JDK 放在项目里） ──────────────────────
+.tools/
+jdk*/
+
+tools/pixelgen/out/
+

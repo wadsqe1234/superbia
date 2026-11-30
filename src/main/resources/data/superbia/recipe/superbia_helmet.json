@@ -1,0 +1,32 @@
+{
+  "type": "superbia:pride_forge",
+  "pattern": [
+    "         ",
+    "         ",
+    "  BBBBB  ",
+    " BSSSSSB ",
+    " BJUSUJB ",
+    " BSSSSSB ",
+    " BSSSSSB ",
+    "         ",
+    "         "
+  ],
+  "key": {
+    "B": {
+      "item": "superbia:artificial_bedrock"
+    },
+    "S": {
+      "item": "superbia:superbia_ingot"
+    },
+    "J": {
+      "item": "superbia:galaxy_in_jar"
+    },
+    "U": {
+      "item": "superbia:virtual_universe"
+    }
+  },
+  "result": {
+    "id": "superbia:superbia_helmet",
+    "count": 1
+  }
+}

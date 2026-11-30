@@ -1,0 +1,29 @@
+{
+  "type": "superbia:pride_forge",
+  "pattern": [
+    "       SS",
+    "      SSS",
+    "     SSS ",
+    "    SSS  ",
+    " B SSS   ",
+    "  BSS    ",
+    "  BB     ",
+    " B  B    ",
+    "U        "
+  ],
+  "key": {
+    "B": {
+      "item": "superbia:artificial_bedrock"
+    },
+    "S": {
+      "item": "superbia:superbia_ingot"
+    },
+    "U": {
+      "item": "superbia:virtual_universe"
+    }
+  },
+  "result": {
+    "id": "superbia:superbia_sword",
+    "count": 1
+  }
+}

@@ -1,0 +1,29 @@
+# NeoForge 1.21.1 (21.1.x) requires modLoader / loaderVersion to be declared explicitly;
+# `license` is mandatory too. Placeholders are expanded by processResources at build time
+# from gradle.properties.
+# Keep this file ASCII-only: it goes through the Groovy template engine (expand), and
+# non-ASCII comments come out mangled in the built jar.
+modLoader="javafml"
+loaderVersion="[1,)"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+description="${mod_description}"
+logoFile="icon.png"
+
+[[dependencies.${mod_id}]]
+modId="neoforge"
+versionRange="${neo_version_range}"
+mandatory=true
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+versionRange="${minecraft_version_range}"
+mandatory=true
+
+[[mixins]]
+config="superbia.mixins.json"

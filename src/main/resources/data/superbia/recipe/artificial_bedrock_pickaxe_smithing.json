@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "superbia:artificial_bedrock_smithing_template"
+  },
+  "base": {
+    "item": "minecraft:diamond_pickaxe"
+  },
+  "addition": {
+    "item": "superbia:artificial_bedrock"
+  },
+  "result": {
+    "id": "superbia:artificial_bedrock_pickaxe",
+    "count": 1
+  }
+}

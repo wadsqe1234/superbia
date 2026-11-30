@@ -1,0 +1,75 @@
+# Superbia
+
+**Cosmic endgame utility for Minecraft 1.21.1 (NeoForge).**
+
+A small, self-contained endgame mod about a hubristic mind that tries to imitate the
+fundamentals of Creation — expensive machines, nine right-click "core" curios, a
+large-grid crafting table, and a gear set made of *artificial bedrock*.
+
+Category: **Utility / Miscellaneous**. The mod adds no world generation, no new
+dimension and no tech-tree progression on its own — it is an optional late-game
+toolbox you can drop into almost any pack.
+
+> 一个关于"狂妄者模仿造物主"的终局**实用 / 杂项**模组：精密的机器、九种核心、
+> 大网格精密合成，以及一整套以"人造基岩"打造的装备。
+> 本模组不添加世界生成、维度或独立的科技树，属于可选的终局工具箱。
+
+---
+
+## Requirements / 运行环境
+
+| | |
+|---|---|
+| Minecraft | **1.21.1** |
+| Mod loader | **NeoForge 21.1.x** (built against 21.1.249) |
+| Java | 21 |
+| Optional | JEI — recipe preview only; the mod works without it |
+
+**Client and server are both required** (this is not a client-only mod).
+
+## Installation / 安装
+
+1. Install **NeoForge 21.1.x** for Minecraft 1.21.1 (see <https://neoforged.net/>).
+2. Drop `superbia-<version>.jar` into the `mods/` folder.
+3. (Optional) Add JEI to the same folder if you want recipe lookups.
+4. Launch the game.
+
+Multiplayer: install the jar on **both** the server and every client.
+
+## What's inside / 内容简介
+
+| Content | Notes |
+|---|---|
+| **Pride Forge / 精密物质工作台** | A large-grid (9×9) crafting table used for almost everything |
+| **Matter Compressor / 物质凝聚器** | Turns bulk materials into dark matter |
+| **Dark Matter Lab / 暗物质实验室** | Processes dark matter further |
+| **Origin Analyst / 本源解析器** | Converts materials into the nine "cores" |
+| **Nether Pressure Cooker / 下界高压锅** | A 3×3×3 multiblock that cooks nether materials with lava |
+| **Nine cores / 九种核心** | Right-click curios: lightning, tools, wealth, treasure, villagers, smelting, inspiration, enchanting, memory |
+| **Superbia set / 傲慢套装** | Sword, tools, bow, full armour — extremely expensive, extremely strong |
+| **Artificial Bedrock set / 人造基岩套装** | Upgraded diamond gear: 3× durability, 2× damage, no gimmicks |
+| **Micro black hole / 微型人造黑洞** | Thrown item that briefly bends everything nearby |
+
+Everything is balanced around a long, deliberately absurd resource chain — you are
+meant to automate it, not hand-craft it.
+
+## Credits / 致谢
+
+* Inspired by the design philosophy of **Avaritia** and its 1.21 port — no code or
+  assets from those projects are used.
+* Vanilla textures © Mojang Studios / Microsoft; modified textures are used under the
+  terms that allow mods to work with the game's assets.
+
+## License / 许可
+
+* **Source code:** MIT — see [LICENSE](LICENSE).
+* **Art & assets:** CC BY 4.0 for original work, with vanilla-derived parts remaining
+  under Mojang's terms — see [LICENSE-ASSETS](LICENSE-ASSETS).
+
+## Issues / 反馈
+
+Please report crashes or balance problems on the project's issue tracker with:
+
+* the full `latest.log` / `crash-report`,
+* your NeoForge version and mod list,
+* what you were doing when it happened.

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "superbia:pride_crafting_table",
+    "superbia:pride_matter_compressor",
+    "superbia:dark_matter_lab",
+    "superbia:pride_origin_analyst",
+    "superbia:artificial_bedrock",
+    "superbia:superbia_block"
+  ]
+}

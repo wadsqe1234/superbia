@@ -1,0 +1,6 @@
+{
+  "parent": "superbia:item/superbia_bow",
+  "textures": {
+    "layer0": "superbia:item/superbia_bow_pulling_0"
+  }
+}

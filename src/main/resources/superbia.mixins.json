@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.superbia.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EntityRemovalMixin",
+    "MixinLivingEntityEffects",
+    "MixinBlockDestroyProgress"
+  ],
+  "client": [
+    "MixinItemRenderer",
+    "MixinPlayerRenderer",
+    "MixinClientPacketListener"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

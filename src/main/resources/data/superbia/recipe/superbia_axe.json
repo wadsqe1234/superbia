@@ -1,0 +1,29 @@
+{
+  "type": "superbia:pride_forge",
+  "pattern": [
+    "     SSS ",
+    "    SSSSG",
+    "    SSSB ",
+    "    SSBS ",
+    "     BSS ",
+    "    B    ",
+    "   B     ",
+    "  B      ",
+    " B       "
+  ],
+  "key": {
+    "B": {
+      "item": "superbia:artificial_bedrock"
+    },
+    "S": {
+      "item": "superbia:superbia_ingot"
+    },
+    "G": {
+      "item": "superbia:galaxy_in_jar"
+    }
+  },
+  "result": {
+    "id": "superbia:superbia_axe",
+    "count": 1
+  }
+}

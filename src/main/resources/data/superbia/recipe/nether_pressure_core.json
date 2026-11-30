@@ -1,0 +1,32 @@
+{
+  "type": "superbia:pride_forge",
+  "pattern": [
+    "BBBBBBBBB",
+    "BDDDDDDDB",
+    "BOOOOOOOB",
+    "B       B",
+    "B   H   B",
+    "B       B",
+    "BOOOOOOOB",
+    "BDDDDDDDB",
+    "BBBBBBBBB"
+  ],
+  "key": {
+    "B": {
+      "item": "superbia:artificial_bedrock"
+    },
+    "D": {
+      "item": "superbia:artificial_dark_matter"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "H": {
+      "item": "superbia:tiny_artificial_blackhole"
+    }
+  },
+  "result": {
+    "id": "superbia:nether_pressure_core",
+    "count": 1
+  }
+}

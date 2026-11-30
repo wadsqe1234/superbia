@@ -1,0 +1,10 @@
+# 统一换行，避免 Windows/macOS 协作时 gradlew 失效
+* text=auto eol=lf
+*.bat text eol=crlf
+gradlew text eol=lf
+
+# 二进制资源（git 不要尝试做文本 diff）
+*.jar binary
+*.png binary
+*.ogg binary
+*.ogg binary

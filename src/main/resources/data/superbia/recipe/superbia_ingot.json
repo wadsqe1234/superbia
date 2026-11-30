@@ -1,0 +1,32 @@
+{
+  "type": "superbia:pride_forge",
+  "pattern": [
+    "         ",
+    "         ",
+    "BBBBBBBBB",
+    "BSSSSSSSB",
+    "BSOOUOOSB",
+    "BSSSSSSSB",
+    "BBBBBBBBB",
+    "         ",
+    "         "
+  ],
+  "key": {
+    "B": {
+      "item": "superbia:artificial_bedrock"
+    },
+    "S": {
+      "item": "superbia:unstable_superbia_ingot"
+    },
+    "O": {
+      "item": "superbia:tiny_artificial_blackhole"
+    },
+    "U": {
+      "item": "superbia:virtual_universe"
+    }
+  },
+  "result": {
+    "id": "superbia:superbia_ingot",
+    "count": 1
+  }
+}

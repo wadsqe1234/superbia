@@ -1,0 +1,32 @@
+{
+  "type": "superbia:pride_forge",
+  "pattern": [
+    "    SSSSB",
+    "   S   W ",
+    "  GB  W  ",
+    " SB  W   ",
+    "S   W    ",
+    "S  W     ",
+    "S W      ",
+    "SW       ",
+    "B        "
+  ],
+  "key": {
+    "B": {
+      "item": "superbia:artificial_bedrock"
+    },
+    "S": {
+      "item": "superbia:superbia_ingot"
+    },
+    "G": {
+      "item": "superbia:galaxy_in_jar"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "result": {
+    "id": "superbia:superbia_bow",
+    "count": 1
+  }
+}

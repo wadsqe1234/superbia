@@ -1,0 +1,68 @@
+#version 150
+
+// 视差星空：片元着色器完全**程序化**，不采样任何纹理
+// （正是为了绕开本项目里"自定义 RenderType 绑不上 Sampler0"的老问题）
+
+#moj_import <fog.glsl>
+
+uniform float time;      // 秒
+uniform float yaw;       // 相机偏航（度）
+uniform float pitch;     // 相机俯仰（度）
+uniform vec3 tint;       // 星点主色
+uniform float density;   // 密度
+
+in vec3 fPos;            // 视空间位置（来自顶点着色器）
+out vec4 fragColor;
+
+const float PI = 3.14159265358979323846;
+
+float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+
+mat3 rotateAxis(vec3 axis, float angle) {
+    axis = normalize(axis);
+    float s = sin(angle), c = cos(angle), oc = 1.0 - c;
+    return mat3(
+        oc * axis.x * axis.x + c,        oc * axis.x * axis.y - axis.z * s, oc * axis.z * axis.x + axis.y * s,
+        oc * axis.x * axis.y + axis.z * s, oc * axis.y * axis.y + c,        oc * axis.y * axis.z - axis.x * s,
+        oc * axis.z * axis.x - axis.y * s, oc * axis.y * axis.z + axis.x * s, oc * axis.z * axis.z + c);
+}
+
+void main() {
+    // 1) 从相机指向片元的射线（视空间）
+    vec3 dir = normalize(-fPos);
+
+    // 2) 按相机俯仰/偏航旋转 → 星点坐标跟着视角走（这就是视差的来源）
+    float sp = sin(radians(pitch)), cp = cos(radians(pitch));
+    dir = vec3(dir.x, dir.y * cp - dir.z * sp, dir.y * sp + dir.z * cp);
+    float sy = sin(radians(-yaw)), cy = cos(radians(-yaw));
+    dir = vec3(dir.z * sy + dir.x * cy, dir.y, dir.z * cy - dir.x * sy);
+    dir = normalize(dir);
+
+    // 3) 多层球面采样：每层用固定随机轴旋转，制造纵深
+    vec3 col = vec3(0.02, 0.03, 0.07);
+
+    for (int i = 0; i < 4; i++) {
+        float fi = float(i);
+
+        vec3 axis = normalize(vec3(sin(fi * 3.7 + 1.0), cos(fi * 2.9 + 2.0), sin(fi * 1.3 + 3.0)));
+        vec3 ray = rotateAxis(axis, fi * 0.9) * dir;
+
+        float u = 0.5 + atan(ray.z, ray.x) / (2.0 * PI);
+        float v = 0.5 + asin(clamp(ray.y, -1.0, 1.0)) / PI;
+
+        float scale = 10.0 + fi * 9.0;
+        vec2 uv = vec2(u, v) * scale + vec2(fi * 7.3, time * (0.03 + 0.02 * fi));
+        vec2 cell = floor(uv);
+        vec2 f = fract(uv) - 0.5;
+
+        float h = hash(cell + fi * 37.0);
+        float star = step(0.90 - density * 0.25, h) * smoothstep(0.45, 0.02, length(f));
+
+        vec3 starColor = mix(tint, vec3(1.0), step(0.995, h) * 0.75);
+        col += star * starColor * (1.0 - fi * 0.18);
+    }
+
+    fragColor = vec4(col, 1.0);
+}

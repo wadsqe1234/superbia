@@ -1,0 +1,6 @@
+{
+  "parent": "superbia:item/artificial_bedrock_bow",
+  "textures": {
+    "layer0": "superbia:item/artificial_bedrock_bow_pulling_0"
+  }
+}

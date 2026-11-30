@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "superbia:block/nether_pressure_core_top",
+    "bottom": "superbia:block/nether_pressure_core_bottom",
+    "side": "superbia:block/nether_pressure_core_side",
+    "particle": "superbia:block/nether_pressure_core_top"
+  }
+}

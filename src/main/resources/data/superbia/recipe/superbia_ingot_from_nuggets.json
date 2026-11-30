@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "superbia:superbia_nugget"
+    }
+  },
+  "result": {
+    "id": "superbia:superbia_ingot",
+    "count": 1
+  }
+}

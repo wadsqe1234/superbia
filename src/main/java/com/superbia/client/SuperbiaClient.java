@@ -1,0 +1,155 @@
+package com.superbia.client;
+
+import com.superbia.ModItems;
+import com.superbia.ModMenus;
+import com.superbia.Superbia;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+
+/**
+ * 客户端注册。
+ *
+ * {@code value = Dist.CLIENT} 保证这个类只在客户端加载。
+ * 不要写 {@code bus = Bus.MOD}：该属性在 NeoForge 21.1 已标记为 deprecated/removal ——
+ * FML 的 AutomaticEventSubscriber 会按"事件参数是否实现 IModBusEvent"自动分流到 mod bus 或 game bus
+ * （反编译 net.neoforged.fml.javafmlmod.AutomaticEventSubscriber 确认），
+ * 而这里面的事件都是 IModBusEvent。
+ *
+ * ============================ 星空着色器实验（已暂时关闭） ============================
+ * 之前用 BlockEntityWithoutLevelRenderer **整体替换**物品渲染去实现刀身星空，
+ * 结果连原版物品管线的固有优点（真实厚度、各 context 的姿态、光照）都被丢掉了，
+ * 而且反复出现错位/重影。结论：**整体替换物品渲染是错误的路线**，已回退。
+ *
+ * 保留的课程文件（未接线，可作二次实验的基础）：
+ *   client/SuperbiaShaders.java        着色器注册
+ *   client/SuperbiaRenderTypes.java    自定义 RenderType
+ *   client/SwordCosmicRenderer.java    整体替换式渲染器（不推荐）
+ *   assets/superbia/shaders/core/*     程序化星空着色器
+ *   assets/superbia/textures/item/superbia_sword_blade_mask.png  刀身遮罩
+ *
+ * 重新开工时应走「不替换管线、只叠加」的路线：
+ *   (a) mixin 进 ItemRenderer.render，在原版模型**画完之后**再叠一层星空四边形；
+ *   (b) 或自定义模型 loader 包装原版 BakedModel，只替换 getRenderTypes（保留几何与 transforms）。
+ * 两条路线都要求：星空层只是"叠加"，出错时最多是星空不显示，绝不会破坏剑本身。
+ * ==================================================================================
+ */
+@EventBusSubscriber(modid = Superbia.MODID, value = Dist.CLIENT)
+public final class SuperbiaClient {
+    private SuperbiaClient() {}
+
+    @SubscribeEvent
+    public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.PRIDE_FORGE.get(), PrideForgeScreen::new);
+        event.register(ModMenus.PRIDE_COMPRESSOR.get(), PrideCompressorScreen::new);
+        event.register(ModMenus.DARK_MATTER_LAB.get(), DarkMatterLabScreen::new);
+        event.register(ModMenus.PRIDE_ORIGIN_ANALYST.get(), OriginAnalystScreen::new);
+        event.register(ModMenus.NETHER_PRESSURE_CORE.get(), NetherPressureCoreScreen::new);
+    }
+
+    /** 全套傲慢盔甲 → 玩家模型上的星空覆层（跟随动作，含第一/第三人称以外的所有视角）。 */
+    @SubscribeEvent
+    public static void addPlayerLayers(net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers event) {
+        for (var skin : event.getSkins()) {
+            var renderer = event.getSkin(skin);
+            if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr) {
+                pr.addLayer(new StarVeilLayer(pr));
+            }
+        }
+    }
+
+    /** 暗物质实验室：舱内漂浮旋转的暗物质核心。 */
+    /**
+     * 弓的 "pull" 谓词：原版按 20 tick 计算，我们按 10 tick 重算，
+     * 否则拉弓贴图会比实际射击慢一半。
+     */
+    @SubscribeEvent
+    public static void registerItemProperties(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            var bow = com.superbia.ModItems.SUPERBIA_BOW.get();
+            var bedrockBow = com.superbia.ModItems.ARTIFICIAL_BEDROCK_BOW.get();
+            // 原版只给 Items.BOW 注册了 pull / pulling，自定义弓必须自己补上，
+            // 否则模型永远不会切到 bow_pulling_* —— 表现就是"没有拉弓动作"。
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                    bow,
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("pulling"),
+                    (stack, level, entity, seed) ->
+                            entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                    bow,
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("pull"),
+                    (stack, level, entity, seed) -> {
+                        if (entity == null || !entity.isUsingItem() || entity.getUseItem() != stack) {
+                            return 0.0F;
+                        }
+                        int charge = stack.getUseDuration(entity) - entity.getUseItemRemainingTicks();
+                        return com.superbia.item.SuperbiaBowItem.powerForCharge(charge);
+                    });
+            // 人造基岩弓：原版 20 tick 满弦，同样需要补 pull / pulling 谓词
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                    bedrockBow,
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("pulling"),
+                    (stack, level, entity, seed) ->
+                            entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                    bedrockBow,
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("pull"),
+                    (stack, level, entity, seed) -> {
+                        if (entity == null || !entity.isUsingItem() || entity.getUseItem() != stack) {
+                            return 0.0F;
+                        }
+                        float f = (stack.getUseDuration(entity) - entity.getUseItemRemainingTicks()) / 20.0F;
+                        f = (f * f + f * 2.0F) / 3.0F;
+                        return Math.min(1.0F, f);
+                    });
+        });
+    }
+
+    @SubscribeEvent
+    public static void registerBlockEntityRenderers(
+            net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(com.superbia.ModBlocks.DARK_MATTER_LAB_BE.get(),
+                DarkMatterLabRenderer::new);
+        event.registerBlockEntityRenderer(com.superbia.ModBlocks.PRIDE_COMPRESSOR_BE.get(),
+                PrideCompressorRenderer::new);
+        event.registerBlockEntityRenderer(com.superbia.ModBlocks.ORIGIN_ANALYST_BE.get(),
+                OriginAnalystRenderer::new);
+
+        // 微型黑洞投掷物：用原版"投掷物品"渲染器；展开后的黑洞用自定义球体渲染器
+        event.registerEntityRenderer(com.superbia.ModEntities.THROWN_BLACKHOLE.get(),
+                net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        event.registerEntityRenderer(com.superbia.ModEntities.BLACK_HOLE.get(),
+                BlackHoleRenderer::new);
+
+    }
+
+    /** 调试实体借用牛渲染器（仅开发环境；正式版这些实体不注册）。 */
+    @SubscribeEvent
+    public static void registerEntityRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        if (!com.superbia.DevFlags.DEBUG_TOOLS) {
+            return;
+        }
+        event.registerEntityRenderer(com.superbia.ModEntities.MIRROR_DUMMY.get(),
+                net.minecraft.client.renderer.entity.CowRenderer::new);
+        event.registerEntityRenderer(com.superbia.ModEntities.ENERGY_DUMMY.get(),
+                net.minecraft.client.renderer.entity.CowRenderer::new);
+    }
+
+    // 视差着色器实验暂停（见 README「视差实验」）。当前叠加层是贴图版，不需要着色器。
+
+    // 相关类保留：client/SuperbiaShaders.java、assets/superbia/shaders/core/*
+
+    // 整体替换式渲染器保持关闭（A/B 对照：那条路线会破坏物品显示）。
+    // @SubscribeEvent
+    // public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+    //     event.registerItem(new IClientItemExtensions() {
+    //         private BlockEntityWithoutLevelRenderer renderer;
+    //         @Override public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+    //             if (renderer == null) renderer = new SwordCosmicRenderer();
+    //             return renderer;
+    //         }
+    //     }, ModItems.SUPERBIA_SWORD.get());
+    // }
+
+}

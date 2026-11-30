@@ -1,0 +1,50 @@
+# Superbia — Art & Asset License
+
+This file covers the **art, textures, UI graphics and icon** shipped with Superbia
+(everything under `src/main/resources/assets/` and `art/`), which are **not** covered
+by the MIT license that applies to the source code.
+
+## 1. Original assets — CC BY 4.0
+
+Textures, GUI graphics, the mod icon and other visual assets **created for Superbia**
+(e.g. core icons, machine GUIs, the star-overlay effects, the cosmic item animations,
+the Superbia ingot / nugget / block designs, the smithing template design, and the
+artificial-bedrock gear designs) are licensed under:
+
+**Creative Commons Attribution 4.0 International (CC BY 4.0)**
+<https://creativecommons.org/licenses/by/4.0/>
+
+You may copy, redistribute, remix and build upon them — including inside modpacks,
+resource packs and videos — as long as you give reasonable credit to Superbia
+(a link to the project page is enough) and indicate if changes were made.
+
+## 2. Assets derived from Minecraft — Mojang's terms apply
+
+Some textures are **recoloured or otherwise derived from vanilla Minecraft textures**
+(for example the artificial-bedrock gear, which is based on the vanilla diamond
+tool/armour textures, and the Superbia Block, which is based on the vanilla
+netherite block texture). Those base textures remain the property of Mojang /
+Microsoft and are used here under the terms that allow mods to work with the game's
+own assets.
+
+Therefore:
+
+* we claim **no ownership** over the underlying vanilla-derived parts;
+* the CC BY 4.0 grant above applies only to the modifications we made;
+* do not extract these textures for use **outside** of Minecraft.
+
+## 3. What you may NOT do
+
+* Sell the assets as a standalone product.
+* Re-upload the mod's assets as your own mod's assets while claiming authorship.
+* Use the assets in a way that suggests this project is affiliated with or endorsed
+  by Mojang, Microsoft, CurseForge, Modrinth or the Avaritia / Re-Avaritia projects.
+
+## 4. Credits
+
+* Vanilla Minecraft textures: © Mojang Studios / Microsoft — used under the terms
+  that permit mods to use the game's assets.
+* Everything else: © 2026 Superbia contributors.
+
+If you are unsure whether a specific file is original or vanilla-derived, ask first —
+we will answer with the exact provenance of that file.

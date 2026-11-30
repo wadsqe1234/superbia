@@ -1,0 +1,35 @@
+{
+  "type": "superbia:pride_forge",
+  "pattern": [
+    "BBBBDBBBB",
+    "BN DND NB",
+    "B NDNDN B",
+    "BDDDODDDB",
+    "DNNOJONND",
+    "BDDDODDDB",
+    "B NDNDN B",
+    "BN DND NB",
+    "BBBBDBBBB"
+  ],
+  "key": {
+    "B": {
+      "item": "superbia:artificial_bedrock"
+    },
+    "D": {
+      "item": "superbia:artificial_dark_matter"
+    },
+    "O": {
+      "item": "superbia:tiny_artificial_blackhole"
+    },
+    "J": {
+      "item": "superbia:galaxy_in_jar"
+    },
+    "N": {
+      "item": "minecraft:nether_star"
+    }
+  },
+  "result": {
+    "id": "superbia:pride_origin_analyst",
+    "count": 1
+  }
+}

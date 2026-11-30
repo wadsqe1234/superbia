@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "superbia:artificial_bedrock_smithing_template"
+  },
+  "base": {
+    "item": "minecraft:diamond_axe"
+  },
+  "addition": {
+    "item": "superbia:artificial_bedrock"
+  },
+  "result": {
+    "id": "superbia:artificial_bedrock_axe",
+    "count": 1
+  }
+}

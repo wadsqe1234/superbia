@@ -1,0 +1,159 @@
+package com.superbia.compat.jei;
+
+import com.superbia.ModBlocks;
+import com.superbia.ModRecipes;
+import com.superbia.Superbia;
+import com.superbia.menu.PrideForgeMenu;
+import com.superbia.recipe.PrideForgeRecipe;
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import org.slf4j.Logger;
+import com.mojang.logging.LogUtils;
+
+import java.util.List;
+
+/**
+ * JEI 配方显示插件。
+ *
+ * 三类内容：
+ *   1. 精密物质工作台（9x9 图案）—— 走真实配方数据；
+ *   2. 物质凝聚器 —— 手绘机器分类（任意物品 → 微型人造黑洞 + 耗时）；
+ *   3. 暗物质实验室 —— 手绘机器分类（无催化剂 / 装黑洞 两行耗时）。
+ *
+ * 关键签名来自 JEI 19.76.1 的 API（javap 核对）：
+ *   - {@code IRecipeCategory#getWidth/getHeight/draw}
+ *   - {@code IRecipeRegistration#addRecipes(RecipeType, List)}
+ *   - {@code IRecipeCatalystRegistration#addRecipeCatalyst}
+ */
+@JeiPlugin
+public class SuperbiaJeiPlugin implements IModPlugin {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    public static final ResourceLocation PLUGIN_UID =
+            ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "jei_plugin");
+
+    /** 工作台的 JEI 类型：用 recipe-holder 形态与 NeoForge 1.21.1 的 RecipeManager 对齐。 */
+    public static final RecipeType<RecipeHolder<PrideForgeRecipe>> PRIDE_FORGE_JEI_TYPE =
+            RecipeType.createRecipeHolderType(
+                    ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "pride_forge"));
+
+    /** 物质凝聚器（手绘分类）。 */
+    public static final RecipeType<MachineInfo> PRIDE_COMPRESSOR_JEI_TYPE =
+            RecipeType.create(Superbia.MODID, "pride_matter_compressor_jei", MachineInfo.class);
+
+    /** 本源解析器：材料 → 核心。 */
+    public static final RecipeType<OriginAnalystJeiRecipe> ORIGIN_ANALYST_JEI_TYPE =
+            RecipeType.create(Superbia.MODID, "pride_origin_analyst_jei", OriginAnalystJeiRecipe.class);
+
+    /** 下界高压锅：催化剂 + 三种原料 → 远古残骸。 */
+    public static final RecipeType<NetherPressureCoreJeiCategory.CookerRecipe>
+            NETHER_PRESSURE_CORE_JEI_TYPE =
+            RecipeType.create(Superbia.MODID, "nether_pressure_core_jei",
+                    NetherPressureCoreJeiCategory.CookerRecipe.class);
+
+    /** 下界高压锅多方块结构预览（整体 + 逐层）。 */
+    public static final RecipeType<CookerStructureJeiCategory.StructurePage>
+            COOKER_STRUCTURE_JEI_TYPE =
+            RecipeType.create(Superbia.MODID, "cooker_structure_jei",
+                    CookerStructureJeiCategory.StructurePage.class);
+
+    /** 暗物质实验室（手绘分类）。 */
+    public static final RecipeType<MachineInfo> DARK_MATTER_LAB_JEI_TYPE =
+            RecipeType.create(Superbia.MODID, "dark_matter_lab_jei", MachineInfo.class);
+
+    @Override
+    public ResourceLocation getPluginUid() {
+        return PLUGIN_UID;
+    }
+
+    @Override
+    public void registerCategories(IRecipeCategoryRegistration registration) {
+        IGuiHelper helper = registration.getJeiHelpers().getGuiHelper();
+        registration.addRecipeCategories(
+                new PrideForgeCategory(helper),
+                new PrideCompressorJeiCategory(helper),
+                new DarkMatterLabJeiCategory(helper),
+                new OriginAnalystJeiCategory(helper),
+                new NetherPressureCoreJeiCategory(helper),
+                new CookerStructureJeiCategory(helper));
+        LOGGER.info("[superbia/jei] categories registered: pride_forge / compressor / dark_matter_lab / cooker");
+    }
+
+    @Override
+    public void registerRecipes(IRecipeRegistration registration) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) {
+            LOGGER.warn("[superbia/jei] no client level yet, skip recipe registration");
+            return;
+        }
+        List<RecipeHolder<PrideForgeRecipe>> recipes =
+                level.getRecipeManager().getAllRecipesFor(ModRecipes.prideForgeType());
+        registration.addRecipes(PRIDE_FORGE_JEI_TYPE, recipes);
+        LOGGER.info("[superbia/jei] registered {} pride_forge recipes", recipes.size());
+
+        // 机器类：每个分类只放 1 条占位配方，内容全部在 category.draw() 里手绘
+        registration.addRecipes(PRIDE_COMPRESSOR_JEI_TYPE, List.of(new MachineInfo("compressor")));
+        registration.addRecipes(DARK_MATTER_LAB_JEI_TYPE, List.of(
+                new MachineInfo("lab_fast"),
+                new MachineInfo("lab_base")));
+        LOGGER.info("[superbia/jei] registered machine categories (compressor / lab)");
+
+        // 下界高压锅：三种原料，各自贡献不同压力
+        java.util.List<NetherPressureCoreJeiCategory.CookerRecipe> cookerRecipes = java.util.List.of(
+                new NetherPressureCoreJeiCategory.CookerRecipe(
+                        new ItemStack(net.minecraft.world.item.Items.NETHERRACK), 1),
+                new NetherPressureCoreJeiCategory.CookerRecipe(
+                        new ItemStack(net.minecraft.world.item.Items.BASALT), 2),
+                new NetherPressureCoreJeiCategory.CookerRecipe(
+                        new ItemStack(net.minecraft.world.item.Items.BLACKSTONE), 4));
+        registration.addRecipes(NETHER_PRESSURE_CORE_JEI_TYPE, cookerRecipes);
+
+        // 多方块结构：整体 + 3 层
+        // 只保留"整体结构"一页（分层改成并排展示，不再分页）
+        java.util.List<CookerStructureJeiCategory.StructurePage> structurePages = java.util.List.of(
+                new CookerStructureJeiCategory.StructurePage(0));
+        registration.addRecipes(COOKER_STRUCTURE_JEI_TYPE, structurePages);
+        LOGGER.info("[superbia/jei] registered {} cooker structure pages", structurePages.size());
+        LOGGER.info("[superbia/jei] registered {} nether_pressure_core recipes", cookerRecipes.size());
+
+        // 本源解析器：九种材料 → 九种核心
+        java.util.List<OriginAnalystJeiRecipe> analystRecipes = new java.util.ArrayList<>();
+        for (net.minecraft.world.item.Item[] pair : com.superbia.block.OriginAnalystBlockEntity.CONVERSIONS) {
+            analystRecipes.add(new OriginAnalystJeiRecipe(
+                    new ItemStack(pair[0]), new ItemStack(pair[1])));
+        }
+        registration.addRecipes(ORIGIN_ANALYST_JEI_TYPE, analystRecipes);
+        LOGGER.info("[superbia/jei] registered {} origin_analyst recipes", analystRecipes.size());
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.PRIDE_FORGE_ITEM.get()),
+                PRIDE_FORGE_JEI_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.PRIDE_COMPRESSOR_ITEM.get()),
+                PRIDE_COMPRESSOR_JEI_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.DARK_MATTER_LAB_ITEM.get()),
+                DARK_MATTER_LAB_JEI_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.ORIGIN_ANALYST_ITEM.get()),
+                ORIGIN_ANALYST_JEI_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.NETHER_PRESSURE_CORE_ITEM.get()),
+                NETHER_PRESSURE_CORE_JEI_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.NETHER_PRESSURE_CORE_ITEM.get()),
+                COOKER_STRUCTURE_JEI_TYPE);
+    }
+
+    /** 只是为了让 IDE 里能一眼看到网格尺寸来源。 */
+    static int gridSlots() {
+        return PrideForgeMenu.INPUT_SLOTS;
+    }
+}

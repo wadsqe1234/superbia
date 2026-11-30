@@ -1,0 +1,71 @@
+#version 150
+
+// Superbia 的刀身星空着色器（原型，第一步：时间滚动 + 色调 + mask 裁剪，暂不做视角视差）
+//
+// Sampler0 = mask（白色区域 = 允许显示星空）
+// 星空是**程序化生成**的：三层不同尺度的哈希噪点，按时间在纵向滚动，
+// 每一层给不同的星点密度与亮度，叠出"有厚度"的感觉。
+// 素材问题（要不要用原版 end_sky）留到效果确认之后再决定——程序化版本不依赖任何外部贴图。
+
+#moj_import <fog.glsl>
+
+uniform sampler2D Sampler0;
+
+uniform vec4 ColorModulator;
+uniform float FogStart;
+uniform float FogEnd;
+uniform vec4 FogColor;
+
+uniform float time;       // 秒
+uniform vec3 tint;        // 星空主色调
+uniform float opacity;    // 整体强度
+uniform float density;    // 星点密度（0~1，越大星越多）
+
+in float vertexDistance;
+in vec4 vertexColor;
+in vec2 texCoord0;
+
+out vec4 fragColor;
+
+float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+
+void main() {
+    vec4 mask = texture(Sampler0, texCoord0);
+
+    // 深空底色：偏冷的近黑
+    vec3 col = vec3(0.05, 0.06, 0.12);
+
+    // 三层星点：尺度递减、滚动速度不同 → 伪视差
+    for (int i = 0; i < 3; i++) {
+        float fi = float(i);
+        float scale = 9.0 + fi * 13.0;
+        vec2 uv = texCoord0 * scale + vec2(fi * 3.7, time * (0.06 + 0.05 * fi));
+        vec2 cell = floor(uv);
+        vec2 f = fract(uv) - 0.5;
+
+        float h = hash(cell + fi * 41.0);
+        float threshold = 0.90 - density * 0.25;
+        float star = step(threshold, h);
+
+        // 星点形状：中心亮、边缘淡
+        float d = length(f);
+        star *= smoothstep(0.42, 0.02, d);
+
+        // 有少量星星更亮更白
+        vec3 starColor = mix(tint, vec3(1.0, 1.0, 1.0), step(0.995, h) * 0.8);
+        col += star * starColor * (1.0 - fi * 0.22);
+    }
+
+    // 只在 mask 区域显示（mask.r=1 处完整，0 处只剩一点点底噪，便于对位检查）
+    float m = smoothstep(0.0, 1.0, mask.r);
+    vec3 finalRgb = mix(vec3(0.0), col, m);
+    float finalA = m * opacity;
+
+    vec4 outc = vertexColor * ColorModulator * vec4(finalRgb, finalA);
+    // 不要用 linear_fog：这个 RenderType 的 fog uniform 不会被游戏更新，
+    // 会一直停在 json 默认值 (FogStart=0, FogEnd=1, FogColor 全 0)，
+    // 手持距离的雾因子接近 1 → 整片被混成透明雾色，表现为"完全看不见"。
+    fragColor = outc;
+}

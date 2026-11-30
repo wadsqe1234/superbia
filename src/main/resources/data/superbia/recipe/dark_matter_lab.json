@@ -1,0 +1,35 @@
+{
+  "type": "superbia:pride_forge",
+  "pattern": [
+    "BBBBGBBBB",
+    "BD  C  DB",
+    "B D C D B",
+    "B  DCD  B",
+    "GCCCOCCCG",
+    "B  DCD  B",
+    "B D C D B",
+    "BD  C  DB",
+    "BBBBGBBBB"
+  ],
+  "key": {
+    "B": {
+      "item": "superbia:artificial_bedrock"
+    },
+    "D": {
+      "item": "minecraft:netherite_block"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    },
+    "O": {
+      "item": "superbia:tiny_artificial_blackhole"
+    },
+    "C": {
+      "item": "minecraft:lightning_rod"
+    }
+  },
+  "result": {
+    "id": "superbia:dark_matter_lab",
+    "count": 1
+  }
+}

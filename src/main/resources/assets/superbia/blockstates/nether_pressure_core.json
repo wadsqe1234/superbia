@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "superbia:block/nether_pressure_core"
+    },
+    "formed=true": {
+      "model": "superbia:block/nether_pressure_core_formed"
+    }
+  }
+}

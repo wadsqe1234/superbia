@@ -1,0 +1,26 @@
+{
+  "type": "superbia:pride_forge",
+  "pattern": [
+    "         ",
+    " DDDDDDD ",
+    " DDDDDDD ",
+    " DDXXXDD ",
+    " DDXXXDD ",
+    " DDXXXDD ",
+    " DDDDDDD ",
+    " DDDDDDD ",
+    "         "
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:deepslate"
+    },
+    "X": {
+      "item": "minecraft:obsidian"
+    }
+  },
+  "result": {
+    "id": "superbia:artificial_bedrock",
+    "count": 1
+  }
+}
