@@ -1,0 +1,65 @@
+name: Bug report
+description: Report a crash, a broken feature or a balance problem in Superbia
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem.
+        Please fill in as much as you can — the log and the mod list solve most issues.
+
+  - type: input
+    id: superbia-version
+    attributes:
+      label: Superbia version
+      description: The file name of the jar you installed (for example `superbia-1.1.1.jar`)
+      placeholder: superbia-1.1.1.jar
+    validations:
+      required: true
+
+  - type: input
+    id: game-version
+    attributes:
+      label: Minecraft / NeoForge version
+      placeholder: 1.21.1 / NeoForge 21.1.249
+    validations:
+      required: true
+
+  - type: dropdown
+    id: side
+    attributes:
+      label: Where did it happen?
+      options:
+        - Singleplayer
+        - Multiplayer server (dedicated)
+        - LAN world
+    validations:
+      required: true
+
+  - type: textarea
+    id: mods
+    attributes:
+      label: Mod list
+      description: Paste your full mod list (or the `mods` folder screenshot)
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what actually happened
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log or crash report
+      description: |
+        Attach `crash-reports/crash-*.txt` if the game crashed, otherwise the relevant part of
+        `logs/latest.log`. Drag the file into this box, or paste the lines around the error.
+      render: text
+    validations:
+      required: false

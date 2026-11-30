@@ -1,5 +1,11 @@
 # Superbia
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Assets: CC BY 4.0](https://img.shields.io/badge/assets-CC%20BY%204.0-lightgrey.svg)](LICENSE-ASSETS)
+[![Minecraft 1.21.1](https://img.shields.io/badge/minecraft-1.21.1-62b47a.svg)](#requirements--运行环境)
+[![NeoForge 21.1.x](https://img.shields.io/badge/neoforge-21.1.x-orange.svg)](#requirements--运行环境)
+[![Latest release](https://img.shields.io/github/v/release/wadsqe1234/superbia)](https://github.com/wadsqe1234/superbia/releases)
+
 **Cosmic endgame utility for Minecraft 1.21.1 (NeoForge).**
 
 A small, self-contained endgame mod about a hubristic mind that tries to imitate the
