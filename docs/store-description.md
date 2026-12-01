@@ -4,20 +4,20 @@ A cosmic endgame utility mod for **Minecraft 1.21.1 (NeoForge)**.
 
 Superbia is a self-contained late-game toolbox about a hubristic mind that tries to imitate
 the fundamentals of Creation. Everything is expensive on purpose — you are meant to automate
-the chain, not hand-craft it. Drop it into any pack: it adds no world generation, and no
-dimension.
+the chain, not hand-craft it. Drop it into any pack: it adds no world generation and no new dimension.
 
 ---
 
 ## ✨ What's inside
 
 - **Precision Matter Crafting Table** — a large-grid (9×9) crafting table that gates almost every recipe.
-- **Matter Compressor** — turns bulk materials into artificial tiny black hole.
-- **Dark Matter Lab** — source of dark matter.
+- **Matter Compressor** — turns bulk materials into tiny artificial black holes.
+- **Dark Matter Laboratory** — produces artificial dark matter.
 - **Origin Analyst** — converts materials into the **nine cores**.
 - **Nether Pressure Cooker** — a 3×3×3 multiblock that cooks nether materials with lava.
-- **Nine cores** — right-click curios: lightning, universal tools, wealth, treasure,
-  villagers, smelting, inspiration, enchanting and memory.
+- **Nine cores** — right-click curios: lightning, universal tools, wealth, treasure, villagers,
+  smelting, inspiration, enchanting and memory. One of them also works as the Nether Pressure
+  Cooker's catalyst.
 - **Superbia set** — sword, pickaxe, axe, shovel, hoe, bow and a full armour set. Extremely
   expensive, extremely strong, immortal as dropped items.
 - **Artificial Bedrock set** — diamond gear upgraded at a smithing table: 3× durability,
@@ -44,7 +44,7 @@ For a server, install the jar on the server **and** on every client.
 
 ## 💡 Tips
 
-- JEI is strongly recommended for the 9×9 Pride Forge recipes — it renders them as a full grid.
+- JEI is strongly recommended for the 9×9 Precision Matter Crafting Table recipes — it renders them as a full grid.
 
 ## 🙏 Credits
 
@@ -71,7 +71,7 @@ crash report and your mod list.
 
 **Minecraft 1.21.1（NeoForge）的终局实用 / 杂项模组。**
 
-一个关于"狂妄者模仿造物主"背景设定的游戏末期辅助工具模组。部分物品被设计的**非常昂贵**，建议自动化生产部分材料而不是手搓。本模组不添加世界生成、维度，可以直接放进任何整合包。
+一个关于"狂妄者模仿造物主"背景设定的游戏末期辅助工具模组。部分物品被设计得**非常昂贵**，建议自动化生产部分材料而不是手搓。本模组不添加世界生成或维度，可以直接放进任何整合包。
 
 ## ✨ 内容一览
 
@@ -80,7 +80,7 @@ crash report and your mod list.
 - **暗物质实验室**：获取暗物质。
 - **本源解析器**：把材料解析成**九种核心**。
 - **下界高压锅**：3×3×3 多方块结构，用岩浆烹煮下界材料以获得远古残骸。
-- **九种核心**：可以右键使用/放入特定结构——雷电、万用工具、财富、宝藏、村民、熔炼、灵感、附魔、记忆。
+- **九种核心**：可右键使用；其中远古记忆核心还能放进下界高压锅作为催化剂——雷电、万用工具、财富、宝藏、村民、熔炼、灵感、附魔、记忆。
 - **傲慢套装**：剑、镐、斧、铲、锄、弓与整套护甲。掉落物永不消失/不会被摧毁，昂贵但强大。
 - **人造基岩套装**：钻石装备在锻造台上升级而来——3 倍于钻石制品的耐久、更高的伤害，剑与斧附带"斩首"。
 - **微型人造黑洞**：投掷后在短时间内牵引周围实体。

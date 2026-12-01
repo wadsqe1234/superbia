@@ -18,7 +18,7 @@ toolbox you can drop into almost any pack.
 
 > 一个关于"狂妄者模仿造物主"的游戏末期**实用 / 杂项**模组：精密的机器、九种核心、
 > 大网格精密合成。
-> 本模组不添加世界生成、维度、 属于可选的终局辅助内容。
+> 本模组不添加世界生成、维度或独立的科技树，属于可选的游戏末期辅助内容。
 
 ---
 
@@ -47,8 +47,8 @@ Multiplayer: install the jar on **both** the server and every client.
 | Content                                       | Notes                                                                                                        |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | **Precision Matter Crafting Table / 精密物质工作台** | A large-grid (9×9) crafting table used for almost everything                                                 |
-| **Matter Compressor / 物质凝聚器**                 | Turns bulk materials into black hole                                                                         |
-| **Dark Matter Lab / 暗物质实验室**                  | Source of dark matter                                                                                        |
+| **Matter Compressor / 物质凝聚器**                 | Turns bulk materials into tiny artificial black holes                                                                         |
+| **Dark Matter Laboratory / 暗物质实验室**                  | Produces artificial dark matter                                                                                        |
 | **Origin Analyst / 本源解析器**                    | Converts materials into the nine "cores"                                                                     |
 | **Nether Pressure Cooker / 下界高压锅**            | A 3×3×3 multiblock that cooks nether materials with lava                                                     |
 | **Nine cores / 九种核心**                         | Right-click curios: lightning, tools, wealth, treasure, villagers, smelting, inspiration, enchanting, memory |
@@ -64,7 +64,6 @@ meant to automate it, not hand-craft it.
 * **Author / 作者:** [wadsqe1234](https://github.com/wadsqe1234)
 
 * Inspired by the design philosophy of **Avaritia** and its 1.21 port.
-
 * Vanilla textures © Mojang Studios / Microsoft; modified textures are used under the
   terms that allow mods to work with the game's assets.
 
