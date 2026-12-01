@@ -11,7 +11,7 @@ dimension.
 
 ## ✨ What's inside
 
-- **Pride Forge** — a large-grid (9×9) crafting table that gates almost every recipe.
+- **Precision Matter Crafting Table** — a large-grid (9×9) crafting table that gates almost every recipe.
 - **Matter Compressor** — turns bulk materials into artificial tiny black hole.
 - **Dark Matter Lab** — source of dark matter.
 - **Origin Analyst** — converts materials into the **nine cores**.
