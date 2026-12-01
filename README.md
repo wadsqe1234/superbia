@@ -47,13 +47,13 @@ Multiplayer: install the jar on **both** the server and every client.
 | Content                               | Notes                                                                                                        |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | **Pride Forge / 精密物质工作台**             | A large-grid (9×9) crafting table used for almost everything                                                 |
-| **Matter Compressor / 物质凝聚器**         | Turns bulk materials into dark matter                                                                        |
-| **Dark Matter Lab / 暗物质实验室**          | Processes dark matter further                                                                                |
+| **Matter Compressor / 物质凝聚器**         | Turns bulk materials into black hole                                                                         |
+| **Dark Matter Lab / 暗物质实验室**          | Source of dark matter                                                                                        |
 | **Origin Analyst / 本源解析器**            | Converts materials into the nine "cores"                                                                     |
 | **Nether Pressure Cooker / 下界高压锅**    | A 3×3×3 multiblock that cooks nether materials with lava                                                     |
 | **Nine cores / 九种核心**                 | Right-click curios: lightning, tools, wealth, treasure, villagers, smelting, inspiration, enchanting, memory |
 | **Superbia set / 傲慢系列装备**             | Sword, tools, bow, full armour — extremely expensive, extremely strong                                       |
-| **Artificial Bedrock set / 人造基岩系列装备** | Upgraded diamond gear: 3× durability, 2× damage, no gimmicks                                                 |
+| **Artificial Bedrock set / 人造基岩系列装备** | Upgraded diamond gear: 3× durability, high damage, no gimmicks                                               |
 | **Micro black hole / 微型人造黑洞**         | Thrown item that briefly bends everything nearby                                                             |
 
 Everything is balanced around a long, deliberately absurd resource chain — you are
