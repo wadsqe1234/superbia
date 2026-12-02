@@ -36,6 +36,18 @@ public final class ModBlocks {
                     () -> BlockEntityType.Builder.of(PrideForgeBlockEntity::new, PRIDE_FORGE.get()).build(null));
 
     /** 傲慢凝聚器（压缩机）：吞任意物品累积进度，64000 个产出微型人造黑洞。 */
+    /** 本源研究终端：研发系统的入口方块。 */
+    public static final DeferredHolder<Block, com.superbia.block.PrideResearchConsoleBlock>
+            PRIDE_RESEARCH_CONSOLE =
+            BLOCKS.register("pride_research_console",
+                    com.superbia.block.PrideResearchConsoleBlock::new);
+
+    public static final DeferredHolder<Item, BlockItem> PRIDE_RESEARCH_CONSOLE_ITEM =
+            ModItems.ITEMS.register("pride_research_console",
+                    () -> new com.superbia.item.PrideResearchConsoleItem(
+                            PRIDE_RESEARCH_CONSOLE.get(),
+                            new Item.Properties().rarity(Rarity.EPIC)));
+
     public static final DeferredHolder<Block, com.superbia.block.PrideCompressorBlock> PRIDE_COMPRESSOR =
             BLOCKS.register("pride_matter_compressor", com.superbia.block.PrideCompressorBlock::new);
 

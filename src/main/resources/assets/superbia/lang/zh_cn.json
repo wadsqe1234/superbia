@@ -164,5 +164,13 @@
   "advancements.superbia.progress.superbiasword.description": "这是我们应得的",
   "advancements.superbia.progress.superbiagear.title": "大成之作",
   "advancements.superbia.progress.superbiagear.description": "我们做到了",
-  "block.superbia.nether_pressure_shell": "下界高压锅外壳"
+  "block.superbia.nether_pressure_shell": "下界高压锅外壳",
+  "block.superbia.pride_research_console": "本源研究终端",
+  "item.superbia.artificial_bedrock_smithing_template.upgrade": "人造基岩升级",
+  "item.superbia.artificial_bedrock_smithing_template.applies_to": "钻石装备（工具、武器与盔甲）",
+  "item.superbia.artificial_bedrock_smithing_template.ingredients": "人造基岩",
+  "item.superbia.artificial_bedrock_smithing_template.base_slot_description": "放入一件钻石装备",
+  "item.superbia.artificial_bedrock_smithing_template.additions_slot_description": "放入人造基岩",
+  "item.superbia.pride_research_console.desc": "终有一日，我们会揭开一切。",
+  "item.superbia.pride_research_console.wip": "未完成物品"
 }

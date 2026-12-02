@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "superbia:block/pride_research_console_top",
+    "side": "superbia:block/pride_research_console_side",
+    "bottom": "superbia:block/pride_research_console_bottom"
+  }
+}

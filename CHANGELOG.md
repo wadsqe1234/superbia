@@ -3,6 +3,21 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
+## [1.2.1] — 2026-12-02
+
+### Added
+- **Origin Research Console / 本源研究终端** (superbia:pride_research_console): a new
+  directional functional block that faces the player when placed. Top face shows a glowing
+  screen and keyboard, sides use a PC-case look, bottom is dark metal. Functionality is
+  still under construction (marked in red in its tooltip).
+- **Artificial Bedrock Smithing Template** now uses the vanilla smithing-template tooltip:
+  upgrade name, applicable items and required ingredient, plus proper empty-slot icons in
+  the smithing table.
+
+### Changed
+- The Origin Research Console sits in the second creative-tab slot, right next to the
+  Precision Matter Crafting Table.
+
 ## [1.2.0] — 2026-12-01
 
 ### Added

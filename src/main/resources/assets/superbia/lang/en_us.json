@@ -164,5 +164,13 @@
   "advancements.superbia.progress.superbiasword.description": "This is what we deserve",
   "advancements.superbia.progress.superbiagear.title": "Masterwork",
   "advancements.superbia.progress.superbiagear.description": "We made it",
-  "block.superbia.nether_pressure_shell": "Nether Pressure Cooker Shell"
+  "block.superbia.nether_pressure_shell": "Nether Pressure Cooker Shell",
+  "block.superbia.pride_research_console": "Origin Research Console",
+  "item.superbia.artificial_bedrock_smithing_template.upgrade": "Artificial Bedrock Upgrade",
+  "item.superbia.artificial_bedrock_smithing_template.applies_to": "Diamond equipment (tools, weapons and armour)",
+  "item.superbia.artificial_bedrock_smithing_template.ingredients": "Artificial Bedrock",
+  "item.superbia.artificial_bedrock_smithing_template.base_slot_description": "Add a piece of diamond equipment",
+  "item.superbia.artificial_bedrock_smithing_template.additions_slot_description": "Add Artificial Bedrock",
+  "item.superbia.pride_research_console.desc": "One day, we will uncover everything.",
+  "item.superbia.pride_research_console.wip": "Work in progress"
 }

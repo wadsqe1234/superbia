@@ -205,7 +205,8 @@ public final class ModItems {
     /** 锻造模板（人造基岩升级）：暂时没有用途与配方，后续再补。 */
     public static final DeferredHolder<Item, Item> ARTIFICIAL_BEDROCK_SMITHING_TEMPLATE = ITEMS.register(
             "artificial_bedrock_smithing_template",
-            () -> new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+            () -> new com.superbia.item.ArtificialBedrockSmithingTemplateItem(
+                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
     // ── 武器 ────────────────────────────────────────────────────────────────
     public static final DeferredHolder<Item, SwordItem> SUPERBIA_SWORD = ITEMS.register(
@@ -405,6 +406,7 @@ public final class ModItems {
                     .displayItems((params, output) -> {
                         // ── 功能性方块 ──
                         output.accept(ModBlocks.PRIDE_FORGE_ITEM.get());
+                        output.accept(ModBlocks.PRIDE_RESEARCH_CONSOLE_ITEM.get());
                         output.accept(ModBlocks.PRIDE_COMPRESSOR_ITEM.get());
                         output.accept(ModBlocks.DARK_MATTER_LAB_ITEM.get());
                         output.accept(ModBlocks.ORIGIN_ANALYST_ITEM.get());
