@@ -1,0 +1,25 @@
+{
+  "parent": "superbia:progress/stableingot",
+  "display": {
+    "icon": {
+      "id": "superbia:superbia_helmet"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.superbiagear.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.superbiagear.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true,
+    "x": 7,
+    "y": 17
+  },
+  "criteria": {
+    "worn": {
+      "trigger": "superbia:full_superbia_set"
+    }
+  }
+}

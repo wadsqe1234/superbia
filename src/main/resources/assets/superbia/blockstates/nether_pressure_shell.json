@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "minecraft:block/air"
+      "model": "superbia:block/nether_pressure_shell_particle"
     }
   }
 }

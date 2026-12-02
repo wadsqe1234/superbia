@@ -1,0 +1,125 @@
+{
+  "parent": "superbia:progress/originanalyst",
+  "display": {
+    "icon": {
+      "id": "superbia:pride_gold_core"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.powerofcore.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.powerofcore.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 3,
+    "y": 8
+  },
+  "criteria": {
+    "core_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:pride_copper_core"
+          }
+        ]
+      }
+    },
+    "core_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:pride_iron_core"
+          }
+        ]
+      }
+    },
+    "core_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:pride_gold_core"
+          }
+        ]
+      }
+    },
+    "core_3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:pride_diamond_core"
+          }
+        ]
+      }
+    },
+    "core_4": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:pride_emerald_core"
+          }
+        ]
+      }
+    },
+    "core_5": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:pride_netherite_core"
+          }
+        ]
+      }
+    },
+    "core_6": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:pride_coal_core"
+          }
+        ]
+      }
+    },
+    "core_7": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:pride_redstone_core"
+          }
+        ]
+      }
+    },
+    "core_8": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:pride_lapis_core"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "core_0",
+      "core_1",
+      "core_2",
+      "core_3",
+      "core_4",
+      "core_5",
+      "core_6",
+      "core_7",
+      "core_8"
+    ]
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "parent": "superbia:progress/artbedrock",
+  "display": {
+    "icon": {
+      "id": "superbia:artificial_bedrock_sword"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.artbedrockweapon.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.artbedrockweapon.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 3,
+    "y": -1
+  },
+  "criteria": {
+    "sword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:artificial_bedrock_sword"
+          }
+        ]
+      }
+    },
+    "axe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:artificial_bedrock_axe"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sword",
+      "axe"
+    ]
+  ]
+}

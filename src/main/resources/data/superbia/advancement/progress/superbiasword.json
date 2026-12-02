@@ -1,0 +1,32 @@
+{
+  "parent": "superbia:progress/stableingot",
+  "display": {
+    "icon": {
+      "id": "superbia:superbia_sword"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.superbiasword.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.superbiasword.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true,
+    "x": 7,
+    "y": 15
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:superbia_sword"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "superbia:progress/powerofcore",
+  "display": {
+    "icon": {
+      "id": "superbia:nether_pressure_core"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.pressurecooker.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.pressurecooker.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 4,
+    "y": 8
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:nether_pressure_core"
+          }
+        ]
+      }
+    }
+  }
+}

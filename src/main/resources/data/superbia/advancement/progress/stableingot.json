@@ -1,0 +1,32 @@
+{
+  "parent": "superbia:progress/unstableingot",
+  "display": {
+    "icon": {
+      "id": "superbia:superbia_ingot"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.stableingot.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.stableingot.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 6,
+    "y": 15
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:superbia_ingot"
+          }
+        ]
+      }
+    }
+  }
+}

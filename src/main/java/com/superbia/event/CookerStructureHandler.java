@@ -47,7 +47,10 @@ public final class CookerStructureHandler {
                 return;
             }
             if (CookerStructure.isComplete(level, candidate)) {
-                NetherPressureCoreBlockEntity.tryForm(level, candidate);
+                boolean formedNow = NetherPressureCoreBlockEntity.tryForm(level, candidate);
+                if (formedNow && event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    com.superbia.progress.ModCriteria.COOKER_FORMED.get().trigger(sp);
+                }
             } else {
                 event.getEntity().displayClientMessage(
                         Component.translatable("structure.superbia.incomplete"), true);

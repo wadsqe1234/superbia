@@ -160,11 +160,23 @@ public final class SuperbiaSetGuard {
     }
 
     // ------------------------------------------------------------------ 每 tick
+    /** 已经因"穿齐傲慢四件套"触发过进度的玩家。 */
+    private static final java.util.Set<UUID> FULL_TRACKED =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (player.level().isClientSide() || !(player instanceof ServerPlayer)) {
+        if (player.level().isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
             return;
+        }
+
+        // 穿齐傲慢四件套 → 触发进度（只在刚穿齐的那一 tick）
+        boolean fullSet = isFullSet(player);
+        if (fullSet && FULL_TRACKED.add(player.getUUID())) {
+            com.superbia.progress.ModCriteria.FULL_SUPERBIA_SET.get().trigger(serverPlayer);
+        } else if (!fullSet) {
+            FULL_TRACKED.remove(player.getUUID());
         }
         UUID id = player.getUUID();
 

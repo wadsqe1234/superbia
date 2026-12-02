@@ -47,6 +47,21 @@ public final class ArtificialBedrockSet {
         return pieces(player) >= 4;
     }
 
+    /** 已经因"穿齐"触发过进度的玩家（避免每 tick 重复触发）。 */
+    private static final java.util.Set<java.util.UUID> FULL_TRACKED =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** 穿齐/脱下一件时维护状态，并在"刚穿齐"的那一刻触发进度。 */
+    private static void trackFullSet(Player player) {
+        java.util.UUID id = player.getUUID();
+        boolean full = isFullSet(player);
+        if (full && FULL_TRACKED.add(id) && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            com.superbia.progress.ModCriteria.FULL_BEDROCK_SET.get().trigger(sp);
+        } else if (!full) {
+            FULL_TRACKED.remove(id);
+        }
+    }
+
     /**
      * 套装：**限制最终伤害**（护甲/附魔全部结算之后）单次最多 5 点。
      *
@@ -74,7 +89,11 @@ public final class ArtificialBedrockSet {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (player.level().isClientSide() || !isFullSet(player)) {
+        if (player.level().isClientSide()) {
+            return;
+        }
+        trackFullSet(player);
+        if (!isFullSet(player)) {
             return;
         }
         if (player.getRemainingFireTicks() <= 0) {

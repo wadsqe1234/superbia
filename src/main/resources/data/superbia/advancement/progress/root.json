@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "superbia:superbia_ingot"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.root.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.root.description"
+    },
+    "frame": "task",
+    "background": "superbia:textures/block/artificial_bedrock.png",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "x": 0,
+    "y": 0
+  },
+  "criteria": {
+    "joined": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

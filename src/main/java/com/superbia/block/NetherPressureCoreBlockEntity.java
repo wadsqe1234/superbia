@@ -356,7 +356,13 @@ public class NetherPressureCoreBlockEntity extends BaseContainerBlockEntity impl
         double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 2.6;
         double y = pos.getY() + random.nextDouble() * 2.6 - 1.0;
         double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 2.6;
-        level.addParticle(ParticleTypes.BUBBLE_POP, x, y, z, 0.0, 0.04 + random.nextDouble() * 0.03, 0.0);
+        // 岩浆粒子 + 烟粒子：都使用原版标准贴图，避免某些资源包下出现"无贴图"的紫黑方块
+        if (random.nextInt(3) == 0) {
+            level.addParticle(ParticleTypes.LAVA, x, y, z, 0.0, 0.0, 0.0);
+        } else {
+            level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z,
+                    0.0, 0.02 + random.nextDouble() * 0.02, 0.0);
+        }
     }
 
     private boolean tryProduce() {

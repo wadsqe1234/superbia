@@ -1,0 +1,32 @@
+{
+  "parent": "superbia:progress/craftingtable",
+  "display": {
+    "icon": {
+      "id": "superbia:artificial_bedrock"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.artbedrock.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.artbedrock.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 2,
+    "y": 0
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:artificial_bedrock"
+          }
+        ]
+      }
+    }
+  }
+}

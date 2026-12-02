@@ -1,0 +1,32 @@
+{
+  "parent": "superbia:progress/root",
+  "display": {
+    "icon": {
+      "id": "superbia:pride_crafting_table"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.craftingtable.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.craftingtable.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 1,
+    "y": 0
+  },
+  "criteria": {
+    "has_table": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:pride_crafting_table"
+          }
+        ]
+      }
+    }
+  }
+}

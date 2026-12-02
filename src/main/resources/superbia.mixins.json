@@ -6,7 +6,8 @@
   "mixins": [
     "EntityRemovalMixin",
     "MixinLivingEntityEffects",
-    "MixinBlockDestroyProgress"
+    "MixinBlockDestroyProgress",
+    "MixinAdvancementOrder"
   ],
   "client": [
     "MixinItemRenderer",

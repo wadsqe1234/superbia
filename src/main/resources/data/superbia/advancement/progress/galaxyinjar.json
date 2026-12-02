@@ -1,0 +1,32 @@
+{
+  "parent": "superbia:progress/artdarkmatter",
+  "display": {
+    "icon": {
+      "id": "superbia:galaxy_in_jar"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.galaxyinjar.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.galaxyinjar.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 4,
+    "y": 12
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:galaxy_in_jar"
+          }
+        ]
+      }
+    }
+  }
+}

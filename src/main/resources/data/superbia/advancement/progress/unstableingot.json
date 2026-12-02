@@ -1,0 +1,32 @@
+{
+  "parent": "superbia:progress/virtualuniverse",
+  "display": {
+    "icon": {
+      "id": "superbia:unstable_superbia_ingot"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.unstableingot.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.unstableingot.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 5,
+    "y": 15
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:unstable_superbia_ingot"
+          }
+        ]
+      }
+    }
+  }
+}

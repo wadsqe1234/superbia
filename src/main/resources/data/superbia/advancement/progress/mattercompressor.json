@@ -1,0 +1,32 @@
+{
+  "parent": "superbia:progress/craftingtable",
+  "display": {
+    "icon": {
+      "id": "superbia:pride_matter_compressor"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.mattercompressor.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.mattercompressor.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 2,
+    "y": 4
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:pride_matter_compressor"
+          }
+        ]
+      }
+    }
+  }
+}
