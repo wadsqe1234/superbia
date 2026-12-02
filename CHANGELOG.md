@@ -1,7 +1,28 @@
 # Changelog
 
 All notable changes to Superbia are documented here.
-Version 1.1.1 is the **first public release**.
+Version 1.1.1 was the **first public release**.
+
+## [1.2.0] — 2026-12-01
+
+### Added
+- **Advancement tree** ("Superbia" tab) with 18 entries covering the whole progression:
+  machines, cores, materials, gear and the endgame chain.
+- **Custom advancement triggers** `superbia:cooker_formed`, `superbia:full_bedrock_set` and
+  `superbia:full_superbia_set` (plus two reserved ids for future content), so gameplay
+  events that vanilla cannot detect can still unlock progress.
+- **Deterministic advancement ordering**: Minecraft 1.21 dropped `display.x/y`, and sibling
+  order comes from an identity-hashed set — a small mixin sorts our own nodes so the tree
+  no longer shuffles between launches.
+- Advancement names and descriptions in Chinese and English.
+
+### Fixed
+- **Nether Pressure Cooker shell block name**: now "下界高压锅外壳" /
+  "Nether Pressure Cooker Shell", so Jade/TOP no longer show a raw translation key.
+- **Landing dust particles** on the multiblock shells no longer render as missing textures
+  (the shell block now has a particle icon in its model).
+- Cooker ambience particles switched to vanilla lava/smoke instead of bubble pop, which
+  could appear textureless with some resource packs.
 
 ## [1.1.1] — 2026-11-30
 
