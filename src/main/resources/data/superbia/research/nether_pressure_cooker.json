@@ -1,0 +1,26 @@
+{
+  "tier": "advanced",
+  "hidden": false,
+  "icon": "superbia:nether_pressure_core",
+  "x": 0,
+  "y": 1,
+  "requires": [
+    "superbia:compress_matter",
+    "superbia:artificial_dark_matter_lab"
+  ],
+  "stages": [
+    {
+      "objectives": [
+        {
+          "type": "have_item",
+          "target": "superbia:pride_netherite_core",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "unlocks": [
+    "machine_cooker",
+    "cooker_output"
+  ]
+}

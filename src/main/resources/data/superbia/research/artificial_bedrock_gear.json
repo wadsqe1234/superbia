@@ -1,0 +1,48 @@
+{
+  "tier": "basic",
+  "hidden": false,
+  "icon": "superbia:artificial_bedrock_smithing_template",
+  "x": 2,
+  "y": 2,
+  "requires": [
+    "superbia:artificial_bedrock_base"
+  ],
+  "stages": [
+    {
+      "objectives": [
+        {
+          "type": "have_item",
+          "target": "superbia:artificial_bedrock",
+          "count": 16
+        },
+        {
+          "type": "have_item",
+          "tag": "superbia:diamond_tools",
+          "count": 1
+        },
+        {
+          "type": "have_item",
+          "tag": "superbia:diamond_armor",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "objectives": [
+        {
+          "type": "break_item",
+          "tag": "superbia:diamond_tools",
+          "count": 1
+        },
+        {
+          "type": "break_item",
+          "tag": "superbia:diamond_armor",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "unlocks": [
+    "artificial_bedrock_template"
+  ]
+}

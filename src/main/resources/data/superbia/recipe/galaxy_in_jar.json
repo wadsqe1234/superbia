@@ -31,5 +31,6 @@
   "result": {
     "id": "superbia:galaxy_in_jar",
     "count": 1
-  }
+  },
+  "unlock": "material_galaxy"
 }

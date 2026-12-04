@@ -49,11 +49,14 @@ public class PrideForgeMenu extends AbstractContainerMenu {
     public static final int IMAGE_HEIGHT = 278;
 
     private final Container container;
+    /** 打开界面的玩家（用于按人判定研发解锁）。 */
+    private final net.minecraft.world.entity.player.Player owner;
 
     public PrideForgeMenu(int windowId, Inventory playerInventory, Container container) {
         super(ModMenus.PRIDE_FORGE.get(), windowId);
         checkContainerSize(container, CONTAINER_SLOTS);
         this.container = container;
+        this.owner = playerInventory.player;
         container.startOpen(playerInventory.player);
 
         // 81 个输入格
@@ -64,11 +67,22 @@ public class PrideForgeMenu extends AbstractContainerMenu {
             }
         }
 
+        // 打开界面时按当前玩家刷新一次产物显示（未解锁则不显示产物）
+        if (container instanceof PrideForgeBlockEntity forgeForOpen) {
+            forgeForOpen.refreshResult(this.owner);
+        }
+
         // 结果槽：不能放入，取出时消耗输入
         this.addSlot(new Slot(container, RESULT_SLOT, RESULT_X, RESULT_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
+            }
+
+            @Override
+            public boolean mayPickup(Player player) {
+                return com.superbia.research.ResearchManager.isUnlocked(
+                        player, unlockGroup());
             }
 
             @Override
@@ -106,14 +120,35 @@ public class PrideForgeMenu extends AbstractContainerMenu {
     }
 
     private void refreshResult() {
+        refreshResult(this.owner);
+    }
+
+    /** 让方块实体按"当前查看者"决定是否显示产物。 */
+    private void refreshResult(Player viewer) {
         // 客户端拿的是占位容器，所有求解只在方块实体（服务端）上做
         if (container instanceof PrideForgeBlockEntity forge) {
-            forge.refreshResult();
+            forge.refreshResult(viewer);
         }
+    }
+
+    /** 当前配方所需的研发锁组（容器不是本方块实体时视为无要求）。 */
+    private String unlockGroup() {
+        return container instanceof com.superbia.block.PrideForgeBlockEntity forge
+                ? forge.unlockGroup() : "";
     }
 
     @Override
     public void clicked(int slotId, int button, ClickType clickType, Player player) {
+        if (slotId == RESULT_SLOT
+                && !com.superbia.research.ResearchManager.isUnlocked(player, unlockGroup())) {
+            if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                serverPlayer.displayClientMessage(
+                        net.minecraft.network.chat.Component.translatable(
+                                "research.superbia.locked_recipe"), true);
+            }
+            refreshResult();
+            return;
+        }
         super.clicked(slotId, button, clickType, player);
         refreshResult();
     }

@@ -52,5 +52,6 @@
   "result": {
     "id": "superbia:unstable_superbia_ingot",
     "count": 1
-  }
+  },
+  "unlock": "material_unstable_ingot"
 }

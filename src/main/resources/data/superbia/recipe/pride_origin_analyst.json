@@ -31,5 +31,6 @@
   "result": {
     "id": "superbia:pride_origin_analyst",
     "count": 1
-  }
+  },
+  "unlock": "machine_analyst"
 }

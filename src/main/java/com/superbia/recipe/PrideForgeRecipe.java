@@ -47,14 +47,18 @@ public class PrideForgeRecipe implements Recipe<PrideForgeRecipeInput> {
     /** 字符 → 材料。 */
     private final Map<String, Ingredient> key;
     private final ItemStack result;
+    /** 研发锁组（空字符串 = 无需研发）。 */
+    private final String unlock;
 
     private final int width;
     private final int height;
 
-    public PrideForgeRecipe(List<String> pattern, Map<String, Ingredient> key, ItemStack result) {
+    public PrideForgeRecipe(List<String> pattern, Map<String, Ingredient> key, ItemStack result,
+                            String unlock) {
         this.pattern = pattern;
         this.key = key;
         this.result = result;
+        this.unlock = unlock == null ? "" : unlock;
         this.height = pattern.size();
         this.width = pattern.stream().mapToInt(String::length).max().orElse(0);
     }
@@ -63,7 +67,8 @@ public class PrideForgeRecipe implements Recipe<PrideForgeRecipeInput> {
     public static final MapCodec<PrideForgeRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             Codec.STRING.listOf().fieldOf("pattern").forGetter(r -> r.pattern),
             Codec.unboundedMap(Codec.STRING, Ingredient.CODEC_NONEMPTY).fieldOf("key").forGetter(r -> r.key),
-            ItemStack.CODEC.fieldOf("result").forGetter(r -> r.result)
+            ItemStack.CODEC.fieldOf("result").forGetter(r -> r.result),
+            Codec.STRING.optionalFieldOf("unlock", "").forGetter(PrideForgeRecipe::unlock)
     ).apply(inst, PrideForgeRecipe::new));
 
     /**
@@ -91,6 +96,11 @@ public class PrideForgeRecipe implements Recipe<PrideForgeRecipeInput> {
                     buf.writeUtf(json.toString());
                 }
             };
+
+    /** 研发锁组（空字符串 = 无需研发）。 */
+    public String unlock() {
+        return unlock;
+    }
 
     // ── 匹配 ────────────────────────────────────────────────────────────────
 

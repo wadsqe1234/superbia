@@ -103,6 +103,11 @@ public class NetherPressureCoreBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hitResult) {
+        if (!com.superbia.research.MachineAccess.check(player,
+                com.superbia.research.ResearchGroups.MACHINE_COOKER)) {
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
         // 未成形：右键没有任何作用
         if (!state.getValue(FORMED)) {
             return InteractionResult.PASS;

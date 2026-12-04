@@ -75,19 +75,14 @@ public class DarkMatterLabJeiCategory extends AbstractMachineCategory {
                      double mouseX, double mouseY) {
         Font font = Minecraft.getInstance().font;
         boolean fast = withCatalyst(recipe);
-        if (!fast) {
-            // 没有催化剂时也画一个空槽，提示"这里可放黑洞"
-            this.slotDrawable.draw(graphics, SLOT_X - 1, SLOT_Y - 1);
-            graphics.drawString(font, "?", SLOT_X + 5, SLOT_Y + 5, 0xFF9A9A9A, false);
-        }
         this.arrow.draw(graphics, SLOT_X + SLOT + 4, SLOT_Y + 1);
 
-        int ticks = fast ? DarkMatterLabBlockEntity.fastTicks() : DarkMatterLabBlockEntity.baseTicks();
+        int ticks = DarkMatterLabBlockEntity.baseTicks();
         int seconds = ticks / 20;   // 换算成秒，文本更短
         graphics.drawString(font,
-                Component.translatable(fast ? "jei.superbia.lab.fast" : "jei.superbia.lab.normal", seconds),
+                Component.translatable("jei.superbia.lab.fast", seconds),
                 TEXT_X, 2,
-                color(fast ? ChatFormatting.DARK_PURPLE : ChatFormatting.DARK_GRAY), false);
+                color(ChatFormatting.DARK_PURPLE), false);
         graphics.drawString(font,
                 Component.translatable("jei.superbia.lab.hint"),
                 TEXT_X, 14, color(ChatFormatting.DARK_GRAY), false);

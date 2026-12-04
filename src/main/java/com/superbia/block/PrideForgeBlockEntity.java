@@ -28,6 +28,9 @@ public class PrideForgeBlockEntity extends BaseContainerBlockEntity {
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
 
+    /** 当前求解出的配方所需的研发锁组（空 = 无需研发）。 */
+    private String unlockGroup = "";
+
     /** 防递归：写结果格会触发 setChanged → 菜单 slotsChanged → 再次求解。 */
     private boolean refreshing;
 
@@ -76,7 +79,17 @@ public class PrideForgeBlockEntity extends BaseContainerBlockEntity {
     /**
      * 重新求解配方并写回结果格。只在服务端执行；客户端拿到的是同步下来的槽位内容。
      */
+    /** 当前配方所需的研发锁组（空 = 无需研发）。 */
+    public String unlockGroup() {
+        return unlockGroup;
+    }
+
     public void refreshResult() {
+        refreshResult(null);
+    }
+
+    /** 服务端求解配方；viewer 未解锁时结果格保持空白（产物根本不显示）。 */
+    public void refreshResult(net.minecraft.world.entity.player.Player viewer) {
         Level level = this.level;
         if (refreshing || level == null || level.isClientSide) {
             return;
@@ -88,10 +101,20 @@ public class PrideForgeBlockEntity extends BaseContainerBlockEntity {
                 grid[i] = this.items.get(i);
             }
             PrideForgeRecipeInput input = new PrideForgeRecipeInput(grid);
-            ItemStack computed = level.getRecipeManager()
-                    .getRecipeFor(ModRecipes.prideForgeType(), input, level)
+            var holderOpt = level.getRecipeManager()
+                    .getRecipeFor(ModRecipes.prideForgeType(), input, level);
+            this.unlockGroup = holderOpt
+                    .map(holder -> holder.value() instanceof com.superbia.recipe.PrideForgeRecipe recipe
+                            ? recipe.unlock() : "")
+                    .orElse("");
+            ItemStack computed = holderOpt
                     .map(holder -> holder.value().assemble(input, level.registryAccess()))
                     .orElse(ItemStack.EMPTY);
+            // 未解锁：连产物都不显示
+            if (!unlockGroup.isEmpty() && viewer != null
+                    && !com.superbia.research.ResearchManager.isUnlocked(viewer, unlockGroup)) {
+                computed = ItemStack.EMPTY;
+            }
 
             ItemStack current = this.items.get(PrideForgeMenu.RESULT_SLOT);
             if (!ItemStack.matches(current, computed)) {

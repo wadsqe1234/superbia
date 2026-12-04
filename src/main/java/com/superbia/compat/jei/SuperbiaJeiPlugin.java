@@ -72,6 +72,16 @@ public class SuperbiaJeiPlugin implements IModPlugin {
             RecipeType.create(Superbia.MODID, "dark_matter_lab_jei", MachineInfo.class);
 
     @Override
+    public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime jeiRuntime) {
+        ResearchJeiFilter.init(jeiRuntime);
+    }
+
+    @Override
+    public void onRuntimeUnavailable() {
+        ResearchJeiFilter.clear();
+    }
+
+    @Override
     public ResourceLocation getPluginUid() {
         return PLUGIN_UID;
     }
@@ -104,8 +114,7 @@ public class SuperbiaJeiPlugin implements IModPlugin {
         // 机器类：每个分类只放 1 条占位配方，内容全部在 category.draw() 里手绘
         registration.addRecipes(PRIDE_COMPRESSOR_JEI_TYPE, List.of(new MachineInfo("compressor")));
         registration.addRecipes(DARK_MATTER_LAB_JEI_TYPE, List.of(
-                new MachineInfo("lab_fast"),
-                new MachineInfo("lab_base")));
+                new MachineInfo("lab_fast")));
         LOGGER.info("[superbia/jei] registered machine categories (compressor / lab)");
 
         // 下界高压锅：三种原料，各自贡献不同压力

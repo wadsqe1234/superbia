@@ -1,0 +1,84 @@
+{
+  "tier": "ultimate",
+  "hidden": true,
+  "obfuscated_desc": true,
+  "icon": "superbia:superbia_sword",
+  "x": 2,
+  "y": 0,
+  "requires": [
+    "superbia:superbia_material"
+  ],
+  "stages": [
+    {
+      "objectives": [
+        {
+          "type": "break_block",
+          "target": "minecraft:deepslate",
+          "count": 640
+        },
+        {
+          "type": "break_block",
+          "target": "minecraft:netherrack",
+          "count": 640
+        },
+        {
+          "type": "break_block",
+          "target": "minecraft:end_stone",
+          "count": 640
+        },
+        {
+          "type": "kill",
+          "target": "minecraft:wither",
+          "count": 16
+        }
+      ]
+    },
+    {
+      "objectives": [
+        {
+          "type": "observe",
+          "target": "minecraft:warden",
+          "seconds": 10,
+          "count": 1
+        },
+        {
+          "type": "kill",
+          "target": "minecraft:warden",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "objectives": [
+        {
+          "type": "break_item",
+          "target": "superbia:artificial_bedrock_sword",
+          "count": 1
+        },
+        {
+          "type": "break_item",
+          "target": "superbia:artificial_bedrock_axe",
+          "count": 1
+        },
+        {
+          "type": "break_item",
+          "target": "superbia:artificial_bedrock_pickaxe",
+          "count": 1
+        },
+        {
+          "type": "break_item",
+          "target": "superbia:artificial_bedrock_shovel",
+          "count": 1
+        },
+        {
+          "type": "break_item",
+          "target": "superbia:artificial_bedrock_hoe",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "unlocks": [
+    "gear_superbia_tools"
+  ]
+}

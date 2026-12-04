@@ -59,6 +59,17 @@ public class PrideResearchConsoleBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(
+            BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.phys.BlockHitResult hitResult) {
+        if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            com.superbia.research.OpenResearchPayload.send(serverPlayer);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
     public BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }

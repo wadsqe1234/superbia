@@ -3,6 +3,34 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
+## [2.0.0] - 2026-12-05
+
+### Added
+- **Research system (研发系统)**: a full progression gate for the mod's content.
+  - 13 research nodes across four tiers (basic / advanced / expert / ultimate), each with one or
+    more stages. Nodes must be started manually and confirmed manually after all stages finish.
+  - 16 objective types: kill, observe (entity), observe block, walk while equipped, deplete
+    durability, break an item, collect, craft, use, place, break, hold (item or tag), hold all of a
+    set, reach a dimension, reach a biome, reach a height.
+  - Star-field research screen with per-tier pages, prerequisite connections, hidden nodes,
+    scrolling objective lists and completion flavour text.
+  - Completion sound: level-up for basic/advanced/expert, challenge-complete for ultimate.
+  - Decorative obfuscated descriptions for the two ultimate combat nodes.
+
+### Added
+- **Origin Research Console (superbia:pride_research_console)**: directional terminal block that
+  opens the research screen; recipe on the vanilla crafting table (any glass pane colour).
+- Machine GUIs and 9x9 recipes are now gated by research groups; locked recipes show no output
+  at all in the Pride Forge.
+- JEI integration: locked recipes, machine categories and locked items are hidden until researched.
+
+### Changed
+- Artificial bedrock smithing template now uses the vanilla smithing-template tooltip and its
+  duplication recipe moved to the Precision Matter Crafting Table (9x9).
+- Dark Matter Laboratory now requires a Tiny Artificial Black Hole to operate (no more passive
+  generation); production time unchanged.
+- Origin Analyst recipe gating and the Nether Pressure Cooker output group added.
+
 ## [1.2.1] — 2026-12-02
 
 ### Added

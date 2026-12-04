@@ -1,0 +1,64 @@
+{
+  "tier": "expert",
+  "hidden": false,
+  "icon": "superbia:unstable_superbia_ingot",
+  "x": 0,
+  "y": 0,
+  "requires": [
+    "superbia:origin_analyst"
+  ],
+  "stages": [
+    {
+      "objectives": [
+        {
+          "type": "have_item",
+          "target": "superbia:pride_copper_core",
+          "count": 2
+        },
+        {
+          "type": "have_item",
+          "target": "superbia:pride_iron_core",
+          "count": 2
+        },
+        {
+          "type": "have_item",
+          "target": "superbia:pride_gold_core",
+          "count": 2
+        },
+        {
+          "type": "have_item",
+          "target": "superbia:pride_diamond_core",
+          "count": 2
+        },
+        {
+          "type": "have_item",
+          "target": "superbia:pride_emerald_core",
+          "count": 2
+        },
+        {
+          "type": "have_item",
+          "target": "superbia:pride_coal_core",
+          "count": 2
+        },
+        {
+          "type": "have_item",
+          "target": "superbia:pride_redstone_core",
+          "count": 2
+        },
+        {
+          "type": "have_item",
+          "target": "superbia:pride_lapis_core",
+          "count": 2
+        },
+        {
+          "type": "have_item",
+          "target": "superbia:pride_netherite_core",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "unlocks": [
+    "material_unstable_ingot"
+  ]
+}

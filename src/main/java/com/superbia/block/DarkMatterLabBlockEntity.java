@@ -96,7 +96,7 @@ public class DarkMatterLabBlockEntity extends BaseContainerBlockEntity implement
 
     /** 当前周期需要的总 tick。 */
     public int targetTicks() {
-        return hasCatalyst() ? fastTicks() : baseTicks();
+        return baseTicks();
     }
 
     // ------------------------------------------------------------ 每 tick
@@ -106,6 +106,14 @@ public class DarkMatterLabBlockEntity extends BaseContainerBlockEntity implement
     }
 
     private void tickServer() {
+        // 没有黑洞就不工作（不再凭空生产）
+        if (!hasCatalyst()) {
+            if (progress != 0) {
+                progress = 0;
+                setChanged();
+            }
+            return;
+        }
         int target = targetTicks();
         if (progress >= target) {
             if (tryProduce()) {

@@ -1,0 +1,25 @@
+{
+  "tier": "basic",
+  "hidden": false,
+  "icon": "superbia:pride_matter_compressor",
+  "x": 2,
+  "y": 0,
+  "requires": [
+    "superbia:precision_crafting"
+  ],
+  "stages": [
+    {
+      "objectives": [
+        {
+          "type": "have_item",
+          "target": "minecraft:cobblestone",
+          "count": 640
+        }
+      ]
+    }
+  ],
+  "unlocks": [
+    "machine_compressor",
+    "material_blackhole"
+  ]
+}

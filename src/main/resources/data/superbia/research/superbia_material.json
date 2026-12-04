@@ -1,0 +1,44 @@
+{
+  "tier": "ultimate",
+  "hidden": true,
+  "icon": "superbia:superbia_ingot",
+  "x": 0,
+  "y": 0,
+  "requires": [
+    "superbia:unstable_ingot",
+    "superbia:virtual_world"
+  ],
+  "stages": [
+    {
+      "objectives": [
+        {
+          "type": "dimension",
+          "target": "minecraft:the_end",
+          "count": 1
+        },
+        {
+          "type": "height",
+          "max": -64,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "objectives": [
+        {
+          "type": "have_item",
+          "target": "superbia:unstable_superbia_ingot",
+          "count": 16
+        },
+        {
+          "type": "have_item",
+          "target": "superbia:virtual_universe",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "unlocks": [
+    "material_superbia"
+  ]
+}

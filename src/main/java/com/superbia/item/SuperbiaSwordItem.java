@@ -48,6 +48,14 @@ public class SuperbiaSwordItem extends SwordItem {
         return false;
     }
 
+    /** 必杀不计入普通伤害事件，这里手动补记一次研发击杀进度。 */
+    private static void notifyKill(net.minecraft.world.entity.LivingEntity killer,
+                                   net.minecraft.world.entity.Entity target) {
+        if (killer instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            com.superbia.research.ResearchManager.notifyKill(serverPlayer, target);
+        }
+    }
+
     // ------------------------------------------------------------------ 战斗
 
     @Override
@@ -60,6 +68,7 @@ public class SuperbiaSwordItem extends SwordItem {
                 return super.hurtEnemy(stack, target, attacker);
             }
             ForceKill.kill(target, target.damageSources().genericKill());
+            notifyKill(attacker, target);
         }
         return super.hurtEnemy(stack, target, attacker);
     }
@@ -74,6 +83,7 @@ public class SuperbiaSwordItem extends SwordItem {
                 return super.onLeftClickEntity(stack, player, entity);
             }
             ForceKill.kill(entity, entity.damageSources().genericKill());
+            notifyKill(player, entity);
         }
         return super.onLeftClickEntity(stack, player, entity);
     }

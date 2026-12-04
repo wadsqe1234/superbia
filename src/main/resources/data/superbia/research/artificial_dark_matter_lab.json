@@ -1,0 +1,30 @@
+{
+  "tier": "advanced",
+  "hidden": false,
+  "icon": "superbia:dark_matter_lab",
+  "x": 0,
+  "y": 0,
+  "requires": [
+    "superbia:compress_matter"
+  ],
+  "stages": [
+    {
+      "objectives": [
+        {
+          "type": "have_item",
+          "target": "superbia:tiny_artificial_blackhole",
+          "count": 1
+        },
+        {
+          "type": "have_item",
+          "target": "minecraft:clock",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "unlocks": [
+    "machine_lab",
+    "material_dark_matter"
+  ]
+}

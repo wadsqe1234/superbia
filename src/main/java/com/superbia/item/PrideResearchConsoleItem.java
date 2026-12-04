@@ -27,7 +27,5 @@ public class PrideResearchConsoleItem extends BlockItem {
         tooltip.add(Component.translatable("item.superbia.pride_research_console.desc")
                 .withStyle(ChatFormatting.DARK_GRAY)
                 .withStyle(ChatFormatting.ITALIC));
-        tooltip.add(Component.translatable("item.superbia.pride_research_console.wip")
-                .withStyle(ChatFormatting.RED));
     }
 }

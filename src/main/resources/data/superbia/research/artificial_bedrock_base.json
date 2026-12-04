@@ -1,0 +1,35 @@
+{
+  "tier": "basic",
+  "hidden": false,
+  "icon": "superbia:artificial_bedrock",
+  "x": 2,
+  "y": 1,
+  "requires": [
+    "superbia:precision_crafting"
+  ],
+  "stages": [
+    {
+      "objectives": [
+        {
+          "type": "break_block",
+          "target": "minecraft:obsidian",
+          "count": 9
+        },
+        {
+          "type": "break_block",
+          "target": "minecraft:deepslate",
+          "count": 40
+        },
+        {
+          "type": "observe_block",
+          "target": "minecraft:bedrock",
+          "seconds": 10,
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "unlocks": [
+    "artificial_bedrock_block"
+  ]
+}

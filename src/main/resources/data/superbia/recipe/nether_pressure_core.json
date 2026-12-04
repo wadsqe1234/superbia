@@ -28,5 +28,6 @@
   "result": {
     "id": "superbia:nether_pressure_core",
     "count": 1
-  }
+  },
+  "unlock": "machine_cooker"
 }

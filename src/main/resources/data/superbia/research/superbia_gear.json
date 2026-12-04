@@ -1,0 +1,65 @@
+{
+  "tier": "ultimate",
+  "hidden": true,
+  "obfuscated_desc": true,
+  "icon": "superbia:superbia_helmet",
+  "x": 2,
+  "y": 1,
+  "requires": [
+    "superbia:superbia_material"
+  ],
+  "stages": [
+    {
+      "objectives": [
+        {
+          "type": "observe_block",
+          "target": "superbia:pride_crafting_table",
+          "seconds": 20,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "objectives": [
+        {
+          "type": "walk_equipped",
+          "items": [
+            "superbia:artificial_bedrock_helmet",
+            "superbia:artificial_bedrock_chestplate",
+            "superbia:artificial_bedrock_leggings",
+            "superbia:artificial_bedrock_boots"
+          ],
+          "require_all": true,
+          "count": 1000
+        }
+      ]
+    },
+    {
+      "objectives": [
+        {
+          "type": "break_item",
+          "target": "superbia:artificial_bedrock_helmet",
+          "count": 1
+        },
+        {
+          "type": "break_item",
+          "target": "superbia:artificial_bedrock_chestplate",
+          "count": 1
+        },
+        {
+          "type": "break_item",
+          "target": "superbia:artificial_bedrock_leggings",
+          "count": 1
+        },
+        {
+          "type": "break_item",
+          "target": "superbia:artificial_bedrock_boots",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "unlocks": [
+    "gear_superbia_armor"
+  ]
+}

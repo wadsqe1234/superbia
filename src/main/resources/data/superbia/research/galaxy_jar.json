@@ -1,0 +1,39 @@
+{
+  "tier": "advanced",
+  "hidden": false,
+  "icon": "superbia:galaxy_in_jar",
+  "x": 2,
+  "y": 0,
+  "requires": [
+    "superbia:compress_matter",
+    "superbia:artificial_dark_matter_lab"
+  ],
+  "stages": [
+    {
+      "objectives": [
+        {
+          "type": "have_item",
+          "target": "superbia:tiny_artificial_blackhole",
+          "count": 8
+        },
+        {
+          "type": "have_item",
+          "target": "superbia:artificial_dark_matter",
+          "count": 16
+        }
+      ]
+    },
+    {
+      "objectives": [
+        {
+          "type": "kill",
+          "target": "minecraft:wither",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "unlocks": [
+    "material_galaxy"
+  ]
+}

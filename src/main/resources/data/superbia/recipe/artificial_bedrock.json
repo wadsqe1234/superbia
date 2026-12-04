@@ -22,5 +22,6 @@
   "result": {
     "id": "superbia:artificial_bedrock",
     "count": 1
-  }
+  },
+  "unlock": "artificial_bedrock_block"
 }

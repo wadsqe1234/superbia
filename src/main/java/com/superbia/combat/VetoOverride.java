@@ -80,6 +80,9 @@ public final class VetoOverride {
             return;
         }
         ForceKill.kill(target, target.damageSources().genericKill());
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            com.superbia.research.ResearchManager.notifyKill(serverPlayer, target);
+        }
         event.setCanceled(true);
     }
 

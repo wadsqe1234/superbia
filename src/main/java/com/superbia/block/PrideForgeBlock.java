@@ -57,6 +57,11 @@ public class PrideForgeBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hitResult) {
+        if (!com.superbia.research.MachineAccess.check(player,
+                com.superbia.research.ResearchGroups.PRIDE_FORGE)) {
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PrideForgeBlockEntity forge) {
             player.openMenu(forge);
         }

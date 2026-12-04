@@ -1,0 +1,29 @@
+{
+  "tier": "expert",
+  "hidden": false,
+  "icon": "superbia:virtual_universe",
+  "x": 2,
+  "y": 0,
+  "requires": [
+    "superbia:origin_analyst"
+  ],
+  "stages": [
+    {
+      "objectives": [
+        {
+          "type": "height",
+          "min": 300,
+          "count": 1
+        },
+        {
+          "type": "have_item",
+          "target": "superbia:galaxy_in_jar",
+          "count": 10
+        }
+      ]
+    }
+  ],
+  "unlocks": [
+    "material_cosmic"
+  ]
+}

@@ -31,5 +31,6 @@
   "result": {
     "id": "superbia:dark_matter_lab",
     "count": 1
-  }
+  },
+  "unlock": "machine_lab"
 }

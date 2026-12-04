@@ -1,0 +1,27 @@
+{
+  "tier": "basic",
+  "hidden": false,
+  "icon": "superbia:pride_crafting_table",
+  "x": 0,
+  "y": 0,
+  "requires": [],
+  "stages": [
+    {
+      "objectives": [
+        {
+          "type": "have_item",
+          "target": "minecraft:crafting_table",
+          "count": 1
+        },
+        {
+          "type": "have_item",
+          "target": "minecraft:smithing_table",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "unlocks": [
+    "machine_pride_forge"
+  ]
+}
