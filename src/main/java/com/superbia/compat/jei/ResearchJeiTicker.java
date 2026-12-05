@@ -13,9 +13,17 @@ public final class ResearchJeiTicker {
 
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) {
+        // JEI 未安装时绝不能触碰 ResearchJeiFilter（它引用了 JEI 的类）
+        if (!net.neoforged.fml.ModList.get().isLoaded("jei")) {
+            return;
+        }
         var player = net.minecraft.client.Minecraft.getInstance().player;
         if (player != null && player.tickCount % 20 == 0) {
-            ResearchJeiFilter.refresh();
+            try {
+                ResearchJeiFilter.refresh();
+            } catch (NoClassDefFoundError ignored) {
+                // JEI 在运行期被卸载/未就绪时静默跳过
+            }
         }
     }
 }
