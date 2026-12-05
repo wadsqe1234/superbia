@@ -20,8 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <h2>行为</h2>
  * <ul>
- *   <li>凭空生产「人造暗物质」：基础 {@link #baseTicks()}=1200 tick / 份；</li>
- *   <li>输入槽只能放 **1 个人造黑洞**（催化剂，不消耗）→ 生产时间减半（{@link #fastTicks()}=600）；</li>
+ *   <li>输入槽必须放入 **1 个人造黑洞**（催化剂，不消耗），否则不工作；</li>
  *   <li>产出进入输出槽，可被漏斗/管道从**底面**抽出；</li>
  *   <li>进度通过 {@link ContainerData} 同步给 GUI，界面显示"下一次还需多久"。</li>
  * </ul>
@@ -33,10 +32,6 @@ public class DarkMatterLabBlockEntity extends BaseContainerBlockEntity implement
         return com.superbia.SuperbiaConfig.labBaseTicks();
     }
     /** 装黑洞后每份 tick（配置驱动）。 */
-    public static int fastTicks() {
-        return com.superbia.SuperbiaConfig.labFastTicks();
-    }
-
     public static final int SLOT_CATALYST = 0;
     public static final int SLOT_OUTPUT = 1;
     public static final int SIZE = 2;

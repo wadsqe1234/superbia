@@ -40,8 +40,4 @@ public final class ResearchData {
         client = definitions;
     }
 
-    /** 客户端优先用同步来的数据，没有时退回服务端缓存（单人游戏两者相同）。 */
-    public static Map<ResourceLocation, ResearchDefinition> best() {
-        return client.isEmpty() ? server : client;
-    }
 }

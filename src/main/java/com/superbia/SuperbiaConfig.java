@@ -25,8 +25,6 @@ public final class SuperbiaConfig {
     /** 本源解析器：合成 1 个核心需要投入的材料数量。 */
     public static final ModConfigSpec.IntValue ORIGIN_ANALYST_ITEMS;
 
-    /** 暗物质实验室：装了人造黑洞时每份产出的 tick 数。 */
-    public static final ModConfigSpec.IntValue LAB_FAST_TICKS;
 
     /** 傲慢之剑砍在穿齐全套玩家身上的单次固定伤害。 */
     public static final ModConfigSpec.DoubleValue SWORD_VS_ARMOR_DAMAGE;
@@ -51,9 +49,6 @@ public final class SuperbiaConfig {
         LAB_BASE_TICKS = builder
                 .comment("无催化剂时每份人造暗物质需要的 tick（20 tick = 1 秒，默认 24000 = 1200 秒 = 20 分钟）")
                 .defineInRange("base_ticks", 24000, 1, 10_000_000);
-        LAB_FAST_TICKS = builder
-                .comment("放入人造黑洞后每份需要的 tick（默认 12000 = 600 秒 = 10 分钟）")
-                .defineInRange("fast_ticks", 12000, 1, 10_000_000);
         builder.pop();
 
         builder.comment("傲慢盔甲·全套防护").push("superbia_set");
@@ -88,10 +83,6 @@ public final class SuperbiaConfig {
 
     public static int labBaseTicks() {
         return Math.max(1, LAB_BASE_TICKS.get());
-    }
-
-    public static int labFastTicks() {
-        return Math.max(1, LAB_FAST_TICKS.get());
     }
 
     public static int originAnalystItemsPerCore() {

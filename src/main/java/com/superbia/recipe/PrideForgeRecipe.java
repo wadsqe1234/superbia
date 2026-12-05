@@ -163,6 +163,16 @@ public class PrideForgeRecipe implements Recipe<PrideForgeRecipeInput> {
         return result.copy();
     }
 
+    /** 图案行（每行 9 字符，空格代表空槽）。 */
+    public List<String> pattern() {
+        return pattern;
+    }
+
+    /** 字符 → 材料。 */
+    public Map<String, Ingredient> keyMap() {
+        return key;
+    }
+
     @Override
     public NonNullList<Ingredient> getIngredients() {
         NonNullList<Ingredient> list = NonNullList.create();

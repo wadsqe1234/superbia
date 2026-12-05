@@ -57,6 +57,7 @@ public final class ItemDescriptions {
 
     private static void build() {
         // 功能方块
+        put(ModItems.PRIDE_TERMINAL.get(), "pride_terminal");
         put(ModBlocks.PRIDE_FORGE_ITEM.get(), "pride_crafting_table");
 
         put(ModBlocks.PRIDE_COMPRESSOR_ITEM.get(), "pride_matter_compressor");

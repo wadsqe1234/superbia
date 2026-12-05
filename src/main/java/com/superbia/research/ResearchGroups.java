@@ -9,6 +9,4 @@ public final class ResearchGroups {
     public static final String MACHINE_LAB = "machine_lab";
     public static final String MACHINE_ANALYST = "machine_analyst";
     public static final String MACHINE_COOKER = "machine_cooker";
-    public static final String ARTIFICIAL_BEDROCK = "artificial_bedrock";
-    public static final String CORE_BASICS = "core_basics";
 }

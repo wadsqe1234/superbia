@@ -28,6 +28,7 @@ public final class ResearchNetworking {
         @SubscribeEvent
         public static void onAddReloadListener(AddReloadListenerEvent event) {
             event.addListener(new ResearchReloadListener());
+            event.addListener(new com.superbia.guide.GuideReloadListener());
         }
     }
 
@@ -47,6 +48,12 @@ public final class ResearchNetworking {
             registrar.playToServer(com.superbia.research.StartResearchPayload.TYPE,
                     com.superbia.research.StartResearchPayload.CODEC,
                     com.superbia.research.StartResearchPayload::handle);
+            registrar.playToClient(com.superbia.guide.OpenTerminalPayload.TYPE,
+                    com.superbia.guide.OpenTerminalPayload.CODEC,
+                    com.superbia.guide.OpenTerminalPayload::handle);
+            registrar.playToClient(com.superbia.guide.GuideSyncPayload.TYPE,
+                    com.superbia.guide.GuideSyncPayload.CODEC,
+                    com.superbia.guide.GuideSyncPayload::handle);
             registrar.playToClient(com.superbia.research.OpenResearchPayload.TYPE,
                     com.superbia.research.OpenResearchPayload.CODEC,
                     com.superbia.research.OpenResearchPayload::handle);
@@ -61,7 +68,12 @@ public final class ResearchNetworking {
         @SubscribeEvent
         public static void onDatapackSync(OnDatapackSyncEvent event) {
             ResearchSyncPayload payload = ResearchSyncPayload.ofServerData();
-            event.getRelevantPlayers().forEach(player -> player.connection.send(payload));
+            com.superbia.guide.GuideSyncPayload guidePayload =
+                    com.superbia.guide.GuideSyncPayload.ofServerData();
+            event.getRelevantPlayers().forEach(player -> {
+                player.connection.send(payload);
+                player.connection.send(guidePayload);
+            });
         }
     }
 }

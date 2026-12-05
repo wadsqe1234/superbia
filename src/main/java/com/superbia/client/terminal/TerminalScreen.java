@@ -1,0 +1,806 @@
+package com.superbia.client.terminal;
+
+import com.superbia.guide.GuideData;
+import com.superbia.guide.GuideEntry;
+import com.superbia.research.ModAttachments;
+import com.superbia.research.ResearchProgress;
+import com.superbia.research.ResearchTier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** 私人智能终端界面：主屏幕 → 指引 → 阶段 → 条目 → 详情。 */
+public class TerminalScreen extends Screen {
+    private static final int MAX_W = 340;
+    private static final int MAX_H = 240;
+
+    private enum Page { HOME, TIERS, LIST, ENTRY }
+
+    private Page page = Page.HOME;
+    private int tierIndex;
+    private GuideEntry current;
+    private int itemPage;
+    private int entryScroll;
+    private int listScroll;
+    private boolean searching;
+    private String query = "";
+    private final java.util.List<GuideEntry> results = new java.util.ArrayList<>();
+    private int recipePage;
+    private int recipeArrowX;
+    private int recipeArrowY;
+    private boolean recipeArrowsVisible;
+
+    private int panelW = MAX_W;
+    private int panelH = MAX_H;
+    private int left;
+    private int top;
+
+    public TerminalScreen() {
+        super(Component.translatable("item.superbia.pride_terminal"));
+    }
+
+    public static void open() {
+        Minecraft.getInstance().setScreen(new TerminalScreen());
+    }
+
+    @Override
+    protected void init() {
+        this.panelW = Math.min(MAX_W, Math.max(260, this.width - 8));
+        this.panelH = Math.min(MAX_H, Math.max(180, this.height - 8));
+        this.left = (this.width - panelW) / 2;
+        this.top = (this.height - panelH) / 2;
+    }
+
+    private ResearchProgress progress() {
+        var player = Minecraft.getInstance().player;
+        return player == null ? null : player.getData(ModAttachments.RESEARCH.get());
+    }
+
+    // ------------------------------------------------------------------ 渲染
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+
+        // 机身
+        graphics.fill(left - 2, top - 2, left + panelW + 2, top + panelH + 2, 0xFF14161C);
+        graphics.fill(left, top, left + panelW, top + panelH, 0xFF1A1E26);
+        graphics.renderOutline(left, top, panelW, panelH, 0xFF6C80A0);
+
+        // 顶栏
+        graphics.fill(left + 1, top + 1, left + panelW - 1, top + 20, 0xFF232936);
+        graphics.drawCenteredString(this.font, Component.translatable(headerKey()),
+                left + panelW / 2, top + 6, 0xFFDCE6F2);
+
+        // 返回 / 关闭
+        if (this.page != Page.HOME) {
+            graphics.drawString(this.font, "←", left + 8, top + 6, 0xFF8FA6C0, false);
+        }
+        graphics.drawString(this.font, "✕", left + panelW - 14, top + 6, 0xFFB46A6A, false);
+        // 搜索按钮（放大镜：玻璃杯图标）
+        graphics.pose().pushPose();
+        graphics.pose().translate(left + panelW - 34, top + 3, 0);
+        graphics.pose().scale(0.75F, 0.75F, 1.0F);
+        graphics.renderItem(new ItemStack(net.minecraft.world.item.Items.SPYGLASS), 0, 0);
+        graphics.pose().popPose();
+
+        if (this.searching) {
+            renderSearch(graphics);
+            return;
+        }
+        switch (this.page) {
+            case HOME -> renderHome(graphics);
+            case TIERS -> renderTiers(graphics);
+            case LIST -> renderList(graphics);
+            case ENTRY -> renderEntry(graphics);
+        }
+    }
+
+    /** 顶栏标题：列表页显示阶段名，条目页显示条目标题。 */
+    private String headerKey() {
+        return switch (this.page) {
+            case HOME -> "guide.superbia.home.title";
+            case TIERS -> "guide.superbia.app.guide";
+            case LIST -> "guide.superbia.tier."
+                    + ResearchTier.values()[this.tierIndex].getSerializedName();
+            case ENTRY -> this.current == null ? "guide.superbia.app.guide"
+                    : "guide.superbia." + this.current.id() + ".title";
+        };
+    }
+
+    private static final int APP_CELL_W = 56;
+    private static final int APP_CELL_H = 64;
+
+    /** APP 图标在网格中的位置（左上角起排）。 */
+    private int appX(int index) {
+        return left + 16 + (index % 4) * APP_CELL_W;
+    }
+
+    private int appY(int index) {
+        return top + 30 + (index / 4) * APP_CELL_H;
+    }
+
+    private void renderHome(GuiGraphics graphics) {
+        // 以后新增 APP：在这里按顺序画即可（index 0 = 指引）
+        int index = 0;
+        int x = appX(index);
+        int y = appY(index);
+        graphics.fill(x - 2, y - 2, x + 44, y + 44, 0xFF232936);
+        graphics.renderOutline(x - 2, y - 2, 44, 44, 0xFF3A4254);
+        graphics.pose().pushPose();
+        graphics.pose().translate(x + 6, y + 6, 0);
+        graphics.pose().scale(2.0F, 2.0F, 1.0F);
+        graphics.renderItem(new ItemStack(net.minecraft.world.item.Items.WRITABLE_BOOK), 0, 0);
+        graphics.pose().popPose();
+        graphics.drawString(this.font, Component.translatable("guide.superbia.app.guide"),
+                x, y + 48, 0xFFC6D6E8, false);
+    }
+
+    private void renderTiers(GuiGraphics graphics) {
+        ResearchTier[] tiers = ResearchTier.values();
+        for (int i = 0; i < tiers.length; i++) {
+            int y = top + 30 + i * 24;
+            graphics.fill(left + 12, y, left + panelW - 12, y + 24,
+                    i == this.tierIndex ? 0xFF2C3546 : 0xFF232936);
+            graphics.renderOutline(left + 12, y, panelW - 24, 24, 0xFF3A4254);
+            int count = GuideData.visible(tiers[i], progress()).size();
+            graphics.drawString(this.font, Component.translatable(
+                            "guide.superbia.tier." + tiers[i].getSerializedName()),
+                    left + 20, y + 8, 0xFFDCE6F2, false);
+            graphics.drawString(this.font, "(" + count + ")", left + panelW - 40, y + 8,
+                    0xFF8FA6C0, false);
+        }
+    }
+
+    private List<GuideEntry> visibleEntries() {
+        return GuideData.visible(ResearchTier.values()[this.tierIndex], progress());
+    }
+
+    private int listRowCount() {
+        return Math.max(1, (panelH - 60) / 24);
+    }
+
+    private void renderList(GuiGraphics graphics) {
+        List<GuideEntry> entries = visibleEntries();
+        if (entries.isEmpty()) {
+            graphics.drawString(this.font, Component.translatable("guide.superbia.empty"),
+                    left + 16, top + 34, 0xFF8A94A6, false);
+            return;
+        }
+        int visible = listRowCount();
+        this.listScroll = Math.max(0, Math.min(this.listScroll, Math.max(0, entries.size() - visible)));
+        int end = Math.min(entries.size(), this.listScroll + visible);
+        for (int i = this.listScroll; i < end; i++) {
+            GuideEntry entry = entries.get(i);
+            int y = top + 28 + (i - this.listScroll) * 24;
+            graphics.fill(left + 10, y, left + panelW - 10, y + 20, 0xFF232936);
+            graphics.renderOutline(left + 10, y, panelW - 20, 20, 0xFF3A4254);
+            var item = BuiltInRegistries.ITEM.get(entry.icon());
+            if (item != null) {
+                graphics.renderItem(new ItemStack(item), left + 14, y + 2);
+            }
+            graphics.drawString(this.font,
+                    Component.translatable("guide.superbia." + entry.id() + ".title"),
+                    left + 36, y + 6, 0xFFDCE6F2, false);
+        }
+        // 滚动条
+        if (entries.size() > visible) {
+            int trackX = left + panelW - 8;
+            int trackTop = top + 28;
+            int trackBottom = top + panelH - 10;
+            graphics.fill(trackX, trackTop, trackX + 3, trackBottom, 0xFF2A2A34);
+            int trackHeight = trackBottom - trackTop;
+            int thumbHeight = Math.max(8, trackHeight * visible / entries.size());
+            int thumbTop = trackTop + (trackHeight - thumbHeight) * this.listScroll
+                    / Math.max(1, entries.size() - visible);
+            graphics.fill(trackX, thumbTop, trackX + 3, thumbTop + thumbHeight, 0xFF8A8A98);
+        }
+    }
+
+    // ------------------------------------------------------------------ 搜索
+
+    private void recomputeResults() {
+        this.results.clear();
+        String q = this.query.toLowerCase(java.util.Locale.ROOT).trim();
+        if (q.isEmpty()) {
+            return;
+        }
+        for (GuideEntry entry : GuideData.client().values()) {
+            String title = Component.translatable("guide.superbia." + entry.id() + ".title")
+                    .getString().toLowerCase(java.util.Locale.ROOT);
+            String text = Component.translatable("guide.superbia." + entry.id() + ".text")
+                    .getString().toLowerCase(java.util.Locale.ROOT);
+            boolean hit = title.contains(q) || text.contains(q) || entry.id().contains(q);
+            if (!hit) {
+                for (String alias : entry.aliases()) {
+                    if (alias.toLowerCase(java.util.Locale.ROOT).contains(q)) {
+                        hit = true;
+                        break;
+                    }
+                }
+            }
+            if (hit) {
+                this.results.add(entry);
+            }
+        }
+    }
+
+    private void renderSearch(GuiGraphics graphics) {
+        int x = left + 12;
+        int y = top + 24;
+        int w = panelW - 24;
+        graphics.fill(x, y, x + w, y + 16, 0xFF1A1F29);
+        graphics.renderOutline(x, y, w, 16, 0xFF5F7590);
+        graphics.drawString(this.font, "🔍", x + 3, y + 4, 0xFF8FA6C0, false);
+        String shown = this.query.isEmpty()
+                ? Component.translatable("guide.superbia.search.hint").getString()
+                : this.query;
+        graphics.drawString(this.font, shown, x + 16, y + 4,
+                this.query.isEmpty() ? 0xFF5F6A7A : 0xFFDCE6F2, false);
+        if (this.query.isEmpty()) {
+            return;
+        }
+        if (this.results.isEmpty()) {
+            graphics.drawString(this.font, Component.translatable("guide.superbia.search.none"),
+                    x + 4, y + 26, 0xFF8A94A6, false);
+            return;
+        }
+        int row = 22;
+        for (int i = 0; i < this.results.size() && i < 6; i++) {
+            GuideEntry entry = this.results.get(i);
+            int ry = y + 24 + i * row;
+            graphics.fill(x, ry, x + w, ry + 18, 0xFF232936);
+            var item = BuiltInRegistries.ITEM.get(entry.icon());
+            if (item != null) {
+                graphics.renderItem(new ItemStack(item), x + 3, ry + 1);
+            }
+            graphics.drawString(this.font,
+                    Component.translatable("guide.superbia." + entry.id() + ".title"),
+                    x + 22, ry + 5, 0xFFDCE6F2, false);
+        }
+    }
+
+    private void renderEntry(GuiGraphics graphics) {
+        if (this.current == null) {
+            return;
+        }
+        int x = left + 12;
+        int y = top + 26;
+        int colW = panelW / 2 - 18;
+
+        this.recipeArrowsVisible = false;
+
+        // 左：正文（可滚动，超出区域裁剪）
+        int textTop = top + 22;
+        int textBottomEdge = top + panelH - 4;
+        graphics.enableScissor(x, textTop, x + colW, textBottomEdge);
+        int textBottom = drawRichText(graphics, Component.translatable(
+                        "guide.superbia." + this.current.id() + ".text").getString(),
+                x, y - this.entryScroll, colW, 0xFFC6D6E8);
+
+        // 可选：tips（存在语言键时显示）
+        String tipKey = "guide.superbia." + this.current.id() + ".tips";
+        if (net.minecraft.client.resources.language.I18n.exists(tipKey)) {
+            int tipY = textBottom + 16;
+            graphics.drawString(this.font, "Tips", x, tipY, 0xFFC9B27A, false);
+            drawRichText(graphics, Component.translatable(tipKey).getString(),
+                    x, tipY + 13, colW, 0xFFB7A98A);
+        }
+        graphics.disableScissor();
+
+        // 右：物品 + 配方
+        int rx = left + panelW / 2 + 6;
+        int iy = y;
+        List<ResourceLocation> items = this.current.items();
+        int perPage = 12;                       // 4 行 × 3 列
+        int pages = Math.max(1, (items.size() + perPage - 1) / perPage);
+        this.itemPage = Math.max(0, Math.min(this.itemPage, pages - 1));
+        int from = this.itemPage * perPage;
+        int shown = 0;
+        for (int i = from; i < items.size() && shown < perPage; i++, shown++) {
+            var item = BuiltInRegistries.ITEM.get(items.get(i));
+            if (item == null) {
+                continue;
+            }
+            int cx = rx + (shown % 3) * 18;
+            int cy = iy + (shown / 3) * 18;
+            graphics.renderItem(new ItemStack(item), cx, cy);
+        }
+        int rows = Math.max(1, (Math.min(perPage, items.size() - from) + 2) / 3);
+        y += rows * 18 + 4;
+        // 多页时画翻页按钮
+        if (pages > 1) {
+            graphics.drawString(this.font, "‹", rx, y, 0xFF8FA6C0, false);
+            graphics.drawString(this.font, "›", rx + 14, y, 0xFF8FA6C0, false);
+            graphics.drawString(this.font, (this.itemPage + 1) + "/" + pages,
+                    rx + 28, y, 0xFF8FA6C0, false);
+            y += 10;
+        }
+
+        // 多方块搭建示意（可选）
+        if (!this.current.structure().isEmpty()) {
+            graphics.drawString(this.font, Component.translatable("guide.superbia.structure"),
+                    rx, y, 0xFF8FA6C0, false);
+            y += 12;
+            int layerW = 3 * 10 + 8;
+            for (int layer = 0; layer < this.current.structure().size(); layer++) {
+                java.util.List<String> layerRows = this.current.structure().get(layer);
+                int lx = rx + layer * layerW;
+                for (int row = 0; row < layerRows.size(); row++) {
+                    String line = layerRows.get(row);
+                    for (int col = 0; col < line.length(); col++) {
+                        ItemStack stack = structureBlock(line.charAt(col));
+                        if (stack.isEmpty()) {
+                            continue;
+                        }
+                        graphics.pose().pushPose();
+                        graphics.pose().translate(lx + col * 10, y + row * 10, 0);
+                        graphics.pose().scale(0.625F, 0.625F, 1.0F);
+                        graphics.renderItem(stack, 0, 0);
+                        graphics.pose().popPose();
+                    }
+                }
+            }
+            y += 3 * 10 + 4;
+        }
+
+        graphics.drawString(this.font, Component.translatable("guide.superbia.recipe"),
+                rx, y, 0xFF8FA6C0, false);
+        // 在“配方”右侧显示合成站（图标 + 名称）
+        if (!this.current.recipes().isEmpty()) {
+            var level0 = Minecraft.getInstance().level;
+            var holder0 = level0 == null ? java.util.Optional.<RecipeHolder<?>>empty()
+                    : level0.getRecipeManager().byKey(this.current.recipes().get(0));
+            if (holder0.isPresent()) {
+                ItemStack station = stationStack(holder0.get().value());
+                if (!station.isEmpty()) {
+                    int sx = rx + this.font.width(
+                            Component.translatable("guide.superbia.recipe")) + 6;
+                    graphics.pose().pushPose();
+                    graphics.pose().translate(sx, y - 4, 0);
+                    graphics.pose().scale(0.5F, 0.5F, 1.0F);
+                    graphics.renderItem(station, 0, 0);
+                    graphics.pose().popPose();
+                    graphics.drawString(this.font, station.getHoverName(), sx + 10, y,
+                            0xFF8FA6C0, false);
+                }
+            }
+        }
+        y += 12;
+        drawRecipeCard(graphics, rx, y, panelW / 2 - 18);
+    }
+
+    /** 配方卡片：9×9 图案按图案绘制，其它类型用原料网格。 */
+    private void drawRecipeCard(GuiGraphics graphics, int x, int y, int width) {
+        if (this.current == null || this.current.recipes().isEmpty()) {
+            graphics.drawString(this.font, Component.translatable("guide.superbia.recipe.missing"),
+                    x, y, 0xFF6E7686, false);
+            return;
+        }
+        var level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        int recipeCount = this.current.recipes().size();
+        this.recipePage = Math.max(0, Math.min(this.recipePage, recipeCount - 1));
+        ResourceLocation recipeId = this.current.recipes().get(this.recipePage);
+        var holder = level.getRecipeManager().byKey(recipeId);
+        if (holder.isEmpty()) {
+            graphics.drawString(this.font, Component.translatable("guide.superbia.recipe.missing"),
+                    x, y, 0xFF6E7686, false);
+            return;
+        }
+        var recipe = holder.get().value();
+        ItemStack result = recipe.getResultItem(level.registryAccess());
+
+        if (recipe instanceof net.minecraft.world.item.crafting.SmithingTransformRecipe) {
+            drawSmithingRow(graphics, result, x, y);
+            drawRecipeArrows(graphics, x, y + 24);
+            return;
+        }
+        if (recipe instanceof com.superbia.recipe.PrideForgeRecipe forge) {
+            int gridSize = 9 * 12;
+            drawPatternGrid(graphics, forge, x, y);
+            graphics.drawString(this.font, "→", x + gridSize + 4, y + gridSize / 2 - 4,
+                    0xFF8FA6C0, false);
+            graphics.renderItem(result, x + gridSize + 14, y + gridSize / 2 - 8);
+            drawRecipeArrows(graphics, x, y + gridSize + 4);
+            return;
+        }
+
+        List<Ingredient> ingredients = recipe.getIngredients();
+        int cols = ingredients.size() <= 4 ? 2 : 3;
+        int cell = 16;
+        for (int i = 0; i < ingredients.size() && i < 9; i++) {
+            ItemStack[] options = ingredients.get(i).getItems();
+            if (options.length == 0) {
+                continue;
+            }
+            int cx = x + (i % cols) * cell;
+            int cy = y + (i / cols) * cell;
+            graphics.renderItem(options[0], cx, cy);
+        }
+        int rows = Math.min(3, (ingredients.size() + cols - 1) / cols);
+        graphics.drawString(this.font, "→", x + cols * cell + 4, y + rows * cell / 2 - 4,
+                0xFF8FA6C0, false);
+        graphics.renderItem(result, x + cols * cell + 14, y + rows * cell / 2 - 8);
+        drawRecipeArrows(graphics, x, y + rows * cell + 4);
+    }
+
+    /** 多配方：卡片下方画 ‹ n/m ›。 */
+    private void drawRecipeArrows(GuiGraphics graphics, int x, int y) {
+        int count = this.current == null ? 0 : this.current.recipes().size();
+        if (count <= 1) {
+            return;
+        }
+        this.recipeArrowX = x;
+        this.recipeArrowY = y;
+        this.recipeArrowsVisible = true;
+        graphics.drawString(this.font, "‹", x, y, 0xFF8FA6C0, false);
+        graphics.drawString(this.font, "›", x + 14, y, 0xFF8FA6C0, false);
+        graphics.drawString(this.font, (this.recipePage + 1) + "/" + count,
+                x + 28, y, 0xFF8FA6C0, false);
+    }
+
+    /** 锻造台升级：模板 + 钻石装备 + 人造基岩 → 产物。 */
+    private void drawSmithingRow(GuiGraphics graphics, ItemStack result, int x, int y) {
+        ItemStack template = new ItemStack(
+                com.superbia.ModItems.ARTIFICIAL_BEDROCK_SMITHING_TEMPLATE.get());
+        ItemStack addition = new ItemStack(com.superbia.ModBlocks.ARTIFICIAL_BEDROCK_ITEM.get());
+        ItemStack base = diamondBaseFor(result);
+        graphics.renderItem(template, x, y);
+        graphics.renderItem(base, x + 18, y);
+        graphics.renderItem(addition, x + 36, y);
+        graphics.drawString(this.font, "→", x + 56, y + 4, 0xFF8FA6C0, false);
+        graphics.renderItem(result, x + 68, y);
+    }
+
+    /** 由产物推导对应的钻石基础装备（锻造台的基底槽）。 */
+    private ItemStack diamondBaseFor(ItemStack result) {
+        String path = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                .getKey(result.getItem()).getPath();
+        String suffix = path.substring(path.lastIndexOf('_') + 1);
+        String diamond = switch (suffix) {
+            case "sword", "pickaxe", "axe", "shovel", "hoe", "helmet",
+                 "chestplate", "leggings", "boots" -> "diamond_" + suffix;
+            case "bow" -> "bow";
+            default -> "";
+        };
+        if (diamond.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                .get(ResourceLocation.withDefaultNamespace(diamond));
+        return item == null ? ItemStack.EMPTY : new ItemStack(item);
+    }
+
+    /** 搭建示意的字符 → 方块。 */
+    private ItemStack structureBlock(char c) {
+        ResourceLocation id = switch (c) {
+            case 'N' -> ResourceLocation.withDefaultNamespace("nether_bricks");
+            case 'B' -> ResourceLocation.fromNamespaceAndPath("superbia", "artificial_bedrock");
+            case 'C' -> ResourceLocation.fromNamespaceAndPath("superbia", "nether_pressure_core");
+            case 'S' -> ResourceLocation.fromNamespaceAndPath("superbia", "nether_pressure_shell");
+            default -> null;
+        };
+        if (id == null) {
+            return ItemStack.EMPTY;
+        }
+        var item = BuiltInRegistries.ITEM.get(id);
+        if (item != null && item != net.minecraft.world.item.Items.AIR) {
+            return new ItemStack(item);
+        }
+        var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(id);
+        if (block != null) {
+            return new ItemStack(block);
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** 该配方在哪个方块上合成（用于标题右侧提示）。 */
+    private ItemStack stationStack(net.minecraft.world.item.crafting.Recipe<?> recipe) {
+        if (recipe instanceof com.superbia.recipe.PrideForgeRecipe) {
+            return new ItemStack(com.superbia.ModBlocks.PRIDE_FORGE_ITEM.get());
+        }
+        if (recipe instanceof net.minecraft.world.item.crafting.SmithingRecipe) {
+            return new ItemStack(net.minecraft.world.item.Items.SMITHING_TABLE);
+        }
+        if (recipe instanceof net.minecraft.world.item.crafting.CraftingRecipe) {
+            return new ItemStack(net.minecraft.world.item.Items.CRAFTING_TABLE);
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** 按 9×9 图案绘制（每个非空格子画对应材料，缩放到 8px）。 */
+    private void drawPatternGrid(GuiGraphics graphics,
+                                 com.superbia.recipe.PrideForgeRecipe forge, int x, int y) {
+        int cell = 12;
+        for (int row = 0; row < 9 && row < forge.pattern().size(); row++) {
+            String line = forge.pattern().get(row);
+            for (int col = 0; col < 9 && col < line.length(); col++) {
+                char c = line.charAt(col);
+                if (c == ' ') {
+                    continue;
+                }
+                Ingredient ing = forge.keyMap().get(String.valueOf(c));
+                if (ing == null) {
+                    continue;
+                }
+                ItemStack[] options = ing.getItems();
+                if (options.length == 0) {
+                    continue;
+                }
+                int cx = x + col * cell;
+                int cy = y + row * cell;
+                graphics.pose().pushPose();
+                graphics.pose().translate(cx, cy, 0);
+                graphics.pose().scale(0.75F, 0.75F, 1.0F);
+                graphics.renderItem(options[0], 0, 0);
+                graphics.pose().popPose();
+            }
+        }
+    }
+
+    /** 支持 {{item:ns:id}} 内联图标的文本绘制。 */
+    private int drawRichText(GuiGraphics graphics, String text, int x, int y, int maxWidth, int color) {
+        int cx = x;
+        int cy = y;
+        int i = 0;
+        while (i < text.length()) {
+            int start = text.indexOf("{{item:", i);
+            if (start < 0) {
+                cy = drawWrapped(graphics, text.substring(i), cx, cy, maxWidth, color);
+                break;
+            }
+            if (start > i) {
+                cy = drawWrapped(graphics, text.substring(i, start), cx, cy, maxWidth, color);
+            }
+            int end = text.indexOf("}}", start);
+            if (end < 0) {
+                break;
+            }
+            String id = text.substring(start + 7, end);
+            ResourceLocation rl = ResourceLocation.tryParse(id);
+            if (rl != null) {
+                var item = BuiltInRegistries.ITEM.get(rl);
+                if (item != null) {
+                    String name = item.getDescription().getString();
+                    int w = this.font.width(name) + 11;
+                    if (cx + w > x + maxWidth) {
+                        cx = x;
+                        cy += 10;
+                    }
+                    graphics.renderItem(new ItemStack(item), cx, cy - 2);
+                    graphics.drawString(this.font, name, cx + 10, cy, color, false);
+                    cx += w;
+                }
+            }
+            i = end + 2;
+        }
+        return cy;
+    }
+
+    /** 简易逐字换行，返回最后一行的 y。 */
+    private int drawWrapped(GuiGraphics graphics, String text, int x, int y, int maxWidth, int color) {
+        int cx = x;
+        int cy = y;
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '\n') {
+                graphics.drawString(this.font, line.toString(), x, cy, color, false);
+                line.setLength(0);
+                cx = x;
+                cy += 10;
+                continue;
+            }
+            line.append(c);
+            if (this.font.width(line.toString()) > maxWidth) {
+                graphics.drawString(this.font, line.toString(), cx, cy, color, false);
+                line.setLength(0);
+                cx = x;
+                cy += 10;
+            }
+        }
+        if (line.length() > 0) {
+            graphics.drawString(this.font, line.toString(), x, cy, color, false);
+        }
+        return cy;
+    }
+
+    private void openEntry(GuideEntry entry) {
+        this.current = entry;
+        // 切到条目所属阶段，这样返回时会回到正确的目录页
+        this.tierIndex = entry.tier().ordinal();
+        this.listScroll = 0;
+        this.itemPage = 0;
+        this.recipePage = 0;
+        this.entryScroll = 0;
+        this.page = Page.ENTRY;
+    }
+
+    // ------------------------------------------------------------------ 交互
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (this.page == Page.LIST && !this.searching) {
+            this.listScroll = Math.max(0, this.listScroll - (int) Math.signum(scrollY));
+            return true;
+        }
+        if (this.page == Page.ENTRY && mouseX >= left + 8
+                && mouseX <= left + panelW / 2 - 5
+                && mouseY >= top + 22 && mouseY <= top + panelH - 4) {
+            this.entryScroll = Math.max(0, this.entryScroll - (int) Math.signum(scrollY) * 10);
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        // 关闭
+        if (mouseX >= left + panelW - 18 && mouseX <= left + panelW - 2
+                && mouseY >= top + 2 && mouseY <= top + 18) {
+            this.onClose();
+            return true;
+        }
+        // 搜索按钮（✕ 左侧）
+        if (mouseX >= left + panelW - 36 && mouseX <= left + panelW - 20
+                && mouseY >= top + 2 && mouseY <= top + 18) {
+            this.searching = !this.searching;
+            this.query = "";
+            this.results.clear();
+            return true;
+        }
+        // 搜索结果点击
+        if (this.searching) {
+            int x = left + 12;
+            int y = top + 24;
+            int w = panelW - 24;
+            for (int i = 0; i < this.results.size() && i < 6; i++) {
+                int ry = y + 24 + i * 22;
+                if (mouseX >= x && mouseX <= x + w && mouseY >= ry && mouseY <= ry + 18) {
+                    this.openEntry(this.results.get(i));
+                    this.searching = false;
+                    return true;
+                }
+            }
+            return true;
+        }
+        // 返回
+        if (this.page != Page.HOME && mouseX >= left + 2 && mouseX <= left + 18
+                && mouseY >= top + 2 && mouseY <= top + 18) {
+            this.page = switch (this.page) {
+                case LIST -> Page.TIERS;
+                case ENTRY -> Page.LIST;
+                default -> Page.HOME;
+            };
+            return true;
+        }
+
+        switch (this.page) {
+            case HOME -> {
+                int x = appX(0);
+                int y = appY(0);
+                if (mouseX >= x - 2 && mouseX <= x + 44 && mouseY >= y - 2 && mouseY <= y + 44) {
+                    this.page = Page.TIERS;
+                    return true;
+                }
+            }
+            case TIERS -> {
+                for (int i = 0; i < 4; i++) {
+                    int y = top + 30 + i * 24;
+                    if (mouseX >= left + 12 && mouseX <= left + panelW - 12
+                            && mouseY >= y && mouseY <= y + 24) {
+                        this.tierIndex = i;
+                        this.page = Page.LIST;
+                        return true;
+                    }
+                }
+            }
+            case LIST -> {
+                List<GuideEntry> entries = visibleEntries();
+                for (int i = 0; i < entries.size() && i < 7; i++) {
+                    int y = top + 28 + i * 24;
+                    if (mouseX >= left + 10 && mouseX <= left + panelW - 10
+                            && mouseY >= y && mouseY <= y + 20) {
+                        this.current = entries.get(i);
+                        this.itemPage = 0;
+                        this.entryScroll = 0;
+                        this.recipePage = 0;
+                        this.page = Page.ENTRY;
+                        return true;
+                    }
+                }
+            }
+            case ENTRY -> {
+                // 配方翻页：使用渲染时记录的真实坐标
+                if (this.recipeArrowsVisible && this.current != null) {
+                    int pages = this.current.recipes().size();
+                    if (mouseY >= this.recipeArrowY - 2 && mouseY <= this.recipeArrowY + 14) {
+                        if (mouseX >= this.recipeArrowX && mouseX <= this.recipeArrowX + 11
+                                && this.recipePage > 0) {
+                            this.recipePage--;
+                            return true;
+                        }
+                        if (mouseX >= this.recipeArrowX + 13 && mouseX <= this.recipeArrowX + 25
+                                && this.recipePage < pages - 1) {
+                            this.recipePage++;
+                            return true;
+                        }
+                    }
+                }
+                if (this.current != null && !this.current.items().isEmpty()) {
+                    int pages = (this.current.items().size() + 11) / 12;
+                    if (pages > 1) {
+                        int rows = Math.max(1, (Math.min(12,
+                                this.current.items().size() - this.itemPage * 12) + 2) / 3);
+                        int ry = top + 26 + rows * 18 + 4;
+                        int rx = left + panelW / 2 + 6;
+                        if (mouseY >= ry && mouseY <= ry + 10) {
+                            if (mouseX >= rx && mouseX <= rx + 10 && this.itemPage > 0) {
+                                this.itemPage--;
+                                return true;
+                            }
+                            if (mouseX >= rx + 14 && mouseX <= rx + 24
+                                    && this.itemPage < pages - 1) {
+                                this.itemPage++;
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+            default -> {
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        if (this.searching && !Character.isISOControl(codePoint)) {
+            this.query += codePoint;
+            recomputeResults();
+            return true;
+        }
+        return super.charTyped(codePoint, modifiers);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (this.searching) {
+            if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+                this.searching = false;
+                this.query = "";
+                this.results.clear();
+                return true;
+            }
+            if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE && !this.query.isEmpty()) {
+                this.query = this.query.substring(0, this.query.length() - 1);
+                recomputeResults();
+                return true;
+            }
+            if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER && !this.results.isEmpty()) {
+                this.openEntry(this.results.get(0));
+                this.searching = false;
+                return true;
+            }
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

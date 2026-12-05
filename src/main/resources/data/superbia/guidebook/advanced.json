@@ -1,0 +1,112 @@
+{
+  "entries": [
+    {
+      "id": "dark_matter_lab",
+      "tier": "advanced",
+      "unlock": "artificial_dark_matter_lab",
+      "icon": "superbia:dark_matter_lab",
+      "items": [
+        "superbia:dark_matter_lab"
+      ],
+      "recipes": [
+        "superbia:dark_matter_lab"
+      ],
+      "aliases": [
+        "anwuzhi shiyanshi",
+        "awzsys",
+        "lab"
+      ]
+    },
+    {
+      "id": "galaxy_in_jar",
+      "tier": "advanced",
+      "unlock": "galaxy_jar",
+      "icon": "superbia:galaxy_in_jar",
+      "items": [
+        "superbia:galaxy_in_jar"
+      ],
+      "recipes": [
+        "superbia:galaxy_in_jar"
+      ],
+      "aliases": [
+        "guanzhong xingxi",
+        "gzxx",
+        "galaxy"
+      ]
+    },
+    {
+      "id": "nether_pressure_cooker",
+      "tier": "advanced",
+      "unlock": "nether_pressure_cooker",
+      "icon": "superbia:nether_pressure_core",
+      "items": [
+        "superbia:nether_pressure_core"
+      ],
+      "recipes": [
+        "superbia:nether_pressure_core"
+      ],
+      "structure": [
+        [
+          "NNN",
+          "NBN",
+          "NNN"
+        ],
+        [
+          "NBN",
+          "BCB",
+          "NBN"
+        ],
+        [
+          "NNN",
+          "NBN",
+          "NNN"
+        ]
+      ],
+      "aliases": [
+        "xiajie gaoyaguo",
+        "xjgyg",
+        "cooker"
+      ]
+    },
+    {
+      "id": "origin_analyst",
+      "tier": "advanced",
+      "unlock": "origin_analyst",
+      "icon": "superbia:pride_origin_analyst",
+      "items": [
+        "superbia:pride_origin_analyst"
+      ],
+      "recipes": [
+        "superbia:pride_origin_analyst"
+      ],
+      "aliases": [
+        "benyuan jiexiqi",
+        "byjxq",
+        "analyst"
+      ]
+    },
+    {
+      "id": "core_force",
+      "tier": "advanced",
+      "unlock": "origin_analyst",
+      "icon": "superbia:pride_gold_core",
+      "items": [
+        "superbia:pride_copper_core",
+        "superbia:pride_iron_core",
+        "superbia:pride_gold_core",
+        "superbia:pride_diamond_core",
+        "superbia:pride_emerald_core",
+        "superbia:pride_coal_core",
+        "superbia:pride_redstone_core",
+        "superbia:pride_lapis_core",
+        "superbia:pride_netherite_core"
+      ],
+      "recipes": [],
+      "aliases": [
+        "hexin zhili",
+        "hxzl",
+        "core"
+      ]
+    }
+  ]
+}

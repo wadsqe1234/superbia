@@ -3,6 +3,33 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
+## [2.1.0] - 2026-12-06
+
+### Added
+- **Personal Smart Terminal (`superbia:pride_terminal`)**: a hand-held device that opens a phone-style
+  UI; crafted shapeless from iron ingot + redstone + any glass pane + book.
+- **Guide app**: four tiers matching the research levels. Entries are grouped (e.g. all nine cores in
+  one entry), hidden until the matching research is completed, and show description text, item grids
+  and recipes.
+- Inline item icons in guide text (`{{item:superbia:xxx}}`).
+- Recipe cards render vanilla 3x3, 9x9 forge patterns, smithing rows and multiblock structure
+  diagrams; multi-recipe entries page with arrows, item grids page at 12 items.
+- Guide search (top-right button): matches title, body, id and pinyin aliases; jumps straight to the
+  entry and returns to the correct tier list.
+- Entry list scrolling (auto-scrolling once a tier has more entries than fit).
+
+### Changed
+- Ultimate research node `superbia_tools` now requires 64 (was 640) deepslate / netherrack / end
+  stone.
+- The Dark Matter Laboratory only runs with a black hole inserted; the unused `fast_ticks` config
+  option was removed.
+
+### Fixed
+- Guide entries unlocked by group now resolve correctly (previously compared the group name against
+  research ids).
+- Recipe paging arrows now respond to clicks (they used estimated coordinates before).
+- Header title now follows the current page (list pages show the tier name again).
+
 ## [2.0.0] - 2026-12-05
 
 ### Added

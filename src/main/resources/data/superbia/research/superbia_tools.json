@@ -14,17 +14,17 @@
         {
           "type": "break_block",
           "target": "minecraft:deepslate",
-          "count": 640
+          "count": 64
         },
         {
           "type": "break_block",
           "target": "minecraft:netherrack",
-          "count": 640
+          "count": 64
         },
         {
           "type": "break_block",
           "target": "minecraft:end_stone",
-          "count": 640
+          "count": 64
         },
         {
           "type": "kill",

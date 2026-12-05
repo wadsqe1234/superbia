@@ -1,0 +1,74 @@
+{
+  "entries": [
+    {
+      "id": "superbia_material",
+      "tier": "ultimate",
+      "unlock": "superbia_material",
+      "icon": "superbia:superbia_ingot",
+      "items": [
+        "superbia:superbia_ingot",
+        "superbia:superbia_nugget",
+        "superbia:superbia_block"
+      ],
+      "recipes": [
+        "superbia:superbia_ingot"
+      ],
+      "aliases": [
+        "taixu benyuan zhi ding",
+        "txbyzd",
+        "superbia ingot"
+      ]
+    },
+    {
+      "id": "superbia_tools",
+      "tier": "ultimate",
+      "unlock": "superbia_tools",
+      "icon": "superbia:superbia_sword",
+      "items": [
+        "superbia:superbia_sword",
+        "superbia:superbia_bow",
+        "superbia:superbia_pickaxe",
+        "superbia:superbia_axe",
+        "superbia:superbia_shovel",
+        "superbia:superbia_hoe"
+      ],
+      "recipes": [
+        "superbia:superbia_sword",
+        "superbia:superbia_bow",
+        "superbia:superbia_pickaxe",
+        "superbia:superbia_axe",
+        "superbia:superbia_shovel",
+        "superbia:superbia_hoe"
+      ],
+      "aliases": [
+        "chongsu shijie de gongju",
+        "cssjdgj",
+        "tools"
+      ]
+    },
+    {
+      "id": "superbia_gear",
+      "tier": "ultimate",
+      "unlock": "superbia_gear",
+      "icon": "superbia:superbia_helmet",
+      "items": [
+        "superbia:superbia_helmet",
+        "superbia:superbia_chestplate",
+        "superbia:superbia_leggings",
+        "superbia:superbia_boots"
+      ],
+      "recipes": [
+        "superbia:superbia_helmet",
+        "superbia:superbia_chestplate",
+        "superbia:superbia_leggings",
+        "superbia:superbia_boots"
+      ],
+      "aliases": [
+        "ziyou changxing de xingzhe",
+        "zycxdxz",
+        "armor",
+        "gear"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "entries": [
+    {
+      "id": "pride_terminal",
+      "tier": "basic",
+      "unlock": "",
+      "icon": "superbia:pride_research_console",
+      "items": [
+        "superbia:pride_research_console"
+      ],
+      "recipes": [
+        "superbia:pride_research_console"
+      ],
+      "aliases": [
+        "benyuan yanjiu zhongduan",
+        "byyjzd",
+        "terminal"
+      ]
+    },
+    {
+      "id": "pride_crafting_table",
+      "tier": "basic",
+      "unlock": "",
+      "icon": "superbia:pride_crafting_table",
+      "items": [
+        "superbia:pride_crafting_table"
+      ],
+      "recipes": [
+        "superbia:pride_forge"
+      ],
+      "aliases": [
+        "jingmi wuzhi gongzuotai",
+        "jmwzgzt"
+      ]
+    },
+    {
+      "id": "artificial_bedrock",
+      "tier": "basic",
+      "unlock": "artificial_bedrock_block",
+      "icon": "superbia:artificial_bedrock",
+      "items": [
+        "superbia:artificial_bedrock"
+      ],
+      "recipes": [
+        "superbia:artificial_bedrock"
+      ],
+      "aliases": [
+        "renzao jiyan",
+        "rzjy"
+      ]
+    },
+    {
+      "id": "artificial_bedrock_gear",
+      "tier": "basic",
+      "unlock": "artificial_bedrock_gear",
+      "icon": "superbia:artificial_bedrock_sword",
+      "items": [
+        "superbia:artificial_bedrock_smithing_template",
+        "superbia:artificial_bedrock_sword",
+        "superbia:artificial_bedrock_pickaxe",
+        "superbia:artificial_bedrock_axe",
+        "superbia:artificial_bedrock_shovel",
+        "superbia:artificial_bedrock_hoe",
+        "superbia:artificial_bedrock_bow",
+        "superbia:artificial_bedrock_helmet",
+        "superbia:artificial_bedrock_chestplate",
+        "superbia:artificial_bedrock_leggings",
+        "superbia:artificial_bedrock_boots"
+      ],
+      "recipes": [
+        "superbia:artificial_bedrock_sword_smithing",
+        "superbia:artificial_bedrock_pickaxe_smithing",
+        "superbia:artificial_bedrock_axe_smithing",
+        "superbia:artificial_bedrock_shovel_smithing",
+        "superbia:artificial_bedrock_hoe_smithing",
+        "superbia:artificial_bedrock_bow_smithing",
+        "superbia:artificial_bedrock_helmet_smithing",
+        "superbia:artificial_bedrock_chestplate_smithing",
+        "superbia:artificial_bedrock_leggings_smithing",
+        "superbia:artificial_bedrock_boots_smithing"
+      ],
+      "aliases": [
+        "renzao jiyan zhuangbei",
+        "rzjyzb"
+      ]
+    },
+    {
+      "id": "pride_matter_compressor",
+      "tier": "basic",
+      "unlock": "compress_matter",
+      "icon": "superbia:pride_matter_compressor",
+      "items": [
+        "superbia:pride_matter_compressor"
+      ],
+      "recipes": [
+        "superbia:pride_matter_compressor"
+      ],
+      "aliases": [
+        "wuzhi ningjuqi",
+        "wznjq",
+        "compressor"
+      ]
+    }
+  ]
+}

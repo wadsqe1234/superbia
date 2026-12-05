@@ -1,0 +1,38 @@
+{
+  "entries": [
+    {
+      "id": "unstable_ingot",
+      "tier": "expert",
+      "unlock": "unstable_ingot",
+      "icon": "superbia:unstable_superbia_ingot",
+      "items": [
+        "superbia:unstable_superbia_ingot"
+      ],
+      "recipes": [
+        "superbia:unstable_superbia_ingot"
+      ],
+      "aliases": [
+        "buwending xingchen wuzhi ding",
+        "bwdxcwzd",
+        "unstable"
+      ]
+    },
+    {
+      "id": "virtual_world",
+      "tier": "expert",
+      "unlock": "virtual_world",
+      "icon": "superbia:virtual_universe",
+      "items": [
+        "superbia:virtual_universe"
+      ],
+      "recipes": [
+        "superbia:virtual_universe"
+      ],
+      "aliases": [
+        "xuni yuzhou",
+        "xnyz",
+        "virtual"
+      ]
+    }
+  ]
+}

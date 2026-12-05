@@ -203,6 +203,12 @@ public final class ModItems {
             () -> new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
     /** 锻造模板（人造基岩升级）：暂时没有用途与配方，后续再补。 */
+    /** 私人智能终端：guide book 的入口物品。 */
+    public static final DeferredHolder<Item, Item> PRIDE_TERMINAL =
+            ITEMS.register("pride_terminal",
+                    () -> new com.superbia.item.PrideTerminalItem(
+                    new Item.Properties().rarity(Rarity.EPIC).stacksTo(1)));
+
     public static final DeferredHolder<Item, Item> ARTIFICIAL_BEDROCK_SMITHING_TEMPLATE = ITEMS.register(
             "artificial_bedrock_smithing_template",
             () -> new com.superbia.item.ArtificialBedrockSmithingTemplateItem(
@@ -407,6 +413,7 @@ public final class ModItems {
                         // ── 功能性方块 ──
                         output.accept(ModBlocks.PRIDE_FORGE_ITEM.get());
                         output.accept(ModBlocks.PRIDE_RESEARCH_CONSOLE_ITEM.get());
+                        output.accept(ModItems.PRIDE_TERMINAL.get());
                         output.accept(ModBlocks.PRIDE_COMPRESSOR_ITEM.get());
                         output.accept(ModBlocks.DARK_MATTER_LAB_ITEM.get());
                         output.accept(ModBlocks.ORIGIN_ANALYST_ITEM.get());
