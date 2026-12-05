@@ -6,7 +6,7 @@ Version 1.1.1 was the **first public release**.
 ## [2.1.2] - 2026-12-06
 
 ### Changed
-- 优化了一些内部表述方式。
+- Improved some internal wording.
 
 ## [2.1.1] - 2026-12-06
 
