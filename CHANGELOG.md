@@ -25,6 +25,8 @@ Version 1.1.1 was the **first public release**.
   option was removed.
 
 ### Fixed
+- Crash on clients **without JEI** installed (NoClassDefFoundError: mezz/jei/...): the JEI
+  refresh ticker is now guarded by a mod-presence check and fails silently.
 - Guide entries unlocked by group now resolve correctly (previously compared the group name against
   research ids).
 - Recipe paging arrows now respond to clicks (they used estimated coordinates before).
