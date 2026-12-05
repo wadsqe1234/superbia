@@ -32,7 +32,8 @@ public record GuideEntry(
         List<ResourceLocation> items,
         List<ResourceLocation> recipes,
         List<List<String>> structure,
-        List<String> aliases
+        List<String> aliases,
+        String machine
 ) {
     public static final Codec<GuideEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("id").forGetter(GuideEntry::id),
@@ -44,7 +45,8 @@ public record GuideEntry(
             Codec.STRING.listOf().listOf().optionalFieldOf("structure", List.of())
                     .forGetter(GuideEntry::structure),
             Codec.STRING.listOf().optionalFieldOf("aliases", List.of())
-                    .forGetter(GuideEntry::aliases)
+                    .forGetter(GuideEntry::aliases),
+            Codec.STRING.optionalFieldOf("machine", "").forGetter(GuideEntry::machine)
     ).apply(instance, GuideEntry::new));
 
     public static final Codec<List<GuideEntry>> LIST_CODEC = CODEC.listOf();

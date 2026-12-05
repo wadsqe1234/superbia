@@ -355,6 +355,13 @@ public class TerminalScreen extends Screen {
 
         graphics.drawString(this.font, Component.translatable("guide.superbia.recipe"),
                 rx, y, 0xFF8FA6C0, false);
+        if (!this.current.machine().isBlank()) {
+            y += 12;
+            if ("origin_analyst".equals(this.current.machine())) {
+                drawAnalystConversions(graphics, rx, y);
+                return;
+            }
+        }
         // 在“配方”右侧显示合成站（图标 + 名称）
         if (!this.current.recipes().isEmpty()) {
             var level0 = Minecraft.getInstance().level;
@@ -481,6 +488,33 @@ public class TerminalScreen extends Screen {
         var item = net.minecraft.core.registries.BuiltInRegistries.ITEM
                 .get(ResourceLocation.withDefaultNamespace(diamond));
         return item == null ? ItemStack.EMPTY : new ItemStack(item);
+    }
+
+    /** 本源解析器：九种材料 → 对应核心（数量取配置）。 */
+    private void drawAnalystConversions(GuiGraphics graphics, int x, int y) {
+        int need = com.superbia.block.OriginAnalystBlockEntity.target();
+        net.minecraft.world.item.Item[][] table =
+                com.superbia.block.OriginAnalystBlockEntity.CONVERSIONS;
+        for (int i = 0; i < table.length; i++) {
+            int ry = y + i * 12;
+            ItemStack in = new ItemStack(table[i][0]);
+            ItemStack out = new ItemStack(table[i][1]);
+            graphics.pose().pushPose();
+            graphics.pose().translate(x, ry, 0);
+            graphics.pose().scale(0.75F, 0.75F, 1.0F);
+            graphics.renderItem(in, 0, 0);
+            graphics.pose().popPose();
+            graphics.drawString(this.font, "x" + need, x + 14, ry + 2, 0xFFA5B4C4, false);
+            graphics.drawString(this.font, "→", x + 48, ry + 2, 0xFF8FA6C0, false);
+            graphics.pose().pushPose();
+            graphics.pose().translate(x + 60, ry, 0);
+            graphics.pose().scale(0.75F, 0.75F, 1.0F);
+            graphics.renderItem(out, 0, 0);
+            graphics.pose().popPose();
+        }
+        graphics.drawString(this.font,
+                Component.translatable("guide.superbia.machine.catalyst"),
+                x, y + table.length * 12 + 4, 0xFF8A94A6, false);
     }
 
     /** 搭建示意的字符 → 方块。 */

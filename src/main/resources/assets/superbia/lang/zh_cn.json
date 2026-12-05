@@ -319,5 +319,6 @@
   "guide.superbia.superbia_gear.title": "自由畅行的行者",
   "guide.superbia.superbia_gear.text": "这些由太虚本源之锭打造的装备十分可靠，可以提供多样化的功能以更好的帮助生存与探索。\n虚妄狂想之胄：提供无限的夜视/水下氧气/饱和度。\n野望终成之甲：提供创造模式飞行能力，可以清除负面状态效果。\n无悔抉择之护：免疫火焰/岩浆伤害。\n摹神造物之靴：提供跳跃加成，自动上坡，不会陷入细雪。\n装备任意一件皆可让猪灵中立并免疫冰冻。装备全套盔甲之后可以免疫大多数伤害。",
   "guide.superbia.search.hint": "输入名称 / 拼音 / 英文搜索",
-  "guide.superbia.search.none": "没有找到匹配的条目。"
+  "guide.superbia.search.none": "没有找到匹配的条目。",
+  "guide.superbia.machine.catalyst": "需要放入微型人造黑洞作为催化剂。"
 }
