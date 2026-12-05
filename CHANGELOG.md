@@ -3,6 +3,16 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
+## [2.1.1] - 2026-12-06
+
+### Added
+- Guide entry for the **Artificial Bedrock Smithing Template** (basic tier), including both its
+  crafting recipe and its duplication recipe (pageable cards).
+
+### Fixed
+- Recipe cards now show the result stack size (e.g. the template duplication recipe shows x2).
+- Crash on clients without JEI installed (carried over from 2.1.0 hotfix).
+
 ## [2.1.0] - 2026-12-06
 
 ### Added

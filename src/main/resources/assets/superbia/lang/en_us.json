@@ -320,5 +320,7 @@
   "guide.superbia.superbia_gear.text": "Made from Superbia ingots, this armour is reliable and packed with utilities for survival and exploration.\nHelmet: endless night vision, water breathing and saturation.\nChestplate: creative flight and clears negative effects.\nLeggings: immunity to fire and lava damage.\nBoots: extra jump, auto step-up, and you never sink into powder snow.\nAny single piece makes piglins neutral and grants freeze immunity; the full set grants immunity to most damage.",
   "guide.superbia.search.hint": "Search by name, pinyin or English",
   "guide.superbia.search.none": "No matching entry.",
-  "guide.superbia.machine.catalyst": "Requires a Tiny Artificial Black Hole as catalyst."
+  "guide.superbia.machine.catalyst": "Requires a Tiny Artificial Black Hole as catalyst.",
+  "guide.superbia.artificial_bedrock_smithing_template.title": "Artificial Bedrock Smithing Template",
+  "guide.superbia.artificial_bedrock_smithing_template.text": "Used to upgrade diamond equipment into artificial bedrock gear. See the Artificial Bedrock Gear page for the recipes and properties of the equipment itself."
 }

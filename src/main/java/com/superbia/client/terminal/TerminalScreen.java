@@ -313,7 +313,9 @@ public class TerminalScreen extends Screen {
             }
             int cx = rx + (shown % 3) * 18;
             int cy = iy + (shown / 3) * 18;
-            graphics.renderItem(new ItemStack(item), cx, cy);
+            ItemStack shownStack = new ItemStack(item);
+            graphics.renderItem(shownStack, cx, cy);
+            graphics.renderItemDecorations(this.font, shownStack, cx, cy);
         }
         int rows = Math.max(1, (Math.min(perPage, items.size() - from) + 2) / 3);
         y += rows * 18 + 4;
@@ -420,6 +422,7 @@ public class TerminalScreen extends Screen {
             graphics.drawString(this.font, "→", x + gridSize + 4, y + gridSize / 2 - 4,
                     0xFF8FA6C0, false);
             graphics.renderItem(result, x + gridSize + 14, y + gridSize / 2 - 8);
+            graphics.renderItemDecorations(this.font, result, x + gridSize + 14, y + gridSize / 2 - 8);
             drawRecipeArrows(graphics, x, y + gridSize + 4);
             return;
         }
@@ -440,6 +443,7 @@ public class TerminalScreen extends Screen {
         graphics.drawString(this.font, "→", x + cols * cell + 4, y + rows * cell / 2 - 4,
                 0xFF8FA6C0, false);
         graphics.renderItem(result, x + cols * cell + 14, y + rows * cell / 2 - 8);
+        graphics.renderItemDecorations(this.font, result, x + cols * cell + 14, y + rows * cell / 2 - 8);
         drawRecipeArrows(graphics, x, y + rows * cell + 4);
     }
 
@@ -469,6 +473,7 @@ public class TerminalScreen extends Screen {
         graphics.renderItem(addition, x + 36, y);
         graphics.drawString(this.font, "→", x + 56, y + 4, 0xFF8FA6C0, false);
         graphics.renderItem(result, x + 68, y);
+        graphics.renderItemDecorations(this.font, result, x + 68, y);
     }
 
     /** 由产物推导对应的钻石基础装备（锻造台的基底槽）。 */
