@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 也不触发任何可取消事件。典型来源：
  * <ul>
  *   <li>原版 `tickDeath()`：血量 ≤ 0 且没走 `die()` 时，20 tick 后直接 `remove(KILLED)`；</li>
- *   <li>TheTitansNeo `MobEffectDeath`：`hurt(fellOutOfWorld)` + 强推 `deathTime` + `remove(KILLED)`；</li>
- *   <li>`EntityWitherzilla#doLightningAttackTo` 对"高个 / 无敌标记"目标调用 `discard()`。</li>
+ *   <li>部分自定义 Boss 在效果结束时直接移除实体。</li>
+ *   <li>个别实现会在特殊攻击中直接 {@code discard()} 目标。</li>
  * </ul>
  *
  * <h2>为什么只拦两种原因</h2>

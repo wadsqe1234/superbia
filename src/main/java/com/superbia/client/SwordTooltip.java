@@ -20,14 +20,14 @@ import java.util.List;
  *   2. {@link Style#withObfuscated(boolean)} 是原版自带的"乱码"样式，每帧替换成随机字符；
  *   3. 乱码与"攻击伤害"用**不同的色相偏移**，两段颜色错开，视觉层次更清楚。
  *
- * 显示结构：名字固定红（同 Infinity Sword）；属性行 = "乱码(2 字符) + 空格 + 攻击伤害"，
+ * 显示结构：名字固定红；属性行 = "乱码(2 字符) + 空格 + 攻击伤害"，
  * 与下面的"1.6 攻击速度"自然对齐。
  */
 @EventBusSubscriber(modid = Superbia.MODID, value = Dist.CLIENT)
 public final class SwordTooltip {
     private SwordTooltip() {}
 
-    /** 名字固定红（对齐 Infinity Sword 的观感）。 */
+    /** 名字固定红，作为终局武器的标识。 */
     private static final int NAME_RED = 0xFF5555;
     /** 流动周期（毫秒）。 */
     private static final long PERIOD = 2400L;

@@ -10,12 +10,12 @@ import net.minecraft.world.level.Level;
  * 测试实体：模拟"自定义血量 + 免疫常规击杀"的 Boss，用来验证 {@code ForceKill} 第 2 层
  * （结构自适应）是否真的能通用地找到"与血量同步的通道"。
  *
- * 刻意做成和泰坦一样难杀：
+ * 使得常规手段无法将其击杀：
  *   * {@code hurt} 恒返回 false（不吃伤害）；
  *   * {@code setHealth} 空实现（外部写血量无效）；
  *   * {@code die} 空实现（不会被 die() 弄死）；
  *   * 自身维护 {@code mirrorHealth} 字段，每 tick 与真实血量同步；
- *   * {@code setMirrorHealth(0)} 才是唯一"合法"的死法（相当于泰坦的 setTitanHealth）。
+ * {@code setMirrorHealth(0)} 是唯一有效的击杀通道；
  *
  * 继承 {@link Cow}（友好生物）而不是僵尸：僵尸实现 {@code Enemy}，和平模式会把它们全部清除，
  * 便于测试；牛不会被和平模式清掉。
@@ -44,12 +44,12 @@ public class MirrorDummy extends Cow {
 
     @Override
     public void setHealth(float health) {
-        // 与泰坦一致：外部写血量无效
+        // 外部写血量无效
     }
 
     @Override
     public void die(DamageSource source) {
-        // 与泰坦一致：不吃 die()
+        // 不响应 die()
     }
 
     @Override

@@ -74,7 +74,7 @@ public class Superbia {
                         event.put(ModEntities.ENERGY_DUMMY.get(), attrs);
                     });
 
-            // 调试：泰坦类 Boss 的击杀手法测试命令（/superbia killtest <method>）
+            // 调试：击杀测试命令
             NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.RegisterCommandsEvent.class,
                     event -> com.superbia.command.KillTestCommand.register(event.getDispatcher()));
         }

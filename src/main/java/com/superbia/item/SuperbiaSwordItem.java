@@ -60,7 +60,7 @@ public class SuperbiaSwordItem extends SwordItem {
 
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        // 关键：只有玩家作为攻击者时才走必杀逻辑
+        // 仅玩家作为攻击者时生效
         if (attacker instanceof Player && !target.level().isClientSide()) {
             if (target instanceof Player victim
                     && com.superbia.event.SuperbiaSetGuard.isFullSet(victim)) {
@@ -75,7 +75,7 @@ public class SuperbiaSwordItem extends SwordItem {
 
     @Override
     public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {
-        // 玩家左键：必杀（早于盾牌/护甲/无敌帧结算）
+        // 在常规伤害结算之前执行
         if (!entity.level().isClientSide()) {
             if (entity instanceof Player victim
                     && com.superbia.event.SuperbiaSetGuard.isFullSet(victim)) {

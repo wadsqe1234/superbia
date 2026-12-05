@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 傲慢盔甲「第一组」全套守护：**免伤 + 死亡拦截 + 回血修复 + 缺口台账 + 卸甲宽限**。
  *
- * <h2>四层结构（移植自 1.12.2 项目 Infinity Hardening 的 CombatGuard / TickGuard / ArmorGuard）</h2>
+ * <h2>四层结构（沿用本模组 1.12.2 版本的守护设计）</h2>
  * <ol>
  *   <li><b>伤害全免</b>：{@link LivingIncomingDamageEvent}（HIGHEST + receiveCanceled）取消受保护玩家的一切受伤；</li>
  *   <li><b>死亡拦截</b>：{@link LivingDeathEvent}（HIGHEST + receiveCanceled）取消死亡并回血；</li>
@@ -249,9 +249,9 @@ public final class SuperbiaSetGuard {
         }
 
         // 7) 服务端也把受击动画状态清零（客户端由 ClientGuard 逐帧清）。
-        //    目的：让服务端的 hurtTime / hurtDuration 与"没有挨打"保持一致，
-        //    避免其它读取这两个字段的模组把我们当成"正在挨打"而触发额外逻辑。
-        //    注意：泰坦那个 ClientboundHurtAnimationPacket 是它自己发的，本条挡不住别人看到的抖动。
+        // 目的：让服务端状态与“未受击”保持一致，
+        // 避免依赖这两个字段的逻辑产生误判。
+        // 客户端表现由客户端逐帧处理，这里不涉及。
         if (player.hurtTime != 0) {
             player.hurtTime = 0;
         }

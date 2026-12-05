@@ -15,23 +15,13 @@ import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 /**
- * 通用"强制击杀"工具。不针对任何模组：只按**结构**与**数值行为**判断，不读类名、物品 id、模组名。
+ * 强制击杀工具。
  *
- * <h2>分层</h2>
- * <pre>
- * L1a 玩家    setHealth(0) + die()（+否决权覆盖）           → 创造/图腾/护甲/盾牌
- * L1b 生物    hurt → drainHealth 有界循环 → die()            → 普通生物、限流型 setHealth
- * L2  结构    get/set 配对或字段中"与血量同步的通道"写 0      → 自定义血量 Boss（泰坦等）
- * L3  名称    setTitanHealth 等已知实现                       → 同源代码家族的加速路径
- * 复活循环    3 tick 后复查；血量仍 >0 则重试，最多 8 "命"      → 假死复活型 Boss
- * </pre>
+ * <p>按目标的结构与血量数值行为选择处理方式：优先走常规伤害与死亡流程；
+ * 对自定义血量实现，则在有界次数内尝试写入 0 值，最后按 tick 复查确认。</p>
  *
- * <h2>drainHealth（移植自 1.12.2 项目的成熟设计）</h2>
- * 有些 Boss 把 {@code setHealth} 改成"每次最多扣 N"的限速阀（连 /kill 都杀不掉）。
- * 这里改为**有界循环**：每轮按步长扣血，实测真实扣量并自适应步长，某轮**不掉血**立即中止
- * （说明是硬免疫/血量下限，如实报告而不假装成功）。
- *
- * 安全约束：只写 0 或更小、绝不加血；不调用 remove()/discard()（保留掉落与成就）。
+ * <p>安全约束：只写 0 或更小，绝不加血；不调用 {@code remove()}/{@code discard()}，
+ * 保留正常掉落与统计。</p>
  */
 public final class ForceKill {
     private ForceKill() {}
@@ -56,7 +46,7 @@ public final class ForceKill {
         }
         Entity owner = resolveOwner(target);
 
-        // ---- L1a：玩家（不走 hurt；不吃图腾；不吃护甲）----
+        // ---- 玩家目标：直接走死亡流程 ----
         if (owner instanceof net.minecraft.world.entity.player.Player p) {
             try {
                 VetoOverride.markKill(p);
@@ -67,12 +57,12 @@ public final class ForceKill {
             } finally {
                 VetoOverride.unmarkKill(p);
             }
-            return isGone(p) ? "L1a player-lethal" : "failed: 死亡被拦截";
+            return isGone(p) ? "player-lethal" : "failed: 死亡被拦截";
         }
 
-        // ---- L1b：生物：hurt → 有界扣血 → die ----
-        // 注意：这里**不能 early-return**。扣血被限流/被拦时，还要继续走 L2（结构层）与 L3，
-        // 否则自定义血量 Boss（泰坦等）会被误判为"硬免疫"。
+        // ---- 生物：常规伤害 → 有界扣血 → 死亡 ----
+        // 注意：这里**不能 early-return**。扣血被限流/被拦时，还要继续尝试结构层与 setter 层，
+        // 否则自定义血量的目标会被误判为“硬免疫”。
         String drainInfo = "";
         if (owner instanceof LivingEntity le) {
             try {
@@ -89,7 +79,7 @@ public final class ForceKill {
                     finishDeath(le);
                 }
                 if (isGone(le)) {
-                    return "L1b lethal(hurt+" + drainInfo + "+die)";
+                    return "lethal(hurt+" + drainInfo + "+die)";
                 }
             } catch (Throwable ignored) {
                 // 继续后续层
@@ -101,7 +91,7 @@ public final class ForceKill {
             try {
                 owner.hurt(source, Float.MAX_VALUE);
                 if (isGone(owner)) {
-                    return "L1b lethal(hurt only)";
+                    return "lethal(hurt only)";
                 }
             } catch (Throwable ignored) {
                 // 见下
@@ -109,7 +99,7 @@ public final class ForceKill {
             return "n/a: 非 LivingEntity（无死亡概念，不做重试）";
         }
 
-        // ---- L2：结构自适应（与血量同步的通道）----
+        // ---- 结构层：与血量同步的通道 ----
         List<Candidate> candidates = findCandidates(owner);
         for (Candidate c : candidates) {
             try {
@@ -117,24 +107,24 @@ public final class ForceKill {
             } catch (Throwable ignored) {
                 continue;
             }
-            boolean zeroed = owner instanceof LivingEntity l2 && l2.getHealth() <= 0.0F;
+            boolean zeroed = owner instanceof LivingEntity living && living.getHealth() <= 0.0F;
             if (isGone(owner) || zeroed) {
                 // 通道已写 0：有些 Boss 需要下一 tick 才进入死亡流程，排队复查确认收尾
                 scheduleRetry(owner, source);
-                return "L2 structural: " + c.label() + " (已排队复查)"
-                        + (drainInfo.isEmpty() ? "" : " | L1b:" + drainInfo);
+                return "structural: " + c.label() + " (已排队复查)"
+                        + (drainInfo.isEmpty() ? "" : " | drain:" + drainInfo);
             }
         }
 
-        // ---- L3：名称约定 ----
-        String named = tryKnownNames(owner);
+        // ---- 结构层之后：按 setter 命名泛化尝试 ----
+        String named = tryGenericSetters(owner);
         if (named != null) {
             scheduleRetry(owner, source);
-            return "L3 known-name: " + named + " (已排队复查)";
+            return "setter: " + named + " (已排队复查)";
         }
 
         scheduleRetry(owner, source);
-        return "failed: 所有层次均未生效" + (drainInfo.isEmpty() ? "" : " | L1b:" + drainInfo);
+        return "failed: 所有方式均未生效" + (drainInfo.isEmpty() ? "" : " | drain:" + drainInfo);
     }
 
     // ---------------------------------------------------------------- 扣血循环
@@ -299,18 +289,37 @@ public final class ForceKill {
         }
     }
 
-    private static String tryKnownNames(Entity e) {
-        for (String name : new String[]{"setTitanHealth", "setBossHealth", "setCustomHealth"}) {
+    /**
+     * 泛化尝试：遍历所有 set*Health / set*Hp / set*Life(float) 实例方法并逐个写 0。
+     *
+     * <p>注意必须“全都试一遍”而不是命中第一个就返回：同一个实体可能同时有多个
+     * 名字像血量的 setter（例如动画血量），只写其中一个不会真正结算死亡。</p>
+     */
+    private static String tryGenericSetters(Entity e) {
+        java.util.List<String> invoked = new java.util.ArrayList<>();
+        for (java.lang.reflect.Method m : e.getClass().getMethods()) {
+            if (m.getParameterCount() != 1 || m.getParameterTypes()[0] != float.class
+                    || java.lang.reflect.Modifier.isStatic(m.getModifiers())) {
+                continue;
+            }
+            String name = m.getName();
+            String lower = name.toLowerCase(java.util.Locale.ROOT);
+            if (!lower.startsWith("set") || lower.equals("sethealth")
+                    || NOT_HEALTH.matcher(lower).find()
+                    || !(lower.contains("health") || lower.endsWith("hp")
+                         || lower.endsWith("life"))) {
+                continue;
+            }
             try {
-                var m = e.getClass().getMethod(name, float.class);
+                m.setAccessible(true);
                 m.invoke(e, 0.0F);
-                return name + "(0)";
-            } catch (NoSuchMethodException ignored) {
-                // 下一个
-            } catch (Throwable t) {
-                return name + " 调用异常: " + t;
+                invoked.add(name);
+            } catch (Throwable ignored) {
+                // 不可写的方法直接跳过
             }
         }
-        return null;
+        return invoked.isEmpty() ? null : String.join(",", invoked) + "(0)";
     }
+
 }
+

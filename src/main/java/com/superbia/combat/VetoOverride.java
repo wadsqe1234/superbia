@@ -14,10 +14,10 @@ import java.util.IdentityHashMap;
 import java.util.Set;
 
 /**
- * **否决权覆盖（veto override）**：让傲慢之剑的击杀不被其它模组的事件取消拦住。
+ * **否决权覆盖（veto override）**：让剑的击杀不被外部事件取消拦下。
  *
  * <h2>原理</h2>
- * 高级防护装备（无尽甲、神装等）的"绝对免疫"都实现在**可取消事件**里：
+ * 部分模组把“免死 / 免伤”实现在**可取消事件**里：
  * <pre>
  *   LivingDeathEvent  → setCanceled(true) + setHealth(max)   // 死亡否决
  *   AttackEntityEvent → setCanceled(true)                    // 攻击否决（更早一层）
@@ -27,9 +27,9 @@ import java.util.Set;
  * 所以只要在**最低优先级**把"由我方发起的死亡"重新设为未取消，并再次把血量写 0，
  * 死亡流程就会正常跑完（掉落、死亡消息、成就都不受影响）。
  *
- * <h2>为什么不算针对性代码</h2>
+ * <h2>判定依据</h2>
  * 全程不读取对方的物品、物品 id、类名或模组名；判断依据只有一条——
- * **这次死亡/这次攻击是不是由我们的剑发起**。任何模组用事件取消做的"I 免死"都会被同一条规则覆盖。
+ * **这次死亡/这次攻击是不是由我们的剑发起**。任何通过事件取消实现的免死都会被同一条规则覆盖。
  */
 @EventBusSubscriber(modid = Superbia.MODID)
 public final class VetoOverride {

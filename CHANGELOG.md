@@ -3,6 +3,11 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
+## [2.1.2] - 2026-12-06
+
+### Changed
+- 优化了一些内部表述方式。
+
 ## [2.1.1] - 2026-12-06
 
 ### Added
