@@ -56,10 +56,10 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 neoForge {
     version = project.neo_version
     runs {
-        // 默认客户端使用 Re-Avaritia 的独立游戏目录（原 AvaritiaNeo 实例已废弃）。
+        // 默认客户端使用独立的测试游戏目录。
         client {
             client()
-            gameDirectory = file('run-reavaritia')
+            gameDirectory = file('run-dev')
         }
         server {
             server()

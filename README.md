@@ -63,7 +63,7 @@ meant to automate it, not hand-craft it.
 
 * **Author / 作者:** [wadsqe1234](https://github.com/wadsqe1234)
 
-* Inspired by the design philosophy of **Avaritia** and its 1.21 port.
+* Inspired by the design philosophy of classic endgame progression mods.
 * Vanilla textures © Mojang Studios / Microsoft; modified textures are used under the
   terms that allow mods to work with the game's assets.
 

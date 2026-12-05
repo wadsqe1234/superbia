@@ -48,7 +48,7 @@ For a server, install the jar on the server **and** on every client.
 
 ## 🙏 Credits
 
-- Design inspired by the philosophy of **Avaritia** and its 1.21 port. No code or assets from
+- Inspired by the design philosophy of classic endgame progression mods.
   those projects are used.
 - Vanilla Minecraft textures © Mojang Studios / Microsoft; modified textures are used under
   the terms that allow mods to work with the game's assets.

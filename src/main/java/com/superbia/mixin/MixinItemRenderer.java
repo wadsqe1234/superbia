@@ -33,7 +33,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 无缝循环：生成器让每颗星一个循环内的位移 = 画布高度的整数倍，
  *   所以第 48 帧与第 0 帧像素级一致，播放时看不到"跳回重播"。
  *
- * 视差（Avaritia 那种"转视角星星跟着走"）**尚未实现**：
+ * 视差（"转视角星星跟着走"）**尚未实现**：
  *   相关实验代码与结论见 README「视差实验」一节，留作独立课题。
  */
 @Mixin(ItemRenderer.class)
