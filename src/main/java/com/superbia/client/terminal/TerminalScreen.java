@@ -291,7 +291,8 @@ public class TerminalScreen extends Screen {
         String tipKey = "guide.superbia." + this.current.id() + ".tips";
         if (net.minecraft.client.resources.language.I18n.exists(tipKey)) {
             int tipY = textBottom + 16;
-            graphics.drawString(this.font, "Tips", x, tipY, 0xFFC9B27A, false);
+            graphics.drawString(this.font, Component.translatable("guide.superbia.tips"),
+                    x, tipY, 0xFFC9B27A, false);
             drawRichText(graphics, Component.translatable(tipKey).getString(),
                     x, tipY + 13, colW, 0xFFB7A98A);
         }
@@ -509,7 +510,9 @@ public class TerminalScreen extends Screen {
             graphics.pose().scale(0.75F, 0.75F, 1.0F);
             graphics.renderItem(in, 0, 0);
             graphics.pose().popPose();
-            graphics.drawString(this.font, "x" + need, x + 14, ry + 2, 0xFFA5B4C4, false);
+            graphics.drawString(this.font,
+                    Component.translatable("guide.superbia.multiply", need),
+                    x + 14, ry + 2, 0xFFA5B4C4, false);
             graphics.drawString(this.font, "→", x + 48, ry + 2, 0xFF8FA6C0, false);
             graphics.pose().pushPose();
             graphics.pose().translate(x + 60, ry, 0);

@@ -29,7 +29,7 @@ public class ResearchScreen extends Screen {
     private static final int MAX_W = 440;
     private static final int MAX_H = 288;
     private static final int HEADER = 26;
-    private static final int DETAIL_H = 104;
+    private static final int DETAIL_H = 124;
     private static final int ICON = 32;
     private static final int STEP = 56;
     private static final int ORIGIN_X = 26;
@@ -402,8 +402,8 @@ public class ResearchScreen extends Screen {
         // ── 区域一：标题 + 介绍（最多 2 行） ──
         int titleY = dy + 6;
         int descY = dy + 20;
-        graphics.drawString(this.font, Component.translatable("research.superbia." + id.getPath() + ".title"),
-                left + 16, titleY, 0xFFF0D678, false);
+        drawFittedLine(graphics, Component.translatable("research.superbia." + id.getPath() + ".title"),
+                left + 16, titleY, leftColRight - (left + 16) - 8, 0xFFF0D678);
         int descLines;
         if (def.obfuscatedDesc()) {
             graphics.drawString(this.font,
@@ -428,20 +428,24 @@ public class ResearchScreen extends Screen {
         var counters = progress.countersFor(id.toString(), def.totalObjectives());
 
         if (prereqMissing) {
-            graphics.drawString(this.font,
+            int wrapW = leftColRight - (left + 16) - 12;
+            int used = drawWrapped(graphics,
                     Component.translatable("research.superbia.hidden.requirements"),
-                    left + 16, listTop, 0xFF8A8A96, false);
+                    left + 16, listTop, wrapW, 0xFF8A8A96, 2);
             StringBuilder prereqText = new StringBuilder();
             for (ResourceLocation req : def.requires()) {
                 if (prereqText.length() > 0) {
-                    prereqText.append("、");
+                    prereqText.append(Component.translatable(
+                            "research.superbia.prereq.separator").getString());
                 }
                 prereqText.append(Component.translatable(
                         "research.superbia." + req.getPath() + ".title").getString());
             }
             if (prereqText.length() > 0) {
-                graphics.drawString(this.font, "前置：" + prereqText,
-                        left + 16, listTop + 11, 0xFFA5A5B2, false);
+                drawWrapped(graphics, Component.literal(
+                        Component.translatable("research.superbia.prereq").getString()
+                                + prereqText),
+                        left + 16, listTop + used * 11, wrapW, 0xFFA5A5B2, 3);
             }
             renderRightColumn(graphics, def, id, progress, started, completed, stage, stageCount, dy);
             renderResult(graphics, id, completed, resultY);
@@ -449,32 +453,69 @@ public class ResearchScreen extends Screen {
         }
 
         int total = objectives.size();
-        this.objectiveScroll = Math.max(0, Math.min(this.objectiveScroll, Math.max(0, total - maxVisible)));
+        int visibleH = Math.max(11, listBottom - listTop);
+        int[] heights = new int[total];
+        int[] progWidths = new int[total];
+        int totalH = 0;
+        for (int i = 0; i < total; i++) {
+            ResearchObjective objective = objectives.get(i);
+            boolean done = counters.get(base + i) >= objective.targetCount();
+            Component line = Component.empty()
+                    .append(ObjectiveText.marker(done))
+                    .append(ObjectiveText.describe(objective));
+            String prog = ObjectiveText.progress(objective, counters.get(base + i));
+            int progW = this.font.width(prog);
+            int textMax = leftColRight - 12 - progW - 8 - (left + 16);
+            int lines = wrapCount(line, textMax, 2);
+            heights[i] = lines * 11 + 2;
+            progWidths[i] = progW;
+            totalH += heights[i];
+        }
+        // 起点：保证最后一行也能完整显示
+        int maxScroll = total - 1;
+        int sumTail = 0;
+        for (int i = total - 1; i >= 0; i--) {
+            sumTail += heights[i];
+            if (sumTail > visibleH) {
+                maxScroll = Math.min(total - 1, i + 1);
+                break;
+            }
+            maxScroll = i;
+        }
+        this.objectiveScroll = Math.max(0, Math.min(this.objectiveScroll, Math.max(0, maxScroll)));
+
         int yy = listTop;
-        for (int i = this.objectiveScroll; i < total && yy < listBottom; i++) {
+        graphics.enableScissor(left + 10, listTop, leftColRight - 2, listBottom);
+        for (int i = this.objectiveScroll; i < total; i++) {
+            if (yy + heights[i] > listBottom + 1) {
+                break;
+            }
             ResearchObjective objective = objectives.get(i);
             boolean done = counters.get(base + i) >= objective.targetCount();
             Component line = Component.empty()
                     .append(ObjectiveText.marker(done))
                     .append(ObjectiveText.describe(objective));
             int color = !started ? 0xFF8A8A96 : (done ? 0xFF7EDE8E : 0xFFC6C6D2);
-            graphics.drawString(this.font, line, left + 16, yy, color, false);
-            String prog = ObjectiveText.progress(objective, counters.get(base + i));
-            int rightEdge = leftColRight - 12;
-            graphics.drawString(this.font, prog, rightEdge - this.font.width(prog), yy, color, false);
-            yy += 11;
+            int progW = progWidths[i];
+            int textMax = leftColRight - 12 - progW - 8 - (left + 16);
+            drawWrapped(graphics, line, left + 16, yy, textMax, color, 2);
+            graphics.drawString(this.font, ObjectiveText.progress(objective, counters.get(base + i)),
+                    leftColRight - 12 - progW, yy, color, false);
+            yy += heights[i];
         }
+        graphics.disableScissor();
 
-        // 滚动条：固定在目标文字右侧的 12px 槽里
-        if (total > maxVisible) {
+        // 滚动条：按内容总高度比例
+        if (totalH > visibleH) {
             int trackX = leftColRight - 6;
-            int trackTop = listTop;
-            int trackBottom = listBottom;
-            graphics.fill(trackX, trackTop, trackX + 3, trackBottom, 0xFF2A2A34);
-            int trackHeight = trackBottom - trackTop;
-            int thumbHeight = Math.max(8, trackHeight * maxVisible / total);
-            int thumbTop = trackTop + (trackHeight - thumbHeight) * this.objectiveScroll
-                    / Math.max(1, total - maxVisible);
+            graphics.fill(trackX, listTop, trackX + 3, listBottom, 0xFF2A2A34);
+            int thumbHeight = Math.max(8, visibleH * visibleH / totalH);
+            int before = 0;
+            for (int i = 0; i < this.objectiveScroll && i < total; i++) {
+                before += heights[i];
+            }
+            int denom = Math.max(1, totalH - visibleH);
+            int thumbTop = listTop + (visibleH - thumbHeight) * Math.min(before, denom) / denom;
             graphics.fill(trackX, thumbTop, trackX + 3, thumbTop + thumbHeight, 0xFF8A8A98);
         }
 
@@ -511,13 +552,12 @@ public class ResearchScreen extends Screen {
         } else {
             statusKey = "research.superbia.status.locked";
         }
-        graphics.drawString(this.font, Component.translatable(statusKey),
-                rx, lineY, 0xFFC6C6D2, false);
+        drawFittedLine(graphics, Component.translatable(statusKey),
+                rx, lineY, rightMax - rx, 0xFFC6C6D2);
         lineY += 11;
         if (stageCount > 1) {
-            graphics.drawString(this.font,
-                    Component.translatable("research.superbia.stage", stage + 1, stageCount),
-                    rx, lineY, 0xFFB8B8C6, false);
+            drawFittedLine(graphics, Component.translatable("research.superbia.stage", stage + 1, stageCount),
+                    rx, lineY, rightMax - rx, 0xFFB8B8C6);
             lineY += 11;
         }
 
@@ -575,32 +615,142 @@ public class ResearchScreen extends Screen {
         return list;
     }
 
-    /** 简单换行绘制（中文按字符切分），最多 maxLines 行。 */
+    /** 词级换行（中文逐字、西文按空格），最多 maxLines 行，返回实际行数。 */
     private int drawWrapped(GuiGraphics graphics, Component text, int x, int y,
                             int maxWidth, int color, int maxLines) {
-        String content = text.getString();
-        StringBuilder line = new StringBuilder();
         int lineY = y;
         int lines = 0;
-        for (int i = 0; i < content.length(); i++) {
-            char c = content.charAt(i);
-            String candidate = line.toString() + c;
-            if (this.font.width(candidate) > maxWidth && line.length() > 0) {
+        StringBuilder line = new StringBuilder();
+        for (String token : lineTokens(text.getString())) {
+            if ("\n".equals(token)) {
                 graphics.drawString(this.font, line.toString(), x, lineY, color, false);
                 lines++;
                 lineY += 11;
+                line.setLength(0);
                 if (lines >= maxLines) {
                     return lines;
                 }
-                line.setLength(0);
+                continue;
             }
-            line.append(c);
+            if (this.font.width(line.toString() + token) > maxWidth && line.length() > 0) {
+                graphics.drawString(this.font, line.toString(), x, lineY, color, false);
+                lines++;
+                lineY += 11;
+                line.setLength(0);
+                if (lines >= maxLines) {
+                    return lines;
+                }
+                if (" ".equals(token)) {
+                    continue;
+                }
+            }
+            if (line.length() == 0 && this.font.width(token) > maxWidth) {
+                for (int i = 0; i < token.length(); i++) {
+                    char c = token.charAt(i);
+                    String trial = line.toString() + c;
+                    if (this.font.width(trial) > maxWidth && line.length() > 0) {
+                        graphics.drawString(this.font, line.toString(), x, lineY, color, false);
+                        lines++;
+                        lineY += 11;
+                        line.setLength(0);
+                        if (lines >= maxLines) {
+                            return lines;
+                        }
+                    }
+                    line.append(c);
+                }
+                continue;
+            }
+            line.append(token);
         }
         if (line.length() > 0 && lines < maxLines) {
             graphics.drawString(this.font, line.toString(), x, lineY, color, false);
             lines++;
         }
         return lines;
+    }
+
+    /** 只测量换行后的行数（不绘制），与 drawWrapped 使用同一套 token 规则。 */
+    private int wrapCount(Component text, int maxWidth, int maxLines) {
+        int lines = 1;
+        StringBuilder line = new StringBuilder();
+        for (String token : lineTokens(text.getString())) {
+            if ("\n".equals(token)) {
+                lines++;
+                line.setLength(0);
+                if (lines >= maxLines) {
+                    return maxLines;
+                }
+                continue;
+            }
+            if (this.font.width(line.toString() + token) > maxWidth && line.length() > 0) {
+                lines++;
+                line.setLength(0);
+                if (lines >= maxLines) {
+                    return maxLines;
+                }
+                if (" ".equals(token)) {
+                    continue;
+                }
+            }
+            line.append(token);
+        }
+        return Math.min(lines, maxLines);
+    }
+
+    /** 单行放不下时按比例缩小（标题 / 状态行用）。 */
+    private void drawFittedLine(GuiGraphics graphics, Component text, int x, int y,
+                                int maxWidth, int color) {
+        String raw = text.getString();
+        int w = this.font.width(raw);
+        if (w <= maxWidth || maxWidth <= 0) {
+            graphics.drawString(this.font, raw, x, y, color, false);
+            return;
+        }
+        float scale = Math.max(0.42F, maxWidth / (float) w);
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.drawString(this.font, raw, 0, 0, color, false);
+        graphics.pose().popPose();
+    }
+
+    /** 文本切成 token：中文逐字、西文整词、空格与换行单独成 token。 */
+    private static java.util.List<String> lineTokens(String text) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        StringBuilder word = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '\n') {
+                if (word.length() > 0) {
+                    out.add(word.toString());
+                    word.setLength(0);
+                }
+                out.add("\n");
+                continue;
+            }
+            if (c == ' ') {
+                if (word.length() > 0) {
+                    out.add(word.toString());
+                    word.setLength(0);
+                }
+                out.add(" ");
+                continue;
+            }
+            if (c >= 0x2E80) {
+                if (word.length() > 0) {
+                    out.add(word.toString());
+                    word.setLength(0);
+                }
+                out.add(String.valueOf(c));
+            } else {
+                word.append(c);
+            }
+        }
+        if (word.length() > 0) {
+            out.add(word.toString());
+        }
+        return out;
     }
 
     @Override

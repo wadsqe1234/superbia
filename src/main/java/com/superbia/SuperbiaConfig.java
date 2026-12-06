@@ -19,13 +19,13 @@ public final class SuperbiaConfig {
     /** 新玩家首次进入时赠送一个私人智能终端。 */
     public static final ModConfigSpec.BooleanValue GIVE_STARTER_TERMINAL;
 
-    /** 物质凝聚器：产出 1 个人造黑洞需要投入的物品总数。 */
+    /** Matter Compressor：产出 1 个人造黑洞需要投入的物品总数。 */
     public static final ModConfigSpec.IntValue COMPRESSOR_ITEMS_PER_OUTPUT;
 
-    /** 暗物质实验室：无催化剂时每份产出的 tick 数。 */
+    /** Dark Matter Lab：无催化剂时每份产出的 tick 数。 */
     public static final ModConfigSpec.IntValue LAB_BASE_TICKS;
 
-    /** 本源解析器：合成 1 个核心需要投入的材料数量。 */
+    /** Origin Analyst：合成 1 个核心需要投入的材料数量。 */
     public static final ModConfigSpec.IntValue ORIGIN_ANALYST_ITEMS;
 
 
@@ -36,48 +36,48 @@ public final class SuperbiaConfig {
     public static final ModConfigSpec.IntValue VOID_RESCUE_TICKS;
 
 
-    /** 防缴械：拦截掉落物的半径（格）。 */
+    /** Anti-Disarm：拦截掉落物的半径（格）。 */
     public static final ModConfigSpec.DoubleValue ANTI_DISARM_RANGE;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
-        builder.comment("物质凝聚器").push("pride_matter_compressor");
+        builder.comment("Matter Compressor").push("pride_matter_compressor");
         COMPRESSOR_ITEMS_PER_OUTPUT = builder
-                .comment("产出 1 个人造黑洞需要投入多少物品（默认 6400）")
+                .comment("Items required per Tiny Artificial Black Hole (default 6400)")
                 .defineInRange("items_per_output", 6400, 1, 10_000_000);
         builder.pop();
 
-        builder.comment("暗物质实验室").push("dark_matter_lab");
+        builder.comment("Dark Matter Lab").push("dark_matter_lab");
         LAB_BASE_TICKS = builder
-                .comment("无催化剂时每份人造暗物质需要的 tick（20 tick = 1 秒，默认 24000 = 1200 秒 = 20 分钟）")
+                .comment("Ticks per unit of dark matter (20 ticks = 1 s; default 24000 = 1200 s)")
                 .defineInRange("base_ticks", 24000, 1, 10_000_000);
         builder.pop();
 
-        builder.comment("开局赠送").push("starter");
+        builder.comment("Starter Items").push("starter");
         GIVE_STARTER_TERMINAL = builder
-                .comment("新玩家首次进入世界时赠送一个私人智能终端（默认 true）")
+                .comment("Give a Personal Smart Terminal to new players on first join (default true)")
                 .define("give_terminal", true);
         builder.pop();
 
-        builder.comment("傲慢盔甲·全套防护").push("superbia_set");
+        builder.comment("Pride Armour - Full Set").push("superbia_set");
         SWORD_VS_ARMOR_DAMAGE = builder
-                .comment("傲慢之剑砍在穿齐全套玩家身上的单次固定伤害（绕过护甲、可累积，默认 10；0 = 完全免疫）")
+                .comment("Flat damage dealt by the Pride Sword to a player in a full set (armour-bypassing; default 10; 0 = immune)")
                 .defineInRange("sword_vs_armor_damage", 10.0D, 0.0D, 10_000.0D);
         VOID_RESCUE_TICKS = builder
-                .comment("掉进虚空后多少 tick 触发救援（20 tick = 1 秒，默认 40 = 2 秒）")
+                .comment("Ticks before a void rescue triggers (default 40 = 2 s)")
                 .defineInRange("void_rescue_ticks", 40, 20, 1200);
         builder.pop();
 
-        builder.comment("防缴械").push("anti_disarm");
+        builder.comment("Anti-Disarm").push("anti_disarm");
         ANTI_DISARM_RANGE = builder
-                .comment("受保护物品的掉落物在玩家多少格内会被拦截并回填（默认 6.0）")
+                .comment("Radius in blocks where protected item drops are intercepted and returned (default 6.0)")
                 .defineInRange("range", 6.0D, 0.5D, 32.0D);
         builder.pop();
 
-        builder.comment("本源解析器").push("pride_origin_analyst");
+        builder.comment("Origin Analyst").push("pride_origin_analyst");
         ORIGIN_ANALYST_ITEMS = builder
-                .comment("合成 1 个核心需要投入的材料数量（默认 640）")
+                .comment("Materials required per core (default 640)")
                 .defineInRange("items_per_core", 640, 1, 10_000_000);
         builder.pop();
 

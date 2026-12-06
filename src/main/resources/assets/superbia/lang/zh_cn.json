@@ -322,5 +322,9 @@
   "guide.superbia.search.none": "没有找到匹配的条目。",
   "guide.superbia.machine.catalyst": "需要放入微型人造黑洞作为催化剂。",
   "guide.superbia.artificial_bedrock_smithing_template.title": "人造基岩锻造模板",
-  "guide.superbia.artificial_bedrock_smithing_template.text": "用于升级钻石装备至人造基岩装备，关于装备的配方和属性介绍请查阅人造基岩装备页面。"
+  "guide.superbia.artificial_bedrock_smithing_template.text": "用于升级钻石装备至人造基岩装备，关于装备的配方和属性介绍请查阅人造基岩装备页面。",
+  "research.superbia.prereq": "前置：",
+  "guide.superbia.tips": "小贴士",
+  "research.superbia.prereq.separator": "、",
+  "guide.superbia.multiply": "×%s"
 }

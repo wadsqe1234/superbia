@@ -323,8 +323,8 @@
   "guide.superbia.machine.catalyst": "Requires a Tiny Artificial Black Hole as catalyst.",
   "guide.superbia.artificial_bedrock_smithing_template.title": "Artificial Bedrock Smithing Template",
   "guide.superbia.artificial_bedrock_smithing_template.text": "Used to upgrade diamond equipment into artificial bedrock gear. See the Artificial Bedrock Gear page for the recipes and properties of the equipment itself.",
-  "research.superbia.tier.basic": "Basic",
-  "research.superbia.tier.advanced": "Advanced",
-  "research.superbia.tier.expert": "Expert",
-  "research.superbia.tier.ultimate": "Ultimate"
+  "research.superbia.prereq": "Prerequisites: ",
+  "guide.superbia.tips": "Tips",
+  "research.superbia.prereq.separator": ", ",
+  "guide.superbia.multiply": "x%s"
 }

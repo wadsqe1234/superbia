@@ -3,6 +3,18 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
+## [2.1.4] - 2026-12-06
+
+### Added
+- Datapack and KubeJS guide: docs/kubejs-datapack-guide.md (English) and
+  docs/kubejs-datapack-guide.zh_cn.md (Chinese).
+
+### Changed
+- Research screen text layout refined: long objective lines wrap instead of shrinking, lists scroll
+  by real row height, and the objective area is clipped so it cannot overlap the result strip.
+- Localization cleanup: remaining hardcoded labels now use language keys, separators are
+  translatable, and config comments are in English.
+
 ## [2.1.3] - 2026-12-06
 
 ### Added
