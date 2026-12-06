@@ -16,6 +16,9 @@ public final class SuperbiaConfig {
 
     public static final ModConfigSpec SPEC;
 
+    /** 新玩家首次进入时赠送一个私人智能终端。 */
+    public static final ModConfigSpec.BooleanValue GIVE_STARTER_TERMINAL;
+
     /** 物质凝聚器：产出 1 个人造黑洞需要投入的物品总数。 */
     public static final ModConfigSpec.IntValue COMPRESSOR_ITEMS_PER_OUTPUT;
 
@@ -51,6 +54,12 @@ public final class SuperbiaConfig {
                 .defineInRange("base_ticks", 24000, 1, 10_000_000);
         builder.pop();
 
+        builder.comment("开局赠送").push("starter");
+        GIVE_STARTER_TERMINAL = builder
+                .comment("新玩家首次进入世界时赠送一个私人智能终端（默认 true）")
+                .define("give_terminal", true);
+        builder.pop();
+
         builder.comment("傲慢盔甲·全套防护").push("superbia_set");
         SWORD_VS_ARMOR_DAMAGE = builder
                 .comment("傲慢之剑砍在穿齐全套玩家身上的单次固定伤害（绕过护甲、可累积，默认 10；0 = 完全免疫）")
@@ -76,6 +85,11 @@ public final class SuperbiaConfig {
     }
 
     // ---- 读取封装：机器逻辑与 JEI 都走这里 ----
+
+    /** 是否给新玩家赠送终端。 */
+    public static boolean giveStarterTerminal() {
+        return GIVE_STARTER_TERMINAL.get();
+    }
 
     public static int compressorItemsPerOutput() {
         return Math.max(1, COMPRESSOR_ITEMS_PER_OUTPUT.get());

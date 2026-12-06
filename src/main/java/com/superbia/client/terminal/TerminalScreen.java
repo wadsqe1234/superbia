@@ -78,8 +78,8 @@ public class TerminalScreen extends Screen {
 
         // 顶栏
         graphics.fill(left + 1, top + 1, left + panelW - 1, top + 20, 0xFF232936);
-        graphics.drawCenteredString(this.font, Component.translatable(headerKey()),
-                left + panelW / 2, top + 6, 0xFFDCE6F2);
+        drawFitted(graphics, Component.translatable(headerKey()),
+                left + panelW / 2, top + 6, panelW - 76, 0xFFDCE6F2, true);
 
         // 返回 / 关闭
         if (this.page != Page.HOME) {
@@ -188,9 +188,9 @@ public class TerminalScreen extends Screen {
             if (item != null) {
                 graphics.renderItem(new ItemStack(item), left + 14, y + 2);
             }
-            graphics.drawString(this.font,
+            drawFitted(graphics,
                     Component.translatable("guide.superbia." + entry.id() + ".title"),
-                    left + 36, y + 6, 0xFFDCE6F2, false);
+                    left + 36, y + 6, panelW - 60, 0xFFDCE6F2, false);
         }
         // 滚动条
         if (entries.size() > visible) {
@@ -263,9 +263,9 @@ public class TerminalScreen extends Screen {
             if (item != null) {
                 graphics.renderItem(new ItemStack(item), x + 3, ry + 1);
             }
-            graphics.drawString(this.font,
+            drawFitted(graphics,
                     Component.translatable("guide.superbia." + entry.id() + ".title"),
-                    x + 22, ry + 5, 0xFFDCE6F2, false);
+                    x + 22, ry + 5, w - 30, 0xFFDCE6F2, false);
         }
     }
 
@@ -379,8 +379,8 @@ public class TerminalScreen extends Screen {
                     graphics.pose().scale(0.5F, 0.5F, 1.0F);
                     graphics.renderItem(station, 0, 0);
                     graphics.pose().popPose();
-                    graphics.drawString(this.font, station.getHoverName(), sx + 10, y,
-                            0xFF8FA6C0, false);
+                    drawFitted(graphics, station.getHoverName(), sx + 10, y,
+                            left + panelW - 8 - (sx + 10), 0xFF8FA6C0, false);
                 }
             }
         }
@@ -628,32 +628,105 @@ public class TerminalScreen extends Screen {
         return cy;
     }
 
-    /** 简易逐字换行，返回最后一行的 y。 */
+    /** 按“词”换行（中文逐字、西文按空格断行），返回最后一行的 y。 */
     private int drawWrapped(GuiGraphics graphics, String text, int x, int y, int maxWidth, int color) {
-        int cx = x;
         int cy = y;
         StringBuilder line = new StringBuilder();
-        for (int i = 0; i < text.length(); i++) {
-            char c = text.charAt(i);
-            if (c == '\n') {
+        for (String token : lineTokens(text)) {
+            if ("\n".equals(token)) {
                 graphics.drawString(this.font, line.toString(), x, cy, color, false);
                 line.setLength(0);
-                cx = x;
                 cy += 10;
                 continue;
             }
-            line.append(c);
-            if (this.font.width(line.toString()) > maxWidth) {
-                graphics.drawString(this.font, line.toString(), cx, cy, color, false);
+            if (this.font.width(line.toString() + token) > maxWidth && line.length() > 0) {
+                graphics.drawString(this.font, line.toString(), x, cy, color, false);
                 line.setLength(0);
-                cx = x;
                 cy += 10;
+                if (" ".equals(token)) {
+                    continue;
+                }
             }
+            // 单个超长单词：按字符硬断
+            if (line.length() == 0 && this.font.width(token) > maxWidth) {
+                for (int i = 0; i < token.length(); i++) {
+                    char c = token.charAt(i);
+                    String trial = line.toString() + c;
+                    if (this.font.width(trial) > maxWidth && line.length() > 0) {
+                        graphics.drawString(this.font, line.toString(), x, cy, color, false);
+                        line.setLength(0);
+                        cy += 10;
+                    }
+                    line.append(c);
+                }
+                continue;
+            }
+            line.append(token);
         }
         if (line.length() > 0) {
             graphics.drawString(this.font, line.toString(), x, cy, color, false);
         }
         return cy;
+    }
+
+    /** 把文本切成换行用的 token：中文逐字、西文整词、空格与换行单独成 token。 */
+    private static java.util.List<String> lineTokens(String text) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        StringBuilder word = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '\n') {
+                if (word.length() > 0) {
+                    out.add(word.toString());
+                    word.setLength(0);
+                }
+                out.add("\n");
+                continue;
+            }
+            if (c == ' ') {
+                if (word.length() > 0) {
+                    out.add(word.toString());
+                    word.setLength(0);
+                }
+                out.add(" ");
+                continue;
+            }
+            boolean wide = c >= 0x2E80;   // CJK 及全角符号
+            if (wide) {
+                if (word.length() > 0) {
+                    out.add(word.toString());
+                    word.setLength(0);
+                }
+                out.add(String.valueOf(c));
+            } else {
+                word.append(c);
+            }
+        }
+        if (word.length() > 0) {
+            out.add(word.toString());
+        }
+        return out;
+    }
+
+    /** 文本超过可用宽度时按比例缩小绘制（标题/名称用）。 */
+    private void drawFitted(GuiGraphics graphics, Component text, int x, int y,
+                            int maxWidth, int color, boolean centered) {
+        String raw = text.getString();
+        int w = this.font.width(raw);
+        if (w <= maxWidth || maxWidth <= 0) {
+            if (centered) {
+                graphics.drawString(this.font, raw, x - w / 2, y, color, false);
+            } else {
+                graphics.drawString(this.font, raw, x, y, color, false);
+            }
+            return;
+        }
+        float scale = Math.max(0.5F, maxWidth / (float) w);
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.drawString(this.font, raw, centered ? -w / 2 : 0, 0, color, false);
+        graphics.pose().popPose();
     }
 
     private void openEntry(GuideEntry entry) {

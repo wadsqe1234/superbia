@@ -3,6 +3,17 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
+## [2.1.3] - 2026-12-06
+
+### Added
+- New players now receive a Personal Smart Terminal on their first join. Can be turned off with the
+  starter.give_terminal config option.
+
+### Fixed
+- English guide text now wraps on word boundaries instead of splitting words.
+- Long entry titles and station names scale down to fit their panel.
+- English research tabs no longer overflow their buttons.
+
 ## [2.1.2] - 2026-12-06
 
 ### Changed
