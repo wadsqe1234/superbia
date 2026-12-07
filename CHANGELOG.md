@@ -3,6 +3,13 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
+## [2.1.5] - 2026-12-08
+
+### Changed
+- Tightened the internal reflective fallback used by combat handling: it no longer touches
+  max/min/base-style health setters or methods declared by the base game.
+- The bundled KubeJS example no longer removes a core recipe when copied as-is.
+
 ## [2.1.4] - 2026-12-06
 
 ### Added

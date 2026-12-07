@@ -59,7 +59,7 @@ ServerEvents.recipes(event => {
     }).id('superbia:kubejs_example_helmet_tag')
 
     // ④ 删除我们自带的配方（按配方 id）
-    event.remove({ id: 'superbia:superbia_ingot' })
+    // event.remove({ id: 'superbia:superbia_ingot' })  // 示例默认不执行；复制后如需删除请取消注释
 
     // ⑤ 删除某个产物在本台子上的所有配方
     // event.remove({ output: 'superbia:superbia_sword', type: 'superbia:pride_forge' })

@@ -294,7 +294,17 @@ public final class ForceKill {
      *
      * <p>注意必须“全都试一遍”而不是命中第一个就返回：同一个实体可能同时有多个
      * 名字像血量的 setter（例如动画血量），只写其中一个不会真正结算死亡。</p>
+     *
+     * <p>只接受“当前值”语义的 setter：
+     * <ul>
+     *   <li>名字命中 {@code max|min|base|bonus|regen|cap|scale|percent|ratio|multiplier|limit|temp|absorb}
+     *       的视为上限/倍率/临时值，跳过；</li>
+     *   <li>{@code net.minecraft.*} / {@code net.neoforged.*} 声明的方法不在本层处理，跳过。</li>
+     * </ul>
      */
+    private static final Pattern GENERIC_SETTER_BLOCKED = Pattern.compile(
+            "max|min|base|bonus|regen|cap|scale|percent|ratio|multiplier|limit|temp|absorb");
+
     private static String tryGenericSetters(Entity e) {
         java.util.List<String> invoked = new java.util.ArrayList<>();
         for (java.lang.reflect.Method m : e.getClass().getMethods()) {
@@ -306,8 +316,13 @@ public final class ForceKill {
             String lower = name.toLowerCase(java.util.Locale.ROOT);
             if (!lower.startsWith("set") || lower.equals("sethealth")
                     || NOT_HEALTH.matcher(lower).find()
+                    || GENERIC_SETTER_BLOCKED.matcher(lower).find()
                     || !(lower.contains("health") || lower.endsWith("hp")
                          || lower.endsWith("life"))) {
+                continue;
+            }
+            String declaring = m.getDeclaringClass().getName();
+            if (declaring.startsWith("net.minecraft.") || declaring.startsWith("net.neoforged.")) {
                 continue;
             }
             try {
