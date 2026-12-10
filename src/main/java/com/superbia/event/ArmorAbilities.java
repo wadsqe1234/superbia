@@ -31,8 +31,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  *       <td>每 tick 回满饥饿与饱和；隐藏夜视效果；每 tick 补满氧气</td></tr>
  *   <tr><td>胸甲</td><td>创造飞行 / 清除负面效果</td>
  *       <td>abilities.mayfly + 每 tick 移除 HARMFUL 效果</td></tr>
- *   <tr><td>护腿</td><td>火焰免疫</td>
- *       <td>伤害事件里拦截火焰类（加速能力已移除，避免干扰原版 FOV）</td></tr>
+ *   <tr><td>护腿</td><td>火焰免疫 / 熄灭燃烧状态</td>
+ *       <td>伤害事件里拦截火焰类；每 tick 清零剩余燃烧 tick
+ *           （加速能力已移除，避免干扰原版 FOV）</td></tr>
  *   <tr><td>靴子</td><td>自动上台阶 / 跳跃 +5 格</td>
  *       <td>STEP_HEIGHT 属性；JUMP_STRENGTH 属性</td></tr>
  * </table>
@@ -110,6 +111,19 @@ public final class ArmorAbilities {
         }
 
         // ---------------- 护腿 ----------------
+        // 熄灭燃烧状态：只取消火焰伤害不够——模型火焰动画与第一人称 HUD 火焰覆盖层
+        // 都跟着「是否在燃烧」的状态走，所以这里必须把燃烧状态一起清掉，
+        // 否则穿护腿的玩家仍会「烧着但不掉血」。
+        // 两步缺一不可：
+        //   1) clearFire() 把剩余燃烧 tick 归零（服务端的火焰伤害计时）；
+        //   2) setSharedFlagOnFire(false) 同步视觉标志——原版只在
+        //      Entity#tick 末尾按剩余 tick 重设该标志，而点燃发生在同一 tick
+        //      更早的位置；只清 tick 不改标志时，标志会一直停留为 true，
+        //      人站在岩浆里就会持续显示火焰。两条与 Player#die 的熄灭写法一致。
+        if (legs && player.getRemainingFireTicks() > 0) {
+            player.clearFire();
+            player.setSharedFlagOnFire(false);
+        }
         // 加速已按用户要求移除：移速属性 + 飞行速度都不再改动，
         // 这样原版视场角公式的分母不会被影响，FOV 完全交给原版处理。
         // 这里仍然显式清除历史修饰符，保证老存档里的旧加成不会残留。

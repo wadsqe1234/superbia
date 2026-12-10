@@ -3,6 +3,12 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
+## [Unreleased]
+
+### Changed
+- Leggings now also extinguish the burning state, so the fire animation and the screen overlay
+  disappear along with the fire damage immunity. The full set inherits it.
+
 ## [2.1.5] - 2026-12-08
 
 ### Changed
