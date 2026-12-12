@@ -33,7 +33,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * <ul>
  *   <li>只对**我方受保护玩家**生效（{@code isGuarded}）；</li>
  *   <li>破甲窗口内 {@code isGuarded} 返回 false → 傲慢之剑的击杀照常完成；</li>
- *   <li>注入用 {@code require = 0}：万一将来的映射或其它模组改动了这个方法，**降级为不生效**而不是启动崩溃。</li>
+ *   <li>注入用 {@code require = 0}：万一将来的映射或实现改动了这个方法，**降级为不生效**而不是启动崩溃。</li>
  * </ul>
  */
 @Mixin(Entity.class)
@@ -47,6 +47,22 @@ public abstract class EntityRemovalMixin {
         Entity self = (Entity) (Object) this;
         if (!(self instanceof Player player)) {
             return;
+        }
+        var server = player.getServer();
+        if (server == null) {
+            return;
+        }
+        // 重生/登出流程会先把玩家移出在线列表，再移除旧实体。
+        // 此时这个实例已经不是"在线玩家"，必须放行：
+        // 否则旧实体会留在世界里，而新玩家会复用同一个实体 id，
+        // 其它客户端不会为已存在的 id 重新生成实体 → 表现为复活后对别人隐形。
+        // 注意用在线列表判定：重生流程先移除 players、稍后才更新 UUID 索引，
+        // 用 UUID 查会仍然命中旧实例，判不出来。
+        if (!server.getPlayerList().getPlayers().contains(player)) {
+            return;
+        }
+        if (SuperbiaSetGuard.isDeathCommitted(player)) {
+            return;                 // 死亡已经提交 → 放行：重生流程需要把旧玩家实体移除
         }
         if (!SuperbiaSetGuard.isGuarded(player)) {
             return;                 // 未穿齐全套 / 宽限过期 / 破甲窗口内 → 放行

@@ -1,10 +1,8 @@
 package com.superbia.client;
 
-import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.logging.LogUtils;
 import com.superbia.Superbia;
-import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
@@ -13,19 +11,16 @@ import org.slf4j.Logger;
 import java.io.IOException;
 
 /**
- * 视差星空着色器（程序化、无纹理采样）。
+ * 物品星空覆层用的着色器。
  *
- * uniforms：time（秒）、yaw/pitch（相机朝向，视差来源）、tint、density。
+ * <p>{@code COSMIC_SHELL} 是「16 层球面采样」星空：用图集里同时取到星芒母题与遮罩，
+ * 因此**只采样一张纹理**（{@code Sampler0}），不存在多张纹理的绑定问题。</p>
  */
 public final class SuperbiaShaders {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static ShaderInstance COSMIC;
-    public static Uniform TIME;
-    public static Uniform YAW;
-    public static Uniform PITCH;
-    public static Uniform TINT;
-    public static Uniform DENSITY;
+    /** 球面采样星空（图集单采样：母题 + 遮罩）。 */
+    public static ShaderInstance COSMIC_SHELL;
 
     private SuperbiaShaders() {}
 
@@ -33,41 +28,13 @@ public final class SuperbiaShaders {
         try {
             event.registerShader(
                     new ShaderInstance(event.getResourceProvider(),
-                            ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "cosmic"),
-                            DefaultVertexFormat.BLOCK),
+                            ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "cosmic_shell"),
+                            DefaultVertexFormat.NEW_ENTITY),
                     shader -> {
-                        COSMIC = shader;
-                        TIME = shader.getUniform("time");
-                        YAW = shader.getUniform("yaw");
-                        PITCH = shader.getUniform("pitch");
-                        TINT = shader.getUniform("tint");
-                        DENSITY = shader.getUniform("density");
-                        if (TINT != null) {
-                            TINT.set(0.62F, 0.72F, 1.0F);
-                        }
-                        if (DENSITY != null) {
-                            DENSITY.set(0.4F);
-                        }
-                        LOGGER.info("[superbia] parallax cosmic shader loaded (time={}, yaw={}, pitch={})",
-                                TIME != null, YAW != null, PITCH != null);
+                        COSMIC_SHELL = shader;
                     });
         } catch (IOException e) {
-            LOGGER.error("[superbia] failed to load parallax cosmic shader", e);
-        }
-    }
-
-    /** 每帧在绘制前调用：推进时间并按相机朝向更新视差参数。 */
-    public static void prepare(Camera camera) {
-        if (TIME != null) {
-            TIME.set((System.currentTimeMillis() % 1_000_000L) / 1000.0F);
-        }
-        if (camera != null) {
-            if (YAW != null) {
-                YAW.set(camera.getYRot());
-            }
-            if (PITCH != null) {
-                PITCH.set(camera.getXRot());
-            }
+            LOGGER.error("[superbia] failed to load cosmic shell shader", e);
         }
     }
 }

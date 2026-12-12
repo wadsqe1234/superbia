@@ -417,7 +417,7 @@ public class TerminalScreen extends Screen {
             drawRecipeArrows(graphics, x, y + 24);
             return;
         }
-        if (recipe instanceof com.superbia.recipe.PrideForgeRecipe forge) {
+        if (recipe instanceof com.superbia.recipe.PrideCraftingTableRecipe forge) {
             int gridSize = 9 * 12;
             drawPatternGrid(graphics, forge, x, y);
             graphics.drawString(this.font, "→", x + gridSize + 4, y + gridSize / 2 - 4,
@@ -550,8 +550,8 @@ public class TerminalScreen extends Screen {
 
     /** 该配方在哪个方块上合成（用于标题右侧提示）。 */
     private ItemStack stationStack(net.minecraft.world.item.crafting.Recipe<?> recipe) {
-        if (recipe instanceof com.superbia.recipe.PrideForgeRecipe) {
-            return new ItemStack(com.superbia.ModBlocks.PRIDE_FORGE_ITEM.get());
+        if (recipe instanceof com.superbia.recipe.PrideCraftingTableRecipe) {
+            return new ItemStack(com.superbia.ModBlocks.PRIDE_CRAFTING_TABLE_ITEM.get());
         }
         if (recipe instanceof net.minecraft.world.item.crafting.SmithingRecipe) {
             return new ItemStack(net.minecraft.world.item.Items.SMITHING_TABLE);
@@ -564,7 +564,7 @@ public class TerminalScreen extends Screen {
 
     /** 按 9×9 图案绘制（每个非空格子画对应材料，缩放到 8px）。 */
     private void drawPatternGrid(GuiGraphics graphics,
-                                 com.superbia.recipe.PrideForgeRecipe forge, int x, int y) {
+                                 com.superbia.recipe.PrideCraftingTableRecipe forge, int x, int y) {
         int cell = 12;
         for (int row = 0; row < 9 && row < forge.pattern().size(); row++) {
             String line = forge.pattern().get(row);

@@ -3,11 +3,32 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
-## [Unreleased]
+## [2.2.0] - 2026-12-12
+
+### Added
+- Item tags `superbia:immortal` and `superbia:harden`, both datapack-editable. Drops of tagged
+  items are no longer destroyed by fire, lava, cacti or explosions; `immortal` drops also never
+  despawn, while `harden` drops still disappear on the vanilla timer. Both are still removed by
+  `/kill` and by falling into the void.
+- Star overlay for items, rendered by a custom shader: the covered area follows a per-item mask of
+  the texture's glowing region. Applies to the sword, pickaxe, axe, shovel, hoe, bow (including its
+  three pulling models), ingot and nugget. The effect follows the camera, so the starfield shifts as
+  the view turns.
+- Redrawn textures for the nine pride cores, all animated.
 
 ### Changed
-- Leggings now also extinguish the burning state, so the fire animation and the screen overlay
-  disappear along with the fire damage immunity. The full set inherits it.
+- The star veil worn by the full armour set is now more transparent, so the dark layer over the
+  player reads lighter.
+- The precision matter crafting table and its recipe type, menu, recipe viewer category and
+  research id are now named `pride_crafting_table` throughout (`superbia:pride_forge` is gone).
+  Existing worlds and datapacks that reference the old id need to be updated.
+- Precision matter crafting table recipe: obsidian in the four corners and diamond blocks beside
+  the centre (previously netherite ingots and a nether star).
+- The bow no longer creates an explosion on impact. The in-game guide text was restored to match.
+
+### Fixed
+- Fixed possible fake-death cases for armoured players, including a respawn issue that could leave
+  the player invisible to others.
 
 ## [2.1.5] - 2026-12-08
 

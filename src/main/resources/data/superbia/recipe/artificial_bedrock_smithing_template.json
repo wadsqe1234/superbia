@@ -1,5 +1,5 @@
 {
-  "type": "superbia:pride_forge",
+  "type": "superbia:pride_crafting_table",
   "pattern": [
     "         ",
     "         ",
@@ -13,7 +13,7 @@
   ],
   "key": {
     "N": {
-      "item": "minecraft:netherite_ingot"
+      "item": "minecraft:diamond"
     },
     "D": {
       "item": "minecraft:deepslate"

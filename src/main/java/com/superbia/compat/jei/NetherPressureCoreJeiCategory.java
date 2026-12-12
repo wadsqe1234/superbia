@@ -19,7 +19,7 @@ import net.minecraft.world.item.Items;
  * 下界高压锅的 JEI 分类。
  *
  * <p>每种原料一条配方：远古记忆核心（催化剂）+ 原料 → 远古残骸，
- * 并标出该原料贡献的压力值（下界岩 +1 / 玄武岩 +2 / 黑石 +4），满 256 点产出 1 个。</p>
+ * 并标出该原料贡献的压力值（下界岩 +1 / 玄武岩 +2 / 黑石 +4），满 64 点产出 1 个。</p>
  */
 public class NetherPressureCoreJeiCategory implements IRecipeCategory<NetherPressureCoreJeiCategory.CookerRecipe> {
 

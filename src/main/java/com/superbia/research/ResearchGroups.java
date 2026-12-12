@@ -4,7 +4,7 @@ package com.superbia.research;
 public final class ResearchGroups {
     private ResearchGroups() {}
 
-    public static final String PRIDE_FORGE = "machine_pride_forge";
+    public static final String PRIDE_CRAFTING_TABLE = "machine_pride_crafting_table";
     public static final String MACHINE_COMPRESSOR = "machine_compressor";
     public static final String MACHINE_LAB = "machine_lab";
     public static final String MACHINE_ANALYST = "machine_analyst";

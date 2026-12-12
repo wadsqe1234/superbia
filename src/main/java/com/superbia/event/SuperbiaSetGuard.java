@@ -13,6 +13,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.Map;
@@ -53,6 +54,22 @@ public final class SuperbiaSetGuard {
     private static final Map<UUID, Integer> BREACH = new ConcurrentHashMap<>();
     /** 连续处于虚空的 tick 数（用于救援，避免「免疫虚空 -> 永远坠落」）。 */
     private static final Map<UUID, Integer> VOID_TICKS = new ConcurrentHashMap<>();
+
+    /**
+     * 死亡**已经提交**的玩家：从这里开始守护层必须完全放手
+     * （不补血、不刷宽限、也不拦实体移除）。
+     *
+     * <p>为什么必须记这个：原版重生的前置条件是血量 ≤ 0
+     * （{@code ServerGamePacketListenerImpl} 里血量 > 0 时直接把重生请求丢弃）。
+     * 只要在玩家死亡后还按「修复目标」回血，客户端点重生就会被服务端静默忽略，
+     * 表现就是停在死亡界面且点不动。死亡一旦提交，残留的账本还必须清空，
+     * 否则下一 tick 又会把死人补活。</p>
+     */
+    private static final java.util.Set<UUID> DEATH_COMMITTED =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** 同一 tick 内同一攻击者对本模组剑的目标只结算一次的记账键。 */
+    private static final Map<String, Long> LAST_SWORD_HIT = new ConcurrentHashMap<>();
     /** 虚空里待这么久就触发救援（配置项）。 */
     private static int voidRescueTicks() {
         return com.superbia.SuperbiaConfig.voidRescueTicks();
@@ -118,11 +135,38 @@ public final class SuperbiaSetGuard {
     }
 
     /**
+     * 记录一次死亡流程的**最终裁决**（由死亡事件的最后一个监听器调用）。
+     *
+     * <p>{@code canceled = false} 表示这次死亡真的会提交：立刻清空所有账本，
+     * 之后守护层不再介入，重生与实体移除都按原版走。</p>
+     */
+    public static void recordDeathFate(Player player, boolean canceled) {
+        if (player == null) {
+            return;
+        }
+        UUID id = player.getUUID();
+        if (canceled) {
+            DEATH_COMMITTED.remove(id);
+            return;
+        }
+        DEATH_COMMITTED.add(id);
+        GRACE.remove(id);
+        DEFICIT.remove(id);
+        BREACH.remove(id);
+        VOID_TICKS.remove(id);
+    }
+
+    /** 该玩家的死亡是否已经提交；true 时守护层必须完全放手。 */
+    public static boolean isDeathCommitted(Player player) {
+        return player != null && DEATH_COMMITTED.contains(player.getUUID());
+    }
+
+    /**
      * 傲慢之剑命中穿齐四件套的玩家：直接扣固定血量（不走伤害事件，避免被自己的免伤层取消），
      * 并把这次伤害记进缺口台账。
      *
      * <p><b>门锁</b>：本方法要求 {@code attacker} 此刻**主手或副手确实拿着傲慢之剑**。
-     * 这样即使将来把本方法暴露成公共 API，其它模组也无法凭空调用它来绕过盔甲的免伤层。</p>
+     * 这样即使将来把本方法暴露成公共 API，外部代码也无法凭空调用它来绕过盔甲的免伤层。</p>
      *
      * @return 是否真的造成了伤害（调用方不满足条件或目标已死时返回 false）
      */
@@ -137,29 +181,81 @@ public final class SuperbiaSetGuard {
         if (before <= 0.0F) {
             return false;
         }
+        // 同一 tick 只结算一次：挥砍链上存在多个入口（攻击事件、物品命中回调），
+        // 每个入口都调一次就会变成一刀数次伤害。
+        long gameTime = target.level().getGameTime();
+        String key = attacker.getUUID() + "|" + target.getUUID();
+        Long last = LAST_SWORD_HIT.get(key);
+        if (last != null && last == gameTime) {
+            return false;
+        }
+        LAST_SWORD_HIT.put(key, gameTime);
+        if (LAST_SWORD_HIT.size() > 512) {
+            LAST_SWORD_HIT.entrySet().removeIf(e -> e.getValue() < gameTime - 2);
+        }
         float dealt = Math.min(swordVsArmorDamage(), before);
-        target.setHealth(Math.max(0.0F, before - dealt));
+        boolean lethal = before - dealt <= 0.0F;
 
-        float total = DEFICIT.getOrDefault(target.getUUID(), 0.0F) + dealt;
-        DEFICIT.put(target.getUUID(), total);
-
-        if (target.getHealth() <= 0.0F) {
-            // 先开破甲窗口，让我们自己的免伤/死亡拦截放行这一刀
+        if (lethal) {
+            // **先**开破甲窗口，再写 0 血。
+            // 顺序很重要：服务端现在会拦截"受保护玩家的 ≤0 写入"（见 MixinLocalHealthClamp），
+            // 先开窗口才能让这一刀真的落地；否则会被拦回修复目标，导致自家剑永远杀不死自家甲。
             BREACH.put(target.getUUID(), 40);
             GRACE.remove(target.getUUID());
             DEFICIT.remove(target.getUUID());
-            // 再显式走一次死亡流程。
-            // 只把血写 0 是不够的：LivingEntity#baseTick 里 isDeadOrDying() 会走 tickDeath()，
-            // 20 tick 后直接 remove(KILLED) —— 不触发 LivingDeathEvent、没有掉落、没有死亡界面。
+            target.setHealth(0.0F);
+            // 显式走一次死亡流程。只把血写 0 不够：LivingEntity#baseTick 会在 isDeadOrDying 时
+            // 走 tickDeath()，20 tick 后直接 remove(KILLED) —— 不触发 LivingDeathEvent、没有掉落、没有死亡界面。
             if (!target.isRemoved()) {
                 target.die(target.damageSources().playerAttack(attacker));
             }
+        } else {
+            target.setHealth(before - dealt);
+            DEFICIT.put(target.getUUID(), DEFICIT.getOrDefault(target.getUUID(), 0.0F) + dealt);
         }
         target.hurtTime = 10;
         return true;
     }
 
     // ------------------------------------------------------------------ 每 tick
+    /**
+     * **tick 开头就先修一次血**。
+     *
+     * <p>为什么不能只在 Post 修：血量被直接改写（不走伤害事件）时，服务端会在同一 tick 稍后
+     * 把当前血量同步给客户端。若只等到 Post 才修，客户端会先收到一个"血量 0"的包，
+     * 而客户端有一条原版兜底逻辑：只要本地玩家 {@code isDeadOrDying()}，
+     * 任何一次"把界面设回游戏内"都会弹出死亡界面（且没有死亡信息）。
+     * 之后血量虽然被修回，那个界面不会自己关掉，而重生请求又要求血量 ≤ 0，
+     * 于是玩家卡在"界面显示已死、实际没死、点重生没反应"的割裂态。</p>
+     *
+     * <p>在 Pre 修好之后，{@code ServerPlayer#doTick} 比较血量时已经与上次发送值相同，
+     * 客户端根本不会收到 0 —— 死亡界面失去触发条件。Post 仍保留：覆盖在实体 tick
+     * 期间（怪物攻击、火焰等）才发生的掉血。</p>
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onTickPre(PlayerTickEvent.Pre event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide() || !(player instanceof ServerPlayer)) {
+            return;
+        }
+        repairHealth(player);
+    }
+
+    /** 把受保护玩家的血量补到「修复目标」，并清掉可能已经开始累计的死亡计时。 */
+    private static void repairHealth(Player player) {
+        if (isDeathCommitted(player)) {
+            return;                        // 死亡已提交：放手
+        }
+        if (!isGuarded(player)) {
+            return;                        // 未穿齐 / 卸甲宽限过期 / 破甲窗口
+        }
+        float target = repairTarget(player);
+        if (player.getHealth() < target) {
+            player.setHealth(target);
+            player.deathTime = 0;
+        }
+    }
+
     /** 已经因"穿齐傲慢四件套"触发过进度的玩家。 */
     private static final java.util.Set<UUID> FULL_TRACKED =
             java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -179,6 +275,21 @@ public final class SuperbiaSetGuard {
             FULL_TRACKED.remove(player.getUUID());
         }
         UUID id = player.getUUID();
+
+        // 0) 死亡相关的状态机。
+        //    先判"活过来了"：复活或从未死亡时清掉提交标记，否则标记会永久粘住，
+        //    守护层从此彻底放手（必须放在下面那个 early-return 之前，否则永远清不到）。
+        if (!player.isDeadOrDying()) {
+            DEATH_COMMITTED.remove(id);
+        } else if (isDeathCommitted(player)) {
+            // 死亡已提交且仍处于死亡状态 → 守护层彻底放手。
+            // 这里绝不能回血：原版重生要求血量 ≤ 0，把死人的血拉回来会让重生请求被服务端丢弃，
+            // 表现为卡在死亡界面、点重生没反应。已经复活的玩家则恢复正常守护。
+            GRACE.remove(id);
+            DEFICIT.remove(id);
+            BREACH.remove(id);
+            return;
+        }
 
         // 1) 宽限倒计时
         if (isFullSet(player)) {
@@ -297,6 +408,30 @@ public final class SuperbiaSetGuard {
         }
         if (!isGuarded(player)) {
             return;
+        }
+        event.setCanceled(true);
+    }
+
+    // ------------------------------------------------------------------ 攻击端隔离
+    /**
+     * 让"攻击动作"本身打不出去：受保护玩家作为**目标**时，攻击事件在发起阶段就被取消。
+     *
+     * <p>这一层挡的是伤害管线**之前**的东西——原版近战结算、物品的命中回调、
+     * 击退、横扫、附带效果（例如命中点燃）、武器耐久与命中触发的附魔。
+     * 某些武器把击杀写在自己的命中回调里（不走伤害事件），正是被这一层挡住，
+     * 因为攻击事件一旦取消，原版根本不会再调用那个回调。</p>
+     *
+     * <p>位置必须在 LOWEST + {@code receiveCanceled}：本模组剑的固定伤害结算在 HIGHEST，
+     * 这里若先取消，已取消的事件不再派发给未声明 {@code receiveCanceled} 的监听器，
+     * 自家的伤害结算就永远执行不到。</p>
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void onAttackBlocked(AttackEntityEvent event) {
+        if (!(event.getTarget() instanceof Player victim)) {
+            return;
+        }
+        if (!isGuarded(victim)) {
+            return;                       // 未穿齐 / 宽限过期 / 破甲窗口 → 正常挨打
         }
         event.setCanceled(true);
     }

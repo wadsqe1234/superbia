@@ -61,6 +61,12 @@ public class Superbia {
                     });
         });
 
+        // 受保护的掉落物不参与爆炸（ImmortalItems 给它们设了 invulnerable，
+        // 但爆炸仍会把实体从受影响列表里带走，这里显式摘掉）
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate.class,
+                event -> event.getAffectedEntities().removeIf(entity ->
+                        entity instanceof net.minecraft.world.entity.item.ItemEntity item && item.isInvulnerable()));
+
         // 以下均为**仅开发环境**：测试实体属性表 + 调试命令
         if (DevFlags.DEBUG_TOOLS) {
             modEventBus.addListener(net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent.class,

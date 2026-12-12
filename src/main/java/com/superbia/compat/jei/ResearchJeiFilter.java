@@ -32,7 +32,7 @@ public final class ResearchJeiFilter {
     private static IJeiRuntime runtime;
     private static String appliedSnapshot = null;
 
-    private static final List<RecipeHolder<com.superbia.recipe.PrideForgeRecipe>> hiddenForge =
+    private static final List<RecipeHolder<com.superbia.recipe.PrideCraftingTableRecipe>> hiddenForge =
             new ArrayList<>();
     private static final List<mezz.jei.api.recipe.RecipeType<?>> hiddenCategories = new ArrayList<>();
     private static final List<ItemStack> hiddenItems = new ArrayList<>();
@@ -61,7 +61,7 @@ public final class ResearchJeiFilter {
         GROUP_ITEMS.put("gear_superbia_armor", List.of(
                 id("superbia_helmet"), id("superbia_chestplate"),
                 id("superbia_leggings"), id("superbia_boots")));
-        GROUP_ITEMS.put("machine_pride_forge", List.of(id("pride_crafting_table")));
+        GROUP_ITEMS.put("machine_pride_crafting_table", List.of(id("pride_crafting_table")));
         GROUP_ITEMS.put("machine_compressor", List.of(id("pride_matter_compressor")));
         GROUP_ITEMS.put("machine_lab", List.of(id("dark_matter_lab")));
         GROUP_ITEMS.put("machine_analyst", List.of(id("pride_origin_analyst")));
@@ -118,7 +118,7 @@ public final class ResearchJeiFilter {
 
     private static void unhideAll() {
         if (!hiddenForge.isEmpty()) {
-            runtime.getRecipeManager().unhideRecipes(SuperbiaJeiPlugin.PRIDE_FORGE_JEI_TYPE, hiddenForge);
+            runtime.getRecipeManager().unhideRecipes(SuperbiaJeiPlugin.PRIDE_CRAFTING_TABLE_JEI_TYPE, hiddenForge);
             hiddenForge.clear();
         }
         for (var type : hiddenCategories) {
@@ -134,9 +134,9 @@ public final class ResearchJeiFilter {
 
     private static void hideLocked(Set<String> locked) {
         // 1) 工作台配方：按配方自带的 unlock 字段隐藏
-        java.util.List<RecipeHolder<com.superbia.recipe.PrideForgeRecipe>> forgeRecipes =
+        java.util.List<RecipeHolder<com.superbia.recipe.PrideCraftingTableRecipe>> forgeRecipes =
                 runtime.getRecipeManager()
-                        .createRecipeLookup(SuperbiaJeiPlugin.PRIDE_FORGE_JEI_TYPE)
+                        .createRecipeLookup(SuperbiaJeiPlugin.PRIDE_CRAFTING_TABLE_JEI_TYPE)
                         .get().toList();
         for (var holder : forgeRecipes) {
             String group = holder.value().unlock();
@@ -145,7 +145,7 @@ public final class ResearchJeiFilter {
             }
         }
         if (!hiddenForge.isEmpty()) {
-            runtime.getRecipeManager().hideRecipes(SuperbiaJeiPlugin.PRIDE_FORGE_JEI_TYPE, hiddenForge);
+            runtime.getRecipeManager().hideRecipes(SuperbiaJeiPlugin.PRIDE_CRAFTING_TABLE_JEI_TYPE, hiddenForge);
         }
 
         // 2) 机器分类：对应锁组未解锁时整类隐藏

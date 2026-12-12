@@ -47,6 +47,11 @@ public final class VetoOverride {
         PENDING.remove(target);
     }
 
+    /** 该实体是否正在被我方强制击杀（供方法级死亡拦截放行使用）。 */
+    public static boolean isPending(Entity entity) {
+        return PENDING.contains(entity);
+    }
+
     /**
      * **先手（HIGHEST）**：手持傲慢之剑的攻击在事件链最前面就完成击杀。
      *
@@ -89,25 +94,33 @@ public final class VetoOverride {
     /**
      * 最低优先级 + 接收已取消事件：把"我方发起的死亡"的否决权收回。
      * 同时把血量重新写 0 —— 对方在取消死亡时通常会把血量补满。
+     *
+     * <p>这里还是**死亡流程的最终裁决点**：把"这次死亡到底有没有提交"告诉守护层，
+     * 让它在死亡真的发生之后彻底放手（不回血、不拦移除），
+     * 否则死亡会被守护层的修复逻辑拉回"活着但已死"的状态。</p>
      */
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public static void onDeath(LivingDeathEvent event) {
         Entity entity = event.getEntity();
-        if (!PENDING.contains(entity)) {
-            return;
+        if (PENDING.contains(entity) && event.isCanceled()) {
+            event.setCanceled(false);
+            if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
+                living.setHealth(0.0F);
+            }
         }
-        if (!event.isCanceled()) {
-            return;                     // 没人投否决票，什么都不用做
-        }
-        event.setCanceled(false);
-        if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
-            living.setHealth(0.0F);
+        if (entity instanceof net.minecraft.world.entity.player.Player player) {
+            com.superbia.event.SuperbiaSetGuard.recordDeathFate(player, event.isCanceled());
         }
     }
 
     /**
      * 最低优先级 + 接收已取消事件：攻击者手持傲慢之剑时，撤回对攻击的事件否决
      * （某些装备会在 {@code AttackEntityEvent} 阶段就取消攻击，那比我们的命中钩子更早）。
+     *
+     * <p><b>例外</b>：目标是「受本模组盔甲保护」的玩家时必须**保留取消**。
+     * 这一刀在上面的 HIGHEST 监听器里已经按固定伤害结算过了；
+     * 若把它放行，攻击链会继续走完并再次触发物品的命中回调，
+     * 等于一次挥砍结算两次（血量掉得远多于设计值）。</p>
      */
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public static void onAttack(AttackEntityEvent event) {
@@ -121,6 +134,10 @@ public final class VetoOverride {
         if (target.isRemoved()
                 || (target instanceof net.minecraft.world.entity.LivingEntity le && le.isDeadOrDying())) {
             return;                     // 先手已经解决，不必再放开攻击链
+        }
+        if (target instanceof net.minecraft.world.entity.player.Player guarded
+                && com.superbia.event.SuperbiaSetGuard.isGuarded(guarded)) {
+            return;                     // 自家盔甲的受保护玩家：不接受第二次结算
         }
         event.setCanceled(false);
     }

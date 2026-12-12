@@ -91,7 +91,7 @@ public class SuperbiaPickaxeItem extends PickaxeItem {
      * （{@code #needs_stone_tool} / {@code #needs_iron_tool} / {@code #needs_diamond_tool} 等标签）决定。
      *
      * <p>这里对所有镐可挖方块直接返回 true → **不论原版要求什么工具等级都能挖下并掉落**
-     * （包括别的模组用 {@code needs_*_tool} 标签限制的方块）。</p>
+     * （包括用 {@code needs_*_tool} 标签限制的方块）。</p>
      */
     @Override
     public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {

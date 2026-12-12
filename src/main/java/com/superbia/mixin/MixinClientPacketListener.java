@@ -52,9 +52,6 @@ public abstract class MixinClientPacketListener {
     }
 
     private static boolean wearsFullSet(LivingEntity entity) {
-        return entity.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.SUPERBIA_HELMET.get())
-                && entity.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.SUPERBIA_CHESTPLATE.get())
-                && entity.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.SUPERBIA_LEGGINGS.get())
-                && entity.getItemBySlot(EquipmentSlot.FEET).is(ModItems.SUPERBIA_BOOTS.get());
+        return com.superbia.client.ClientArmorCheck.wearsFullSet(entity);
     }
 }

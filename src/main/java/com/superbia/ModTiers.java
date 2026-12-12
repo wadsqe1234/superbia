@@ -32,7 +32,7 @@ public final class ModTiers {
 
         @Override
         public net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> getIncorrectBlocksForDrops() {
-            // ★ 与下界合金工具相同：能挖下界合金能挖的一切（其它模组追加的需求也满足）
+            // ★ 与下界合金工具相同：能挖下界合金能挖的一切（继承追加的挖掘需求同样满足）
             return Tiers.NETHERITE.getIncorrectBlocksForDrops();
         }
 

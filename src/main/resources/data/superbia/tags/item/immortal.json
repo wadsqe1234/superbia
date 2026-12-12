@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "superbia:superbia_sword",
+    "superbia:superbia_bow",
+    "superbia:superbia_pickaxe",
+    "superbia:superbia_axe",
+    "superbia:superbia_shovel",
+    "superbia:superbia_hoe",
+    "superbia:superbia_helmet",
+    "superbia:superbia_chestplate",
+    "superbia:superbia_leggings",
+    "superbia:superbia_boots",
+    "superbia:superbia_ingot",
+    "superbia:unstable_superbia_ingot",
+    "superbia:superbia_nugget",
+    "superbia:superbia_block",
+    "superbia:virtual_universe"
+  ]
+}

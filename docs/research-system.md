@@ -74,7 +74,7 @@
 
 ## 5. 配方门禁
 
-- 只影响**我们自己的配方类型**（`superbia:pride_forge` / `compressor` / `dark_matter_lab` / `origin_analyst`）。
+- 只影响**我们自己的配方类型**（`superbia:pride_crafting_table` / `compressor` / `dark_matter_lab` / `origin_analyst`）。
 - 给这些 recipe codec 增加可选字段 `"research": "bedrock_basics"` 或 `"group": "artificial_bedrock"`。
 - 各机器的 Menu 在"取出产物"前校验：未完成 → 不允许取出（产物槽显示锁定图标 + 提示文字）。
 - 原版工作台/锻造台**不加**任何门禁。

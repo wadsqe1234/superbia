@@ -23,7 +23,7 @@ import java.util.List;
  *
  * <h2>做法</h2>
  * 对 {@code superbia:} 命名空间下的子节点按 {@link #ORDER} 里声明的顺序排序后返回；
- * 其它命名空间（原版 / 其它模组）原样返回，不做任何改动。
+ * 其它命名空间（原版与扩展）原样返回，不做任何改动。
  *
  * <p>{@code require = 0}：注入失败时退回原版行为（顺序随机），不会崩。</p>
  */
@@ -63,7 +63,7 @@ public abstract class MixinAdvancementOrder {
         }
         for (AdvancementNode child : children) {
             if (!child.holder().id().getNamespace().equals("superbia")) {
-                return;                       // 混入其它模组的节点 → 不动
+                return;                       // 混入外部命名空间的节点 → 不动
             }
         }
         children.sort(Comparator

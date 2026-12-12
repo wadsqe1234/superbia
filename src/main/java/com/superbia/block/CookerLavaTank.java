@@ -12,8 +12,8 @@ import net.minecraft.world.level.material.Fluids;
 public class CookerLavaTank implements IFluidHandler {
     /** 最大储量：16000 mB = 16 桶。 */
     public static final int CAPACITY = 16000;
-    /** 每次成功产出一个产物的消耗：1000 mB = 1 桶。 */
-    public static final int COST_PER_OUTPUT = 1000;
+    /** 每次成功产出一个产物的消耗：100 mB。 */
+    public static final int COST_PER_OUTPUT = 100;
 
     private final NetherPressureCoreBlockEntity be;
 

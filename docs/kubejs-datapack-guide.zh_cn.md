@@ -58,13 +58,13 @@ my_pack/
 
 ## 3. 配方
 
-### 3.1 精密物质工作台配方（`superbia:pride_forge`）
+### 3.1 精密物质工作台配方（`superbia:pride_crafting_table`）
 
 9×9 图案。`pattern` 必须是 **9 行、每行 9 个字符**，空格表示空槽。
 
 ```json
 {
-  "type": "superbia:pride_forge",
+  "type": "superbia:pride_crafting_table",
   "pattern": [
     "         ",
     " DDDDDDD ",
@@ -193,10 +193,10 @@ my_pack/
     {
       "id": "my_machine",
       "tier": "advanced",
-      "unlock": "machine_pride_forge",
-      "icon": "superbia:pride_forge",
-      "items": ["superbia:pride_forge"],
-      "recipes": ["superbia:pride_forge"],
+      "unlock": "machine_pride_crafting_table",
+      "icon": "superbia:pride_crafting_table",
+      "items": ["superbia:pride_crafting_table"],
+      "recipes": ["superbia:pride_crafting_table"],
       "aliases": ["我的机器", "wo de jiqi"]
     }
   ]
@@ -270,7 +270,7 @@ ServerEvents.recipes(event => {
 
   // 精密物质工作台（9x9）走原始 JSON
   event.custom({
-    type: 'superbia:pride_forge',
+    type: 'superbia:pride_crafting_table',
     pattern: [
       '         ',
       ' DDDDDDD ',

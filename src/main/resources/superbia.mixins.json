@@ -5,6 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "EntityRemovalMixin",
+    "MixinDieGuard",
+    "MixinLocalHealthClamp",
     "MixinLivingEntityEffects",
     "MixinBlockDestroyProgress",
     "MixinAdvancementOrder"
@@ -12,7 +14,8 @@
   "client": [
     "MixinItemRenderer",
     "MixinPlayerRenderer",
-    "MixinClientPacketListener"
+    "MixinClientPacketListener",
+    "MixinHealthPacketScope"
   ],
   "injectors": {
     "defaultRequire": 1

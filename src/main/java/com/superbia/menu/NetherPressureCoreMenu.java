@@ -12,7 +12,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 下界高压锅的菜单：催化剂槽 + 原料槽 + 产出槽 + 玩家背包，附带压力（0..256）同步。
+ * 下界高压锅的菜单：催化剂槽 + 原料槽 + 产出槽 + 玩家背包，附带压力（0..64）同步。
  */
 public class NetherPressureCoreMenu extends AbstractContainerMenu {
     public static final int CONTAINER_SLOTS = 3;

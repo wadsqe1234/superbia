@@ -37,6 +37,21 @@ public class EnchantCoreItem extends ChargeCoreItem {
         super(properties);
     }
 
+    /**
+     * 常驻原版附魔光效（enchantment glint）。
+     *
+     * <p>附魔书上那种流动的光泽来自渲染层的 glint，不是贴图里的逐帧动画；
+     * {@link net.minecraft.world.item.Item#isFoil} 返回 {@code true} 就能套用
+     * 完全相同的效果，颜色也由原版 shader 决定，不额外占用贴图色阶。</p>
+     *
+     * <p>对比：{@code SuperbiaSwordItem} 把这个方法覆写成 {@code false} 来
+     * <b>隐藏</b>附魔光效，这里的用途正好相反。</p>
+     */
+    @Override
+    public boolean isFoil(ItemStack stack) {
+        return true;
+    }
+
     @Override
     protected int cooldownTicks() {
         return COOLDOWN_TICKS;

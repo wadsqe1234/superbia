@@ -1,0 +1,7 @@
+{
+  "sources": [
+    { "type": "minecraft:directory", "prefix": "misc/", "source": "misc" },
+    { "type": "minecraft:directory", "prefix": "mask/", "source": "mask" },
+    { "type": "minecraft:single", "resource": "superbia:item/superbia_sword_base" }
+  ]
+}

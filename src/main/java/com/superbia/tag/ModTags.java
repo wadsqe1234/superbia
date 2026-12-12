@@ -1,0 +1,26 @@
+package com.superbia.tag;
+
+import com.superbia.Superbia;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+
+/**
+ * 本模组的物品标签。
+ *
+ * <p>{@code superbia:immortal}：掉落物形态"不朽"——不会消失、不会被烧毁、
+ * 不会被仙人掌或爆炸摧毁；但仍然可以被指令清除、也会掉进虚空后消失。
+ * 标签是数据驱动的，数据包可以自由增删条目。</p>
+ */
+public final class ModTags {
+    private ModTags() {}
+
+    /** 掉落物不朽：不会消失、不可摧毁。 */
+    public static final TagKey<Item> IMMORTAL = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "immortal"));
+
+    /** 掉落物坚固：不可摧毁，但会随时间正常消失。 */
+    public static final TagKey<Item> HARDEN = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "harden"));
+}

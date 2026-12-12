@@ -8,6 +8,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
+import java.util.Map;
+
 /**
  * 客户端注册。
  *
@@ -39,9 +41,63 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 public final class SuperbiaClient {
     private SuperbiaClient() {}
 
+    /** 物品星空覆层的着色器（图集单采样：母题 + 遮罩）。 */
+    @SubscribeEvent
+    public static void registerShaders(net.neoforged.neoforge.client.event.RegisterShadersEvent event) {
+        SuperbiaShaders.onRegisterShaders(event);
+    }
+
+
+    /**
+     * 给带星空覆层的物品套一层 {@code CosmicBakedModel}。
+     *
+     * <p>新增一件物品只需要两步：给它准备一张 16x16 的"泛白区域"遮罩（放
+     * {@code textures/mask/}），然后在下表里加一行。</p>
+     */
+    @SubscribeEvent
+    public static void addCosmicOverlay(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult event) {
+        Map<String, String> overlays = Map.ofEntries(
+                Map.entry("superbia_sword", "superbia_sword_blade_mask"),
+                Map.entry("superbia_pickaxe", "superbia_pickaxe_head_mask"),
+                Map.entry("superbia_axe", "superbia_axe_head_mask"),
+                Map.entry("superbia_shovel", "superbia_shovel_head_mask"),
+                Map.entry("superbia_hoe", "superbia_hoe_head_mask"),
+                Map.entry("superbia_bow", "superbia_bow_head_mask"),
+                Map.entry("superbia_bow_pulling_0", "superbia_bow_pulling_0_mask"),
+                Map.entry("superbia_bow_pulling_1", "superbia_bow_pulling_1_mask"),
+                Map.entry("superbia_bow_pulling_2", "superbia_bow_pulling_2_mask"),
+                Map.entry("superbia_ingot", "superbia_ingot_mask"),
+                Map.entry("superbia_nugget", "superbia_nugget_mask"));
+
+        // 拉弓三帧用的是各自形状的遮罩，需按模型登记（覆写返回的模型是直接引用）
+        for (String pulling : new String[]{"superbia_bow_pulling_0", "superbia_bow_pulling_1", "superbia_bow_pulling_2"}) {
+            var pk = new net.minecraft.client.resources.model.ModelResourceLocation(
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Superbia.MODID, pulling), "inventory");
+            var pm = event.getModels().get(pk);
+            if (pm != null) {
+                com.superbia.client.model.CosmicBakedModel.registerOverrideMask(pm,
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                                Superbia.MODID, "mask/" + pulling + "_mask"));
+            }
+        }
+
+        for (Map.Entry<String, String> e : overlays.entrySet()) {
+            var key = new net.minecraft.client.resources.model.ModelResourceLocation(
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Superbia.MODID, e.getKey()),
+                    "inventory");
+            var baked = event.getModels().get(key);
+            if (baked != null) {
+                event.getModels().put(key, new com.superbia.client.model.CosmicBakedModel(
+                        baked,
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                                Superbia.MODID, "mask/" + e.getValue())));
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(ModMenus.PRIDE_FORGE.get(), PrideForgeScreen::new);
+        event.register(ModMenus.PRIDE_CRAFTING_TABLE.get(), PrideCraftingTableScreen::new);
         event.register(ModMenus.PRIDE_COMPRESSOR.get(), PrideCompressorScreen::new);
         event.register(ModMenus.DARK_MATTER_LAB.get(), DarkMatterLabScreen::new);
         event.register(ModMenus.PRIDE_ORIGIN_ANALYST.get(), OriginAnalystScreen::new);

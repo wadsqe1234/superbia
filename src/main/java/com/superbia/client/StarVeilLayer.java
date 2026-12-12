@@ -20,14 +20,16 @@ import net.minecraft.world.entity.EquipmentSlot;
  * 因为是同一个模型、同一套骨骼，星空会**完全跟随玩家动作**（走路、挥手、潜行都跟着变形），
  * 相当于"量身定做的护盾"。</p>
  *
- * <p>贴图 `superbia_stars.png` 是 32 帧动画（mcmeta 自动播放），所以不需要在这里手动切帧；
+ * <p>星点贴图是**逐帧切图**（实体贴图不支持 mcmeta 动画）：128 帧由同一张底图按整数 texel
+ * 对角平移生成，逐帧只位移 (2,2)，且 {@code 128 × 2 = 256} 正好走满整幅纹理，
+ * 因此循环首尾无缝、运动方向始终一致，看起来是"持续下滑"而不是往复或逐帧闪烁。
  * 用 {@code entityTranslucentEmissive} 让星点在黑暗中也发亮。</p>
  */
 public class StarVeilLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     /** 逐帧贴图数量。实体贴图不支持 mcmeta 动画，只能按时间切图。 */
-    private static final int FRAMES = 16;
-    /** 每帧毫秒（16 帧 x 60ms ≈ 一圈 1 秒）。 */
-    private static final long FRAME_MS = 200L;
+    private static final int FRAMES = 128;
+    /** 每帧毫秒（128 帧 x 100ms = 10 fps，一个完整循环 12.8 秒）。 */
+    private static final long FRAME_MS = 100L;
     /** 预加载的贴图路径，避免每帧字符串拼接。 */
     private static final ResourceLocation[] TEXTURES = new ResourceLocation[FRAMES];
 
@@ -67,6 +69,6 @@ public class StarVeilLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         VertexConsumer consumer = buffers.getBuffer(
                 RenderType.entityTranslucentEmissive(TEXTURES[frame]));
         this.getParentModel().renderToBuffer(poseStack, consumer, packedLight,
-                OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+                OverlayTexture.NO_OVERLAY, 0xB0FFFFFF);   // 整体偏淡：alpha 0xB0 让黑纱更透
     }
 }

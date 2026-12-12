@@ -56,10 +56,20 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 neoForge {
     version = project.neo_version
     runs {
-        // 默认客户端使用独立的测试游戏目录。
+        // 主客户端：独立测试游戏目录，用来单人验证。
         client {
             client()
             gameDirectory = file('run-dev')
+        }
+        // 第二名玩家：独立游戏目录 + 独立用户名，自动加入本机测试服（localhost:25565）。
+        // 配合 `runServer` 即可双开：一人持武器、一人穿甲，专门测 PvP 相关行为。
+        client2 {
+            client()
+            gameDirectory = file('run-dev2')
+            programArgument '--username'
+            programArgument 'Dev2'
+            programArgument '--quickPlayMultiplayer'
+            programArgument 'localhost:25565'
         }
         server {
             server()
@@ -85,6 +95,33 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 processResources {
     filesMatching('META-INF/neoforge.mods.toml') {
         expand project.properties
+    }
+}
+
+// 双开测试：把外部模组（run-dev/mods 里放的那些）同步到另两个运行目录，
+// 避免"服务器启动时缺模组/客户端缺模组"导致的测试环境不一致。
+tasks.register('syncTestMods') {
+    description = '把 run-dev/mods 里的外部模组复制到 run/mods 与 run-dev2/mods'
+    group = 'superbia'
+    doLast {
+        def source = file('run-dev/mods')
+        if (!source.isDirectory()) {
+            logger.lifecycle("[syncTestMods] 跳过：${source} 不存在")
+            return
+        }
+        ['run/mods', 'run-dev2/mods'].each { path ->
+            def dest = file(path)
+            dest.mkdirs()
+            def copied = 0
+            fileTree(source).matching { include '*.jar' }.each { jar ->
+                copy {
+                    from jar
+                    into dest
+                }
+                copied++
+            }
+            logger.lifecycle("[syncTestMods] -> ${dest} : ${copied} 个 jar")
+        }
     }
 }
 

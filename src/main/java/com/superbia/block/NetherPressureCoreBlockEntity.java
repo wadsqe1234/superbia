@@ -36,7 +36,7 @@ public class NetherPressureCoreBlockEntity extends BaseContainerBlockEntity impl
     public static final int SIZE = 3;
 
     /** 满压力值。 */
-    public static final int TARGET = 256;
+    public static final int TARGET = 64;
 
     private static final int[] SLOTS_TOP = {SLOT_CATALYST, SLOT_INPUT};
     private static final int[] SLOTS_BOTTOM = {SLOT_OUTPUT};
@@ -366,7 +366,7 @@ public class NetherPressureCoreBlockEntity extends BaseContainerBlockEntity impl
     }
 
     private boolean tryProduce() {
-        // 岩浆不足 1000 mB 时无法产出（压力会停在 256 等待）
+        // 岩浆不足 100 mB 时无法产出（压力会停在 64 等待）
         if (lava < CookerLavaTank.COST_PER_OUTPUT) {
             return false;
         }

@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  *       所以只注入两参数版本即可覆盖两种调用；</li>
  *   <li>只拦 {@link MobEffectCategory#HARMFUL}，所以我们自己的隐藏夜视（BENEFICIAL）不受影响；</li>
  *   <li>判据用 {@code isGuarded}：脱甲宽限过期后自动失效，与其它防护层一致；</li>
- *   <li>{@code require = 0}：映射或其它模组变化时降级为不生效，不启动崩溃。</li>
+ *   <li>{@code require = 0}：映射或实现变化时降级为不生效，不启动崩溃。</li>
  * </ul>
  */
 @Mixin(LivingEntity.class)

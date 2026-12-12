@@ -5,22 +5,26 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.superbia.Superbia;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
- * 视差星空用的 RenderType（**无纹理**，纯程序化着色器）。
+ * 物品星空覆层用到的贴图路径与 RenderType。
  *
- * 之前自定义 RenderType 失败的原因是 TextureStateShard 绑不上 Sampler0；
- * 这版着色器不采样任何贴图，因此该问题与我们已经无关。
+ * <p>覆层走**烘焙**方案：星空图是 192x9216 的 48 帧竖条，形状（只有头部有星点）
+ * 已经按 16x16 遮罩离线烘焙进 alpha，运行时用原版 {@code RenderType.entityTranslucent}
+ * 单纹理叠加即可，不需要着色器或第二张纹理。</p>
+ *
+ * <p>遮罩本身不再随 jar 发布，作为再生源保存在仓库外的
+ * {@code tools/pixelbake/masks/}，由 {@code stars_apply_mask.py} 合成星空图。</p>
  */
 public final class SuperbiaRenderTypes {
     private SuperbiaRenderTypes() {}
 
-    /** 刀身遮罩（仅作为几何/生成的参考；运行时不再采样）。 */
-    public static final ResourceLocation BLADE_MASK = ResourceLocation.fromNamespaceAndPath(
-            Superbia.MODID, "textures/item/superbia_sword_blade_mask.png");
-
-    /** 贴图版星空（保留为回退方案；当前未使用）。 */
+    /** 剑身星空图（192x9216，48 帧；形状已按遮罩烘焙进 alpha）。 */
     public static final ResourceLocation STAR_OVERLAY = ResourceLocation.fromNamespaceAndPath(
             Superbia.MODID, "textures/item/superbia_sword_stars.png");
 
@@ -85,20 +89,41 @@ public final class SuperbiaRenderTypes {
     public static final ResourceLocation NUGGET_STAR_OVERLAY = ResourceLocation.fromNamespaceAndPath(
             Superbia.MODID, "textures/item/superbia_nugget_stars.png");
 
-    public static final RenderType COSMIC = RenderType.create(
-            "superbia_cosmic",
-            DefaultVertexFormat.BLOCK,
-            VertexFormat.Mode.QUADS,
-            // 88 个四边形（44 格 x 正反两片）x 4 顶点 x 32 字节 ≈ 11 KB；
-            // 之前只给 1024，结果只有尖端的几格被画出来（表现为品红只出现一丝）。
-            16384,
-            false,
-            true,
-            RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(() -> SuperbiaShaders.COSMIC))
-                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                    // 只写颜色：叠加层不参与遮挡，也不会挡住后面的实体
-                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
-                    .setCullState(RenderStateShard.NO_CULL)
-                    .createCompositeState(false));
+    // ------------------------------------------------------------------ 球面采样星空
+    /** 一个遮罩对应一个 RenderType：矩形等 uniform 是逐物品的，不能共用实例。 */
+    private static final Map<ResourceLocation, RenderType> COSMIC_SHELLS = new HashMap<>();
+
+    /**
+     * 球面采样星空的 RenderType（图集单采样：母题 + 遮罩）。
+     *
+     * <p>物品的 uniform（贴图矩形、遮罩矩形、母题矩形）与相机参数都在
+     * {@link CosmicUniforms} 里下发：它挂在 outputState 上——按原版
+     * {@code CompositeState} 的固定顺序，outputState 在 shaderState **之后**执行，
+     * 此时程序已经绑定，{@code Uniform.set} 才会打到正确的 program 上。</p>
+     */
+    public static RenderType cosmicShell(ResourceLocation mask, float[] spriteRect) {
+        return COSMIC_SHELLS.computeIfAbsent(mask, m -> {
+            CosmicUniforms uniforms = new CosmicUniforms(m, spriteRect);
+            return RenderType.create(
+                    "superbia_cosmic_shell_" + Integer.toHexString(m.hashCode()),
+                    DefaultVertexFormat.NEW_ENTITY,
+                    VertexFormat.Mode.QUADS,
+                    256,
+                    false,
+                    true,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(new RenderStateShard.ShaderStateShard(() -> SuperbiaShaders.COSMIC_SHELL))
+                            // 单采样器：物品 sprite 与母题都在方块图集里
+                            .setTextureState(RenderStateShard.BLOCK_SHEET)
+                            .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                            .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                            .setCullState(RenderStateShard.NO_CULL)
+                            // 深度测试保持开启（保留被前方实体遮挡的正确关系）；
+                            // 与底图共面靠顶点着色器里的微小深度偏移解决。
+                            .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                            .setOutputState(new RenderStateShard.OutputStateShard(
+                                    "superbia_cosmic_uniforms", uniforms, () -> {}))
+                            .createCompositeState(false));
+        });
+    }
 }

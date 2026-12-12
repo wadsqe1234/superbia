@@ -411,7 +411,7 @@ public final class ModItems {
                     .icon(() -> new ItemStack(SUPERBIA_INGOT.get()))
                     .displayItems((params, output) -> {
                         // ── 功能性方块 ──
-                        output.accept(ModBlocks.PRIDE_FORGE_ITEM.get());
+                        output.accept(ModBlocks.PRIDE_CRAFTING_TABLE_ITEM.get());
                         output.accept(ModBlocks.PRIDE_RESEARCH_CONSOLE_ITEM.get());
                         output.accept(ModItems.PRIDE_TERMINAL.get());
                         output.accept(ModBlocks.PRIDE_COMPRESSOR_ITEM.get());

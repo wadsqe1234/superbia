@@ -1,7 +1,7 @@
 package com.superbia;
 
-import com.superbia.block.PrideForgeBlock;
-import com.superbia.block.PrideForgeBlockEntity;
+import com.superbia.block.PrideCraftingTableBlock;
+import com.superbia.block.PrideCraftingTableBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -23,17 +23,17 @@ public final class ModBlocks {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Superbia.MODID);
 
     /** 9x9 合成台（傲慢工坊）。 */
-    public static final DeferredHolder<Block, PrideForgeBlock> PRIDE_FORGE =
-            BLOCKS.register("pride_crafting_table", PrideForgeBlock::new);
+    public static final DeferredHolder<Block, PrideCraftingTableBlock> PRIDE_CRAFTING_TABLE =
+            BLOCKS.register("pride_crafting_table", PrideCraftingTableBlock::new);
 
     /** 方块物品：必须注册，否则方块无法被拾取/放置。 */
-    public static final DeferredHolder<Item, BlockItem> PRIDE_FORGE_ITEM =
+    public static final DeferredHolder<Item, BlockItem> PRIDE_CRAFTING_TABLE_ITEM =
             ModItems.ITEMS.register("pride_crafting_table",
-                    () -> new BlockItem(PRIDE_FORGE.get(), new Item.Properties().rarity(Rarity.EPIC)));
+                    () -> new BlockItem(PRIDE_CRAFTING_TABLE.get(), new Item.Properties().rarity(Rarity.EPIC)));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PrideForgeBlockEntity>> PRIDE_FORGE_BE =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PrideCraftingTableBlockEntity>> PRIDE_CRAFTING_TABLE_BE =
             BLOCK_ENTITIES.register("pride_crafting_table",
-                    () -> BlockEntityType.Builder.of(PrideForgeBlockEntity::new, PRIDE_FORGE.get()).build(null));
+                    () -> BlockEntityType.Builder.of(PrideCraftingTableBlockEntity::new, PRIDE_CRAFTING_TABLE.get()).build(null));
 
     /** 傲慢凝聚器（压缩机）：吞任意物品累积进度，64000 个产出微型人造黑洞。 */
     /** 本源研究终端：研发系统的入口方块。 */
@@ -84,7 +84,7 @@ public final class ModBlocks {
                             .of(com.superbia.block.DarkMatterLabBlockEntity::new, DARK_MATTER_LAB.get())
                             .build(null));
 
-    /** 下界高压锅：远古记忆核心为催化剂，投入下界岩/玄武岩/黑石累积压力，满 256 产出远古残骸。 */
+    /** 下界高压锅：远古记忆核心为催化剂，投入下界岩/玄武岩/黑石累积压力，满 64 产出远古残骸。 */
     public static final DeferredHolder<Block, com.superbia.block.NetherPressureCoreBlock> NETHER_PRESSURE_CORE =
             BLOCKS.register("nether_pressure_core",
                     () -> new com.superbia.block.NetherPressureCoreBlock(

@@ -1,5 +1,5 @@
 {
-  "type": "superbia:pride_forge",
+  "type": "superbia:pride_crafting_table",
   "pattern": [
     "BBBBGBBBB",
     "BD  C  DB",
@@ -16,7 +16,7 @@
       "item": "superbia:artificial_bedrock"
     },
     "D": {
-      "item": "minecraft:netherite_block"
+      "item": "minecraft:obsidian"
     },
     "G": {
       "tag": "c:glass_blocks"

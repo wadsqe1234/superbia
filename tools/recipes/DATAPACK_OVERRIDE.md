@@ -40,7 +40,7 @@ saves/<世界名>/datapacks/<包名>/
 
 ```json
 {
-  "type": "superbia:pride_forge",
+  "type": "superbia:pride_crafting_table",
   "pattern": [
     " WWWWWWW ",
     " WWWWWWW ",

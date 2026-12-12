@@ -21,7 +21,7 @@ import java.util.Map;
  * 击杀玩家则掉落该玩家的头颅。
  *
  * <p>不修改原版战利品表，只在死亡位置额外生成一个头颅物品实体，
- * 因此不会与其它模组/数据包冲突。</p>
+ * 因此不会与其它扩展或数据包冲突。</p>
  */
 @EventBusSubscriber(modid = Superbia.MODID)
 public final class ArtificialBedrockDecapitation {

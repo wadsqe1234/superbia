@@ -1,6 +1,6 @@
 package com.superbia;
 
-import com.superbia.menu.PrideForgeMenu;
+import com.superbia.menu.PrideCraftingTableMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.flag.FeatureFlags;
@@ -12,7 +12,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * 容器菜单类型注册。
  *
  * 客户端拿到的容器是占位的 {@link SimpleContainer}：槽位内容由服务端同步（与原版箱子一致的做法），
- * 因此 {@link PrideForgeMenu} 里所有"算配方"的逻辑都只在容器是方块实体时执行。
+ * 因此 {@link PrideCraftingTableMenu} 里所有"算配方"的逻辑都只在容器是方块实体时执行。
  */
 public final class ModMenus {
     private ModMenus() {}
@@ -20,10 +20,10 @@ public final class ModMenus {
     public static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, Superbia.MODID);
 
-    public static final DeferredHolder<MenuType<?>, MenuType<PrideForgeMenu>> PRIDE_FORGE =
-            MENUS.register("pride_crafting_table", () -> new MenuType<PrideForgeMenu>(
-                    (windowId, inv) -> new PrideForgeMenu(windowId, inv,
-                            new SimpleContainer(PrideForgeMenu.CONTAINER_SLOTS)),
+    public static final DeferredHolder<MenuType<?>, MenuType<PrideCraftingTableMenu>> PRIDE_CRAFTING_TABLE =
+            MENUS.register("pride_crafting_table", () -> new MenuType<PrideCraftingTableMenu>(
+                    (windowId, inv) -> new PrideCraftingTableMenu(windowId, inv,
+                            new SimpleContainer(PrideCraftingTableMenu.CONTAINER_SLOTS)),
                     FeatureFlags.VANILLA_SET));
 
     /** 傲慢凝聚器：输入/输出两格 + 进度条。 */

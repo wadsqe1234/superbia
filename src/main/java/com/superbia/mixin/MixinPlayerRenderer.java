@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 星星会精确贴着手臂，并完全跟随原版的呼吸/摆动动画。
  *
  * <p>相比 {@code @Redirect}（会接管 {@code ModelPart.render} 调用、冲突面大），
- * {@code @Inject(TAIL)} 只是"额外多画一层"，即使与其它模组的渲染改动共存也不会互相抢占。</p>
+ * {@code @Inject(TAIL)} 只是"额外多画一层"，即使与外部渲染改动共存也不会互相抢占。</p>
  *
  * <p>只有"穿齐四件套"且非隐身时生效；{@code require = 0} 保证注入失败时降级为"没有星空层"。</p>
  */

@@ -1,6 +1,6 @@
 package com.superbia;
 
-import com.superbia.recipe.PrideForgeRecipe;
+import com.superbia.recipe.PrideCraftingTableRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -27,25 +27,25 @@ public final class ModRecipes {
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, Superbia.MODID);
 
-    public static final DeferredHolder<RecipeType<?>, RecipeType<PrideForgeRecipe>> PRIDE_FORGE_TYPE =
-            RECIPE_TYPES.register("pride_forge", () -> RecipeType.simple(
-                    ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "pride_forge")));
+    public static final DeferredHolder<RecipeType<?>, RecipeType<PrideCraftingTableRecipe>> PRIDE_CRAFTING_TABLE_TYPE =
+            RECIPE_TYPES.register("pride_crafting_table", () -> RecipeType.simple(
+                    ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "pride_crafting_table")));
 
-    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PrideForgeRecipe>> PRIDE_FORGE_SERIALIZER =
-            RECIPE_SERIALIZERS.register("pride_forge", () -> new RecipeSerializer<PrideForgeRecipe>() {
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PrideCraftingTableRecipe>> PRIDE_CRAFTING_TABLE_SERIALIZER =
+            RECIPE_SERIALIZERS.register("pride_crafting_table", () -> new RecipeSerializer<PrideCraftingTableRecipe>() {
                 @Override
-                public com.mojang.serialization.MapCodec<PrideForgeRecipe> codec() {
-                    return PrideForgeRecipe.CODEC;
+                public com.mojang.serialization.MapCodec<PrideCraftingTableRecipe> codec() {
+                    return PrideCraftingTableRecipe.CODEC;
                 }
 
                 @Override
-                public net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, PrideForgeRecipe> streamCodec() {
-                    return PrideForgeRecipe.STREAM_CODEC;
+                public net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, PrideCraftingTableRecipe> streamCodec() {
+                    return PrideCraftingTableRecipe.STREAM_CODEC;
                 }
             });
 
     /** 方便泛型推断：{@code getRecipeFor} 需要具体的 {@code RecipeType<T>}。 */
-    public static RecipeType<PrideForgeRecipe> prideForgeType() {
-        return PRIDE_FORGE_TYPE.get();
+    public static RecipeType<PrideCraftingTableRecipe> prideForgeType() {
+        return PRIDE_CRAFTING_TABLE_TYPE.get();
     }
 }

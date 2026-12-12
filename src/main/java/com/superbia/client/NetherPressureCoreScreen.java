@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * 下界高压锅界面。
  *
- * <p>布局：催化剂槽 26 / 原料槽 71 / 产出槽 125（y=35），下方 256 点压力条与数值。</p>
+ * <p>布局：催化剂槽 26 / 原料槽 71 / 产出槽 125（y=35），下方 64 点压力条与数值。</p>
  */
 public class NetherPressureCoreScreen extends AbstractContainerScreen<NetherPressureCoreMenu> {
     private static final ResourceLocation TEXTURE =

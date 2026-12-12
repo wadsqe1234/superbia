@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * 傲慢之镐的**通解**：破坏一切"硬度 -1"的方块（基岩 / 屏障 / 末地传送门框架 / 其它模组的同类方块）。
+ * 傲慢之镐的**通解**：破坏一切"硬度 -1"的方块（基岩 / 屏障 / 末地传送门框架 / 同类的不可破坏方块）。
  *
  * <h2>原理</h2>
  * 原版唯一一处"不可破坏"判定在 {@code BlockBehaviour#getDestroyProgress}：
@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * <ul>
  *   <li>客户端能正常累积进度并发出 {@code STOP_DESTROY_BLOCK}；</li>
  *   <li>服务端 {@code ServerPlayerGameMode#destroyBlock} 本身不校验硬度，因此方块被真正移除；</li>
- *   <li>不点名任何方块，所以对原版与其它模组的"不可破坏"方块同样生效。</li>
+ *   <li>不点名任何方块，所以对原版与扩展中的"不可破坏"方块同样生效。</li>
  * </ul>
  *
  * <h2>不做的事</h2>

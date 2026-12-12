@@ -60,13 +60,13 @@ add a new one, pick any new name.
 
 ## 3. Recipes
 
-### 3.1 The Pride Forge recipe (`superbia:pride_forge`)
+### 3.1 The Pride Forge recipe (`superbia:pride_crafting_table`)
 
 A 9×9 pattern. `pattern` must have **exactly 9 strings of 9 characters**; a space means "empty slot".
 
 ```json
 {
-  "type": "superbia:pride_forge",
+  "type": "superbia:pride_crafting_table",
   "pattern": [
     "         ",
     " DDDDDDD ",
@@ -197,10 +197,10 @@ Guide entries live in `data/superbia/guidebook/<group>.json`; every file holds a
     {
       "id": "my_machine",
       "tier": "advanced",
-      "unlock": "machine_pride_forge",
-      "icon": "superbia:pride_forge",
-      "items": ["superbia:pride_forge"],
-      "recipes": ["superbia:pride_forge"],
+      "unlock": "machine_pride_crafting_table",
+      "icon": "superbia:pride_crafting_table",
+      "items": ["superbia:pride_crafting_table"],
+      "recipes": ["superbia:pride_crafting_table"],
       "aliases": ["my machine", "wo de jiqi"]
     }
   ]
@@ -274,7 +274,7 @@ ServerEvents.recipes(event => {
 
   // Pride Forge (9x9 pattern) via raw JSON
   event.custom({
-    type: 'superbia:pride_forge',
+    type: 'superbia:pride_crafting_table',
     pattern: [
       '         ',
       ' DDDDDDD ',
