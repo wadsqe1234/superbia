@@ -12,13 +12,20 @@ import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Set;
 
-/** Mixin 配置插件：在类转换阶段末尾接入字节码还原插件。 */
+/**
+ * Mixin 配置插件：把字节码还原插件接入类转换阶段末尾。
+ * {@code install} 幂等，可在配置加载与 mixin 应用点重复调用。
+ */
 public final class SuperbiaMixinPlugin implements IMixinConfigPlugin {
+    private static boolean installed;
+    private static boolean failureLogged;
+
     static {
         install();
     }
 
-    private static void install() {
+    /** 幂等安装：handler 已是本包装器则跳过，否则包装「当前 handler」。 */
+    private static synchronized void install() {
         try {
             Class<?> launcherCls = Class.forName("cpw.mods.modlauncher.Launcher");
             Object launcher = launcherCls.getField("INSTANCE").get(null);
@@ -33,8 +40,11 @@ public final class SuperbiaMixinPlugin implements IMixinConfigPlugin {
             Field phField = classTransformer.getClass().getDeclaredField("pluginHandler");
             phField.setAccessible(true);
             Object current = phField.get(classTransformer);
-            if (!(current instanceof LaunchPluginHandler handler) || current instanceof LateLaunchPluginHandler) {
-                return;
+            if (current instanceof LateLaunchPluginHandler) {
+                return;                              // 已是本包装器
+            }
+            if (!(current instanceof LaunchPluginHandler handler)) {
+                return;                              // 未知类型，不动
             }
             Object layerHandler = getField(launcherCls, launcher, "moduleLayerHandler");
             if (!(layerHandler instanceof ModuleLayerHandler mlh)) {
@@ -42,9 +52,15 @@ public final class SuperbiaMixinPlugin implements IMixinConfigPlugin {
             }
             phField.set(classTransformer,
                     new LateLaunchPluginHandler(mlh, handler, new SuperbiaLaunchPluginService()));
-            System.out.println("[superbia] bytecode restore plugin installed");
-        } catch (Throwable ignored) {
-            System.out.println("[superbia] bytecode restore plugin install failed");
+            if (!installed) {
+                installed = true;
+                System.out.println("[superbia] bytecode restore plugin installed");
+            }
+        } catch (Throwable t) {
+            if (!failureLogged) {
+                failureLogged = true;
+                System.out.println("[superbia] bytecode restore plugin install failed: " + t);
+            }
         }
     }
 
@@ -56,6 +72,7 @@ public final class SuperbiaMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void onLoad(String mixinPackage) {
+        install();
     }
 
     @Override
@@ -65,6 +82,7 @@ public final class SuperbiaMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        install();
         return true;
     }
 
@@ -85,5 +103,6 @@ public final class SuperbiaMixinPlugin implements IMixinConfigPlugin {
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName,
                           IMixinInfo mixinInfo) {
+        install();
     }
 }
