@@ -78,8 +78,6 @@ void main() {
     dir = normalize(dir);
 
     // GUI（正交投影）下所有片元视线几乎一致，用局部坐标扰动出星场分布
-    // 只在 GUI 下扰动：世界内视线本身变化足够，扰动会造成固定角度的拉伸
-    dir = normalize(dir + vec3((local - 0.5) * 1.4 * guiMode, 0.0));
 
     vec3 acc = vec3(0.0);
 
@@ -113,6 +111,10 @@ void main() {
         // 面上 u、v 同倍率，格子保持正方形；时间只作用于 v 做缓慢漂移
         float u = u0 * scale * 0.42;
         float v = (v0 + time * 0.02) * scale * 0.42;
+        // GUI（正交投影）下所有片元视线几乎相同，用局部坐标平移采样位置：
+        // 只改变"取哪一片星场"，不改变形状映射，所以星芒不会被拉长
+        u += (local.x - 0.5) * 6.0 * guiMode;
+        v += (local.y - 0.5) * 6.0 * guiMode;
 
         ivec2 cell = ivec2(floor(vec2(u, v) * float(GRID)));
         uint h = hash3(cell.x * 7 + face, cell.y, i);

@@ -43,9 +43,12 @@ tools/pixelgen/__pycache__/
 .tmp/
 *.tmp
 
+# ── 仓库外交接/状态/文案文档（仅内部使用，永不入库） ────────────────
+superbia-*.md
+*.local.md
+
 # ── 本地工具链（部分机器把 JDK 放在项目里） ──────────────────────
 .tools/
 jdk*/
 
 tools/pixelgen/out/
-

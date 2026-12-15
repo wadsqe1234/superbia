@@ -1,5 +1,6 @@
 package com.superbia.entity;
 
+import com.superbia.combat.RawState;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -88,7 +89,7 @@ public class BlackHole extends Entity {
         Vec3 center = position();
         var box = getBoundingBox().inflate(PULL_RADIUS);
         for (Entity target : level().getEntities(this, box,
-                e -> e.isAlive() && !(e instanceof BlackHole) && (e instanceof LivingEntity || e instanceof ItemEntity))) {
+                e -> RawState.alive(e) && !(e instanceof BlackHole) && (e instanceof LivingEntity || e instanceof ItemEntity))) {
             Vec3 toCenter = center.subtract(target.position());
             double dist = toCenter.length();
             if (dist < 0.25 || dist > PULL_RADIUS) {

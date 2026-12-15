@@ -2,9 +2,7 @@ package com.superbia.client.terminal;
 
 import com.superbia.guide.GuideData;
 import com.superbia.guide.GuideEntry;
-import com.superbia.research.ModAttachments;
-import com.superbia.research.ResearchProgress;
-import com.superbia.research.ResearchTier;
+import com.superbia.guide.GuideCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -23,10 +21,10 @@ public class TerminalScreen extends Screen {
     private static final int MAX_W = 340;
     private static final int MAX_H = 240;
 
-    private enum Page { HOME, TIERS, LIST, ENTRY }
+    private enum Page { HOME, CATEGORIES, LIST, ENTRY }
 
     private Page page = Page.HOME;
-    private int tierIndex;
+    private int categoryIndex;
     private GuideEntry current;
     private int itemPage;
     private int entryScroll;
@@ -60,10 +58,6 @@ public class TerminalScreen extends Screen {
         this.top = (this.height - panelH) / 2;
     }
 
-    private ResearchProgress progress() {
-        var player = Minecraft.getInstance().player;
-        return player == null ? null : player.getData(ModAttachments.RESEARCH.get());
-    }
 
     // ------------------------------------------------------------------ 渲染
 
@@ -99,7 +93,7 @@ public class TerminalScreen extends Screen {
         }
         switch (this.page) {
             case HOME -> renderHome(graphics);
-            case TIERS -> renderTiers(graphics);
+            case CATEGORIES -> renderCategories(graphics);
             case LIST -> renderList(graphics);
             case ENTRY -> renderEntry(graphics);
         }
@@ -109,9 +103,9 @@ public class TerminalScreen extends Screen {
     private String headerKey() {
         return switch (this.page) {
             case HOME -> "guide.superbia.home.title";
-            case TIERS -> "guide.superbia.app.guide";
-            case LIST -> "guide.superbia.tier."
-                    + ResearchTier.values()[this.tierIndex].getSerializedName();
+            case CATEGORIES -> "guide.superbia.app.guide";
+            case LIST -> "guide.superbia.category."
+                    + GuideCategory.values()[this.categoryIndex].getSerializedName();
             case ENTRY -> this.current == null ? "guide.superbia.app.guide"
                     : "guide.superbia." + this.current.id() + ".title";
         };
@@ -145,16 +139,16 @@ public class TerminalScreen extends Screen {
                 x, y + 48, 0xFFC6D6E8, false);
     }
 
-    private void renderTiers(GuiGraphics graphics) {
-        ResearchTier[] tiers = ResearchTier.values();
-        for (int i = 0; i < tiers.length; i++) {
+    private void renderCategories(GuiGraphics graphics) {
+        GuideCategory[] categories = GuideCategory.values();
+        for (int i = 0; i < categories.length; i++) {
             int y = top + 30 + i * 24;
             graphics.fill(left + 12, y, left + panelW - 12, y + 24,
-                    i == this.tierIndex ? 0xFF2C3546 : 0xFF232936);
+                    i == this.categoryIndex ? 0xFF2C3546 : 0xFF232936);
             graphics.renderOutline(left + 12, y, panelW - 24, 24, 0xFF3A4254);
-            int count = GuideData.visible(tiers[i], progress()).size();
+            int count = GuideData.visible(categories[i]).size();
             graphics.drawString(this.font, Component.translatable(
-                            "guide.superbia.tier." + tiers[i].getSerializedName()),
+                            "guide.superbia.category." + categories[i].getSerializedName()),
                     left + 20, y + 8, 0xFFDCE6F2, false);
             graphics.drawString(this.font, "(" + count + ")", left + panelW - 40, y + 8,
                     0xFF8FA6C0, false);
@@ -162,7 +156,7 @@ public class TerminalScreen extends Screen {
     }
 
     private List<GuideEntry> visibleEntries() {
-        return GuideData.visible(ResearchTier.values()[this.tierIndex], progress());
+        return GuideData.visible(GuideCategory.values()[this.categoryIndex]);
     }
 
     private int listRowCount() {
@@ -359,10 +353,27 @@ public class TerminalScreen extends Screen {
         graphics.drawString(this.font, Component.translatable("guide.superbia.recipe"),
                 rx, y, 0xFF8FA6C0, false);
         if (!this.current.machine().isBlank()) {
+            drawStation(graphics, rx, y, machineStack(this.current.machine()));
             y += 12;
-            if ("origin_analyst".equals(this.current.machine())) {
-                drawAnalystConversions(graphics, rx, y);
-                return;
+            switch (this.current.machine()) {
+                case "origin_analyst" -> {
+                    drawAnalystConversions(graphics, rx, y);
+                    return;
+                }
+                case "pride_matter_compressor" -> {
+                    drawCompressorRecipe(graphics, rx, y);
+                    return;
+                }
+                case "dark_matter_lab" -> {
+                    drawLabRecipe(graphics, rx, y);
+                    return;
+                }
+                case "nether_pressure_cooker" -> {
+                    drawNetherPressureCoreRecipe(graphics, rx, y);
+                    return;
+                }
+                default -> {
+                }
             }
         }
         // 在“配方”右侧显示合成站（图标 + 名称）
@@ -371,18 +382,7 @@ public class TerminalScreen extends Screen {
             var holder0 = level0 == null ? java.util.Optional.<RecipeHolder<?>>empty()
                     : level0.getRecipeManager().byKey(this.current.recipes().get(0));
             if (holder0.isPresent()) {
-                ItemStack station = stationStack(holder0.get().value());
-                if (!station.isEmpty()) {
-                    int sx = rx + this.font.width(
-                            Component.translatable("guide.superbia.recipe")) + 6;
-                    graphics.pose().pushPose();
-                    graphics.pose().translate(sx, y - 4, 0);
-                    graphics.pose().scale(0.5F, 0.5F, 1.0F);
-                    graphics.renderItem(station, 0, 0);
-                    graphics.pose().popPose();
-                    drawFitted(graphics, station.getHoverName(), sx + 10, y,
-                            left + panelW - 8 - (sx + 10), 0xFF8FA6C0, false);
-                }
+                drawStation(graphics, rx, y, stationStack(holder0.get().value()));
             }
         }
         y += 12;
@@ -520,9 +520,13 @@ public class TerminalScreen extends Screen {
             graphics.renderItem(out, 0, 0);
             graphics.pose().popPose();
         }
-        graphics.drawString(this.font,
-                Component.translatable("guide.superbia.machine.catalyst"),
-                x, y + table.length * 12 + 4, 0xFF8A94A6, false);
+        // 这一行允许手动换行：按 \n 拆成多行绘制（与其它条目一致）
+        String catalystLine = Component.translatable("guide.superbia.machine.catalyst").getString();
+        int lineY = y + table.length * 12 + 4;
+        for (String part : catalystLine.split("\\n")) {
+            graphics.drawString(this.font, part, x, lineY, 0xFF8A94A6, false);
+            lineY += 10;
+        }
     }
 
     /** 搭建示意的字符 → 方块。 */
@@ -735,7 +739,7 @@ public class TerminalScreen extends Screen {
     private void openEntry(GuideEntry entry) {
         this.current = entry;
         // 切到条目所属阶段，这样返回时会回到正确的目录页
-        this.tierIndex = entry.tier().ordinal();
+        this.categoryIndex = entry.category().ordinal();
         this.listScroll = 0;
         this.itemPage = 0;
         this.recipePage = 0;
@@ -795,7 +799,7 @@ public class TerminalScreen extends Screen {
         if (this.page != Page.HOME && mouseX >= left + 2 && mouseX <= left + 18
                 && mouseY >= top + 2 && mouseY <= top + 18) {
             this.page = switch (this.page) {
-                case LIST -> Page.TIERS;
+                case LIST -> Page.CATEGORIES;
                 case ENTRY -> Page.LIST;
                 default -> Page.HOME;
             };
@@ -807,25 +811,28 @@ public class TerminalScreen extends Screen {
                 int x = appX(0);
                 int y = appY(0);
                 if (mouseX >= x - 2 && mouseX <= x + 44 && mouseY >= y - 2 && mouseY <= y + 44) {
-                    this.page = Page.TIERS;
+                    this.page = Page.CATEGORIES;
                     return true;
                 }
             }
-            case TIERS -> {
+            case CATEGORIES -> {
                 for (int i = 0; i < 4; i++) {
                     int y = top + 30 + i * 24;
                     if (mouseX >= left + 12 && mouseX <= left + panelW - 12
                             && mouseY >= y && mouseY <= y + 24) {
-                        this.tierIndex = i;
+                        this.categoryIndex = i;
                         this.page = Page.LIST;
                         return true;
                     }
                 }
             }
             case LIST -> {
+                // 命中判定必须与渲染一致：渲染从 listScroll 开始画、只画 listRowCount() 行；
+                // 之前这里从 0 开始取 entries.get(i)，滚动后点到的是列表顶部的条目。
                 List<GuideEntry> entries = visibleEntries();
-                for (int i = 0; i < entries.size() && i < 7; i++) {
-                    int y = top + 28 + i * 24;
+                int rows = listRowCount();
+                for (int i = this.listScroll; i < entries.size() && i < this.listScroll + rows; i++) {
+                    int y = top + 28 + (i - this.listScroll) * 24;
                     if (mouseX >= left + 10 && mouseX <= left + panelW - 10
                             && mouseY >= y && mouseY <= y + 20) {
                         this.current = entries.get(i);
@@ -918,4 +925,97 @@ public class TerminalScreen extends Screen {
     public boolean isPauseScreen() {
         return false;
     }
+
+    /** 机器 id → 机器方块物品（用于“配方”右侧的合成站）。 */
+    private ItemStack machineStack(String machine) {
+        return switch (machine) {
+            case "origin_analyst" -> new ItemStack(com.superbia.ModBlocks.ORIGIN_ANALYST_ITEM.get());
+            case "pride_matter_compressor" -> new ItemStack(com.superbia.ModBlocks.PRIDE_COMPRESSOR_ITEM.get());
+            case "dark_matter_lab" -> new ItemStack(com.superbia.ModBlocks.DARK_MATTER_LAB_ITEM.get());
+            case "nether_pressure_cooker" -> new ItemStack(com.superbia.ModBlocks.NETHER_PRESSURE_CORE_ITEM.get());
+            default -> ItemStack.EMPTY;
+        };
+    }
+
+    /** 在“配方”标题右侧画合成站图标 + 名称。 */
+    private void drawStation(GuiGraphics graphics, int rx, int y, ItemStack station) {
+        if (station.isEmpty()) {
+            return;
+        }
+        int sx = rx + this.font.width(Component.translatable("guide.superbia.recipe")) + 6;
+        graphics.pose().pushPose();
+        graphics.pose().translate(sx, y - 4, 0);
+        graphics.pose().scale(0.5F, 0.5F, 1.0F);
+        graphics.renderItem(station, 0, 0);
+        graphics.pose().popPose();
+        drawFitted(graphics, station.getHoverName(), sx + 10, y,
+                left + panelW - 8 - (sx + 10), 0xFF8FA6C0, false);
+    }
+
+    /** 物质凝聚器配方：任意物品 ×N → 微型人造黑洞。 */
+    private void drawCompressorRecipe(GuiGraphics graphics, int x, int y) {
+        int need = com.superbia.SuperbiaConfig.compressorItemsPerOutput();
+        graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF232936);
+        graphics.renderOutline(x - 1, y - 1, 18, 18, 0xFF3A4254);
+        graphics.drawString(this.font, "?", x + 5, y + 4, 0xFF9A9A9A, false);
+        graphics.drawString(this.font, "\u2192", x + 22, y + 4, 0xFF8FA6C0, false);
+        graphics.renderItem(new ItemStack(com.superbia.ModItems.TINY_BLACKHOLE.get()), x + 36, y);
+        graphics.drawString(this.font, Component.translatable("jei.superbia.compressor.line1", need),
+                x, y + 22, 0xFFDCE6F2, false);
+        graphics.drawString(this.font, Component.translatable("jei.superbia.compressor.line2"),
+                x, y + 34, 0xFF8FA6C0, false);
+    }
+
+    /** 暗物质实验室配方：微型人造黑洞（催化剂）→ 人造暗物质。 */
+    private void drawLabRecipe(GuiGraphics graphics, int x, int y) {
+        int seconds = Math.max(1, com.superbia.block.DarkMatterLabBlockEntity.baseTicks() / 20);
+        graphics.renderItem(new ItemStack(com.superbia.ModItems.TINY_BLACKHOLE.get()), x, y);
+        graphics.drawString(this.font, "\u2192", x + 22, y + 4, 0xFF8FA6C0, false);
+        graphics.renderItem(new ItemStack(com.superbia.ModItems.ARTIFICIAL_DARK_MATTER.get()), x + 36, y);
+        graphics.drawString(this.font, Component.translatable("jei.superbia.lab.fast", seconds),
+                x, y + 22, 0xFFDCE6F2, false);
+        String hint = Component.translatable("jei.superbia.lab.hint").getString();
+        if (!hint.isBlank()) {
+            graphics.drawString(this.font, hint, x, y + 34, 0xFF8FA6C0, false);
+        }
+    }
+
+    /** 下界高压锅配方：远古残骸（样本，不消耗）+ 压力原料 → 远古残骸。 */
+    private void drawNetherPressureCoreRecipe(GuiGraphics graphics, int x, int y) {
+        // 样本槽（不消耗）+ 原料槽（三类压力原料）→ 产物槽
+        int[] boxes = {x - 1, x + 31, x + 63};
+        for (int bx : boxes) {
+            graphics.fill(bx, y - 1, bx + 17, y + 17, 0xFF232936);
+            graphics.renderOutline(bx, y - 1, 18, 18, 0xFF3A4254);
+        }
+        graphics.renderItem(new ItemStack(net.minecraft.world.item.Items.ANCIENT_DEBRIS), x, y);
+        graphics.drawString(this.font, "+", x + 20, y + 4, 0xFF8FA6C0, false);
+        graphics.drawString(this.font, "?", x + 40, y + 4, 0xFF9A9A9A, false);
+        graphics.drawString(this.font, "\u2192", x + 53, y + 4, 0xFF8FA6C0, false);
+        graphics.renderItem(new ItemStack(net.minecraft.world.item.Items.ANCIENT_DEBRIS), x + 64, y);
+
+        // 压力值一览：按方块名生成，避免硬编码语言
+        int[] points = {1, 2, 4};
+        net.minecraft.world.item.Item[] materials = {
+                net.minecraft.world.item.Items.NETHERRACK,
+                net.minecraft.world.item.Items.BASALT,
+                net.minecraft.world.item.Items.BLACKSTONE
+        };
+        StringBuilder pressures = new StringBuilder();
+        for (int i = 0; i < materials.length; i++) {
+            if (i > 0) {
+                pressures.append(" · ");
+            }
+            pressures.append(new ItemStack(materials[i]).getHoverName().getString())
+                    .append(" +").append(points[i]);
+        }
+        graphics.drawString(this.font, pressures.toString(), x, y + 22, 0xFFDCE6F2, false);
+        graphics.drawString(this.font,
+                Component.translatable("jei.superbia.cooker.target",
+                        com.superbia.block.NetherPressureCoreBlockEntity.TARGET),
+                x, y + 34, 0xFF8FA6C0, false);
+        graphics.drawString(this.font, Component.translatable("jei.superbia.cooker.lava"),
+                x, y + 46, 0xFF8FA6C0, false);
+    }
+
 }

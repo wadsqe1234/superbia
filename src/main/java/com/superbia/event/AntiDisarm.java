@@ -2,6 +2,7 @@ package com.superbia.event;
 
 import com.superbia.ModItems;
 import com.superbia.Superbia;
+import com.superbia.combat.RawState;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -120,7 +121,7 @@ public final class AntiDisarm {
     /**
      * 登记**玩家主动丢弃**：只观察、绝不取消
      * （1.12.2 的教训：取消 ItemTossEvent 会让 `player.dropItem(...)` 返回 null，
-     * 某些 boss 的 `item.setPickupDelay(90)` 直接 NPE 崩服）。
+     * 旧版 boss 的 `item.setPickupDelay(90)` 直接 NPE 崩服）。
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onToss(ItemTossEvent event) {
@@ -159,7 +160,7 @@ public final class AntiDisarm {
         Player best = null;
         double bestDist = range() * range();
         for (Player player : itemEntity.level().players()) {
-            if (!(player instanceof ServerPlayer) || player.isDeadOrDying()) {
+            if (!(player instanceof ServerPlayer) || RawState.deadOrDying(player)) {
                 continue;
             }
             if (!protects(player, item)) {

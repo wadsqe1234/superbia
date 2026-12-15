@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * <h2>为什么光靠事件层不够</h2>
  * 现有死亡否决挂在 {@code LivingDeathEvent} 上，而该事件是在 {@code die()} **内部**发出的：
  * <ol>
- *   <li>某些攻击会直接改写这个事件调用的返回值，事件层的否决等于没发生；</li>
+ *   <li>die() 的返回值可能被改写，事件层的否决不可靠；</li>
  *   <li>只要 {@code die()} 跑过事件那一行，服务端就会进入"已死亡"状态，
  *       并给客户端发送死亡界面包——此后即使血量被修回来，
  *       玩家也会卡在"界面显示已死、实际没死、点重生没反应"的割裂态；</li>

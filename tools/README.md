@@ -62,3 +62,20 @@ Gradle 的 run 任务帮我们做了两件手工启动容易漏掉的事：
 - 脚本里 java 写死为 `C:\SD\DSH\.tools\jdk21\jdk-21.0.13.1+2\bin\java.exe`（本机工具链 JDK），换机器要改。
 - 外部模组放 `run-dev/mods`，`gradlew.bat syncTestMods` 可同步到 `run/mods` 与 `run-dev2/mods`。
 - 想改成自动连专用服（`runServer`，25565），给 `run-dev-client.ps1` 传 `-QuickPlay localhost:25565`。
+
+
+## 故障排查：start-client-b.bat 报 missing build\moddev\client2RunVmArgs.txt
+
+`build\moddev\` 下的 `<run>RunVmArgs.txt` / `<run>RunProgramArgs.txt` / `<run>LegacyClasspath.txt`
+只在 Gradle 运行 `prepare<Run>Run` 或对应的 `run<Run>` 任务时生成；运行过 `gradlew clean` 或清空了
+`build/` 后这些文件会消失，此时 bat 会因为找不到 `client2RunVmArgs.txt` 直接退出。
+
+修复（在项目根目录执行一次即可）：
+
+```
+gradlew.bat prepareClient2Run     # 重新生成 client2 的三个文件
+gradlew.bat prepareClientRun      # 若 client 也缺，一并补上
+```
+
+注意：**不要**在客户端 A 通过 Gradle `runClient` 正在运行时再执行 `gradlew` 生成任务——
+Gradle 的项目锁会让它排队；可以等 A 启动完成后再补，或直接用上面两个 prepare 任务生成好。

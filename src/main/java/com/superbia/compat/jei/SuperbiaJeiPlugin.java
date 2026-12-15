@@ -72,16 +72,6 @@ public class SuperbiaJeiPlugin implements IModPlugin {
             RecipeType.create(Superbia.MODID, "dark_matter_lab_jei", MachineInfo.class);
 
     @Override
-    public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime jeiRuntime) {
-        ResearchJeiFilter.init(jeiRuntime);
-    }
-
-    @Override
-    public void onRuntimeUnavailable() {
-        ResearchJeiFilter.clear();
-    }
-
-    @Override
     public ResourceLocation getPluginUid() {
         return PLUGIN_UID;
     }

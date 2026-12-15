@@ -2,6 +2,7 @@ package com.superbia.event;
 
 import com.superbia.ModItems;
 import com.superbia.Superbia;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -13,6 +14,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -31,9 +33,12 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  *       <td>每 tick 回满饥饿与饱和；隐藏夜视效果；每 tick 补满氧气</td></tr>
  *   <tr><td>胸甲</td><td>创造飞行 / 清除负面效果</td>
  *       <td>abilities.mayfly + 每 tick 移除 HARMFUL 效果</td></tr>
- *   <tr><td>护腿</td><td>火焰免疫 / 熄灭燃烧状态</td>
- *       <td>伤害事件里拦截火焰类；每 tick 清零剩余燃烧 tick
- *           （加速能力已移除，避免干扰原版 FOV）</td></tr>
+ *   <tr><td>护腿</td><td>火焰免疫 / 熄灭燃烧状态 / 不被任何流体减速 / 移动速度加成</td>
+ *       <td>伤害事件里拦截火焰类；每 tick 清零剩余燃烧 tick；
+ *           流体减速由 {@code MixinFluidSlowdown} 在 {@code LivingEntity#travel} 里改回陆地数值；
+ *           加速用 {@code moveRelative} 注入位移（不动 MOVEMENT_SPEED 属性，所以 FOV 不变）</td></tr>
+ *   <tr><td>头盔</td><td>熔岩（及细雪）下视野清晰</td>
+ *       <td>客户端 {@code HelmetVision}（ViewportEvent.RenderFog）</td></tr>
  *   <tr><td>靴子</td><td>自动上台阶 / 跳跃 +5 格</td>
  *       <td>STEP_HEIGHT 属性；JUMP_STRENGTH 属性</td></tr>
  * </table>
@@ -67,6 +72,11 @@ public final class ArmorAbilities {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
+        // 护腿移速加成：客户端（本地玩家预测）与服务端都要算。
+        // 不走 MOVEMENT_SPEED 属性 / 速度效果——它们会改原版 FOV；这里直接注入位移。
+        if (is(player, EquipmentSlot.LEGS, ModItems.SUPERBIA_LEGGINGS.get())) {
+            applyLeggingsSpeed(player);
+        }
         if (player.level().isClientSide()) {
             return;
         }
@@ -144,6 +154,58 @@ public final class ArmorAbilities {
                 boots ? STEP_VALUE : null, AttributeModifier.Operation.ADD_VALUE);
         applyModifier(player, Attributes.JUMP_STRENGTH, JUMP_ID,
                 boots ? JUMP_BONUS : null, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+    }
+
+    /**
+     * 护腿移速加成：地面行走、疾跑、创造飞行都算（水里/熔岩里也算——
+     * 那时 {@code MixinFluidSlowdown} 已把输入改回陆地数值，不加速的话反而显得水变慢）。
+     *
+     * <p>做法参考同类实现的通用手法：在 tick 末尾用 {@code moveRelative} 再注入
+     * 1.0 × 该状态本来的输入量。速度对输入是线性的，稳态速度因此正好变成 2 倍；
+     * 并且完全不动 {@code Attributes.MOVEMENT_SPEED}（也不加效果），
+     * 所以 {@code AbstractClientPlayer#getFieldOfViewModifier} 算出的 FOV 保持原版。</p>
+     */
+    private static void applyLeggingsSpeed(Player player) {
+        if (player.level().isClientSide() && !player.isLocalPlayer()) {
+            return;                        // 客户端只算本地玩家；远程玩家由服务端同步
+        }
+        if (player.zza == 0.0F && player.xxa == 0.0F) {
+            return;
+        }
+        boolean flying = player.getAbilities().flying && !player.isPassenger();
+        if (flying && player.isFallFlying()) {
+            return;                        // 鞘翅滑翔走自己的物理，不掺和
+        }
+        float base;
+        if (flying) {
+            // Player#getFlyingSpeed(): 疾跑时还能再翻倍（原版创造飞行双击 W 的 2 倍速）
+            base = player.getAbilities().getFlyingSpeed() * (player.isSprinting() ? 2.0F : 1.0F);
+        } else if (player.isInWater() || player.isInLava()) {
+            if (player.isInWater() && player.hasEffect(MobEffects.DOLPHINS_GRACE)) {
+                // MixinFluidSlowdown 在海豚的恩惠时不接管，这里按原版公式算输入
+                float f5 = 0.02F;
+                float f6 = (float) player.getAttributeValue(Attributes.WATER_MOVEMENT_EFFICIENCY);
+                if (!player.onGround()) {
+                    f6 *= 0.5F;
+                }
+                if (f6 > 0.0F) {
+                    f5 += (player.getSpeed() - f5) * f6;
+                }
+                base = f5 * (float) player.getAttributeValue(
+                        net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED);
+            } else {
+                base = player.getSpeed();  // 流体分支的输入已被 MixinFluidSlowdown 改成 getSpeed()
+            }
+        } else if (player.onGround()) {
+            BlockPos pos = player.getBlockPosBelowThatAffectsMyMovement();
+            float friction = player.level().getBlockState(pos)
+                    .getFriction(player.level(), pos, player);
+            // 与 LivingEntity#getFrictionInfluencedSpeed 一致的陆地输入量
+            base = player.getSpeed() * (0.21600002F / (friction * friction * friction));
+        } else {
+            return;                        // 普通起跳/下落不加速
+        }
+        player.moveRelative(base * 1.0F, new Vec3(player.xxa, 0.0, player.zza));
     }
 
     /** 统一处理属性修饰符的添加/移除。 */

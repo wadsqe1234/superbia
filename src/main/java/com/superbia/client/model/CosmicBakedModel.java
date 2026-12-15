@@ -108,8 +108,7 @@ public final class CosmicBakedModel extends BakedModelWrapper<BakedModel> {
         if (sprite == null) {
             return;
         }
-        com.superbia.client.CosmicUniforms.guiMode =
-                (context == ItemDisplayContext.GUI) ? 1.0F : 0.0F;
+        // guiMode 由 CosmicUniforms 在批次 flush 时按投影矩阵现算（见那里的注释）
         RenderType cosmic = com.superbia.client.SuperbiaRenderTypes.cosmicShell(this.mask, this.spriteRect(sprite));
         VertexConsumer consumer = buffers.getBuffer(cosmic);
         itemRenderer.renderQuadList(poseStack, consumer, this.overlayQuads(sprite), stack, packedLight, packedOverlay);

@@ -1,5 +1,6 @@
 package com.superbia.entity;
 
+import com.superbia.combat.RawState;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -22,7 +23,7 @@ public class EnergyDummy extends Cow {
     public EnergyDummy(EntityType<? extends Cow> type, Level level) {
         super(type, level);
         this.setPersistenceRequired();
-        this.coreEnergy = this.getHealth();
+        this.coreEnergy = RawState.health(this);
     }
 
     @Override
@@ -45,7 +46,7 @@ public class EnergyDummy extends Cow {
     @Override
     public void tick() {
         super.tick();
-        this.coreEnergy = this.getHealth();
+        this.coreEnergy = RawState.health(this);
     }
 
     public float getCoreEnergy() {

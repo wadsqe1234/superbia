@@ -24,38 +24,199 @@ import java.util.Map;
 public final class SuperbiaRenderTypes {
     private SuperbiaRenderTypes() {}
 
-    /** 剑身星空图（192x9216，48 帧；形状已按遮罩烘焙进 alpha）。 */
-    public static final ResourceLocation STAR_OVERLAY = ResourceLocation.fromNamespaceAndPath(
-            Superbia.MODID, "textures/item/superbia_sword_stars.png");
+    /**
+     * 判断当前是否在**正交投影**（GUI）下，并把结果下发给着色器的 {@code guiMode}：
+     * 透视矩阵的 m33 = 0，正交矩阵的 m33 = 1。
+     *
+     * <p>为什么需要它：星空是按视线方向采样的。物品栏里的实体预览用的是正交投影，
+     * 所有片元的视线几乎完全平行，整具模型会采样到同一小片天区 ——
+     * 表现就是"几乎看不见、只偶尔整体闪一下"。着色器在 {@code guiMode=1} 时
+     * 改用模型局部坐标伪造方向，星空才铺得满整个身体。</p>
+     */
+    private static void setGuiMode(net.minecraft.client.renderer.ShaderInstance shader) {
+        var uniform = shader.getUniform("guiMode");
+        if (uniform != null) {
+            uniform.set(isOrthographic() ? 1.0F : 0.0F);
+        }
+    }
 
-    /** 骄傲锭的星空叠加贴图（128x6144，48 帧，横向流动）。 */
-    public static final ResourceLocation INGOT_STAR_OVERLAY = ResourceLocation.fromNamespaceAndPath(
-            Superbia.MODID, "textures/item/superbia_ingot_stars.png");
-
-    /** 地壳崩坏之镐：镐头星空叠加贴图（192x9216，48 帧，横向流动）。 */
-    public static final ResourceLocation PICKAXE_STAR_OVERLAY = ResourceLocation.fromNamespaceAndPath(
-            Superbia.MODID, "textures/item/superbia_pickaxe_stars.png");
-
-    /** 地壳崩坏之斧：斧刃星空叠加贴图（192x9216，48 帧）。 */
-    public static final ResourceLocation AXE_STAR_OVERLAY = ResourceLocation.fromNamespaceAndPath(
-            Superbia.MODID, "textures/item/superbia_axe_stars.png");
-
-    /** 大地重塑之铲：铲头星空叠加贴图（192x9216，48 帧）。 */
-    public static final ResourceLocation SHOVEL_STAR_OVERLAY = ResourceLocation.fromNamespaceAndPath(
-            Superbia.MODID, "textures/item/superbia_shovel_stars.png");
-
-    /** 绿洲再临之锄：锄刃星空叠加贴图（192x9216，48 帧）。 */
-    public static final ResourceLocation HOE_STAR_OVERLAY = ResourceLocation.fromNamespaceAndPath(
-            Superbia.MODID, "textures/item/superbia_hoe_stars.png");
-
-    /** 傲慢之弓：弓身星空叠加贴图（192x9216，48 帧）。 */
-    public static final ResourceLocation BOW_STAR_OVERLAY = ResourceLocation.fromNamespaceAndPath(
-            Superbia.MODID, "textures/item/superbia_bow_stars.png");
+    /**
+     * 当前是否在正交投影下（物品栏等 GUI）。
+     *
+     * <p>透视投影矩阵 m33 = 0，正交矩阵 m33 = 1。着色器与"用哪套像素格遮罩"都靠它分流。</p>
+     */
+    public static boolean isOrthographic() {
+        return com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix().m33() > 0.5F;
+    }
 
     /**
      * 黑洞核心球体：纯色（POSITION_COLOR）不透明渲染，不需要贴图。
      * 用实体光照会变暗/变亮，这里直接关闭光照影响。
      */
+    /** 第一人称手臂 / 皮肤罩层用的星空渲染类型（不采样遮罩，直接整片出星空）。 */
+    public static final RenderType COSMIC_ARMOR = RenderType.create(
+            "superbia_cosmic_armor_arm",
+            DefaultVertexFormat.NEW_ENTITY,
+            VertexFormat.Mode.QUADS,
+            256,
+            false,
+            true,
+            RenderType.CompositeState.builder()
+                    .setShaderState(new RenderStateShard.ShaderStateShard(() -> SuperbiaShaders.COSMIC_ARMOR))
+                    .setTextureState(RenderStateShard.BLOCK_SHEET)
+                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                    .setCullState(RenderStateShard.NO_CULL)
+                    .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                    .setOutputState(new RenderStateShard.OutputStateShard("superbia_armor_uniforms", () -> {
+                        var sh = SuperbiaShaders.COSMIC_ARMOR;
+                        if (sh == null) {
+                            return;
+                        }
+                        var t = sh.getUniform("time");
+                        if (t != null) {
+                            t.set((System.currentTimeMillis() % 1_000_000L) / 1000.0F);
+                        }
+                        var mc = net.minecraft.client.Minecraft.getInstance();
+                        if (mc.gameRenderer != null) {
+                            var cam = mc.gameRenderer.getMainCamera();
+                            var yaw = sh.getUniform("yaw");
+                            if (yaw != null) {
+                                yaw.set(cam.getYRot());
+                            }
+                            var pitch = sh.getUniform("pitch");
+                            if (pitch != null) {
+                                pitch.set(cam.getXRot());
+                            }
+                        }
+                        var op = sh.getUniform("opacity");
+                        if (op != null) {
+                            op.set(1.0F);
+                        }
+                        setGuiMode(sh);
+                        var um = sh.getUniform("useMask");
+                        if (um != null) {
+                            um.set(0.0F);
+                        }
+                    }, () -> {}))
+                    .createCompositeState(false));
+
+    // ------------------------------------------------------- 盔甲表面特效（共面叠加）
+    /**
+     * 盔甲星空的**像素格遮罩**（外层：头盔 / 胸甲 / 靴）。
+     *
+     * <p>着色器 {@code useMask=2} 直接采样绑定贴图的 alpha：遮罩里 alpha=255 的像素才出星点，
+     * 其余丢弃。所以"星空只出现在部分像素格"完全由这张 64×32 的图决定，
+     * 图案由 {@code tools/pixelgen/gen_armor_star_cells.py} 生成，也可以直接手改 PNG。</p>
+     *
+     * <p><b>当前生效：{@code accent}（只点亮盔甲的蓝色像素：青色宝石 / 铆钉）。</b></p>
+     *
+     * <p>两套现成预设（文件名里就是预设名，换预设只改这一行）：</p>
+     * <ul>
+     *   <li>{@code accent} —— 只点亮青色宝石/铆钉那一小片，layer_1 49 px / layer_2 7 px；
+     *       观感是"宝石里藏着星空"（= 项目原有 {@code mask/superbia_layer_x_mask.png} 的设计意图）；</li>
+     *   <li>{@code plates} —— 甲板面（青色宝石/铆钉与紫色点缀之外、并向内腐蚀 1 像素），
+     *       layer_1 470 px / layer_2 165 px；观感是"盔甲表面浮着星空"（整套铺满，已不是默认）。</li>
+     * </ul>
+     */
+    public static final ResourceLocation STAR_CELLS_OUTER = ResourceLocation.fromNamespaceAndPath(
+            Superbia.MODID, "textures/models/armor/superbia_star_cells_accent_1.png");
+
+    /** 盔甲星空的像素格遮罩（内层：护腿）。预设同上，与 {@link #STAR_CELLS_OUTER} 成对切换。 */
+    public static final ResourceLocation STAR_CELLS_INNER = ResourceLocation.fromNamespaceAndPath(
+            Superbia.MODID, "textures/models/armor/superbia_star_cells_accent_2.png");
+
+    /**
+     * **物品栏预览专用**的像素格遮罩（默认与世界上同一套 = {@code accent}）。
+     *
+     * <p>为什么单独留一组：物品栏是正交投影、且娃娃只有 1 texel ≈ 3 屏幕像素，
+     * 蓝色格子只有 1~3 texel（3~9 像素），那个面积里根本放不下"星场"，
+     * 无论怎么调都只能是一个亮点。若想在预览里看到铺开的星空，
+     * 把这两个常量改成 {@code ..._plates_1.png} / {@code ..._plates_2.png}（甲板面），
+     * 世界里的观感不受影响。</p>
+     */
+    public static final ResourceLocation STAR_CELLS_GUI_OUTER = STAR_CELLS_OUTER;
+
+    /** 物品栏预览专用的像素格遮罩（内层：护腿），与 {@link #STAR_CELLS_GUI_OUTER} 成对切换。 */
+    public static final ResourceLocation STAR_CELLS_GUI_INNER = STAR_CELLS_INNER;
+
+    /**
+     * 盔甲表面特效的 RenderType：**共面叠加在真实盔甲之上**，不改盔甲材质。
+     *
+     * <p>按贴图缓存（外层 layer_1 / 内层 layer_2 各一个），由
+     * {@link #cosmicArmor(ResourceLocation)} 取用。</p>
+     *
+     * <p>三个决定成败的状态，缺一个就是上一轮的失败现象：</p>
+     * <ol>
+     *   <li>{@code LEQUAL_DEPTH_TEST} + 与盔甲**逐像素相同**的几何 → 片元落在同一深度，
+     *       允许通过（不做 {@code NO_DEPTH_TEST}：那会让特效透过墙壁与前面的物体画出来）；</li>
+     *   <li>{@code VIEW_OFFSET_Z_LAYERING} → 视空间 Z 微缩，把壳朝相机方向压一点点。
+     *       这是同类参考实现的关键一步：不依赖"深度值恰好相等"这种浮点巧合，
+     *       稳定赢过盔甲本身，也不产生 z-fighting；</li>
+     *   <li>{@code COLOR_WRITE}（不写深度）→ 特效不污染后续图层的深度，别人还按盔甲的位置判断遮挡。</li>
+     * </ol>
+     *
+     * <p>贴图状态绑定的是**像素格遮罩**（{@link #STAR_CELLS_OUTER} / {@link #STAR_CELLS_INNER}）：
+     * 着色器里 {@code useMask=2} 直接采样 {@code Sampler0} 的 alpha 当遮罩（见 {@code cosmic_armor.fsh}），
+     * 于是"只有遮罩选中的像素格才发光"，其余像素按 {@code discard} 丢弃、盔甲原样透出；
+     * 被选中的地方 {@code alpha *= 0.45}，盔甲纹路仍然可见。</p>
+     */
+    private static final Map<ResourceLocation, RenderType> COSMIC_ARMOR_SURFACES = new HashMap<>();
+
+    public static RenderType cosmicArmor(ResourceLocation armorTexture) {
+        return COSMIC_ARMOR_SURFACES.computeIfAbsent(armorTexture, tex -> RenderType.create(
+                "superbia_cosmic_armor_" + Integer.toHexString(tex.hashCode()),
+                DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS,
+                256,
+                false,
+                true,
+                RenderType.CompositeState.builder()
+                        .setShaderState(new RenderStateShard.ShaderStateShard(() -> SuperbiaShaders.COSMIC_ARMOR))
+                        // 直接绑定盔甲贴图（盔甲贴图是独立文件，不走图集），着色器拿它的 alpha 当遮罩
+                        .setTextureState(new RenderStateShard.TextureStateShard(tex, false, false))
+                        .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                        .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                        .setCullState(RenderStateShard.NO_CULL)
+                        .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                        // ★ 共面叠加的胜负手：视空间 Z 微缩（参考实现同样用这一手）
+                        .setLayeringState(RenderStateShard.VIEW_OFFSET_Z_LAYERING)
+                        .setOutputState(new RenderStateShard.OutputStateShard(
+                                "superbia_cosmic_armor_surface_uniforms", () -> {
+                            var sh = SuperbiaShaders.COSMIC_ARMOR;
+                            if (sh == null) {
+                                return;
+                            }
+                            var t = sh.getUniform("time");
+                            if (t != null) {
+                                t.set((System.currentTimeMillis() % 1_000_000L) / 1000.0F);
+                            }
+                            var mc = net.minecraft.client.Minecraft.getInstance();
+                            if (mc.gameRenderer != null) {
+                                var cam = mc.gameRenderer.getMainCamera();
+                                var yaw = sh.getUniform("yaw");
+                                if (yaw != null) {
+                                    yaw.set(cam.getYRot());
+                                }
+                                var pitch = sh.getUniform("pitch");
+                                if (pitch != null) {
+                                    pitch.set(cam.getXRot());
+                                }
+                            }
+                            var op = sh.getUniform("opacity");
+                            if (op != null) {
+                                op.set(1.0F);
+                            }
+                            // 2 = 只有绑定贴图（盔甲材质）有像素的地方才发光
+                            setGuiMode(sh);
+                            var um = sh.getUniform("useMask");
+                            if (um != null) {
+                                um.set(2.0F);
+                            }
+                        }, () -> {}))
+                        .createCompositeState(false)));
+    }
+
     public static final RenderType BLACKHOLE_CORE = RenderType.create(
             "superbia_blackhole_core",
             DefaultVertexFormat.POSITION_COLOR,
@@ -84,10 +245,6 @@ public final class SuperbiaRenderTypes {
                     .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                     .setCullState(RenderStateShard.NO_CULL)
                     .createCompositeState(false));
-
-    /** 太虚本源之粒的星空叠加层。 */
-    public static final ResourceLocation NUGGET_STAR_OVERLAY = ResourceLocation.fromNamespaceAndPath(
-            Superbia.MODID, "textures/item/superbia_nugget_stars.png");
 
     // ------------------------------------------------------------------ 球面采样星空
     /** 一个遮罩对应一个 RenderType：矩形等 uniform 是逐物品的，不能共用实例。 */

@@ -35,12 +35,12 @@ public final class ModArmorMaterials {
 
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SUPERBIA =
             ARMOR_MATERIALS.register("superbia", () -> new ArmorMaterial(
-                    // 护甲值：与下界合金同档
+                    // 护甲值：整体压过人造基岩系列（4/7/10/4），面板上一眼可见
                     Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
-                        map.put(ArmorItem.Type.BOOTS, 3);
-                        map.put(ArmorItem.Type.LEGGINGS, 6);
-                        map.put(ArmorItem.Type.CHESTPLATE, 8);
-                        map.put(ArmorItem.Type.HELMET, 3);
+                        map.put(ArmorItem.Type.BOOTS, 5);
+                        map.put(ArmorItem.Type.LEGGINGS, 8);
+                        map.put(ArmorItem.Type.CHESTPLATE, 12);
+                        map.put(ArmorItem.Type.HELMET, 5);
                     }),
                     15,                                  // 附魔性
                     SoundEvents.ARMOR_EQUIP_NETHERITE,   // 穿戴音效
@@ -48,7 +48,7 @@ public final class ModArmorMaterials {
                     List.of(new ArmorMaterial.Layer(
                             // 对应 textures/models/armor/superbia_layer_1.png 与 _layer_2.png
                             ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "superbia"), "", false)),
-                    3.0F,                                // 韧性
+                    5.0F,                                // 韧性（原 3.0；现压过人造基岩的 3.0）
                     0.1F));                              // 击退抗性
 
     /**

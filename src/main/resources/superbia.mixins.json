@@ -2,10 +2,17 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.superbia.mixin",
+  "plugin": "com.superbia.mixin.SuperbiaMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "EntityRemovalMixin",
+    "LivingEntityAccessors",
     "MixinDieGuard",
+    "MixinInventoryTick",
+    "MixinFluidSlowdown",
+    "MixinRespawnBypass",
+    "MixinProjectileTargetFilter",
+    "ServerCommonListenerAccessors",
     "MixinLocalHealthClamp",
     "MixinLivingEntityEffects",
     "MixinBlockDestroyProgress",
@@ -13,7 +20,7 @@
   ],
   "client": [
     "MixinItemRenderer",
-    "MixinPlayerRenderer",
+    "MixinArmRenderer",
     "MixinClientPacketListener",
     "MixinHealthPacketScope"
   ],

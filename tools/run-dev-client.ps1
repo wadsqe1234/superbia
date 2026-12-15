@@ -35,10 +35,12 @@ $vmArgsFile   = Join-Path $moddev "${Run}RunVmArgs.txt"
 $progArgsFile = Join-Path $moddev "${Run}RunProgramArgs.txt"
 $legacyCpFile = Join-Path $moddev "${Run}LegacyClasspath.txt"
 
+$prepTask = if ($Run -eq 'client') { 'prepareClientRun' } else { 'prepareClient2Run' }
 foreach ($f in @($vmArgsFile, $progArgsFile, $legacyCpFile)) {
     if (-not (Test-Path $f)) {
         Write-Host "[error] missing $f"
-        Write-Host "        run the matching Gradle run task once to generate it."
+        Write-Host "        run once:  gradlew.bat $prepTask"
+        Write-Host "        (or gradlew.bat runClient / runClient2). A 'clean' or a wiped build/ removes these files.)"
         exit 1
     }
 }

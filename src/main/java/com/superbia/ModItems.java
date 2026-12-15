@@ -25,8 +25,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  *   - {@code ArmorItem(Holder<ArmorMaterial>, ArmorItem.Type, Item.Properties)}
  *   - {@code Item.Properties#stacksTo/durability/rarity/fireResistant/attributes}
  *
- * 注意：这里的盔甲暂时借用 {@link ArmorMaterials#NETHERITE} 作为占位材质（护甲值/韧性沿用下界合金），
- * 等 Superbia 自己的 ArmorMaterial 数据驱动条目做好后替换。物品 id 与贴图/模型名必须一致，
+ * 注意：傲慢盔甲使用数据驱动的 {@link ModArmorMaterials#SUPERBIA} 材质；人造基岩装备使用
+ * {@link ModArmorMaterials#ARTIFICIAL_BEDROCK}。物品 id 与贴图/模型名必须一致，
  * 否则会静默变成紫黑方块（missing texture）。
  */
 public final class ModItems {
@@ -54,10 +54,10 @@ public final class ModItems {
                             .component(net.minecraft.core.component.DataComponents.ITEM_NAME,
                                     Component.translatable("item.superbia.superbia_pickaxe")
                                             .withStyle(net.minecraft.ChatFormatting.RED))
-                            // 攻击 1+1=2、攻速 -2.8：与下界合金镐一致
-                            .attributes(PickaxeItem.createAttributes(Tiers.NETHERITE, 1.0F, -2.8F))));
+                            // 攻击伤害：下界合金镐的 1.0 + 20 → 参数 21.0（Tier 加成 +4，面板合计 26）
+                            .attributes(PickaxeItem.createAttributes(Tiers.NETHERITE, 21.0F, -2.8F))));
 
-    /** 地壳崩坏之斧（名称暂定）：下界合金斧数值基底 + 斧刃闪烁与星空叠加。 */
+    /** 地壳崩坏之斧：下界合金斧数值基底 + 斧刃闪烁与星空叠加。 */
     public static final DeferredHolder<Item, AxeItem> SUPERBIA_AXE = ITEMS.register(
             "superbia_axe",
             () -> new com.superbia.item.SuperbiaAxeItem(
@@ -69,8 +69,8 @@ public final class ModItems {
                             .component(net.minecraft.core.component.DataComponents.ITEM_NAME,
                                     Component.translatable("item.superbia.superbia_axe")
                                             .withStyle(net.minecraft.ChatFormatting.RED))
-                            // 与下界合金斧一致：伤害 +5、攻速 -3.0
-                            .attributes(AxeItem.createAttributes(Tiers.NETHERITE, 5.0F, -3.0F))));
+                            // 攻击伤害：下界合金斧的 5.0 + 20 → 参数 25.0（Tier 加成 +4，面板合计 30）
+                            .attributes(AxeItem.createAttributes(Tiers.NETHERITE, 25.0F, -3.0F))));
 
     /** 大地重塑之铲：下界合金铲数值基底 + 铲头闪烁与星空叠加。 */
     public static final DeferredHolder<Item, ShovelItem> SUPERBIA_SHOVEL = ITEMS.register(
@@ -84,8 +84,8 @@ public final class ModItems {
                             .component(net.minecraft.core.component.DataComponents.ITEM_NAME,
                                     Component.translatable("item.superbia.superbia_shovel")
                                             .withStyle(net.minecraft.ChatFormatting.RED))
-                            // 与下界合金铲一致：伤害 +0.5、攻速 -3.0
-                            .attributes(ShovelItem.createAttributes(Tiers.NETHERITE, 1.5F, -3.0F))));
+                            // 攻击伤害：下界合金铲的 1.5 + 20.5 → 参数 22.0（Tier 加成 +4，面板合计 27）
+                            .attributes(ShovelItem.createAttributes(Tiers.NETHERITE, 22.0F, -3.0F))));
 
     /** 绿洲再临之锄：下界合金锄数值基底 + 锄刃闪烁与星空叠加。 */
     public static final DeferredHolder<Item, HoeItem> SUPERBIA_HOE = ITEMS.register(
@@ -99,10 +99,10 @@ public final class ModItems {
                             .component(net.minecraft.core.component.DataComponents.ITEM_NAME,
                                     Component.translatable("item.superbia.superbia_hoe")
                                             .withStyle(net.minecraft.ChatFormatting.RED))
-                            // 与下界合金锄一致：伤害 -4.0、攻速 0
-                            .attributes(HoeItem.createAttributes(Tiers.NETHERITE, -4.0F, 0.0F))));
+                            // 攻击伤害：下界合金锄的 -4.0 + 20 → 参数 16.0（Tier 加成 +4，面板合计 21）
+                            .attributes(HoeItem.createAttributes(Tiers.NETHERITE, 16.0F, 0.0F))));
 
-    /** 傲慢之弓（名称暂定）：2 倍拉弓速度、无需箭矢、按住右键自动连射。 */
+    /** 傲慢之弓：2 倍拉弓速度、无需箭矢、按住右键自动连射。 */
     public static final DeferredHolder<Item, BowItem> SUPERBIA_BOW = ITEMS.register(
             "superbia_bow",
             () -> new com.superbia.item.SuperbiaBowItem(
@@ -202,7 +202,7 @@ public final class ModItems {
             "unstable_superbia_ingot",
             () -> new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
-    /** 锻造模板（人造基岩升级）：暂时没有用途与配方，后续再补。 */
+    /** 锻造模板（人造基岩升级）：钻石装备 + 人造基岩 → 对应的人造基岩装备。 */
     /** 私人智能终端：guide book 的入口物品。 */
     public static final DeferredHolder<Item, Item> PRIDE_TERMINAL =
             ITEMS.register("pride_terminal",
@@ -326,54 +326,55 @@ public final class ModItems {
                         armorModifiers(type, kbBoost));
     }
 
-    /** 雷电承载核心（暂借原版贴图，后续替换独立材质）。 */
+    /** 雷电承载核心。 */
     public static final DeferredHolder<Item, Item> PRIDE_COPPER_CORE = ITEMS.register(
             "pride_copper_core",
             () -> new com.superbia.item.LightningCoreItem(
                     new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
 
-    /** 万用工具核心（暂借原版贴图，后续替换独立材质）。 */
+    /** 万用工具核心。 */
     public static final DeferredHolder<Item, Item> PRIDE_IRON_CORE = ITEMS.register(
             "pride_iron_core",
             () -> new com.superbia.item.UniversalCoreItem(
                     new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
 
-    /** 财富象征核心（暂借原版贴图，后续替换独立材质）。 */
+    /** 财富象征核心。 */
     public static final DeferredHolder<Item, Item> PRIDE_GOLD_CORE = ITEMS.register(
             "pride_gold_core",
             () -> new com.superbia.item.WealthCoreItem(
                     new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
 
-    /** 华丽宝藏核心（暂借原版贴图，后续替换独立材质）。 */
+    /** 华丽宝藏核心。 */
     public static final DeferredHolder<Item, Item> PRIDE_DIAMOND_CORE = ITEMS.register(
             "pride_diamond_core",
             () -> new com.superbia.item.TreasureCoreItem(
                     new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
 
-    /** 村民倾倒核心（暂借原版贴图，后续替换独立材质）。 */
+    /** 村民倾倒核心。 */
     public static final DeferredHolder<Item, Item> PRIDE_EMERALD_CORE = ITEMS.register(
             "pride_emerald_core",
             () -> new com.superbia.item.VillagerCoreItem(
                     new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
 
-    /** 远古记忆核心（暂借原版贴图，后续替换独立材质）。 */
+    /** 远古记忆核心。 */
     public static final DeferredHolder<Item, Item> PRIDE_NETHERITE_CORE = ITEMS.register(
             "pride_netherite_core",
-            () -> new Item(new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
+            () -> new com.superbia.item.MemoryCoreItem(
+                    new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
 
-    /** 永恒燃烧核心（暂借原版贴图，后续替换独立材质）。 */
+    /** 永恒燃烧核心。 */
     public static final DeferredHolder<Item, Item> PRIDE_COAL_CORE = ITEMS.register(
             "pride_coal_core",
             () -> new com.superbia.item.SmeltingCoreItem(
                     new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
 
-    /** 电路创意核心（暂借原版贴图，后续替换独立材质）。 */
+    /** 电路创意核心。 */
     public static final DeferredHolder<Item, Item> PRIDE_REDSTONE_CORE = ITEMS.register(
             "pride_redstone_core",
             () -> new com.superbia.item.InspirationCoreItem(
                     new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
 
-    /** 附魔流转核心（暂借原版贴图，后续替换独立材质）。 */
+    /** 附魔流转核心。 */
     public static final DeferredHolder<Item, Item> PRIDE_LAPIS_CORE = ITEMS.register(
             "pride_lapis_core",
             () -> new com.superbia.item.EnchantCoreItem(
@@ -381,7 +382,7 @@ public final class ModItems {
 
 
 
-    // ── 盔甲（占位材质 NETHERITE，四件套） ──────────────────────────────────
+    // ── 盔甲（数据驱动材质 SUPERBIA，四件套） ───────────────────────────────
     public static final DeferredHolder<Item, ArmorItem> SUPERBIA_HELMET = ITEMS.register(
             "superbia_helmet",
             () -> new com.superbia.item.SuperbiaArmorItem(ModArmorMaterials.SUPERBIA, ArmorItem.Type.HELMET,
@@ -411,9 +412,8 @@ public final class ModItems {
                     .icon(() -> new ItemStack(SUPERBIA_INGOT.get()))
                     .displayItems((params, output) -> {
                         // ── 功能性方块 ──
-                        output.accept(ModBlocks.PRIDE_CRAFTING_TABLE_ITEM.get());
-                        output.accept(ModBlocks.PRIDE_RESEARCH_CONSOLE_ITEM.get());
                         output.accept(ModItems.PRIDE_TERMINAL.get());
+                        output.accept(ModBlocks.PRIDE_CRAFTING_TABLE_ITEM.get());
                         output.accept(ModBlocks.PRIDE_COMPRESSOR_ITEM.get());
                         output.accept(ModBlocks.DARK_MATTER_LAB_ITEM.get());
                         output.accept(ModBlocks.ORIGIN_ANALYST_ITEM.get());
@@ -439,11 +439,11 @@ public final class ModItems {
                         output.accept(PRIDE_LAPIS_CORE.get());
                         // ── 傲慢系列：武器 / 工具 / 装备 ──
                         output.accept(SUPERBIA_SWORD.get());
+                        output.accept(SUPERBIA_BOW.get());
                         output.accept(SUPERBIA_PICKAXE.get());
                         output.accept(SUPERBIA_AXE.get());
                         output.accept(SUPERBIA_SHOVEL.get());
                         output.accept(SUPERBIA_HOE.get());
-                        output.accept(SUPERBIA_BOW.get());
                         output.accept(SUPERBIA_HELMET.get());
                         output.accept(SUPERBIA_CHESTPLATE.get());
                         output.accept(SUPERBIA_LEGGINGS.get());
@@ -455,11 +455,11 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_BEDROCK_LEGGINGS.get());
                         output.accept(ARTIFICIAL_BEDROCK_BOOTS.get());
                         output.accept(ARTIFICIAL_BEDROCK_SWORD.get());
+                        output.accept(ARTIFICIAL_BEDROCK_BOW.get());
                         output.accept(ARTIFICIAL_BEDROCK_PICKAXE.get());
                         output.accept(ARTIFICIAL_BEDROCK_AXE.get());
                         output.accept(ARTIFICIAL_BEDROCK_SHOVEL.get());
                         output.accept(ARTIFICIAL_BEDROCK_HOE.get());
-                        output.accept(ARTIFICIAL_BEDROCK_BOW.get());
                     })
                     .build());
 }

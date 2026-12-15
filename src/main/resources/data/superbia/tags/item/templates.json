@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:trim_templates",
+    "minecraft:netherite_upgrade_smithing_template",
+    "superbia:artificial_bedrock_smithing_template"
+  ]
+}

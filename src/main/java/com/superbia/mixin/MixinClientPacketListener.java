@@ -2,8 +2,10 @@ package com.superbia.mixin;
 
 import com.superbia.ModItems;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -53,5 +55,28 @@ public abstract class MixinClientPacketListener {
 
     private static boolean wearsFullSet(LivingEntity entity) {
         return com.superbia.client.ClientArmorCheck.wearsFullSet(entity);
+    }
+
+    /** 原版死亡界面未显示时，补上兜底死亡界面。 */
+    @Inject(method = "handlePlayerCombatKill", at = @At("TAIL"), require = 0)
+    private void superbia$fallbackDeathScreen(ClientboundPlayerCombatKillPacket packet, CallbackInfo ci) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) {
+            return;
+        }
+        if (packet.playerId() != mc.player.getId()) {
+            return;
+        }
+        // 无论原版界面是否成功显示，都先记下死因：死亡期间的界面自愈需要它。
+        com.superbia.client.ClientGuard.rememberDeath(packet.message(),
+                mc.level.getLevelData().isHardcore());
+        if (!mc.player.shouldShowDeathScreen()) {
+            return;
+        }
+        if (mc.screen instanceof DeathScreen || mc.screen instanceof com.superbia.client.SuperbiaDeathScreen) {
+            return;                          // 原版界面已经成功显示
+        }
+        mc.setScreen(new com.superbia.client.SuperbiaDeathScreen(packet.message(),
+                mc.level.getLevelData().isHardcore()));
     }
 }

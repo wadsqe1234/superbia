@@ -1,5 +1,6 @@
 package com.superbia.command;
 
+import com.superbia.combat.RawState;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
@@ -65,7 +66,7 @@ public final class KillTestCommand {
             var fake = net.neoforged.neoforge.common.util.FakePlayerFactory.get(serverLevel, profile);
             fake.revive();
             fake.deathTime = 0;
-            fake.setHealth(fake.getMaxHealth());
+            fake.setHealth(RawState.maxHealth(fake));
             fake.setPos(player.getX(), player.getY(), player.getZ());
             StringBuilder armor = new StringBuilder();
             for (var slot : new net.minecraft.world.entity.EquipmentSlot[]{
@@ -79,16 +80,16 @@ public final class KillTestCommand {
                     armor.append(st.getHoverName().getString()).append(' ');
                 }
             }
-            String before = "hp=" + fake.getHealth() + "/" + fake.getMaxHealth();
+            String before = "hp=" + RawState.health(fake) + "/" + RawState.maxHealth(fake);
             String line;
             try {
                 player.attack(fake);            // 真实近战：会走 AttackEntityEvent → onLeftClickEntity → hurtEnemy
                 line = "[killtest] fakeattack | 假目标护甲: "
                         + (armor.length() == 0 ? "（无）" : armor.toString().trim())
                         + " | 攻击前 " + before
-                        + " | 攻击后 hp=" + fake.getHealth()
-                        + " dead=" + fake.isDeadOrDying()
-                        + " rem=" + fake.isRemoved()
+                        + " | 攻击后 hp=" + RawState.health(fake)
+                        + " dead=" + RawState.deadOrDying(fake)
+                        + " rem=" + RawState.removed(fake)
                         + " | gone=" + com.superbia.combat.ForceKill.isGone(fake);
             } catch (Throwable t) {
                 line = "[killtest] fakeattack | 异常: " + t;
@@ -114,7 +115,7 @@ public final class KillTestCommand {
 
         // 选目标：排除玩家；优先多部件实体 / 测试假人，否则取最近的非玩家生物
         var candidates = level.getEntities((Entity) null, box,
-                e -> e.isAlive() && !(e instanceof net.minecraft.world.entity.player.Player));
+                e -> RawState.alive(e) && !(e instanceof net.minecraft.world.entity.player.Player));
 
         Entity hit = candidates.stream()
                 .filter(e -> {
@@ -246,9 +247,9 @@ public final class KillTestCommand {
 
     private static String state(Entity e) {
         if (e instanceof LivingEntity le) {
-            return "hp=" + le.getHealth() + "/" + le.getMaxHealth()
-                    + " dead=" + le.isDeadOrDying() + " rem=" + le.isRemoved();
+            return "hp=" + RawState.health(le) + "/" + RawState.maxHealth(le)
+                    + " dead=" + RawState.deadOrDying(le) + " rem=" + RawState.removed(le);
         }
-        return "rem=" + e.isRemoved();
+        return "rem=" + RawState.removed(e);
     }
 }

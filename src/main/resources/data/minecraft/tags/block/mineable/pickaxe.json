@@ -9,7 +9,6 @@
     "superbia:nether_pressure_core",
     "superbia:nether_pressure_shell",
     "superbia:nether_pressure_port",
-    "superbia:superbia_block",
-    "superbia:pride_research_console"
+    "superbia:superbia_block"
   ]
 }

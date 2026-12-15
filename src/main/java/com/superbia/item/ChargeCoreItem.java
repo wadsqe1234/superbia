@@ -7,6 +7,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
@@ -18,7 +20,8 @@ import net.minecraft.world.level.Level;
  *   <li><b>按住右键蓄力 2 秒</b>（{@value #CHARGE_TICKS} tick），蓄力时播放拉弓动画；</li>
  *   <li>蓄满才触发 {@link #activate}，未蓄满松手则什么都不发生；</li>
  *   <li>每种子类自定义冷却时长（{@link #cooldownTicks()}）；</li>
- *   <li>核心本身不消耗。</li>
+ *   <li>核心本身不消耗；</li>
+ *   <li>蓄满触发后，使用者获得 30 秒虚弱 I（代价）。</li>
  * </ul>
  */
 public abstract class ChargeCoreItem extends Item {
@@ -67,6 +70,8 @@ public abstract class ChargeCoreItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide() && entity instanceof Player player && level instanceof ServerLevel serverLevel) {
             activate(serverLevel, player, stack);
+            // 统一代价：蓄力完成后 30 秒虚弱 I
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30 * 20, 0));
             player.getCooldowns().addCooldown(this, cooldownTicks());
         }
         return stack;

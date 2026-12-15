@@ -46,8 +46,12 @@ public final class ForceKill {
         }
         Entity owner = resolveOwner(target);
 
+        // 标记强杀目标，由 ForceKillState 每 tick 维护原始血量与死亡计时。
+        ForceKillState.track(owner);
+
         // ---- 玩家目标：直接走死亡流程 ----
         if (owner instanceof net.minecraft.world.entity.player.Player p) {
+            boolean lethal;
             try {
                 VetoOverride.markKill(p);
                 p.setHealth(0.0F);
@@ -57,7 +61,12 @@ public final class ForceKill {
             } finally {
                 VetoOverride.unmarkKill(p);
             }
-            return isGone(p) ? "player-lethal" : "failed: 死亡被拦截";
+            lethal = isGone(p);
+            if (!lethal) {
+                // 没杀掉：结束强杀跟踪
+                ForceKillState.untrack(p);
+            }
+            return lethal ? "player-lethal" : "failed: 死亡被拦截";
         }
 
         // ---- 生物：常规伤害 → 有界扣血 → 死亡 ----
@@ -74,7 +83,7 @@ public final class ForceKill {
                 }
                 DrainResult drain = drainHealth(le);
                 drainInfo = drain.summary();
-                if (le.getHealth() <= 0.0F) {
+                if (RawState.health(le) <= 0.0F) {
                     le.die(source);
                     finishDeath(le);
                 }
@@ -96,6 +105,7 @@ public final class ForceKill {
             } catch (Throwable ignored) {
                 // 见下
             }
+            ForceKillState.untrack(owner);
             return "n/a: 非 LivingEntity（无死亡概念，不做重试）";
         }
 
@@ -107,7 +117,7 @@ public final class ForceKill {
             } catch (Throwable ignored) {
                 continue;
             }
-            boolean zeroed = owner instanceof LivingEntity living && living.getHealth() <= 0.0F;
+            boolean zeroed = owner instanceof LivingEntity living && RawState.health(living) <= 0.0F;
             if (isGone(owner) || zeroed) {
                 // 通道已写 0：有些 Boss 需要下一 tick 才进入死亡流程，排队复查确认收尾
                 scheduleRetry(owner, source);
@@ -124,6 +134,7 @@ public final class ForceKill {
         }
 
         scheduleRetry(owner, source);
+        ForceKillState.untrack(owner);
         return "failed: 所有方式均未生效" + (drainInfo.isEmpty() ? "" : " | drain:" + drainInfo);
     }
 
@@ -146,13 +157,13 @@ public final class ForceKill {
         int iterations = 0;
         float total = 0.0F;
         while (iterations < MAX_DRAIN_ITERATIONS) {
-            float before = le.getHealth();
+            float before = RawState.health(le);
             if (before <= 0.0F) {
                 break;
             }
             float want = Math.max(0.0F, before - step);
             le.setHealth(want);
-            float after = le.getHealth();
+            float after = RawState.health(le);
             float delta = before - after;
             if (delta <= 1.0E-4F) {
                 return new DrainResult(iterations, total, true);   // 掉不下去
@@ -163,13 +174,13 @@ public final class ForceKill {
                 step = Math.max(delta, 1.0F);                      // 自适应：被限流就按实测扣量走
             }
         }
-        return new DrainResult(iterations, total, le.getHealth() > 0.0F);
+        return new DrainResult(iterations, total, RawState.health(le) > 0.0F);
     }
 
     /** 把死亡动画推到末尾：下一 tick 由原版走完收尾（掉落/经验正常）。 */
     private static void finishDeath(LivingEntity le) {
         try {
-            if (!le.isRemoved() && le.deathTime > 0 && le.deathTime < 19) {
+            if (!RawState.removed(le) && le.deathTime > 0 && le.deathTime < 19) {
                 le.deathTime = 19;
             }
         } catch (Throwable ignored) {
@@ -182,7 +193,7 @@ public final class ForceKill {
     /** 3 tick 后复查：仍然活着且血量 >0 就再杀一次（假死复活型 Boss），最多 8 "命"。 */
     private static void scheduleRetry(Entity e, DamageSource source) {
         var server = e.getServer();
-        if (server == null || e.isRemoved()) {
+        if (server == null || RawState.removed(e)) {
             LIVES.remove(e);
             return;
         }
@@ -199,7 +210,7 @@ public final class ForceKill {
                 LIVES.remove(e);
                 return;
             }
-            if (e instanceof LivingEntity le && le.getHealth() <= 0.0F) {
+            if (e instanceof LivingEntity le && RawState.health(le) <= 0.0F) {
                 // 血量 0 但没死：补一次 die()
                 try {
                     VetoOverride.markKill(e);
@@ -230,14 +241,14 @@ public final class ForceKill {
     }
 
     public static boolean isGone(Entity e) {
-        return e.isRemoved() || (e instanceof LivingEntity le && le.isDeadOrDying());
+        return RawState.gone(e);
     }
 
     /** 收集"与血量同步的 float 通道"（结构优先 + 黑名单 + 精确镜像）。 */
     private static List<Candidate> findCandidates(Entity e) {
         List<Candidate> out = new ArrayList<>();
-        float hp = e instanceof LivingEntity le ? le.getHealth() : Float.NaN;
-        float max = e instanceof LivingEntity le ? le.getMaxHealth() : Float.NaN;
+        float hp = e instanceof LivingEntity le ? RawState.health(le) : Float.NaN;
+        float max = e instanceof LivingEntity le ? RawState.maxHealth(le) : Float.NaN;
         if (Float.isNaN(hp)) {
             return out;
         }
@@ -337,4 +348,3 @@ public final class ForceKill {
     }
 
 }
-

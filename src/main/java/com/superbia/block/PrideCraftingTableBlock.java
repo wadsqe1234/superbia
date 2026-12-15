@@ -57,12 +57,7 @@ public class PrideCraftingTableBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hitResult) {
-        if (!com.superbia.research.MachineAccess.check(player,
-                com.superbia.research.ResearchGroups.PRIDE_CRAFTING_TABLE)) {
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        }
-
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof PrideCraftingTableBlockEntity forge) {
+if (!level.isClientSide && level.getBlockEntity(pos) instanceof PrideCraftingTableBlockEntity forge) {
             player.openMenu(forge);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

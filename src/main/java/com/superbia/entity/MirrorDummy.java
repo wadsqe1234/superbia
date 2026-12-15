@@ -1,5 +1,6 @@
 package com.superbia.entity;
 
+import com.superbia.combat.RawState;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -29,7 +30,7 @@ public class MirrorDummy extends Cow {
     public MirrorDummy(EntityType<? extends Cow> type, Level level) {
         super(type, level);
         this.setPersistenceRequired();
-        this.mirrorHealth = this.getHealth();
+        this.mirrorHealth = RawState.health(this);
     }
 
     @Override
@@ -55,7 +56,7 @@ public class MirrorDummy extends Cow {
     @Override
     public void tick() {
         super.tick();
-        this.mirrorHealth = this.getHealth();
+        this.mirrorHealth = RawState.health(this);
     }
 
     public float getMirrorHealth() {

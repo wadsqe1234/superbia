@@ -56,12 +56,7 @@ public class PrideCompressorBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hitResult) {
-        if (!com.superbia.research.MachineAccess.check(player,
-                com.superbia.research.ResearchGroups.MACHINE_COMPRESSOR)) {
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        }
-
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof PrideCompressorBlockEntity be) {
+if (!level.isClientSide && level.getBlockEntity(pos) instanceof PrideCompressorBlockEntity be) {
             player.openMenu(be);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

@@ -19,22 +19,20 @@ import java.util.Map;
  * （反编译 net.neoforged.fml.javafmlmod.AutomaticEventSubscriber 确认），
  * 而这里面的事件都是 IModBusEvent。
  *
- * ============================ 星空着色器实验（已暂时关闭） ============================
- * 之前用 BlockEntityWithoutLevelRenderer **整体替换**物品渲染去实现刀身星空，
+ * ============================ 星空管线备忘 ============================
+ * 早期实验曾用 BlockEntityWithoutLevelRenderer **整体替换**物品渲染去实现刀身星空，
  * 结果连原版物品管线的固有优点（真实厚度、各 context 的姿态、光照）都被丢掉了，
- * 而且反复出现错位/重影。结论：**整体替换物品渲染是错误的路线**，已回退。
+ * 而且反复出现错位/重影——**整体替换物品渲染是错误的路线**，已回退。
  *
- * 保留的课程文件（未接线，可作二次实验的基础）：
+ * 现行的物品星空走「不替换管线、只叠加」的路线（b 的落地版）：
+ *   model/CosmicBakedModel.java        包装原版 BakedModel，只改渲染类型
+ *   mixin/MixinItemRenderer.java       原版模型画完之后再叠一层星空
+ *   mixin/MixinArmRenderer.java        第一人称手臂同法
+ *   client/SuperbiaRenderTypes.java    自定义 RenderType（含球面采样星空）
  *   client/SuperbiaShaders.java        着色器注册
- *   client/SuperbiaRenderTypes.java    自定义 RenderType
- *   client/SwordCosmicRenderer.java    整体替换式渲染器（不推荐）
  *   assets/superbia/shaders/core/*     程序化星空着色器
- *   assets/superbia/textures/item/superbia_sword_blade_mask.png  刀身遮罩
- *
- * 重新开工时应走「不替换管线、只叠加」的路线：
- *   (a) mixin 进 ItemRenderer.render，在原版模型**画完之后**再叠一层星空四边形；
- *   (b) 或自定义模型 loader 包装原版 BakedModel，只替换 getRenderTypes（保留几何与 transforms）。
- * 两条路线都要求：星空层只是"叠加"，出错时最多是星空不显示，绝不会破坏剑本身。
+ *   textures/mask/*                    各物品的泛白区域遮罩（离线合成用）
+ * 原则不变：星空层只是"叠加"，出错时最多是星空不显示，绝不会破坏物品本身。
  * ==================================================================================
  */
 @EventBusSubscriber(modid = Superbia.MODID, value = Dist.CLIENT)
@@ -67,7 +65,11 @@ public final class SuperbiaClient {
                 Map.entry("superbia_bow_pulling_1", "superbia_bow_pulling_1_mask"),
                 Map.entry("superbia_bow_pulling_2", "superbia_bow_pulling_2_mask"),
                 Map.entry("superbia_ingot", "superbia_ingot_mask"),
-                Map.entry("superbia_nugget", "superbia_nugget_mask"));
+                Map.entry("superbia_nugget", "superbia_nugget_mask"),
+                Map.entry("superbia_helmet", "superbia_helmet_mask"),
+                Map.entry("superbia_chestplate", "superbia_chestplate_mask"),
+                Map.entry("superbia_leggings", "superbia_leggings_mask"),
+                Map.entry("superbia_boots", "superbia_boots_mask"));
 
         // 拉弓三帧用的是各自形状的遮罩，需按模型登记（覆写返回的模型是直接引用）
         for (String pulling : new String[]{"superbia_bow_pulling_0", "superbia_bow_pulling_1", "superbia_bow_pulling_2"}) {
@@ -104,13 +106,30 @@ public final class SuperbiaClient {
         event.register(ModMenus.NETHER_PRESSURE_CORE.get(), NetherPressureCoreScreen::new);
     }
 
+    /**
+     * 给自定义配方类型登记一个配方书分类。
+     *
+     * <p>不登记的话，{@code ClientRecipeBook} 在加载每条该类型配方时都会打一条
+     * {@code Unknown recipe category: superbia:pride_crafting_table/...} 警告
+     * （一次进服 22 条）。我们的配方只在「傲慢工作台」里用，配方书并不展示，
+     * 所以归到 {@code CRAFTING_MISC} 只是为了让日志干净。</p>
+     */
+    @SubscribeEvent
+    public static void registerRecipeBookCategories(
+            net.neoforged.neoforge.client.event.RegisterRecipeBookCategoriesEvent event) {
+        event.registerRecipeCategoryFinder(com.superbia.ModRecipes.PRIDE_CRAFTING_TABLE_TYPE.get(),
+                holder -> net.minecraft.client.RecipeBookCategories.CRAFTING_MISC);
+    }
+
     /** 全套傲慢盔甲 → 玩家模型上的星空覆层（跟随动作，含第一/第三人称以外的所有视角）。 */
     @SubscribeEvent
     public static void addPlayerLayers(net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers event) {
         for (var skin : event.getSkins()) {
             var renderer = event.getSkin(skin);
             if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr) {
-                pr.addLayer(new StarVeilLayer(pr));
+                pr.addLayer(new com.superbia.client.StarVeilLayer(pr));
+                // 盔甲表面特效：几何与原版盔甲逐像素一致 + VIEW_OFFSET_Z_LAYERING 共面叠加
+                pr.addLayer(new com.superbia.client.SuperbiaArmorLayer(pr, event.getEntityModels()));
             }
         }
     }

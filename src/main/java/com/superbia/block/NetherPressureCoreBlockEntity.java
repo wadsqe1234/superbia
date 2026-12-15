@@ -89,7 +89,7 @@ public class NetherPressureCoreBlockEntity extends BaseContainerBlockEntity impl
     }
 
     public boolean hasCatalyst() {
-        return items.get(SLOT_CATALYST).is(ModItems.PRIDE_NETHERITE_CORE.get());
+        return items.get(SLOT_CATALYST).is(net.minecraft.world.item.Items.ANCIENT_DEBRIS);
     }
 
     public int getProgress() {
@@ -298,7 +298,7 @@ public class NetherPressureCoreBlockEntity extends BaseContainerBlockEntity impl
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return switch (slot) {
-            case SLOT_CATALYST -> stack.is(ModItems.PRIDE_NETHERITE_CORE.get());
+            case SLOT_CATALYST -> stack.is(net.minecraft.world.item.Items.ANCIENT_DEBRIS);
             case SLOT_INPUT -> pointsOf(stack) > 0;
             default -> false;
         };

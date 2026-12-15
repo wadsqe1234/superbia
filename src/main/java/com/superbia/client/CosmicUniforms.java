@@ -1,13 +1,11 @@
 package com.superbia.client;
 
 import com.mojang.blaze3d.shaders.Uniform;
-import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
-import org.slf4j.Logger;
 
 /**
  * 球面采样星空的 per-item uniform 下发器（挂在 RenderType 的 outputState 上）。
@@ -20,31 +18,10 @@ import org.slf4j.Logger;
  * <p>图集矩形在第一次绘制时解析并缓存（模型烘焙早于图集拼接，烘焙期拿不到 sprite）。</p>
  */
 public final class CosmicUniforms implements Runnable {
-    private static final Logger LOGGER = LogUtils.getLogger();
-
-    /** 当前是否在 GUI（正交投影）上下文绘制，由渲染入口设置。 */
-    public static volatile float guiMode;
-
-    /** 10 张星芒母题在图集里的 sprite id。 */
-    private static final ResourceLocation[] MOTIF_SPRITES = new ResourceLocation[10];
-
-    static {
-        for (int i = 0; i < MOTIF_SPRITES.length; i++) {
-            MOTIF_SPRITES[i] = ResourceLocation.fromNamespaceAndPath("superbia",
-                    "misc/cosmic/superbia_motif_" + i);
-        }
-    }
-
     private final ResourceLocation maskSprite;
     private final float[] spriteRect;
-    private static final ResourceLocation BASE_SPRITE =
-            ResourceLocation.fromNamespaceAndPath("superbia", "item/superbia_sword_base");
-
     private final float[] maskRect = new float[4];
-    private final float[] baseRect = new float[4];
-    private final float[][] motifRects = new float[10][4];
     private boolean resolved;
-    private boolean logged;
 
     CosmicUniforms(ResourceLocation maskSprite, float[] spriteRect) {
         this.maskSprite = maskSprite;
@@ -60,20 +37,8 @@ public final class CosmicUniforms implements Runnable {
         if (!this.resolved) {
             this.resolveRects();
         }
-        if (!this.logged) {
-            this.logged = true;
-            LOGGER.info("[cosmic] 覆层开始绘制 spriteRect=({}, {}, {}, {}) maskRect=({}, {}, {}, {}) m0=({}, {}, {}, {})",
-                    this.spriteRect[0], this.spriteRect[1], this.spriteRect[2], this.spriteRect[3],
-                    this.maskRect[0], this.maskRect[1], this.maskRect[2], this.maskRect[3],
-                    this.motifRects[0][0], this.motifRects[0][1], this.motifRects[0][2], this.motifRects[0][3]);
-        }
-
         set(shader, "spriteRect", this.spriteRect);
         set(shader, "maskRect", this.maskRect);
-        set(shader, "baseRect", this.baseRect);
-        for (int i = 0; i < this.motifRects.length; i++) {
-            set(shader, "m" + i, this.motifRects[i]);
-        }
 
         Uniform time = shader.getUniform("time");
         if (time != null) {
@@ -91,9 +56,11 @@ public final class CosmicUniforms implements Runnable {
                 pitch.set(camera.getXRot());
             }
         }
+        // 必须**在这里现算**投影类型：outputState 是批次 flush 时才跑的，
+        // 若用渲染入口写下的静态布尔，两种上下文的批次交叉 flush 时就会串值。
         Uniform gui = shader.getUniform("guiMode");
         if (gui != null) {
-            gui.set(guiMode);
+            gui.set(SuperbiaRenderTypes.isOrthographic() ? 1.0F : 0.0F);
         }
         Uniform opacity = shader.getUniform("opacity");
         if (opacity != null) {
@@ -112,18 +79,6 @@ public final class CosmicUniforms implements Runnable {
         TextureAtlasSprite mask = lookup.apply(this.maskSprite);
         if (mask != null) {
             rectOf(mask, this.maskRect);
-        } else {
-        }
-        TextureAtlasSprite base = lookup.apply(BASE_SPRITE);
-        if (base != null) {
-            rectOf(base, this.baseRect);
-        } else {
-        }
-        for (int i = 0; i < MOTIF_SPRITES.length; i++) {
-            TextureAtlasSprite sprite = lookup.apply(MOTIF_SPRITES[i]);
-            if (sprite != null) {
-                rectOf(sprite, this.motifRects[i]);
-            }
         }
     }
 

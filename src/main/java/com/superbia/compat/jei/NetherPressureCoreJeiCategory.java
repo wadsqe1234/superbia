@@ -90,7 +90,7 @@ public class NetherPressureCoreJeiCategory implements IRecipeCategory<NetherPres
     public void setRecipe(IRecipeLayoutBuilder builder, CookerRecipe recipe, IFocusGroup focuses) {
         builder.addInputSlot(CATALYST_X, PAD)
                 .setStandardSlotBackground()
-                .addItemStack(new ItemStack(com.superbia.ModItems.PRIDE_NETHERITE_CORE.get()));
+                .addItemStack(new ItemStack(net.minecraft.world.item.Items.ANCIENT_DEBRIS));
         builder.addInputSlot(INPUT_X, PAD)
                 .setStandardSlotBackground()
                 .addItemStack(recipe.input());

@@ -21,6 +21,10 @@ import net.minecraft.world.item.ItemStack;
  *   <li>允许铁砧 + 附魔书（{@link #isBookEnchantable} = true）；</li>
  *   <li>附魔后不显示光效（{@link #isFoil} = false）。</li>
  * </ul>
+ *
+ * <h2>盔甲表面的星空</h2>
+ * 贴图**保持原样**（{@code superbia_layer_1/2.png}）。星空是叠在材质之上的一层特效，
+ * 由 {@code client/SuperbiaArmorLayer} 用我们自己的着色器绘制（不改材质、不换贴图）。
  */
 public class SuperbiaArmorItem extends ArmorItem {
     public SuperbiaArmorItem(Holder<ArmorMaterial> material, ArmorItem.Type type, Properties properties) {

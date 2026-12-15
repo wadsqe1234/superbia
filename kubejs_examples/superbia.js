@@ -2,7 +2,7 @@
 // 放到整合包的 kubejs/server_scripts/superbia.js 即可生效（需要安装 KubeJS）。
 //
 // 原理：KubeJS 的 `event.custom(JsonObject)` 把任意 JSON 写成一个配方，
-// 只要 `type` 指向已注册的配方序列化器（本模组的 superbia:pride_forge），
+// 只要 `type` 指向已注册的配方序列化器（本模组的 superbia:pride_crafting_table），
 // 就会由我们的 PrideForgeRecipe 解析。字段与 data/superbia/recipe/*.json 完全一致：
 //   pattern : 字符串数组，每行一个字符串，空格表示该格必须为空
 //   key     : 字符 → 材料（支持 {"item": "..."} / {"tag": "..."} 等原版 Ingredient 写法）
@@ -13,7 +13,7 @@
 ServerEvents.recipes(event => {
     // ① 新增配方：3×3 摆放，任意位置都能合成
     event.custom({
-        type: 'superbia:pride_forge',
+        type: 'superbia:pride_crafting_table',
         pattern: [
             ' N ',
             'NDN',
@@ -28,7 +28,7 @@ ServerEvents.recipes(event => {
 
     // ② 大网格配方：5×5 的"十字"占用，展示可以超过 3×3
     event.custom({
-        type: 'superbia:pride_forge',
+        type: 'superbia:pride_crafting_table',
         pattern: [
             '  G  ',
             '  G  ',
@@ -45,7 +45,7 @@ ServerEvents.recipes(event => {
 
     // ③ 用标签（tag）当材料，方便整合包统一替换
     event.custom({
-        type: 'superbia:pride_forge',
+        type: 'superbia:pride_crafting_table',
         pattern: [
             'TTT',
             'TST',
@@ -62,5 +62,5 @@ ServerEvents.recipes(event => {
     // event.remove({ id: 'superbia:superbia_ingot' })  // 示例默认不执行；复制后如需删除请取消注释
 
     // ⑤ 删除某个产物在本台子上的所有配方
-    // event.remove({ output: 'superbia:superbia_sword', type: 'superbia:pride_forge' })
+    // event.remove({ output: 'superbia:superbia_sword', type: 'superbia:pride_crafting_table' })
 })

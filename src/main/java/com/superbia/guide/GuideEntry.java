@@ -2,7 +2,6 @@ package com.superbia.guide;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.superbia.research.ResearchTier;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
@@ -13,9 +12,8 @@ import java.util.List;
  * <pre>
  * {
  *   "id": "pride_terminal",
- *   "tier": "basic",
- *   "unlock": "",                                  // 空 = 始终可见
- *   "icon": "superbia:pride_terminal",
+ *   "category": "intro",
+ * *   "icon": "superbia:pride_terminal",
  *   "items": ["superbia:pride_terminal"],
  *   "recipes": ["superbia:pride_terminal"]
  * }
@@ -26,8 +24,8 @@ import java.util.List;
  */
 public record GuideEntry(
         String id,
-        ResearchTier tier,
-        String unlock,
+        GuideCategory category,
+        int order,
         ResourceLocation icon,
         List<ResourceLocation> items,
         List<ResourceLocation> recipes,
@@ -37,8 +35,8 @@ public record GuideEntry(
 ) {
     public static final Codec<GuideEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("id").forGetter(GuideEntry::id),
-            ResearchTier.CODEC.optionalFieldOf("tier", ResearchTier.BASIC).forGetter(GuideEntry::tier),
-            Codec.STRING.optionalFieldOf("unlock", "").forGetter(GuideEntry::unlock),
+            GuideCategory.CODEC.optionalFieldOf("category", GuideCategory.INTRO).forGetter(GuideEntry::category),
+            Codec.INT.optionalFieldOf("order", 0).forGetter(GuideEntry::order),
             ResourceLocation.CODEC.fieldOf("icon").forGetter(GuideEntry::icon),
             ResourceLocation.CODEC.listOf().optionalFieldOf("items", List.of()).forGetter(GuideEntry::items),
             ResourceLocation.CODEC.listOf().optionalFieldOf("recipes", List.of()).forGetter(GuideEntry::recipes),

@@ -1,7 +1,30 @@
 {
   "sources": [
-    { "type": "minecraft:directory", "prefix": "misc/", "source": "misc" },
-    { "type": "minecraft:directory", "prefix": "mask/", "source": "mask" },
-    { "type": "minecraft:single", "resource": "superbia:item/superbia_sword_base" }
+    {
+      "type": "minecraft:directory",
+      "prefix": "misc/",
+      "source": "misc"
+    },
+    {
+      "type": "minecraft:directory",
+      "prefix": "mask/",
+      "source": "mask"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "superbia:item/superbia_sword_base"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "superbia:mask/superbia_armor_mask"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "superbia:mask/superbia_layer_1_mask"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "superbia:mask/superbia_layer_2_mask"
+    }
   ]
 }
