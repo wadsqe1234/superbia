@@ -15,42 +15,19 @@ Version 1.1.1 was the **first public release**.
 
 ### Added
 
-- **Core survival semantics are enforced at startup.** The base game's health and
-  alive/dead reads are restored to vanilla behaviour at launch, so the armour's
-  protections (immunity, death veto, respawn gating) keep working even when other mods
-  rewrite those methods. Health is additionally re-synced to the client each tick before
-  the health packet is sent, so the HUD always shows the true value.
-- **Death and respawn flow hardening.** Respawn requests are judged by the true health
-  value: alive players' requests are ignored, and genuinely dead players can always
-  respawn even if other code reports a full health bar. Entity removal is also vetted
-  (real deaths complete, respawn/logout paths never blocked), and entity death ticking is
-  driven by the mod itself when it is artificially stalled.
-- **The Pride Sword's forced kill now completes against targets with per-tick full-heal
-  effects**: damage is applied, health is pinned to zero, and the death is finalized by
-  the mod. For such targets the kill is silent (no death message and no drops), since
-  their death flow cannot be triggered through the regular path.
-- **Projectile raycasts can no longer select players wearing the full armour set**,
-  except for shots fired by the Pride Sword itself.
+- Refined the Superbia Sword's attack behaviour and the Superbia armour's protection.
 - **Armour surface starfield**: the full Superbia armour set now renders an animated
-  starfield directly on the armour plates (shader-based, follows the camera), and the
-  same starfield continues onto the first-person arms.
-- **Guide book**: recipe cards for all five machines (the nether pressure cooker
-  previously pointed to JEI instead of showing its recipe), and the equipment category is
-  renamed "Tools & Equipment" since it also holds the tools.
+  starfield directly on its plates (shader-based, follows the camera), and the same
+  starfield continues onto the first-person arms.
+- Guide book: recipe cards for all five machines (the nether pressure cooker previously
+  pointed to JEI instead of showing its recipe), and the equipment category is renamed
+  "Tools & Equipment" since it also holds the tools.
 
 ### Changed
 
-- **Leggings movement speed bonus doubled to 100%**, covering walking, sprinting and
-  flying. It is applied directly to movement input, so the FOV stays vanilla. The guide
-  text no longer hardcodes the number.
-- **Creative tab order**: the Personal Smart Terminal is now the very first item, and
-  both bows sit directly after their series' sword.
-
-### Fixed
-
-- Dead players with full health bars no longer get stuck on the death screen: the
-  forced-respawn path and the ignore-when-alive guard both read true health now.
-- Health packets sent to clients during repair no longer show a visible 0-health flicker.
+- Leggings now grant +100% movement speed while walking, sprinting and flying.
+- Creative tab order: the Personal Smart Terminal is now the very first item, and both
+  bows sit directly after their series' sword.
 
 ## [2.2.0] - 2026-12-12
 
