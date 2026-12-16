@@ -83,12 +83,7 @@ public final class ForceKillState {
                     } catch (Throwable ignored) {
                     }
                 }
-                if (RawState.maxHealth(p) <= 0.0F) {
-                    var attr = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
-                    if (attr != null) {
-                        attr.setBaseValue(20.0D);
-                    }
-                }
+                MaxHealthGuard.maintain(p);
                 if (p.tickCount % 20 == 0) {
                     float patched = p.getHealth();
                     boolean patchedDead = p.isDeadOrDying();

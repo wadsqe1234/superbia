@@ -3,12 +3,12 @@ package com.superbia.event;
 import com.superbia.ModItems;
 import com.superbia.Superbia;
 import com.superbia.combat.ForceKillState;
+import com.superbia.combat.MaxHealthGuard;
 import com.superbia.combat.RawState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.EventPriority;
@@ -133,18 +133,12 @@ public final class SuperbiaSetGuard {
         return isFullSet(player) || graceOf(player) > 0;
     }
 
-    /** 最大生命降到 <= 0 时恢复为 20。 */
+    /** 最大生命基值降到 <= 0 时恢复。 */
     public static void ensureMaxHealth(Player player) {
         if (player == null || !isGuarded(player)) {
             return;
         }
-        var attr = player.getAttribute(Attributes.MAX_HEALTH);
-        if (attr == null) {
-            return;
-        }
-        if (attr.getBaseValue() <= 0.0D) {
-            attr.setBaseValue(20.0D);
-        }
+        MaxHealthGuard.maintain(player);
     }
 
     /** 修复目标：最大生命减去「傲慢之剑造成的缺口」（读原始最大生命，带地板，永不为 0）。 */
