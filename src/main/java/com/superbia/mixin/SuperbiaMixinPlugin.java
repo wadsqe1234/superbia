@@ -1,6 +1,7 @@
 package com.superbia.mixin;
 
 import com.superbia.asm.LateLaunchPluginHandler;
+import com.superbia.asm.RestoreOptions;
 import com.superbia.asm.SuperbiaLaunchPluginService;
 import cpw.mods.modlauncher.LaunchPluginHandler;
 import cpw.mods.modlauncher.ModuleLayerHandler;
@@ -18,6 +19,7 @@ import java.util.Set;
 public final class SuperbiaMixinPlugin implements IMixinConfigPlugin {
     private static final long POLL_MS = 50L;
     private static final long WATCH_MS = 60_000L;
+    private static final long IDLE_POLL_MS = 1_000L;
 
     static {
         startWatchdog();
@@ -25,6 +27,10 @@ public final class SuperbiaMixinPlugin implements IMixinConfigPlugin {
 
     /** 启动监视线程：发现第三方处理器后将其包装，把还原插件追加在转换列表末尾。 */
     private static synchronized void startWatchdog() {
+        if (!RestoreOptions.ENABLED) {
+            System.out.println("[superbia] bytecode restore disabled");
+            return;
+        }
         try {
             Class<?> launcherCls = Class.forName("cpw.mods.modlauncher.Launcher");
             Object launcher = launcherCls.getField("INSTANCE").get(null);
@@ -52,26 +58,27 @@ public final class SuperbiaMixinPlugin implements IMixinConfigPlugin {
         }
     }
 
-    /** 轮询处理器：原版处理器保持不动，第三方处理器出现后接管。 */
+    /** 轮询处理器：原版处理器保持不动，第三方处理器出现后接管，接管后低频持续监看。 */
     private static void watch(ModuleLayerHandler mlh, Object classTransformer, Field phField) {
-        long deadline = System.currentTimeMillis() + WATCH_MS;
-        while (System.currentTimeMillis() < deadline) {
+        long fastUntil = System.currentTimeMillis() + WATCH_MS;
+        SuperbiaLaunchPluginService service = new SuperbiaLaunchPluginService();
+        boolean engaged = false;
+        while (true) {
             try {
                 Object current = phField.get(classTransformer);
-                if (current instanceof LateLaunchPluginHandler) {
-                    return;                                   // 已接管
-                }
                 if (current instanceof LaunchPluginHandler handler
-                        && handler.getClass() != LaunchPluginHandler.class) {
+                        && handler.getClass() != LaunchPluginHandler.class
+                        && !(current instanceof LateLaunchPluginHandler)) {
                     phField.set(classTransformer,
-                            new LateLaunchPluginHandler(mlh, handler, new SuperbiaLaunchPluginService()));
-                    System.out.println("[superbia] bytecode restore watchdog engaged");
-                    return;
+                            new LateLaunchPluginHandler(mlh, handler, service));
+                    System.out.println("[superbia] bytecode restore watchdog "
+                            + (engaged ? "re-engaged: " : "engaged: ") + handler.getClass().getName());
+                    engaged = true;
                 }
             } catch (Throwable ignored) {
             }
             try {
-                Thread.sleep(POLL_MS);
+                Thread.sleep(System.currentTimeMillis() < fastUntil ? POLL_MS : IDLE_POLL_MS);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return;

@@ -88,5 +88,6 @@ public class Superbia {
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
         LOGGER.info("{} server starting", MODID);
+        com.superbia.asm.SuperbiaLaunchPluginService.logSummary(LOGGER);
     }
 }

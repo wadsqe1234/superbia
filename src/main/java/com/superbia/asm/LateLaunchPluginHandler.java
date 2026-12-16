@@ -49,7 +49,10 @@ public final class LateLaunchPluginHandler extends LaunchPluginHandler {
         EnumMap<Phase, List<ILaunchPluginService>> map =
                 delegate.computeLaunchPluginTransformerSet(className, isEmpty, reason, auditTrail);
         for (Phase ph : late.handlesClass(className, isEmpty, reason)) {
-            map.computeIfAbsent(ph, k -> new ArrayList<>()).add(late);
+            var list = map.computeIfAbsent(ph, k -> new ArrayList<>());
+            if (!list.contains(late)) {
+                list.add(late);
+            }
         }
         return map;
     }

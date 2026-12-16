@@ -60,9 +60,9 @@ public final class SuperbiaConfig {
                 .define("give_terminal", true);
         builder.pop();
 
-        builder.comment("Pride Armour - Full Set").push("superbia_set");
+        builder.comment("Superbia Armor - Full Set").push("superbia_set");
         SWORD_VS_ARMOR_DAMAGE = builder
-                .comment("Flat damage dealt by the Pride Sword to a player in a full set (armour-bypassing; default 10; 0 = immune)")
+                .comment("Flat damage dealt by the Superbia Sword to a player in a full set (armour-bypassing; default 10; 0 = immune)")
                 .defineInRange("sword_vs_armor_damage", 10.0D, 0.0D, 10_000.0D);
         VOID_RESCUE_TICKS = builder
                 .comment("Ticks before a void rescue triggers (default 40 = 2 s)")
