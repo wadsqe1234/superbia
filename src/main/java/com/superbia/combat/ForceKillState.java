@@ -21,6 +21,10 @@ public final class ForceKillState {
 
     private static final Set<Entity> TRACKED = Collections.newSetFromMap(new IdentityHashMap<>());
     private static final Map<Entity, Integer> LAST_DEATH_TIME = new IdentityHashMap<>();
+    /** 单次跟踪最长维持 tick。 */
+    private static final int MAX_TRACK_TICKS = 40;
+    /** 跟踪到期 tick（server tickCount）。 */
+    private static final Map<Entity, Integer> DEADLINE = new IdentityHashMap<>();
     private static final org.slf4j.Logger DIAG =
             org.slf4j.LoggerFactory.getLogger("superbia/diag");
 
@@ -30,6 +34,10 @@ public final class ForceKillState {
             return;
         }
         TRACKED.add(e);
+        var server = e.getServer();
+        if (server != null) {
+            DEADLINE.put(e, server.getTickCount() + MAX_TRACK_TICKS);
+        }
         if (e instanceof LivingEntity le) {
             LAST_DEATH_TIME.put(le, le.deathTime);
         }
@@ -41,11 +49,16 @@ public final class ForceKillState {
             return;
         }
         TRACKED.remove(e);
-        LAST_DEATH_TIME.remove(e);
+        forget(e);
     }
 
     public static boolean isTracked(Entity e) {
         return TRACKED.contains(e);
+    }
+
+    private static void forget(Entity e) {
+        LAST_DEATH_TIME.remove(e);
+        DEADLINE.remove(e);
     }
 
     /** 原始血量压回 0；原版未推进 deathTime 时补一次 tickDeath。 */
@@ -117,7 +130,14 @@ public final class ForceKillState {
                 }
                 if (!keep) {
                     it.remove();
-                    LAST_DEATH_TIME.remove(e);
+                    forget(e);
+                    continue;
+                }
+                Integer deadline = DEADLINE.get(e);
+                if (deadline != null && event.getServer().getTickCount() >= deadline) {
+                    it.remove();
+                    forget(e);
+                    DIAG.info("[superbia] forcekill timeout untrack {}", e.getClass().getSimpleName());
                     continue;
                 }
                 maintain(e);

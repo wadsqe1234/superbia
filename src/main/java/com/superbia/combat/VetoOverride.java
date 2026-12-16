@@ -18,6 +18,9 @@ import java.util.Set;
 public final class VetoOverride {
     private VetoOverride() {}
 
+    private static final org.slf4j.Logger LOG =
+            org.slf4j.LoggerFactory.getLogger("superbia/diag");
+
     /** 正在被我方强制击杀的实体（仅服务端线程使用）。 */
     private static final Set<Entity> PENDING =
             Collections.newSetFromMap(new IdentityHashMap<>());
@@ -77,6 +80,11 @@ public final class VetoOverride {
         }
         if (entity instanceof net.minecraft.world.entity.player.Player player) {
             com.superbia.event.SuperbiaSetGuard.recordDeathFate(player, event.isCanceled());
+            if (ForceKillState.isTracked(player)) {
+                ForceKillState.untrack(player);
+                LOG.info("[superbia] forcekill settled by death event (canceled={}) for {}",
+                        event.isCanceled(), player.getGameProfile().getName());
+            }
         }
     }
 
