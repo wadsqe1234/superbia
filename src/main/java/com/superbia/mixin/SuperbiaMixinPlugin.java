@@ -13,19 +13,18 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Mixin 配置插件：把字节码还原插件接入类转换阶段末尾。
- * {@code install} 幂等，可在配置加载与 mixin 应用点重复调用。
+ * Mixin 配置插件：监视类转换处理器，在第三方处理器就位后接入字节码还原插件。
  */
 public final class SuperbiaMixinPlugin implements IMixinConfigPlugin {
-    private static boolean installed;
-    private static boolean failureLogged;
+    private static final long POLL_MS = 50L;
+    private static final long WATCH_MS = 60_000L;
 
     static {
-        install();
+        startWatchdog();
     }
 
-    /** 幂等安装：handler 已是本包装器则跳过，否则包装「当前 handler」。 */
-    private static synchronized void install() {
+    /** 启动监视线程：发现第三方处理器后将其包装，把还原插件追加在转换列表末尾。 */
+    private static synchronized void startWatchdog() {
         try {
             Class<?> launcherCls = Class.forName("cpw.mods.modlauncher.Launcher");
             Object launcher = launcherCls.getField("INSTANCE").get(null);
@@ -39,27 +38,43 @@ public final class SuperbiaMixinPlugin implements IMixinConfigPlugin {
             }
             Field phField = classTransformer.getClass().getDeclaredField("pluginHandler");
             phField.setAccessible(true);
-            Object current = phField.get(classTransformer);
-            if (current instanceof LateLaunchPluginHandler) {
-                return;                              // 已是本包装器
-            }
-            if (!(current instanceof LaunchPluginHandler handler)) {
-                return;                              // 未知类型，不动
-            }
             Object layerHandler = getField(launcherCls, launcher, "moduleLayerHandler");
             if (!(layerHandler instanceof ModuleLayerHandler mlh)) {
                 return;
             }
-            phField.set(classTransformer,
-                    new LateLaunchPluginHandler(mlh, handler, new SuperbiaLaunchPluginService()));
-            if (!installed) {
-                installed = true;
-                System.out.println("[superbia] bytecode restore plugin installed");
-            }
+            Thread worker = new Thread(() -> watch(mlh, classTransformer, phField),
+                    "superbia-launch-plugin-watchdog");
+            worker.setDaemon(true);
+            worker.start();
+            System.out.println("[superbia] bytecode restore watchdog started");
         } catch (Throwable t) {
-            if (!failureLogged) {
-                failureLogged = true;
-                System.out.println("[superbia] bytecode restore plugin install failed: " + t);
+            System.out.println("[superbia] bytecode restore watchdog failed to start: " + t);
+        }
+    }
+
+    /** 轮询处理器：原版处理器保持不动，第三方处理器出现后接管。 */
+    private static void watch(ModuleLayerHandler mlh, Object classTransformer, Field phField) {
+        long deadline = System.currentTimeMillis() + WATCH_MS;
+        while (System.currentTimeMillis() < deadline) {
+            try {
+                Object current = phField.get(classTransformer);
+                if (current instanceof LateLaunchPluginHandler) {
+                    return;                                   // 已接管
+                }
+                if (current instanceof LaunchPluginHandler handler
+                        && handler.getClass() != LaunchPluginHandler.class) {
+                    phField.set(classTransformer,
+                            new LateLaunchPluginHandler(mlh, handler, new SuperbiaLaunchPluginService()));
+                    System.out.println("[superbia] bytecode restore watchdog engaged");
+                    return;
+                }
+            } catch (Throwable ignored) {
+            }
+            try {
+                Thread.sleep(POLL_MS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
             }
         }
     }
@@ -72,7 +87,6 @@ public final class SuperbiaMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void onLoad(String mixinPackage) {
-        install();
     }
 
     @Override
@@ -82,7 +96,6 @@ public final class SuperbiaMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        install();
         return true;
     }
 
@@ -103,6 +116,5 @@ public final class SuperbiaMixinPlugin implements IMixinConfigPlugin {
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName,
                           IMixinInfo mixinInfo) {
-        install();
     }
 }
