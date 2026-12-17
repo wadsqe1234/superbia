@@ -130,6 +130,7 @@ public final class SuperbiaClient {
                 pr.addLayer(new com.superbia.client.StarVeilLayer(pr));
                 // 盔甲表面特效：几何与原版盔甲逐像素一致 + VIEW_OFFSET_Z_LAYERING 共面叠加
                 pr.addLayer(new com.superbia.client.SuperbiaArmorLayer(pr, event.getEntityModels()));
+                pr.addLayer(new com.superbia.client.SuperbiaWingLayer(pr));
             }
         }
     }

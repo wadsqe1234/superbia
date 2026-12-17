@@ -36,12 +36,25 @@ $progArgsFile = Join-Path $moddev "${Run}RunProgramArgs.txt"
 $legacyCpFile = Join-Path $moddev "${Run}LegacyClasspath.txt"
 
 $prepTask = if ($Run -eq 'client') { 'prepareClientRun' } else { 'prepareClient2Run' }
-foreach ($f in @($vmArgsFile, $progArgsFile, $legacyCpFile)) {
-    if (-not (Test-Path $f)) {
-        Write-Host "[error] missing $f"
-        Write-Host "        run once:  gradlew.bat $prepTask"
-        Write-Host "        (or gradlew.bat runClient / runClient2). A 'clean' or a wiped build/ removes these files.)"
+$missingRunFiles = @($vmArgsFile, $progArgsFile, $legacyCpFile) | Where-Object { -not (Test-Path $_) }
+if ($missingRunFiles.Count -gt 0) {
+    # A 'clean' or a wiped build/ removes the generated run files; regenerate them once.
+    Write-Host "[prepare] missing run files for '$Run', running $prepTask ..."
+    $gradlew = Join-Path $root 'gradlew.bat'
+    if (-not (Test-Path $gradlew)) {
+        Write-Host "[error] gradlew.bat not found: $gradlew"
         exit 1
+    }
+    & $gradlew $prepTask
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "[error] $prepTask failed (exit $LASTEXITCODE)"
+        exit 1
+    }
+    foreach ($f in @($vmArgsFile, $progArgsFile, $legacyCpFile)) {
+        if (-not (Test-Path $f)) {
+            Write-Host "[error] still missing $f after $prepTask"
+            exit 1
+        }
     }
 }
 
@@ -97,7 +110,8 @@ if (-not (Test-Path $neoforgeJar)) {
 # Dev mod root: classes and resources must live in ONE directory, otherwise
 # FML registers the resources dir as the mod root and the mixin transformer
 # cannot find the mixin classes (InvalidMixinException: ... was not found).
-$devMod = Join-Path $root 'build\devmod'
+# One devmod dir per run so launching client B never rewrites the classes client A is loading.
+$devMod = Join-Path $root "build\devmod-$Run"
 if (Test-Path $devMod) { Remove-Item $devMod -Recurse -Force }
 New-Item -ItemType Directory -Path $devMod | Out-Null
 Copy-Item -Path (Join-Path $root 'build\classes\java\main\*') -Destination $devMod -Recurse -Force

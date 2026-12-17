@@ -40,7 +40,9 @@ Gradle 的 run 任务帮我们做了两件手工启动容易漏掉的事：
    `build/classes/java/main` 与 `build/resources/main` 若作为两个 classpath 条目，
    FML 会把**资源目录**识别成 mod 根，Mixin 随后找不到 `com.superbia.mixin.*`，
    报 `InvalidMixinException: The specified mixin ... was not found`。
-   脚本每次启动前把两者合并到 `build/devmod/`，再用它当唯一的 mod 根。
+   脚本每次启动前把两者合并到 `build/devmod-<run>/`（每个客户端各自一份，例如
+   `build/devmod-client`、`build/devmod-client2`），再用它当唯一的 mod 根。
+   分开目录是为了双开：B 启动时重建自己的目录不会删掉 A 正在加载的类。
 
 另外：`.bat` **只能写 ASCII 且必须是 CRLF 换行**，cmd 按系统 OEM 代码页解析批处理，
 中文注释或 LF-only 会把命令行拆断。
@@ -70,7 +72,8 @@ Gradle 的 run 任务帮我们做了两件手工启动容易漏掉的事：
 只在 Gradle 运行 `prepare<Run>Run` 或对应的 `run<Run>` 任务时生成；运行过 `gradlew clean` 或清空了
 `build/` 后这些文件会消失，此时 bat 会因为找不到 `client2RunVmArgs.txt` 直接退出。
 
-修复（在项目根目录执行一次即可）：
+现在脚本会自动检测缺失并代为执行对应的 `prepare` 任务（需要 `gradlew.bat` 可用；
+如果此时有另一个 Gradle 任务在跑，会等锁释放）。也可以手动执行：
 
 ```
 gradlew.bat prepareClient2Run     # 重新生成 client2 的三个文件

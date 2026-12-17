@@ -25,6 +25,9 @@ public final class SuperbiaShaders {
     /** 盔甲覆层（玩家模型上的星空/诊断效果）。 */
     public static ShaderInstance COSMIC_ARMOR;
 
+    /** 背翼底面/亮边（带像素溶解）。 */
+    public static ShaderInstance WING;
+
     private SuperbiaShaders() {}
 
     public static void onRegisterShaders(RegisterShadersEvent event) {
@@ -42,6 +45,13 @@ public final class SuperbiaShaders {
                             DefaultVertexFormat.NEW_ENTITY),
                     shader -> {
                         COSMIC_ARMOR = shader;
+                    });
+            event.registerShader(
+                    new ShaderInstance(event.getResourceProvider(),
+                            ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "wing"),
+                            DefaultVertexFormat.NEW_ENTITY),
+                    shader -> {
+                        WING = shader;
                     });
         } catch (IOException e) {
             LOGGER.error("[superbia] failed to load cosmic shell shader", e);

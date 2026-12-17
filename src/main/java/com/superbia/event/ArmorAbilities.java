@@ -1,6 +1,7 @@
 package com.superbia.event;
 
 import com.superbia.ModItems;
+import com.superbia.ModAttachments;
 import com.superbia.Superbia;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -118,6 +119,11 @@ public final class ArmorAbilities {
                 player.getAbilities().flying = false;
                 player.onUpdateAbilities();
             }
+        }
+        // 背翼同步状态：穿胸甲且正在飞行（仅变化时写入）
+        boolean wingFlying = chest && player.getAbilities().flying;
+        if (player.getData(ModAttachments.CHEST_FLYING) != wingFlying) {
+            player.setData(ModAttachments.CHEST_FLYING, wingFlying);
         }
 
         // ---------------- 护腿 ----------------

@@ -54,6 +54,13 @@ uint hash3(int a, int b, int c) {
     return mix32(uint(a) * 0x9e3779b1u ^ uint(b) * 0x85ebca6bu ^ uint(c) * 0xc2b2ae35u);
 }
 
+// 背翼像素溶解：每个 64x64 贴图像素格一个固定阈值 [0,1)；与 wing.fsh 的公式必须一致
+float wingDissolveThreshold(vec2 uv) {
+    ivec2 cell = ivec2(floor(uv * 64.0));
+    uint h = mix32((uint(cell.x) * 374761393u) ^ (uint(cell.y) * 668265263u));
+    return float(h & 0xffffu) / 65535.0;
+}
+
 mat3 rotAxis(vec3 axis, float ang) {
     float s = sin(ang), c = cos(ang), t = 1.0 - c;
     axis = normalize(axis);
@@ -92,6 +99,9 @@ void main() {
         mask = texture(Sampler0, maskUV).a;
     }
     mask *= opacity;
+
+    // 顶点 alpha = 像素溶解进度（其它调用方都传 1.0，不触发）
+    if (vertexColor.a < 1.0 && wingDissolveThreshold(texCoord0) >= vertexColor.a) { discard; }
 
 
 

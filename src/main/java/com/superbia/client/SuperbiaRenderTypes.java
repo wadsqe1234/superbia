@@ -217,6 +217,51 @@ public final class SuperbiaRenderTypes {
                         .createCompositeState(false)));
     }
 
+    // ------------------------------------------------------- 背翼亮边（加色脉冲）
+    private static final Map<ResourceLocation, RenderType> WING_GLOWS = new HashMap<>();
+
+    /** 背翼亮边层：加色混合（LIGHTNING_TRANSPARENCY），不写深度。 */
+    public static RenderType wingGlow(ResourceLocation glowTexture) {
+        return WING_GLOWS.computeIfAbsent(glowTexture, tex -> RenderType.create(
+                "superbia_wing_glow_" + Integer.toHexString(tex.hashCode()),
+                DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS,
+                256,
+                false,
+                true,
+                RenderType.CompositeState.builder()
+                        .setShaderState(new RenderStateShard.ShaderStateShard(() -> SuperbiaShaders.WING))
+                        .setTextureState(new RenderStateShard.TextureStateShard(tex, false, false))
+                        .setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
+                        .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                        .setCullState(RenderStateShard.NO_CULL)
+                        .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                        .setLayeringState(RenderStateShard.VIEW_OFFSET_Z_LAYERING)
+                        .createCompositeState(false)));
+    }
+
+    private static final Map<ResourceLocation, RenderType> WING_BASES = new HashMap<>();
+
+    /** 背翼底面：半透明翼形遮罩（顶点 alpha 控制淡入淡出），写深度，双面可见。 */
+    public static RenderType wingBase(ResourceLocation maskTexture) {
+        return WING_BASES.computeIfAbsent(maskTexture, tex -> RenderType.create(
+                "superbia_wing_base_" + Integer.toHexString(tex.hashCode()),
+                DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS,
+                256,
+                false,
+                true,
+                RenderType.CompositeState.builder()
+                        .setShaderState(new RenderStateShard.ShaderStateShard(() -> SuperbiaShaders.WING))
+                        .setTextureState(new RenderStateShard.TextureStateShard(tex, false, false))
+                        .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                        .setWriteMaskState(RenderStateShard.COLOR_DEPTH_WRITE)
+                        .setCullState(RenderStateShard.NO_CULL)
+                        .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                        .setLayeringState(RenderStateShard.VIEW_OFFSET_Z_LAYERING)
+                        .createCompositeState(false)));
+    }
+
     public static final RenderType BLACKHOLE_CORE = RenderType.create(
             "superbia_blackhole_core",
             DefaultVertexFormat.POSITION_COLOR,

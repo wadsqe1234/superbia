@@ -1,0 +1,21 @@
+package com.superbia;
+
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+/** 同步给客户端的附加数据。 */
+public final class ModAttachments {
+    private ModAttachments() {}
+
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Superbia.MODID);
+
+    /** 穿戴胸甲并处于飞行状态（供客户端渲染背翼；服务端每 tick 只在变化时写入）。 */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> CHEST_FLYING =
+            ATTACHMENT_TYPES.register("chest_flying", () -> AttachmentType.builder(() -> false)
+                    .sync(ByteBufCodecs.BOOL)
+                    .build());
+}
