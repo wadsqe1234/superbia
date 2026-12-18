@@ -2,6 +2,8 @@ package com.superbia.item;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
@@ -46,6 +48,12 @@ public class SuperbiaArmorItem extends ArmorItem {
     @Override
     public boolean canWalkOnPowderedSnow(ItemStack stack, LivingEntity wearer) {
         return this.getType() == ArmorItem.Type.BOOTS;
+    }
+
+    /** 傲慢头盔：与戴上雕刻南瓜一致，注视末影人不吸引其仇恨。 */
+    @Override
+    public boolean isEnderMask(ItemStack stack, Player player, EnderMan endermanEntity) {
+        return this.getType() == ArmorItem.Type.HELMET;
     }
 
     // ------------------------------------------------------------------ 附魔规则

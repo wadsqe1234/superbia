@@ -23,4 +23,8 @@ public final class ModTags {
     /** 掉落物坚固：不可摧毁，但会随时间正常消失。 */
     public static final TagKey<Item> HARDEN = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "harden"));
+
+    /** 防缴械：掉落物不会在受保护玩家附近生成。 */
+    public static final TagKey<Item> ANTI_DISARM = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "anti_disarm"));
 }

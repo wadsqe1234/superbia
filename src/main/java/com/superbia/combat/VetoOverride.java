@@ -49,11 +49,11 @@ public final class VetoOverride {
             return;
         }
         boolean attackerHasSword = event.getEntity().getMainHandItem().is(ModItems.SUPERBIA_SWORD.get());
-        // 目标穿齐傲慢四件套：取消整条攻击链，不执行命中回调。
-        if (target instanceof net.minecraft.world.entity.player.Player full
-                && com.superbia.event.SuperbiaSetGuard.isFullSet(full)) {
+        // 受傲慢盔甲守护的玩家（穿齐四件套或卸甲宽限内、且不在破甲窗口）：取消整条攻击链，不执行命中回调。
+        if (target instanceof net.minecraft.world.entity.player.Player guarded
+                && com.superbia.event.SuperbiaSetGuard.isGuarded(guarded)) {
             if (attackerHasSword) {
-                com.superbia.event.SuperbiaSetGuard.applySwordHit(event.getEntity(), full);
+                com.superbia.event.SuperbiaSetGuard.applySwordHit(event.getEntity(), guarded);
             }
             event.setCanceled(true);
             return;

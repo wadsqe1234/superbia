@@ -1,0 +1,66 @@
+package com.superbia.client;
+
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.Mth;
+
+/** 傲慢之弓满弦暴击粒子（冷钢配色）：沿用原版暴击星的运动与寿命，颜色替换为项目冰蓝。 */
+public class SteelCritParticle extends TextureSheetParticle {
+    protected SteelCritParticle(ClientLevel level, double x, double y, double z,
+                                double vx, double vy, double vz, SpriteSet sprite) {
+        super(level, x, y, z, 0.0D, 0.0D, 0.0D);
+        this.friction = 0.7F;
+        this.gravity = 0.5F;
+        this.xd *= 0.1F;
+        this.yd *= 0.1F;
+        this.zd *= 0.1F;
+        this.xd += vx * 0.4D;
+        this.yd += vy * 0.4D;
+        this.zd += vz * 0.4D;
+        float f = (float) (Math.random() * 0.3F + 0.6F);
+        this.rCol = f * 0.85F;
+        this.gCol = f * 0.93F;
+        this.bCol = f;
+        this.quadSize *= 0.75F;
+        this.lifetime = Math.max((int) (6.0D / (Math.random() * 0.8D + 0.6D)), 1);
+        this.hasPhysics = false;
+        this.pickSprite(sprite);
+        this.tick();
+    }
+
+    @Override
+    public float getQuadSize(float partialTick) {
+        return this.quadSize * Mth.clamp(((float) this.age + partialTick) / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        this.gCol *= 0.97F;
+        this.bCol *= 0.97F;
+    }
+
+    @Override
+    public ParticleRenderType getRenderType() {
+        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    }
+
+    public static class Provider implements ParticleProvider<SimpleParticleType> {
+        private final SpriteSet sprite;
+
+        public Provider(SpriteSet sprite) {
+            this.sprite = sprite;
+        }
+
+        @Override
+        public Particle createParticle(SimpleParticleType type, ClientLevel level,
+                                       double x, double y, double z, double vx, double vy, double vz) {
+            return new SteelCritParticle(level, x, y, z, vx, vy, vz, this.sprite);
+        }
+    }
+}

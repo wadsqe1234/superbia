@@ -34,6 +34,7 @@ public class Superbia {
         ModArmorMaterials.ARMOR_MATERIALS.register(modEventBus);
         ModEntities.ENTITIES.register(modEventBus);
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
+        ModParticles.PARTICLES.register(modEventBus);
 
         // 物品能力：核心与外壳都向漏斗/管道暴露同一个物品栏（外壳代理到控制器）
         modEventBus.addListener(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent.class, event -> {

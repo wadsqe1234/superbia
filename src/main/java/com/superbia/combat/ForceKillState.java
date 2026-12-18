@@ -96,7 +96,6 @@ public final class ForceKillState {
                     } catch (Throwable ignored) {
                     }
                 }
-                MaxHealthGuard.maintain(p);
                 if (p.tickCount % 20 == 0) {
                     float patched = p.getHealth();
                     boolean patchedDead = p.isDeadOrDying();

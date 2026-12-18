@@ -1,8 +1,8 @@
 package com.superbia.event;
 
-import com.superbia.ModItems;
 import com.superbia.Superbia;
 import com.superbia.combat.RawState;
+import com.superbia.tag.ModTags;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -14,33 +14,26 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
- * 防缴械（**Mixin 版**）：槽位写入被 {@code MixinInventorySetItem} 拒绝，这里只负责"掉落物不出生"。
+ * 防缴械：受保护物品（物品标签 {@code superbia:anti_disarm}）的保护逻辑。
  *
- * <h2>两层分工</h2>
- * <ol>
- *   <li><b>{@code MixinInventorySetItem}</b>：受保护物品所在槽位**不允许被写成空** →
- *       强制缴械执行 `setInventorySlotContents(i, EMPTY)` 时物品**从未离开背包**；</li>
- *   <li><b>本类</b>：缴械方通常先 `entityDropItem(stack)` 再清槽，所以那个掉落物实体必须**不让它进入世界**，
- *       否则玩家身上和地上各一份（复制）。</li>
- * </ol>
- *
- * <h2>为什么比旧版简单</h2>
- * 旧版要靠"拦掉落 → 下一 tick 检查身上有没有 → 没有就回填"，因为槽位确实被清了。
- * 现在槽位不会被清，所以：
  * <ul>
- *   <li>删掉了 `PENDING` 回填队列；</li>
- *   <li>删掉了 `ServerTickEvent` 的回填逻辑；</li>
- *   <li>删掉了"护甲槽/背包放回"的定位代码。</li>
+ *   <li>掉落物层：强制缴械产生的新掉落物若落在带着该物品的玩家附近，则取消其进入世界；
+ *       玩家主动丢弃的掉落物经 {@link ItemTossEvent} 登记后放行。</li>
+ *   <li>槽位层：刚被拦截的强制缴械掉落物之后，同一玩家在短时间内对同一物品的清槽写入
+ *       （{@code Inventory#setItem}）会被拒绝，防止“丢出物被拦、槽位却仍被清空”。
+ *       只在这段短窗口内生效；玩家界面内的正常操作（经由 {@code Slot} 写入）与期间发生的
+ *       其他转移（背包内该物品总数变化）一律放行，避免阻挡正常搬运造成复制。</li>
  * </ul>
- *
- * <h2>主动丢弃仍然放行</h2>
- * `Player#drop` 走的是 `Inventory#removeItem`（直接操作内部列表），**不经过 `setItem`**，
- * 所以在 mixin 那层天然放行；掉落物实体则在 {@link ItemTossEvent} 里登记后放行。
  */
 @EventBusSubscriber(modid = Superbia.MODID)
 public final class AntiDisarm {
@@ -50,78 +43,133 @@ public final class AntiDisarm {
     private static final Set<ItemEntity> PLAYER_TOSSED =
             Collections.newSetFromMap(new IdentityHashMap<>());
 
+    /**
+     * 被拦截的强制缴械掉落物对应的清槽窗口（tick）：窗口内仅对与掉落物相同的物品、
+     * 且玩家背包中该物品总数未发生变化的写入生效。
+     */
+    private static final long PENDING_TICKS = 2L;
+    private static final Map<UUID, List<PendingClear>> PENDING = new HashMap<>();
+
+    /** 玩家界面槽位操作标记深度（{@code Slot#set} 期间允许清槽，避免热键交换等正常搬运被挡）。 */
+    private static final ThreadLocal<Integer> SLOT_SET_DEPTH = ThreadLocal.withInitial(() -> 0);
+
+    private record PendingClear(ItemStack stack, int totalCount, long tick) {}
+
     /** 拦截半径（格，配置项，默认 6.0）。 */
     private static double range() {
         return com.superbia.SuperbiaConfig.antiDisarmRange();
     }
 
-    /** 是否属于我们受保护的装备：剑、四件工具、弓、四件套。 */
+    /** 是否属于受保护物品（标签 {@code superbia:anti_disarm}）。 */
     public static boolean isProtectedItem(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
-        Item item = stack.getItem();
-        return item == ModItems.SUPERBIA_SWORD.get()
-                || item == ModItems.SUPERBIA_PICKAXE.get()
-                || item == ModItems.SUPERBIA_AXE.get()
-                || item == ModItems.SUPERBIA_SHOVEL.get()
-                || item == ModItems.SUPERBIA_HOE.get()
-                || item == ModItems.SUPERBIA_BOW.get()
-                || item == ModItems.SUPERBIA_HELMET.get()
-                || item == ModItems.SUPERBIA_CHESTPLATE.get()
-                || item == ModItems.SUPERBIA_LEGGINGS.get()
-                || item == ModItems.SUPERBIA_BOOTS.get();
-    }
-
-    private static boolean isArmor(Item item) {
-        return item == ModItems.SUPERBIA_HELMET.get()
-                || item == ModItems.SUPERBIA_CHESTPLATE.get()
-                || item == ModItems.SUPERBIA_LEGGINGS.get()
-                || item == ModItems.SUPERBIA_BOOTS.get();
+        return stack.is(ModTags.ANTI_DISARM);
     }
 
     /**
-     * 保护口径（**保护物品，不保护人**）：
-     * <ul>
-     *   <li>剑：玩家身上任意槽位有它即保护；</li>
-     *   <li>盔甲件：需要玩家穿齐四件。</li>
-     * </ul>
+     * 保护口径（保护物品，不保护人）：受保护物品只要此刻还在玩家身上（穿在身上或放在
+     * 主手/副手/背包/盔甲槽任一位置）就保护。
      */
     public static boolean protects(Player player, Item item) {
-        if (player == null) {
-            return false;
-        }
-        if (isArmor(item)) {
-            return SuperbiaSetGuard.isFullSet(player);
-        }
-        // 剑 / 镐 / 斧 / 铲 / 锄 / 弓：只要这个物品此刻还在玩家身上（任意槽位）就保护。
-        // 说明：缴械方的典型顺序是"先丢出实体、再清空槽位"，物品进世界时仍在身上 → 能被拦下；
-        // 而旧版额外加的"穿齐四件也算"会让**附近任意属于我们的掉落物**都被取消，
-        // 连别人的掉落物也会被吞，属于过度保护，这里去掉。
-        return hasItem(player, item);
+        return player != null && hasItem(player, item);
     }
 
     private static boolean hasItem(Player player, Item item) {
-        if (player.getMainHandItem().is(item) || player.getOffhandItem().is(item)) {
-            return true;
-        }
+        return countItem(player, item) > 0;
+    }
+
+    private static int countItem(Player player, Item item) {
+        int total = 0;
         for (ItemStack s : player.getInventory().items) {
-            if (s.is(item)) {
-                return true;
-            }
+            if (s.is(item)) total += s.getCount();
         }
         for (ItemStack s : player.getInventory().armor) {
-            if (s.is(item)) {
-                return true;
-            }
+            if (s.is(item)) total += s.getCount();
         }
-        return false;
+        for (ItemStack s : player.getInventory().offhand) {
+            if (s.is(item)) total += s.getCount();
+        }
+        return total;
+    }
+
+    /** 玩家界面内的正常槽位操作：由 {@code MixinSlotActionGuard} 在 {@code Slot#set} 前后标记。 */
+    public static void pushSlotAction() {
+        SLOT_SET_DEPTH.set(SLOT_SET_DEPTH.get() + 1);
+    }
+
+    public static void popSlotAction() {
+        int depth = SLOT_SET_DEPTH.get() - 1;
+        SLOT_SET_DEPTH.set(Math.max(0, depth));
+    }
+
+    private static boolean inSlotAction() {
+        return SLOT_SET_DEPTH.get() > 0;
     }
 
     /**
-     * 登记**玩家主动丢弃**：只观察、绝不取消
-     * （1.12.2 的教训：取消 ItemTossEvent 会让 `player.dropItem(...)` 返回 null，
-     * 旧版 boss 的 `item.setPickupDelay(90)` 直接 NPE 崩服）。
+     * 供 {@code MixinInventorySetItem} 调用：返回 true 时拒绝这次槽位写入。
+     * 仅当存在刚被拦截的强制缴械掉落物记录、写入会取走同一物品、且背包内该物品总数与
+     * 拦截时一致（说明期间没有发生合法转移）时才算强制清槽；玩家界面操作直接放行。
+     */
+    public static boolean shouldBlockClear(ServerPlayer player, ItemStack oldStack, ItemStack newStack) {
+        if (!isProtectedItem(oldStack)) {
+            return false;
+        }
+        if (!newStack.isEmpty()
+                && ItemStack.isSameItemSameComponents(oldStack, newStack)
+                && newStack.getCount() >= oldStack.getCount()) {
+            return false;   // 同物品堆叠/数量未减少，不涉及取走
+        }
+        long now = player.level().getGameTime();
+        synchronized (PENDING) {
+            List<PendingClear> list = PENDING.get(player.getUUID());
+            if (list == null) {
+                return false;
+            }
+            list.removeIf(p -> now - p.tick() > PENDING_TICKS);
+            if (list.isEmpty()) {
+                PENDING.remove(player.getUUID());
+                return false;
+            }
+            int total = countItem(player, oldStack.getItem());
+            int found = -1;
+            for (int i = 0; i < list.size(); i++) {
+                PendingClear p = list.get(i);
+                if (p.totalCount() == total && ItemStack.isSameItemSameComponents(p.stack(), oldStack)) {
+                    found = i;
+                    break;
+                }
+            }
+            if (found < 0) {
+                return false;
+            }
+            // 一条记录对应一次被拦截的强制缴械尝试；无论结果如何都消费掉，避免影响后续写入。
+            list.remove(found);
+            if (list.isEmpty()) {
+                PENDING.remove(player.getUUID());
+            }
+            return !inSlotAction();
+        }
+    }
+
+    private static void rememberCancelledDrop(ServerPlayer owner, ItemStack droppedStack) {
+        long now = owner.level().getGameTime();
+        PendingClear pending = new PendingClear(
+                droppedStack.copy(), countItem(owner, droppedStack.getItem()), now);
+        synchronized (PENDING) {
+            PENDING.values().removeIf(list -> {
+                list.removeIf(p -> now - p.tick() > PENDING_TICKS);
+                return list.isEmpty();
+            });
+            PENDING.computeIfAbsent(owner.getUUID(), id -> new ArrayList<>()).add(pending);
+        }
+    }
+
+    /**
+     * 登记玩家主动丢弃：只观察、绝不取消
+     * （取消 ItemTossEvent 会让调用方拿到 null 掉落物实体，可能直接 NPE）。
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onToss(ItemTossEvent event) {
@@ -134,7 +182,7 @@ public final class AntiDisarm {
         PLAYER_TOSSED.add(event.getEntity());
     }
 
-    /** 强制缴械产生的掉落物：不让它进入世界（槽位里的那份还在，进来就是复制）。 */
+    /** 强制缴械产生的掉落物：不让它进入世界；同时登记一条短时的清槽拦截记录。 */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onEntityJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide()) {
@@ -150,17 +198,19 @@ public final class AntiDisarm {
         if (PLAYER_TOSSED.remove(itemEntity)) {
             return;                         // 玩家自己丢的，放行
         }
-        if (findOwnerNear(itemEntity, stack.getItem()) == null) {
-            return;                         // 附近没有受保护的玩家 → 与防缴械无关
+        ServerPlayer owner = findOwnerNear(itemEntity, stack.getItem());
+        if (owner == null) {
+            return;                         // 附近没有携带该物品的玩家 → 与防缴械无关
         }
         event.setCanceled(true);
+        rememberCancelledDrop(owner, stack);
     }
 
-    private static Player findOwnerNear(ItemEntity itemEntity, Item item) {
-        Player best = null;
+    private static ServerPlayer findOwnerNear(ItemEntity itemEntity, Item item) {
+        ServerPlayer best = null;
         double bestDist = range() * range();
         for (Player player : itemEntity.level().players()) {
-            if (!(player instanceof ServerPlayer) || RawState.deadOrDying(player)) {
+            if (!(player instanceof ServerPlayer serverPlayer) || RawState.deadOrDying(player)) {
                 continue;
             }
             if (!protects(player, item)) {
@@ -169,7 +219,7 @@ public final class AntiDisarm {
             double d = player.distanceToSqr(itemEntity);
             if (d < bestDist) {
                 bestDist = d;
-                best = player;
+                best = serverPlayer;
             }
         }
         return best;

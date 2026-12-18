@@ -9,44 +9,61 @@ by the MIT license that applies to the source code.
 ## 1. Original assets — CC BY 4.0
 
 Textures, GUI graphics, the mod icon and other visual assets **created for Superbia**
-(e.g. core icons, machine GUIs, the star-overlay effects, the cosmic item animations,
-the Superbia ingot / nugget / block designs, the smithing template design, and the
-artificial-bedrock gear designs) are licensed under:
+(this includes the core icons, the star-overlay effects, the cosmic item animations,
+the machine textures, the pressure-cooker textures and the flying back-effect
+textures), **except** assets covered by section 2, are licensed under:
 
 **Creative Commons Attribution 4.0 International (CC BY 4.0)**
 <https://creativecommons.org/licenses/by/4.0/>
 
 You may copy, redistribute, remix and build upon them — including inside modpacks,
-resource packs and videos — as long as you give reasonable credit to Superbia
-(a link to the project page is enough) and indicate if changes were made.
+resource packs and videos, and including commercially — as long as you give
+appropriate credit to Superbia (a link to the project page is enough), indicate
+if changes were made, and do not imply endorsement.
 
 ## 2. Assets derived from Minecraft — Mojang's terms apply
 
-Some textures are **recoloured or otherwise derived from vanilla Minecraft textures**
-(for example the artificial-bedrock gear, which is based on the vanilla diamond
-tool/armour textures, and the Superbia Block, which is based on the vanilla
-netherite block texture). Those base textures remain the property of Mojang /
-Microsoft and are used here under the terms that allow mods to work with the game's
-own assets.
+Some textures are **recoloured, redrawn or otherwise derived from vanilla Minecraft
+textures**. These include, among others: the artificial-bedrock gear (based on the
+vanilla diamond tool/armour textures), the Superbia Block (based on the vanilla
+netherite block texture), several tool and ingot/nugget icons, the machine GUIs
+(which reuse the vanilla crafting-table panel, slot and arrow pixels as a base), and
+the cooker lava texture (based on the vanilla lava texture). The generator scripts
+under `tools/pixelgen/` and the git history record where each texture came from.
+We do not maintain an exhaustive per-file list: **any texture that reproduces or is
+recognisably derived from a vanilla Minecraft texture is covered by this section**,
+and section 2 prevails over section 1 for that file.
 
-Therefore:
+Those base textures remain the property of Mojang / Microsoft and are used here
+under the terms that allow mods to work with the game's own assets. Therefore:
 
 * we claim **no ownership** over the underlying vanilla-derived parts;
-* the CC BY 4.0 grant above applies only to the modifications we made;
+* the CC BY 4.0 grant above covers only the original contributions we added
+  (recolour, redraw, additions) — it does not claim any rights over the vanilla base;
 * do not extract these textures for use **outside** of Minecraft.
 
-## 3. What you may NOT do
+If you are unsure whether a specific file is original or vanilla-derived, open an
+issue — we will answer with the exact provenance of that file.
 
-* Sell the assets as a standalone product.
-* Re-upload the mod's assets as your own mod's assets while claiming authorship.
-* Use the assets in a way that suggests this project is affiliated with or endorsed
-  by Mojang, Microsoft, CurseForge, Modrinth or their respective projects.
+## 3. What the CC BY 4.0 license requires — and does not permit
+
+* **Attribution is required:** credit Superbia with a link to the project page, link to
+  the license, and indicate if changes were made.
+* You may not claim authorship of the original assets, or present them as your own
+  creation.
+* You may not use the "Superbia" name or icon in a way that suggests this project is
+  affiliated with or endorsed by you, nor suggest endorsement by Mojang, Microsoft,
+  CurseForge, Modrinth or their respective projects.
+* You may not add legal or technical restrictions (DRM, extra terms) that limit other
+  people's exercise of the rights the license grants.
+* Commercial use is permitted under CC BY 4.0 (for example paid modpacks or monetised
+  videos) as long as attribution is given.
+* The license does not grant trademark rights to the "Superbia" name or icon.
+* Assets covered by section 2 are not licensed under CC BY 4.0; their use is governed
+  by Minecraft's own terms.
 
 ## 4. Credits
 
 * Vanilla Minecraft textures: © Mojang Studios / Microsoft — used under the terms
   that permit mods to use the game's assets.
 * Everything else: © 2026 wadsqe1234 (Superbia).
-
-If you are unsure whether a specific file is original or vanilla-derived, ask first —
-we will answer with the exact provenance of that file.

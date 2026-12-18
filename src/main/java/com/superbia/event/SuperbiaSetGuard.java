@@ -31,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li><b>伤害全免</b>：{@link LivingIncomingDamageEvent}（HIGHEST + receiveCanceled）取消受保护玩家的一切受伤；</li>
  *   <li><b>死亡拦截</b>：{@link LivingDeathEvent}（HIGHEST + receiveCanceled）取消死亡并回血；</li>
  *   <li><b>每 tick 修复</b>：{@link PlayerTickEvent.Post} 把「直改血」类攻击造成的掉血补回去；</li>
- *   <li><b>缺口台账</b>：傲慢之剑砍全套玩家时记一笔固定伤害，修复目标是 {@code 最大生命 - 缺口}，
+ *   <li><b>缺口台账</b>：傲慢之剑砍受守护玩家时记一笔固定伤害，修复目标是 {@code 最大生命 - 缺口}，
  *       所以剑的伤害不会被下一 tick 填平，可以累积致死（对齐 1.12.2 的 {@code swordPierceArmorDamage}）。</li>
  * </ol>
  *

@@ -55,7 +55,7 @@ public class SuperbiaSwordItem extends SwordItem {
         // 仅玩家作为攻击者时生效
         if (attacker instanceof Player && !target.level().isClientSide()) {
             if (target instanceof Player victim
-                    && com.superbia.event.SuperbiaSetGuard.isFullSet(victim)) {
+                    && com.superbia.event.SuperbiaSetGuard.isGuarded(victim)) {
                 com.superbia.event.SuperbiaSetGuard.applySwordHit((Player) attacker, victim);
                 return super.hurtEnemy(stack, target, attacker);
             }
@@ -69,7 +69,7 @@ public class SuperbiaSwordItem extends SwordItem {
         // 在常规伤害结算之前执行
         if (!entity.level().isClientSide()) {
             if (entity instanceof Player victim
-                    && com.superbia.event.SuperbiaSetGuard.isFullSet(victim)) {
+                    && com.superbia.event.SuperbiaSetGuard.isGuarded(victim)) {
                 com.superbia.event.SuperbiaSetGuard.applySwordHit(player, victim);
                 return super.onLeftClickEntity(stack, player, entity);
             }

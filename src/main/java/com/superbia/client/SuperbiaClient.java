@@ -45,6 +45,13 @@ public final class SuperbiaClient {
         SuperbiaShaders.onRegisterShaders(event);
     }
 
+    /** 傲慢之弓满弦暴击粒子：冷钢配色。 */
+    @SubscribeEvent
+    public static void registerParticleProviders(
+            net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(com.superbia.ModParticles.STEEL_CRIT.get(), SteelCritParticle.Provider::new);
+    }
+
 
     /**
      * 给带星空覆层的物品套一层 {@code CosmicBakedModel}。
@@ -195,6 +202,8 @@ public final class SuperbiaClient {
         // 微型黑洞投掷物：用原版"投掷物品"渲染器；展开后的黑洞用自定义球体渲染器
         event.registerEntityRenderer(com.superbia.ModEntities.THROWN_BLACKHOLE.get(),
                 net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        event.registerEntityRenderer(com.superbia.ModEntities.SUPERBIA_ARROW.get(),
+                SuperbiaArrowRenderer::new);
         event.registerEntityRenderer(com.superbia.ModEntities.BLACK_HOLE.get(),
                 BlackHoleRenderer::new);
 

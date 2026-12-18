@@ -9,6 +9,8 @@
     "LivingEntityAccessors",
     "MixinDieGuard",
     "MixinInventoryTick",
+    "MixinInventorySetItem",
+    "MixinSlotActionGuard",
     "MixinFluidSlowdown",
     "MixinRespawnBypass",
     "MixinProjectileTargetFilter",

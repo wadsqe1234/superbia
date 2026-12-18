@@ -3,6 +3,7 @@ package com.superbia;
 import com.superbia.entity.BlackHole;
 import com.superbia.entity.EnergyDummy;
 import com.superbia.entity.MirrorDummy;
+import com.superbia.entity.SuperbiaArrow;
 import com.superbia.entity.ThrownBlackhole;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -39,6 +40,15 @@ public final class ModEntities {
                     .clientTrackingRange(4)
                     .updateInterval(10)
                     .build("thrown_blackhole"));
+
+    /** 傲慢之弓射出的箭（自定义实体，带范围伤害与独立伤害来源）。 */
+    public static final DeferredHolder<EntityType<?>, EntityType<SuperbiaArrow>> SUPERBIA_ARROW =
+            ENTITIES.register("superbia_arrow", () -> EntityType.Builder
+                    .<SuperbiaArrow>of(SuperbiaArrow::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(4)
+                    .updateInterval(20)
+                    .build("superbia_arrow"));
 
     /** 展开后的黑洞：纯牵引 + 纯渲染，存在 5 秒。 */
     public static final DeferredHolder<EntityType<?>, EntityType<BlackHole>> BLACK_HOLE =

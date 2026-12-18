@@ -1,0 +1,172 @@
+package com.superbia.entity;
+
+import com.superbia.ModEntities;
+import com.superbia.ModParticles;
+import com.superbia.combat.ModDamageTypes;
+import com.superbia.item.SuperbiaBowItem;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+/**
+ * 傲慢之弓射出的箭。
+ *
+ * <p>主目标与命中位置周围 {@link SuperbiaBowItem#AOE_RADIUS} 格内的敌对生物受同一数值的伤害，
+ * 各目标再按自身护甲/抗性等规则结算；伤害使用独立的非弹射物伤害来源（末影人不闪避、
+ * Wither 半血不免疫）。命中方块后不可拾取、停留 20 tick 后消失；命中实体不会留下插在身上的箭。</p>
+ */
+public class SuperbiaArrow extends AbstractArrow {
+    /** 命中方块后停留的 tick 数。 */
+    public static final int GROUND_LIFETIME_TICKS = 20;
+
+    /** 满弦暴击标记（同步到客户端）：只用于伤害随机与冷钢暴击粒子，不启用原版白色暴击粒子。 */
+    private static final EntityDataAccessor<Boolean> DATA_CRIT =
+            SynchedEntityData.defineId(SuperbiaArrow.class, EntityDataSerializers.BOOLEAN);
+
+    public SuperbiaArrow(EntityType<? extends SuperbiaArrow> type, Level level) {
+        super(type, level);
+        this.pickup = AbstractArrow.Pickup.DISALLOWED;
+    }
+
+    public SuperbiaArrow(Level level, LivingEntity shooter, ItemStack bowStack, double baseDamage) {
+        super(ModEntities.SUPERBIA_ARROW.get(), shooter.getX(), shooter.getEyeY() - 0.1F, shooter.getZ(),
+                level, new ItemStack(Items.ARROW), bowStack);
+        this.setOwner(shooter);
+        this.setBaseDamage(baseDamage);
+        this.pickup = AbstractArrow.Pickup.DISALLOWED;
+    }
+
+    @Override
+    protected ItemStack getDefaultPickupItem() {
+        return new ItemStack(Items.ARROW);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_CRIT, false);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.isSuperbiaCrit() && !this.inGround && !this.isRemoved()) {
+            Vec3 velocity = this.getDeltaMovement();
+            double dx = velocity.x;
+            double dy = velocity.y;
+            double dz = velocity.z;
+            for (int i = 0; i < 4; i++) {
+                this.level().addParticle(ModParticles.STEEL_CRIT.get(),
+                        this.getX() + dx * (double) i / 4.0D,
+                        this.getY() + dy * (double) i / 4.0D,
+                        this.getZ() + dz * (double) i / 4.0D,
+                        -dx, -dy + 0.2D, -dz);
+            }
+        }
+        if (this.inGround && this.inGroundTime >= GROUND_LIFETIME_TICKS) {
+            this.discard();
+        }
+    }
+
+    public void setSuperbiaCrit(boolean crit) {
+        this.entityData.set(DATA_CRIT, crit);
+    }
+
+    public boolean isSuperbiaCrit() {
+        return this.entityData.get(DATA_CRIT);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("SuperbiaCrit", this.isSuperbiaCrit());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.entityData.set(DATA_CRIT, tag.getBoolean("SuperbiaCrit"));
+    }
+
+    @Override
+    protected void onHitEntity(EntityHitResult hitResult) {
+        Entity target = hitResult.getEntity();
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            this.discard();
+            return;
+        }
+        Entity owner = this.getOwner();
+        ItemStack weapon = this.getWeaponItem();
+        // 仅用于附魔条件（力量/冲击要求 direct_attacker 属于 #minecraft:arrows），不用于实际 hurt
+        DamageSource effectSource = this.damageSources().arrow(this, owner != null ? owner : this);
+        DamageSource hurtSource = ModDamageTypes.bow(serverLevel, owner, this.position());
+
+        double base = this.getBaseDamage();
+        if (weapon != null && !weapon.isEmpty()) {
+            base = EnchantmentHelper.modifyDamage(serverLevel, weapon, target, effectSource, (float) base);
+        }
+        float speed = (float) this.getDeltaMovement().length();
+        int damage = Mth.ceil(Mth.clamp((double) speed * base, 0.0D, 2147483647.0D));
+        if (this.isSuperbiaCrit()) {
+            long bonus = this.random.nextInt(damage / 2 + 2);
+            damage = (int) Math.min(bonus + (long) damage, 2147483647L);
+        }
+
+        if (owner instanceof LivingEntity livingOwner) {
+            livingOwner.setLastHurtMob(target);
+        }
+
+        int previousFireTicks = target.getRemainingFireTicks();
+        if (this.isOnFire() && target.getType() != EntityType.ENDERMAN) {
+            target.igniteForSeconds(5.0F);
+        }
+
+        boolean hit = target.hurt(hurtSource, (float) damage);
+        if (hit) {
+            if (target instanceof LivingEntity living) {
+                // 不写入 arrowCount：命中玩家/生物都不留插在身上的箭
+                this.doKnockback(living, effectSource);
+                EnchantmentHelper.doPostAttackEffectsWithItemSource(serverLevel, living, effectSource, weapon);
+                this.doPostHurtEffects(living);
+            }
+            applyAreaDamage(serverLevel, target, hurtSource, damage, owner);
+            this.playSound(SoundEvents.ARROW_HIT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+            this.discard();
+        } else {
+            target.setRemainingFireTicks(previousFireTicks);
+            this.discard();
+        }
+    }
+
+    /** 主目标周围 4 格内的敌对生物（不含主目标、射手、玩家与被动生物）受同数值伤害。 */
+    private static void applyAreaDamage(ServerLevel level, Entity primary, DamageSource source, int damage, Entity owner) {
+        Vec3 center = primary.position();
+        double radius = SuperbiaBowItem.AOE_RADIUS;
+        double radiusSq = radius * radius;
+        List<LivingEntity> nearby = level.getEntitiesOfClass(LivingEntity.class,
+                primary.getBoundingBox().inflate(radius),
+                e -> e instanceof Enemy && e.isAlive() && e != primary && e != owner
+                        && e.distanceToSqr(center) <= radiusSq);
+        for (LivingEntity enemy : nearby) {
+            enemy.hurt(source, (float) damage);
+        }
+    }
+}

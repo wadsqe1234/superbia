@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import java.util.List;
 import java.util.function.Predicate;
 
-/** 实体射线选取：穿齐傲慢四件套的玩家只对持有傲慢之剑的射手可见。 */
+/** 实体射线选取：受傲慢盔甲守护的玩家（穿齐或卸甲宽限内、非破甲窗口）只对持有傲慢之剑的射手可见。 */
 @Mixin(ProjectileUtil.class)
 public abstract class MixinProjectileTargetFilter {
     @Redirect(
@@ -28,7 +28,7 @@ public abstract class MixinProjectileTargetFilter {
     }
 
     private static boolean superbia$targetable(Entity candidate, Entity shooter) {
-        if (!(candidate instanceof Player p) || !SuperbiaSetGuard.isFullSet(p)) {
+        if (!(candidate instanceof Player p) || !SuperbiaSetGuard.isGuarded(p)) {
             return true;
         }
         return shooter instanceof Player sp

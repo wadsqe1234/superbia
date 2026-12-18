@@ -70,8 +70,9 @@ meant to automate it, not hand-craft it.
 ## License / 许可
 
 * **Source code:** MIT — see [LICENSE](LICENSE).
-* **Art & assets:** CC BY 4.0 for original work, with vanilla-derived parts remaining
-  under Mojang's terms — see [LICENSE-ASSETS](LICENSE-ASSETS).
+* **Art & assets (original work):** CC BY 4.0 — attribution required, commercial reuse
+  permitted. Assets derived from vanilla Minecraft textures remain under Mojang's terms
+  and are not covered by the CC BY grant — see [LICENSE-ASSETS](LICENSE-ASSETS).
 
 ## Issues / 反馈
 
