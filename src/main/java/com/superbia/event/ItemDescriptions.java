@@ -102,6 +102,13 @@ public final class ItemDescriptions {
         put(ModItems.SUPERBIA_HOE.get(), "superbia_hoe");
         put(ModItems.SUPERBIA_BOW.get(), "superbia_bow");
 
+        // 人造暗物质系列与改良型不死图腾
+        put(ModItems.ARTIFICIAL_DARK_MATTER_SHIELD.get(), "artificial_dark_matter_shield");
+        put(ModItems.ARTIFICIAL_DARK_MATTER_TRIDENT.get(), "artificial_dark_matter_trident");
+        put(ModItems.ARTIFICIAL_DARK_MATTER_CROSSBOW.get(), "artificial_dark_matter_crossbow");
+        put(ModItems.ARTIFICIAL_DARK_MATTER_MACE.get(), "artificial_dark_matter_mace");
+        put(ModItems.ADVANCED_UNDYING_TOTEM.get(), "advanced_undying_totem");
+
         // 盔甲
         put(ModItems.SUPERBIA_HELMET.get(), "superbia_helmet");
         put(ModItems.SUPERBIA_CHESTPLATE.get(), "superbia_chestplate");

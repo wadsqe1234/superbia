@@ -123,64 +123,64 @@ public final class ModItems {
     public static final DeferredHolder<Item, SwordItem> ARTIFICIAL_BEDROCK_SWORD = ITEMS.register(
             "artificial_bedrock_sword",
             () -> new SwordItem(ModTiers.ARTIFICIAL_BEDROCK,
-                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()
+                    new Item.Properties().rarity(Rarity.RARE).fireResistant()
                             .attributes(SwordItem.createAttributes(ModTiers.ARTIFICIAL_BEDROCK, 9.0F, -2.4F))));
 
     public static final DeferredHolder<Item, PickaxeItem> ARTIFICIAL_BEDROCK_PICKAXE = ITEMS.register(
             "artificial_bedrock_pickaxe",
             () -> new PickaxeItem(ModTiers.ARTIFICIAL_BEDROCK,
-                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()
+                    new Item.Properties().rarity(Rarity.RARE).fireResistant()
                             .attributes(PickaxeItem.createAttributes(ModTiers.ARTIFICIAL_BEDROCK, 5.0F, -2.8F))));
 
     public static final DeferredHolder<Item, AxeItem> ARTIFICIAL_BEDROCK_AXE = ITEMS.register(
             "artificial_bedrock_axe",
             () -> new AxeItem(ModTiers.ARTIFICIAL_BEDROCK,
-                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()
+                    new Item.Properties().rarity(Rarity.RARE).fireResistant()
                             .attributes(AxeItem.createAttributes(ModTiers.ARTIFICIAL_BEDROCK, 13.0F, -3.0F))));
 
     public static final DeferredHolder<Item, ShovelItem> ARTIFICIAL_BEDROCK_SHOVEL = ITEMS.register(
             "artificial_bedrock_shovel",
             () -> new ShovelItem(ModTiers.ARTIFICIAL_BEDROCK,
-                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()
+                    new Item.Properties().rarity(Rarity.RARE).fireResistant()
                             .attributes(ShovelItem.createAttributes(ModTiers.ARTIFICIAL_BEDROCK, 6.0F, -3.0F))));
 
     public static final DeferredHolder<Item, HoeItem> ARTIFICIAL_BEDROCK_HOE = ITEMS.register(
             "artificial_bedrock_hoe",
             () -> new HoeItem(ModTiers.ARTIFICIAL_BEDROCK,
-                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()
+                    new Item.Properties().rarity(Rarity.RARE).fireResistant()
                             .attributes(HoeItem.createAttributes(ModTiers.ARTIFICIAL_BEDROCK, -1.0F, 0.0F))));
 
     public static final DeferredHolder<Item, com.superbia.item.ArtificialBedrockBowItem> ARTIFICIAL_BEDROCK_BOW =
             ITEMS.register("artificial_bedrock_bow",
                     () -> new com.superbia.item.ArtificialBedrockBowItem(
-                            new Item.Properties().rarity(Rarity.EPIC).fireResistant().durability(384 * 3)));
+                            new Item.Properties().rarity(Rarity.RARE).fireResistant().durability(384 * 3)));
 
     public static final DeferredHolder<Item, ArmorItem> ARTIFICIAL_BEDROCK_HELMET = ITEMS.register(
             "artificial_bedrock_helmet",
             () -> new com.superbia.item.ArtificialBedrockArmorItem(ModArmorMaterials.ARTIFICIAL_BEDROCK,
                     ArmorItem.Type.HELMET,
-                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()
+                    new Item.Properties().rarity(Rarity.RARE).fireResistant()
                             .durability(ArmorItem.Type.HELMET.getDurability(99))));
 
     public static final DeferredHolder<Item, ArmorItem> ARTIFICIAL_BEDROCK_CHESTPLATE = ITEMS.register(
             "artificial_bedrock_chestplate",
             () -> new com.superbia.item.ArtificialBedrockArmorItem(ModArmorMaterials.ARTIFICIAL_BEDROCK,
                     ArmorItem.Type.CHESTPLATE,
-                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()
+                    new Item.Properties().rarity(Rarity.RARE).fireResistant()
                             .durability(ArmorItem.Type.CHESTPLATE.getDurability(99))));
 
     public static final DeferredHolder<Item, ArmorItem> ARTIFICIAL_BEDROCK_LEGGINGS = ITEMS.register(
             "artificial_bedrock_leggings",
             () -> new com.superbia.item.ArtificialBedrockArmorItem(ModArmorMaterials.ARTIFICIAL_BEDROCK,
                     ArmorItem.Type.LEGGINGS,
-                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()
+                    new Item.Properties().rarity(Rarity.RARE).fireResistant()
                             .durability(ArmorItem.Type.LEGGINGS.getDurability(99))));
 
     public static final DeferredHolder<Item, ArmorItem> ARTIFICIAL_BEDROCK_BOOTS = ITEMS.register(
             "artificial_bedrock_boots",
             () -> new com.superbia.item.ArtificialBedrockArmorItem(ModArmorMaterials.ARTIFICIAL_BEDROCK,
                     ArmorItem.Type.BOOTS,
-                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()
+                    new Item.Properties().rarity(Rarity.RARE).fireResistant()
                             .durability(ArmorItem.Type.BOOTS.getDurability(99))));
 
     // ── 材料 ────────────────────────────────────────────────────────────────
@@ -453,6 +453,12 @@ public final class ModItems {
                     .component(net.minecraft.core.component.DataComponents.BANNER_PATTERNS,
                             net.minecraft.world.level.block.entity.BannerPatternLayers.EMPTY)));
 
+    // ── 改良型不死图腾 ──────────────────────────────────────────────────────
+    /** 改良型不死图腾：材质与功能沿用原版不死图腾，稀有度 EPIC。 */
+    public static final DeferredHolder<Item, Item> ADVANCED_UNDYING_TOTEM = ITEMS.register(
+            "advanced_undying_totem",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+
     // ── 创造模式页签 ────────────────────────────────────────────────────────
     // displayItems 的 lambda 参数是 (ItemDisplayParameters params, CreativeModeTab.Output output)。
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_TABS.register(
@@ -488,6 +494,7 @@ public final class ModItems {
                         output.accept(SUPERBIA_INGOT.get());
                         output.accept(SUPERBIA_NUGGET.get());
                         output.accept(ModBlocks.SUPERBIA_BLOCK_ITEM.get());
+                        output.accept(ADVANCED_UNDYING_TOTEM.get());
                         // ── 人造基岩：锻造模板 + 装备 ──
                         output.accept(ARTIFICIAL_BEDROCK_SMITHING_TEMPLATE.get());
                         output.accept(ARTIFICIAL_BEDROCK_SWORD.get());

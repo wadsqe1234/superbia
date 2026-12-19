@@ -25,11 +25,13 @@
     "MixinAnvilMenuDarkCrossbow",
     "MixinEnchantmentHelperDarkCrossbow",
     "MixinDarkMatterShield",
-    "MixinPlayerShieldDisable"
+    "MixinPlayerShieldDisable",
+    "MixinLivingEntityTotem"
   ],
   "client": [
     "MixinItemRenderer",
     "MixinThrownTridentRenderer",
+    "MixinGameRenderer",
     "MixinArmRenderer",
     "MixinClientPacketListener",
     "MixinHealthPacketScope"

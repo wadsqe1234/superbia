@@ -20,6 +20,7 @@
   "item.superbia.artificial_dark_matter_crossbow": "Artificial Dark Matter Crossbow",
   "item.superbia.artificial_dark_matter_mace": "Artificial Dark Matter Mace",
   "item.superbia.artificial_dark_matter_shield": "Artificial Dark Matter Shield",
+  "item.superbia.advanced_undying_totem": "Advanced Undying Totem",
   "gui.superbia.dark_matter_lab.remaining": "Next in %ss",
   "item.superbia.galaxy_in_jar": "Galaxy in a Jar",
   "jei.superbia.pride_crafting_table": "Pride Forge Crafting",
@@ -101,6 +102,11 @@
   "item.superbia.superbia_shovel.desc": "Reshape the land.",
   "item.superbia.superbia_hoe.desc": "They are reviving.",
   "item.superbia.superbia_bow.desc": "The stars fall.",
+  "item.superbia.artificial_dark_matter_shield.desc": "Full protection.",
+  "item.superbia.artificial_dark_matter_trident.desc": "Forge ahead through the torrent.",
+  "item.superbia.artificial_dark_matter_crossbow.desc": "Now you are the Pillager.",
+  "item.superbia.artificial_dark_matter_mace.desc": "One strike settles everything.",
+  "item.superbia.advanced_undying_totem.desc": "Everyone must die someday. But not today.",
   "item.superbia.superbia_helmet.desc": "What do you see through it?",
   "item.superbia.superbia_chestplate.desc": "Effort is not in vain.",
   "item.superbia.superbia_leggings.desc": "This path is the right one.",
@@ -227,9 +233,12 @@
   "guide.superbia.category.intro": "Introduction",
   "guide.superbia.category.machines": "Crafting Devices",
   "guide.superbia.category.materials": "Materials",
+  "guide.superbia.category.utility": "Utility Items",
   "guide.superbia.category.equipment": "Tools & Equipment",
   "guide.superbia.tiny_artificial_blackhole.title": "Tiny Artificial Black Hole",
   "guide.superbia.tiny_artificial_blackhole.text": "One of this mod's basic crafting materials. Right-click to throw it; on landing it creates a black hole that lasts 5 seconds and continuously pulls in all nearby creatures.",
   "guide.superbia.artificial_dark_matter.title": "Artificial Dark Matter",
-  "guide.superbia.artificial_dark_matter.text": "One of this mod's basic crafting materials. It can be produced in the Dark Matter Laboratory."
+  "guide.superbia.artificial_dark_matter.text": "One of this mod's basic crafting materials. It can be produced in the Dark Matter Laboratory.",
+  "guide.superbia.advanced_undying_totem.title": "Advanced Undying Totem",
+  "guide.superbia.advanced_undying_totem.text": "More convenient than the vanilla Totem of Undying: it can trigger from any slot in your inventory without being held."
 }

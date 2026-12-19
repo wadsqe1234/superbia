@@ -8,6 +8,7 @@ public enum GuideCategory implements StringRepresentable {
     INTRO("intro"),            // 介绍
     MACHINES("machines"),      // 合成设备
     MATERIALS("materials"),    // 材料
+    UTILITY("utility"),        // 实用物品
     EQUIPMENT("equipment");    // 装备
 
     public static final Codec<GuideCategory> CODEC = StringRepresentable.fromEnum(GuideCategory::values);

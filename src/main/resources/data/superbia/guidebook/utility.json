@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "id": "advanced_undying_totem",
+      "icon": "superbia:advanced_undying_totem",
+      "items": [
+        "superbia:advanced_undying_totem"
+      ],
+      "recipes": [
+        "superbia:advanced_undying_totem"
+      ],
+      "aliases": [
+        "gailiangxing busi tuteng",
+        "glxbstt",
+        "advanced undying totem",
+        "totem"
+      ],
+      "category": "utility",
+      "order": 1
+    }
+  ]
+}

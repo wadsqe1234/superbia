@@ -20,6 +20,7 @@
   "item.superbia.artificial_dark_matter_crossbow": "人造暗物质弩",
   "item.superbia.artificial_dark_matter_mace": "人造暗物质重锤",
   "item.superbia.artificial_dark_matter_shield": "人造暗物质护盾",
+  "item.superbia.advanced_undying_totem": "改良型不死图腾",
   "gui.superbia.dark_matter_lab.remaining": "下一次产出：%s 秒",
   "item.superbia.galaxy_in_jar": "罐中星系",
   "jei.superbia.pride_crafting_table": "精密物质合成",
@@ -101,6 +102,11 @@
   "item.superbia.superbia_shovel.desc": "再造地貌。",
   "item.superbia.superbia_hoe.desc": "它们在复苏。",
   "item.superbia.superbia_bow.desc": "繁星陨落。",
+  "item.superbia.artificial_dark_matter_shield.desc": "全面防护。",
+  "item.superbia.artificial_dark_matter_trident.desc": "激流勇进。",
+  "item.superbia.artificial_dark_matter_crossbow.desc": "这下你才是掠夺者了。",
+  "item.superbia.artificial_dark_matter_mace.desc": "一锤定音。",
+  "item.superbia.advanced_undying_totem.desc": "人终有一死，但不是现在。",
   "item.superbia.superbia_helmet.desc": "通过它，你看到了什么？",
   "item.superbia.superbia_chestplate.desc": "努力并非徒劳。",
   "item.superbia.superbia_leggings.desc": "这条路是正确的。",
@@ -227,9 +233,12 @@
   "guide.superbia.category.intro": "介绍",
   "guide.superbia.category.machines": "合成设备",
   "guide.superbia.category.materials": "材料",
+  "guide.superbia.category.utility": "实用物品",
   "guide.superbia.category.equipment": "工具与装备",
   "guide.superbia.tiny_artificial_blackhole.title": "微型人造黑洞",
   "guide.superbia.tiny_artificial_blackhole.text": "本模组的基础合成材料之一，右键可以投掷，在落地位置创造一个持续5秒的黑洞，持续牵引周围的所有生物。",
   "guide.superbia.artificial_dark_matter.title": "人造暗物质",
-  "guide.superbia.artificial_dark_matter.text": "本模组的基础合成材料之一，可以使用暗物质实验室生产。"
+  "guide.superbia.artificial_dark_matter.text": "本模组的基础合成材料之一，可以使用暗物质实验室生产。",
+  "guide.superbia.advanced_undying_totem.title": "改良型不死图腾",
+  "guide.superbia.advanced_undying_totem.text": "比原版的不死图腾更便捷，可以在背包栏内任意位置触发，无需手持。"
 }

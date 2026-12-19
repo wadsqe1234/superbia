@@ -20,11 +20,18 @@ import java.util.List;
 public class TerminalScreen extends Screen {
     private static final int MAX_W = 340;
     private static final int MAX_H = 240;
+    /** 目录列表首行距面板顶部的距离。 */
+    private static final int CATEGORY_TOP = 30;
+    /** 目录行高。 */
+    private static final int CATEGORY_ROW_H = 24;
+    /** 目录列表底部留白。 */
+    private static final int CATEGORY_BOTTOM_PAD = 10;
 
     private enum Page { HOME, CATEGORIES, LIST, ENTRY }
 
     private Page page = Page.HOME;
     private int categoryIndex;
+    private int categoryScroll;
     private GuideEntry current;
     private int itemPage;
     private int entryScroll;
@@ -141,8 +148,12 @@ public class TerminalScreen extends Screen {
 
     private void renderCategories(GuiGraphics graphics) {
         GuideCategory[] categories = GuideCategory.values();
-        for (int i = 0; i < categories.length; i++) {
-            int y = top + 30 + i * 24;
+        int visible = visibleCategoryRows();
+        this.categoryScroll = Math.max(0, Math.min(this.categoryScroll,
+                Math.max(0, categories.length - visible)));
+        int end = Math.min(categories.length, this.categoryScroll + visible);
+        for (int i = this.categoryScroll; i < end; i++) {
+            int y = top + CATEGORY_TOP + (i - this.categoryScroll) * CATEGORY_ROW_H;
             graphics.fill(left + 12, y, left + panelW - 12, y + 24,
                     i == this.categoryIndex ? 0xFF2C3546 : 0xFF232936);
             graphics.renderOutline(left + 12, y, panelW - 24, 24, 0xFF3A4254);
@@ -153,6 +164,38 @@ public class TerminalScreen extends Screen {
             graphics.drawString(this.font, "(" + count + ")", left + panelW - 40, y + 8,
                     0xFF8FA6C0, false);
         }
+        // 目录数量超出可见行数时显示滚动条。
+        if (categories.length > visible) {
+            int trackX = left + panelW - 8;
+            int trackTop = top + CATEGORY_TOP;
+            int trackBottom = top + panelH - CATEGORY_BOTTOM_PAD;
+            graphics.fill(trackX, trackTop, trackX + 3, trackBottom, 0xFF2A2A34);
+            int trackHeight = trackBottom - trackTop;
+            int thumbHeight = Math.max(8, trackHeight * visible / categories.length);
+            int thumbTop = trackTop + (trackHeight - thumbHeight) * this.categoryScroll
+                    / Math.max(1, categories.length - visible);
+            graphics.fill(trackX, thumbTop, trackX + 3, thumbTop + thumbHeight, 0xFF8A8A98);
+        }
+    }
+
+    /** 当前面板高度下目录列表可同时显示的行数。 */
+    private int visibleCategoryRows() {
+        return Math.max(1, (panelH - CATEGORY_TOP - CATEGORY_BOTTOM_PAD) / CATEGORY_ROW_H);
+    }
+
+    private int maxCategoryScroll() {
+        return Math.max(0, GuideCategory.values().length - visibleCategoryRows());
+    }
+
+    /** 调整滚动位置，使指定目录落在可见行内。 */
+    private void ensureCategoryVisible(int index) {
+        int visible = visibleCategoryRows();
+        if (index < this.categoryScroll) {
+            this.categoryScroll = index;
+        } else if (index >= this.categoryScroll + visible) {
+            this.categoryScroll = index - visible + 1;
+        }
+        this.categoryScroll = Math.max(0, Math.min(this.categoryScroll, maxCategoryScroll()));
     }
 
     private List<GuideEntry> visibleEntries() {
@@ -751,6 +794,11 @@ public class TerminalScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (this.page == Page.CATEGORIES && !this.searching) {
+            this.categoryScroll = Math.max(0, Math.min(maxCategoryScroll(),
+                    this.categoryScroll - (int) Math.signum(scrollY)));
+            return true;
+        }
         if (this.page == Page.LIST && !this.searching) {
             this.listScroll = Math.max(0, this.listScroll - (int) Math.signum(scrollY));
             return true;
@@ -803,6 +851,9 @@ public class TerminalScreen extends Screen {
                 case ENTRY -> Page.LIST;
                 default -> Page.HOME;
             };
+            if (this.page == Page.CATEGORIES) {
+                ensureCategoryVisible(this.categoryIndex);
+            }
             return true;
         }
 
@@ -812,15 +863,20 @@ public class TerminalScreen extends Screen {
                 int y = appY(0);
                 if (mouseX >= x - 2 && mouseX <= x + 44 && mouseY >= y - 2 && mouseY <= y + 44) {
                     this.page = Page.CATEGORIES;
+                    ensureCategoryVisible(this.categoryIndex);
                     return true;
                 }
             }
             case CATEGORIES -> {
-                for (int i = 0; i < 4; i++) {
-                    int y = top + 30 + i * 24;
+                int visible = visibleCategoryRows();
+                this.categoryScroll = Math.max(0, Math.min(this.categoryScroll, maxCategoryScroll()));
+                int end = Math.min(GuideCategory.values().length, this.categoryScroll + visible);
+                for (int i = this.categoryScroll; i < end; i++) {
+                    int y = top + CATEGORY_TOP + (i - this.categoryScroll) * CATEGORY_ROW_H;
                     if (mouseX >= left + 12 && mouseX <= left + panelW - 12
                             && mouseY >= y && mouseY <= y + 24) {
                         this.categoryIndex = i;
+                        this.listScroll = 0;
                         this.page = Page.LIST;
                         return true;
                     }
