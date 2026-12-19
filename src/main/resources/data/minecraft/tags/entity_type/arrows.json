@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "superbia:superbia_arrow"
+    "superbia:superbia_arrow",
+    "superbia:dark_matter_arrow"
   ]
 }

@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.superbia.Superbia;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.HashMap;
@@ -289,6 +288,26 @@ public final class SuperbiaRenderTypes {
                     .setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
                     .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                     .setCullState(RenderStateShard.NO_CULL)
+                    .createCompositeState(false));
+
+    /**
+     * 暗物质能量护盾薄膜：暗紫色半透明椭球外壳。
+     * 顶点色（含 alpha）直接来自 {@link DarkMatterShieldEffect} 的渐变；不写深度、不剔除，
+     * 这样薄膜既能罩在玩家模型外侧，也能从内外两侧正常看到。
+     */
+    public static final RenderType DARK_SHIELD_FILM = RenderType.create(
+            "superbia_dark_shield_film",
+            DefaultVertexFormat.POSITION_COLOR,
+            VertexFormat.Mode.QUADS,
+            8192,
+            false,
+            true,
+            RenderType.CompositeState.builder()
+                    .setShaderState(RenderStateShard.POSITION_COLOR_SHADER)
+                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                    .setCullState(RenderStateShard.NO_CULL)
+                    .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
                     .createCompositeState(false));
 
     // ------------------------------------------------------------------ 球面采样星空

@@ -49,6 +49,7 @@ public class PrideCraftingTableMenu extends AbstractContainerMenu {
     public static final int IMAGE_HEIGHT = 278;
 
     private final Container container;
+    private long lastInputFingerprint;
 
     public PrideCraftingTableMenu(int windowId, Inventory playerInventory, Container container) {
         super(ModMenus.PRIDE_CRAFTING_TABLE.get(), windowId);
@@ -119,6 +120,30 @@ public class PrideCraftingTableMenu extends AbstractContainerMenu {
         if (container instanceof PrideCraftingTableBlockEntity forge) {
             forge.refreshResult();
         }
+        this.lastInputFingerprint = this.inputFingerprint();
+    }
+
+    /** 输入格内容指纹：用于在 JEI 配方转移等绕过 clicked 的槽位写入后刷新产物。 */
+    private long inputFingerprint() {
+        long hash = 1L;
+        for (int i = 0; i < INPUT_SLOTS; i++) {
+            ItemStack stack = this.container.getItem(i);
+            int stackHash = stack.isEmpty()
+                    ? 0
+                    : ItemStack.hashItemAndComponents(stack) * 31 + stack.getCount();
+            hash = hash * 31L + stackHash;
+        }
+        return hash;
+    }
+
+    @Override
+    public void broadcastChanges() {
+        long fingerprint = this.inputFingerprint();
+        if (fingerprint != this.lastInputFingerprint) {
+            this.lastInputFingerprint = fingerprint;
+            refreshResult();
+        }
+        super.broadcastChanges();
     }
 
 

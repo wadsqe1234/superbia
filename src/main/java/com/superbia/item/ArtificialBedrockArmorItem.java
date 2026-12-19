@@ -37,6 +37,13 @@ public class ArtificialBedrockArmorItem extends ArmorItem {
         return true;
     }
 
+    /** 铁砧修复材料：人造基岩（显式写出；ArmorMaterial 的 repairIngredient 同样指向它）。 */
+    @Override
+    public boolean isValidRepairItem(ItemStack stack, ItemStack repairCandidate) {
+        return repairCandidate.is(ModBlocks.ARTIFICIAL_BEDROCK_ITEM.get())
+                || super.isValidRepairItem(stack, repairCandidate);
+    }
+
     @Override
     public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
         EquipmentSlot slot = this.getType().getSlot();

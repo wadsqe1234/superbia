@@ -1,0 +1,32 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    " BBBBBBB ",
+    " BDDDDDB ",
+    " BDDDDDB ",
+    " BDDTDDB ",
+    " BDTGTDB ",
+    " BDDTDDB ",
+    " BDDDDDB ",
+    " BDDDDDB ",
+    " BBBBBBB "
+  ],
+  "key": {
+    "B": {
+      "item": "superbia:artificial_bedrock"
+    },
+    "D": {
+      "item": "superbia:artificial_dark_matter"
+    },
+    "T": {
+      "item": "superbia:tiny_artificial_blackhole"
+    },
+    "G": {
+      "item": "superbia:galaxy_in_jar"
+    }
+  },
+  "result": {
+    "id": "superbia:artificial_dark_matter_shield",
+    "count": 1
+  }
+}

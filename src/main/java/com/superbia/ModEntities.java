@@ -1,6 +1,7 @@
 package com.superbia;
 
 import com.superbia.entity.BlackHole;
+import com.superbia.entity.DarkMatterArrow;
 import com.superbia.entity.EnergyDummy;
 import com.superbia.entity.MirrorDummy;
 import com.superbia.entity.SuperbiaArrow;
@@ -49,6 +50,15 @@ public final class ModEntities {
                     .clientTrackingRange(4)
                     .updateInterval(20)
                     .build("superbia_arrow"));
+
+    /** 暗物质强化弩射出的箭（紫黑配色，独立伤害来源）。 */
+    public static final DeferredHolder<EntityType<?>, EntityType<DarkMatterArrow>> DARK_MATTER_ARROW =
+            ENTITIES.register("dark_matter_arrow", () -> EntityType.Builder
+                    .<DarkMatterArrow>of(DarkMatterArrow::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(4)
+                    .updateInterval(20)
+                    .build("dark_matter_arrow"));
 
     /** 展开后的黑洞：纯牵引 + 纯渲染，存在 5 秒。 */
     public static final DeferredHolder<EntityType<?>, EntityType<BlackHole>> BLACK_HOLE =

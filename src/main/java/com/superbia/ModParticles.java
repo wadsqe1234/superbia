@@ -16,4 +16,8 @@ public final class ModParticles {
     /** 傲慢之弓满弦暴击粒子的冷钢配色版本。 */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STEEL_CRIT =
             PARTICLES.register("steel_crit", () -> new SimpleParticleType(false));
+
+    /** 暗物质强化弩暴击拖尾的紫黑配色版本。 */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VIOLET_CRIT =
+            PARTICLES.register("violet_crit", () -> new SimpleParticleType(false));
 }

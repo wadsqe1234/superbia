@@ -1,6 +1,7 @@
 package com.superbia.compat.jei;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -21,6 +22,9 @@ import java.util.List;
  *
  * 尺寸：网格 9x18 = 162，四周各留 1px；右侧再留 20px 给产物格。
  * JEI 若觉得太大（面板放不下）会自动整体缩放，这是 JEI 的标准行为。
+ *
+ * <p>所有 81 个输入格都必须按行优先顺序添加（包括空格子），这样 JEI 的“转移物品”
+ * 才能把配方槽位与菜单槽位 0..80 一一对应。</p>
  */
 public class PrideCraftingTableCategory implements IRecipeCategory<RecipeHolder<PrideCraftingTableRecipe>> {
     private static final int CELL = 18;
@@ -82,23 +86,24 @@ public class PrideCraftingTableCategory implements IRecipeCategory<RecipeHolder<
         PrideCraftingTableRecipe recipe = holder.value();
         List<String> pattern = recipe.patternRows();
 
-        for (int row = 0; row < pattern.size(); row++) {
-            String line = pattern.get(row);
-            for (int col = 0; col < line.length(); col++) {
-                char key = line.charAt(col);
+        for (int row = 0; row < GRID; row++) {
+            for (int col = 0; col < GRID; col++) {
+                // setStandardSlotBackground(): JEI 内部是 OffsetDrawable(slotDrawable, -1, -1)，
+                // 也就是"框画在 (x-1,y-1)、物品画在 (x,y)"。空格子也要加槽位，供配方转移对应。
+                IRecipeSlotBuilder slot = builder
+                        .addInputSlot(PAD + col * CELL, PAD + row * CELL)
+                        .setStandardSlotBackground();
+                if (row >= pattern.size() || col >= pattern.get(row).length()) {
+                    continue;
+                }
+                char key = pattern.get(row).charAt(col);
                 if (key == ' ') {
                     continue;
                 }
                 Ingredient ingredient = recipe.ingredientFor(key);
-                if (ingredient == null) {
-                    continue;
+                if (ingredient != null) {
+                    slot.addIngredients(ingredient);
                 }
-                // setStandardSlotBackground(): JEI 内部是 OffsetDrawable(slotDrawable, -1, -1)，
-                // 也就是"框画在 (x-1,y-1)、物品画在 (x,y)"。不显式调用的话 JEI 不画框，
-                // 而我们在 draw() 里按 (x,y) 画的框会让物品看起来偏左上 1px。
-                builder.addInputSlot(PAD + col * CELL, PAD + row * CELL)
-                        .setStandardSlotBackground()
-                        .addIngredients(ingredient);
             }
         }
 
@@ -108,29 +113,10 @@ public class PrideCraftingTableCategory implements IRecipeCategory<RecipeHolder<
                 .addItemStack(recipe.resultStack());
     }
 
-    /**
-     * 只给"配方没用到的空格子"画底框——用到的格子和产物格由 JEI 的
-     * {@code setStandardSlotBackground()} 负责，重复画会错位。
-     * 空格子也按 (x-1, y-1) 画，和 JEI 的约定保持一致。
-     */
+    /** 所有输入格/产物格的底框都由 {@code setStandardSlotBackground()} 绘制，这里只画箭头。 */
     @Override
     public void draw(RecipeHolder<PrideCraftingTableRecipe> recipe, IRecipeSlotsView slotsView,
                      GuiGraphics graphics, double mouseX, double mouseY) {
-        IDrawable slot = this.guiHelper.getSlotDrawable();
-        List<String> pattern = recipe.value().patternRows();
-
-        for (int row = 0; row < GRID; row++) {
-            for (int col = 0; col < GRID; col++) {
-                boolean used = row < pattern.size()
-                        && col < pattern.get(row).length()
-                        && pattern.get(row).charAt(col) != ' ';
-                if (used) {
-                    continue;
-                }
-                slot.draw(graphics, PAD + col * CELL - 1, PAD + row * CELL - 1);
-            }
-        }
-
         // 箭头放在网格与产物格之间的空隙里
         this.guiHelper.getRecipeArrow().draw(graphics, ARROW_X, RESULT_Y + 1);
     }

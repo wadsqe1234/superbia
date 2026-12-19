@@ -54,6 +54,31 @@
       "order": 2
     },
     {
+      "id": "artificial_dark_matter_weapons",
+      "icon": "superbia:artificial_dark_matter_mace",
+      "items": [
+        "superbia:artificial_dark_matter_shield",
+        "superbia:artificial_dark_matter_trident",
+        "superbia:artificial_dark_matter_crossbow",
+        "superbia:artificial_dark_matter_mace"
+      ],
+      "recipes": [
+        "superbia:artificial_dark_matter_shield",
+        "superbia:artificial_dark_matter_trident",
+        "superbia:artificial_dark_matter_crossbow",
+        "superbia:artificial_dark_matter_mace"
+      ],
+      "aliases": [
+        "renzao anwuzhi wuqi",
+        "renzao anwu zhi wuqi",
+        "rzaszwq",
+        "artificial dark matter weapons",
+        "dark matter weapons"
+      ],
+      "category": "equipment",
+      "order": 3
+    },
+    {
       "id": "superbia_tools",
       "icon": "superbia:superbia_sword",
       "items": [
@@ -78,7 +103,7 @@
         "tools"
       ],
       "category": "equipment",
-      "order": 3
+      "order": 4
     },
     {
       "id": "superbia_gear",
@@ -102,7 +127,7 @@
         "gear"
       ],
       "category": "equipment",
-      "order": 4
+      "order": 5
     }
   ]
 }

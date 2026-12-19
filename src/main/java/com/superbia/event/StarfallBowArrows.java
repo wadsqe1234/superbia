@@ -16,7 +16,7 @@ public final class StarfallBowArrows {
 
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (ModDamageTypes.isBow(event.getSource())) {
+        if (ModDamageTypes.isBow(event.getSource()) || ModDamageTypes.isCrossbow(event.getSource())) {
             event.setInvulnerabilityTicks(0);
         }
     }

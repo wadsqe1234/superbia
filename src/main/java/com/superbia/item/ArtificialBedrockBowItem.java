@@ -1,5 +1,6 @@
 package com.superbia.item;
 
+import com.superbia.ModBlocks;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -26,6 +27,13 @@ import net.minecraft.world.level.Level;
 public class ArtificialBedrockBowItem extends BowItem {
     public ArtificialBedrockBowItem(Properties properties) {
         super(properties);
+    }
+
+    /** 铁砧修复材料：人造基岩。 */
+    @Override
+    public boolean isValidRepairItem(ItemStack stack, ItemStack repairCandidate) {
+        return repairCandidate.is(ModBlocks.ARTIFICIAL_BEDROCK_ITEM.get())
+                || super.isValidRepairItem(stack, repairCandidate);
     }
 
     private static int level(ItemStack stack, Player player, net.minecraft.resources.ResourceKey<Enchantment> key) {

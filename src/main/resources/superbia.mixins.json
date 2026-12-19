@@ -18,10 +18,18 @@
     "MixinLocalHealthClamp",
     "MixinLivingEntityEffects",
     "MixinBlockDestroyProgress",
-    "MixinAdvancementOrder"
+    "MixinAdvancementOrder",
+    "MixinThrownTrident",
+    "MixinThrownTridentDamage",
+    "AbstractArrowAccessor",
+    "MixinAnvilMenuDarkCrossbow",
+    "MixinEnchantmentHelperDarkCrossbow",
+    "MixinDarkMatterShield",
+    "MixinPlayerShieldDisable"
   ],
   "client": [
     "MixinItemRenderer",
+    "MixinThrownTridentRenderer",
     "MixinArmRenderer",
     "MixinClientPacketListener",
     "MixinHealthPacketScope"

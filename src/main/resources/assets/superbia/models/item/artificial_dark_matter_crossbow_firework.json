@@ -1,0 +1,6 @@
+{
+  "parent": "superbia:item/artificial_dark_matter_crossbow",
+  "textures": {
+    "layer0": "superbia:item/artificial_dark_matter_crossbow_firework"
+  }
+}

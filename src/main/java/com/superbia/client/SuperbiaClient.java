@@ -50,6 +50,16 @@ public final class SuperbiaClient {
     public static void registerParticleProviders(
             net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(com.superbia.ModParticles.STEEL_CRIT.get(), SteelCritParticle.Provider::new);
+        event.registerSpriteSet(com.superbia.ModParticles.VIOLET_CRIT.get(), VioletCritParticle.Provider::new);
+    }
+
+    /**
+     * 额外烘焙模型：人造暗物质三叉戟的 2D 平面图标（{@code models/item/artificial_dark_matter_trident_flat.json}）。
+     * 只用于 GUI / 地面 / 物品展示框；手持与投掷姿态仍由 builtin/entity 模型 + DarkMatterVanillaRenderer 渲染 3D。
+     */
+    @SubscribeEvent
+    public static void registerAdditionalModels(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
+        event.register(com.superbia.client.DarkMatterVanillaRenderer.DM_TRIDENT_FLAT_MODEL);
     }
 
 
@@ -186,6 +196,58 @@ public final class SuperbiaClient {
                         f = (f * f + f * 2.0F) / 3.0F;
                         return Math.min(1.0F, f);
                     });
+
+            // ── 人造暗物质占位装备：借用原版物品所需的模型切换谓词 ────────────
+            var dmTrident = com.superbia.ModItems.ARTIFICIAL_DARK_MATTER_TRIDENT.get();
+            var dmCrossbow = com.superbia.ModItems.ARTIFICIAL_DARK_MATTER_CROSSBOW.get();
+            var dmShield = com.superbia.ModItems.ARTIFICIAL_DARK_MATTER_SHIELD.get();
+
+            // 原版只给 Items.TRIDENT 注册了 throwing，自定义三叉戟需要自己补
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                    dmTrident,
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("throwing"),
+                    (stack, level, entity, seed) ->
+                            entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+
+            // 原版只给 Items.CROSSBOW 注册了 pull / pulling / charged / firework
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                    dmCrossbow,
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("pull"),
+                    (stack, level, entity, seed) -> {
+                        if (entity == null) {
+                            return 0.0F;
+                        }
+                        return net.minecraft.world.item.CrossbowItem.isCharged(stack)
+                                ? 0.0F
+                                : (float) (stack.getUseDuration(entity) - entity.getUseItemRemainingTicks())
+                                        / (float) net.minecraft.world.item.CrossbowItem.getChargeDuration(stack, entity);
+                    });
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                    dmCrossbow,
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("pulling"),
+                    (stack, level, entity, seed) ->
+                            entity != null && entity.isUsingItem() && entity.getUseItem() == stack
+                                    && !net.minecraft.world.item.CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                    dmCrossbow,
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("charged"),
+                    (stack, level, entity, seed) ->
+                            net.minecraft.world.item.CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                    dmCrossbow,
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("firework"),
+                    (stack, level, entity, seed) -> {
+                        var charged = stack.get(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES);
+                        return charged != null && charged.contains(net.minecraft.world.item.Items.FIREWORK_ROCKET)
+                                ? 1.0F : 0.0F;
+                    });
+
+            // 原版只给 Items.SHIELD 注册了 blocking，自定义盾牌需要自己补
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                    dmShield,
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("blocking"),
+                    (stack, level, entity, seed) ->
+                            entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
         });
     }
 
@@ -204,6 +266,8 @@ public final class SuperbiaClient {
                 net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(com.superbia.ModEntities.SUPERBIA_ARROW.get(),
                 SuperbiaArrowRenderer::new);
+        event.registerEntityRenderer(com.superbia.ModEntities.DARK_MATTER_ARROW.get(),
+                DarkMatterArrowRenderer::new);
         event.registerEntityRenderer(com.superbia.ModEntities.BLACK_HOLE.get(),
                 BlackHoleRenderer::new);
 
@@ -236,5 +300,36 @@ public final class SuperbiaClient {
     //         }
     //     }, ModItems.SUPERBIA_SWORD.get());
     // }
+
+    /**
+     * 人造暗物质三叉戟 / 护盾的占位外观。
+     *
+     * <p>原版 {@code ItemRenderer} 与 {@code BlockEntityWithoutLevelRenderer} 里对三叉戟/盾牌的
+     * 3D 模型判断是写死 {@code Items.TRIDENT} / {@code Items.SHIELD} 的；自定义物品要得到同样的
+     * 原版外观，必须为它们注册客户端扩展，让自定义 BEWLR 委托原版渲染器画原版模型。</p>
+     */
+    @SubscribeEvent
+    public static void registerDarkMatterRenderers(
+            net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        event.registerItem(new DarkMatterItemExtensions(),
+                com.superbia.ModItems.ARTIFICIAL_DARK_MATTER_TRIDENT.get(),
+                com.superbia.ModItems.ARTIFICIAL_DARK_MATTER_SHIELD.get());
+    }
+
+    /** 暗物质能量护盾薄膜：客户端每 tick 推进 20 tick 的形成 / 消散动画。 */
+    @SubscribeEvent
+    public static void onDarkMatterShieldClientTick(
+            net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        DarkMatterShieldEffect.tick();
+    }
+
+    /** 暗物质能量护盾薄膜：在实体渲染完成后，以世界空间椭球绘制暗紫色薄膜。 */
+    @SubscribeEvent
+    public static void onRenderDarkMatterShieldFilm(
+            net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
+        if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+            DarkMatterShieldEffect.render(event);
+        }
+    }
 
 }

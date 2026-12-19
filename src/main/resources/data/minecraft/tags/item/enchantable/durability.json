@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "superbia:artificial_bedrock_bow",
-    "superbia:superbia_bow"
+    "superbia:superbia_bow",
+    "superbia:artificial_dark_matter_crossbow",
+    "superbia:artificial_dark_matter_mace",
+    "superbia:artificial_dark_matter_shield",
+    "superbia:artificial_dark_matter_trident"
   ]
 }

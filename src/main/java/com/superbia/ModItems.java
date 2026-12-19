@@ -7,13 +7,17 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.TridentItem;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -403,6 +407,52 @@ public final class ModItems {
             () -> new com.superbia.item.SuperbiaArmorItem(ModArmorMaterials.SUPERBIA, ArmorItem.Type.BOOTS,
                     armorProps(ArmorItem.Type.BOOTS, 0.20D)));
 
+    // ── 人造暗物质系列（占位：材质、属性与机制暂时完全沿用原版对应物品） ─────
+    /** 暗物质强化三叉戟：占位，沿用原版三叉戟的属性与机制；稀有度 EPIC、无限耐久。 */
+    public static final DeferredHolder<Item, TridentItem> ARTIFICIAL_DARK_MATTER_TRIDENT = ITEMS.register(
+            "artificial_dark_matter_trident",
+            () -> new com.superbia.item.DarkMatterTridentItem(new Item.Properties()
+                    .rarity(Rarity.EPIC)
+                    .durability(250)
+                    .component(net.minecraft.core.component.DataComponents.UNBREAKABLE,
+                            new net.minecraft.world.item.component.Unbreakable(false))
+                    .attributes(com.superbia.item.DarkMatterTridentItem.createAttributes())
+                    .component(net.minecraft.core.component.DataComponents.TOOL, TridentItem.createToolProperties())));
+
+    /** 暗物质强化弩：占位，沿用原版弩的属性与机制；稀有度 EPIC、无限耐久。 */
+    public static final DeferredHolder<Item, CrossbowItem> ARTIFICIAL_DARK_MATTER_CROSSBOW = ITEMS.register(
+            "artificial_dark_matter_crossbow",
+            () -> new com.superbia.item.DarkMatterCrossbowItem(new Item.Properties()
+                    .rarity(Rarity.EPIC)
+                    .stacksTo(1)
+                    .durability(465)
+                    .component(net.minecraft.core.component.DataComponents.UNBREAKABLE,
+                            new net.minecraft.world.item.component.Unbreakable(false))
+                    .component(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES,
+                            net.minecraft.world.item.component.ChargedProjectiles.EMPTY)));
+
+    /** 暗物质强化重锤：占位，沿用原版重锤的属性与机制；稀有度 EPIC、无限耐久。 */
+    public static final DeferredHolder<Item, MaceItem> ARTIFICIAL_DARK_MATTER_MACE = ITEMS.register(
+            "artificial_dark_matter_mace",
+            () -> new com.superbia.item.DarkMatterMaceItem(new Item.Properties()
+                    .rarity(Rarity.EPIC)
+                    .durability(500)
+                    .component(net.minecraft.core.component.DataComponents.UNBREAKABLE,
+                            new net.minecraft.world.item.component.Unbreakable(false))
+                    .component(net.minecraft.core.component.DataComponents.TOOL, MaceItem.createToolProperties())
+                    .attributes(com.superbia.item.DarkMatterMaceItem.createAttributes())));
+
+    /** 暗物质能量护盾：占位，沿用原版盾牌的属性与机制；稀有度 EPIC、无限耐久。 */
+    public static final DeferredHolder<Item, ShieldItem> ARTIFICIAL_DARK_MATTER_SHIELD = ITEMS.register(
+            "artificial_dark_matter_shield",
+            () -> new com.superbia.item.DarkMatterShieldItem(new Item.Properties()
+                    .rarity(Rarity.EPIC)
+                    .durability(336)
+                    .component(net.minecraft.core.component.DataComponents.UNBREAKABLE,
+                            new net.minecraft.world.item.component.Unbreakable(false))
+                    .component(net.minecraft.core.component.DataComponents.BANNER_PATTERNS,
+                            net.minecraft.world.level.block.entity.BannerPatternLayers.EMPTY)));
+
     // ── 创造模式页签 ────────────────────────────────────────────────────────
     // displayItems 的 lambda 参数是 (ItemDisplayParameters params, CreativeModeTab.Output output)。
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_TABS.register(
@@ -418,16 +468,10 @@ public final class ModItems {
                         output.accept(ModBlocks.DARK_MATTER_LAB_ITEM.get());
                         output.accept(ModBlocks.ORIGIN_ANALYST_ITEM.get());
                         output.accept(ModBlocks.NETHER_PRESSURE_CORE_ITEM.get());
-                        // ── 原材料（傲慢系列在前）──
-                        output.accept(UNSTABLE_SUPERBIA_INGOT.get());
-                        output.accept(SUPERBIA_INGOT.get());
-                        output.accept(SUPERBIA_NUGGET.get());
-                        output.accept(ModBlocks.SUPERBIA_BLOCK_ITEM.get());
+                        // ── 原材料 ──
                         output.accept(ModBlocks.ARTIFICIAL_BEDROCK_ITEM.get());
                         output.accept(TINY_BLACKHOLE.get());
-                        output.accept(VIRTUAL_UNIVERSE.get());
                         output.accept(ARTIFICIAL_DARK_MATTER.get());
-                        output.accept(GALAXY_IN_JAR.get());
                         output.accept(PRIDE_COPPER_CORE.get());
                         output.accept(PRIDE_IRON_CORE.get());
                         output.accept(PRIDE_GOLD_CORE.get());
@@ -437,6 +481,30 @@ public final class ModItems {
                         output.accept(PRIDE_COAL_CORE.get());
                         output.accept(PRIDE_REDSTONE_CORE.get());
                         output.accept(PRIDE_LAPIS_CORE.get());
+                        // ── 罐中星系 / 虚拟宇宙 / 太虚本源系列（放在附魔流转核心之后）──
+                        output.accept(GALAXY_IN_JAR.get());
+                        output.accept(VIRTUAL_UNIVERSE.get());
+                        output.accept(UNSTABLE_SUPERBIA_INGOT.get());
+                        output.accept(SUPERBIA_INGOT.get());
+                        output.accept(SUPERBIA_NUGGET.get());
+                        output.accept(ModBlocks.SUPERBIA_BLOCK_ITEM.get());
+                        // ── 人造基岩：锻造模板 + 装备 ──
+                        output.accept(ARTIFICIAL_BEDROCK_SMITHING_TEMPLATE.get());
+                        output.accept(ARTIFICIAL_BEDROCK_SWORD.get());
+                        output.accept(ARTIFICIAL_BEDROCK_BOW.get());
+                        output.accept(ARTIFICIAL_BEDROCK_PICKAXE.get());
+                        output.accept(ARTIFICIAL_BEDROCK_AXE.get());
+                        output.accept(ARTIFICIAL_BEDROCK_SHOVEL.get());
+                        output.accept(ARTIFICIAL_BEDROCK_HOE.get());
+                        output.accept(ARTIFICIAL_BEDROCK_HELMET.get());
+                        output.accept(ARTIFICIAL_BEDROCK_CHESTPLATE.get());
+                        output.accept(ARTIFICIAL_BEDROCK_LEGGINGS.get());
+                        output.accept(ARTIFICIAL_BEDROCK_BOOTS.get());
+                        // ── 人造暗物质：占位装备（暂沿用原版对应物品外观与机制）──
+                        output.accept(ARTIFICIAL_DARK_MATTER_SHIELD.get());
+                        output.accept(ARTIFICIAL_DARK_MATTER_TRIDENT.get());
+                        output.accept(ARTIFICIAL_DARK_MATTER_CROSSBOW.get());
+                        output.accept(ARTIFICIAL_DARK_MATTER_MACE.get());
                         // ── 傲慢系列：武器 / 工具 / 装备 ──
                         output.accept(SUPERBIA_SWORD.get());
                         output.accept(SUPERBIA_BOW.get());
@@ -448,18 +516,6 @@ public final class ModItems {
                         output.accept(SUPERBIA_CHESTPLATE.get());
                         output.accept(SUPERBIA_LEGGINGS.get());
                         output.accept(SUPERBIA_BOOTS.get());
-                        // ── 人造基岩：锻造模板 + 装备 ──
-                        output.accept(ARTIFICIAL_BEDROCK_SMITHING_TEMPLATE.get());
-                        output.accept(ARTIFICIAL_BEDROCK_HELMET.get());
-                        output.accept(ARTIFICIAL_BEDROCK_CHESTPLATE.get());
-                        output.accept(ARTIFICIAL_BEDROCK_LEGGINGS.get());
-                        output.accept(ARTIFICIAL_BEDROCK_BOOTS.get());
-                        output.accept(ARTIFICIAL_BEDROCK_SWORD.get());
-                        output.accept(ARTIFICIAL_BEDROCK_BOW.get());
-                        output.accept(ARTIFICIAL_BEDROCK_PICKAXE.get());
-                        output.accept(ARTIFICIAL_BEDROCK_AXE.get());
-                        output.accept(ARTIFICIAL_BEDROCK_SHOVEL.get());
-                        output.accept(ARTIFICIAL_BEDROCK_HOE.get());
                     })
                     .build());
 }

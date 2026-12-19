@@ -1,6 +1,7 @@
 package com.superbia.compat.jei;
 
 import com.superbia.ModBlocks;
+import com.superbia.ModMenus;
 import com.superbia.ModRecipes;
 import com.superbia.Superbia;
 import com.superbia.menu.PrideCraftingTableMenu;
@@ -12,6 +13,7 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IRecipeTransferRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
@@ -149,6 +151,20 @@ public class SuperbiaJeiPlugin implements IModPlugin {
                 NETHER_PRESSURE_CORE_JEI_TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.NETHER_PRESSURE_CORE_ITEM.get()),
                 COOKER_STRUCTURE_JEI_TYPE);
+    }
+
+    @Override
+    public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
+        // 傲慢工坊：81 个输入格（槽位 0..80）← 配方槽位 0..80；玩家背包槽位 82..117（36 格）。
+        registration.addRecipeTransferHandler(
+                PrideCraftingTableMenu.class,
+                ModMenus.PRIDE_CRAFTING_TABLE.get(),
+                PRIDE_CRAFTING_TABLE_JEI_TYPE,
+                0,
+                PrideCraftingTableMenu.INPUT_SLOTS,
+                PrideCraftingTableMenu.CONTAINER_SLOTS,
+                36);
+        LOGGER.info("[superbia/jei] recipe transfer handler registered for pride_crafting_table");
     }
 
     /** 只是为了让 IDE 里能一眼看到网格尺寸来源。 */

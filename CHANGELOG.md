@@ -22,6 +22,8 @@ Version 1.1.1 was the **first public release**.
 - Guide book: recipe cards for all five machines (the nether pressure cooker previously
   pointed to JEI instead of showing its recipe), and the equipment category is renamed
   "Tools & Equipment" since it also holds the tools.
+- Added four new items: the Artificial Dark Matter Shield, Artificial Dark Matter Trident,
+  Artificial Dark Matter Crossbow, and Artificial Dark Matter Mace.
 
 ### Changed
 

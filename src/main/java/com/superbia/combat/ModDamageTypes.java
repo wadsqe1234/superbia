@@ -20,6 +20,8 @@ public final class ModDamageTypes {
 
     public static final ResourceKey<DamageType> BOW = ResourceKey.create(Registries.DAMAGE_TYPE,
             ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "bow"));
+    public static final ResourceKey<DamageType> CROSSBOW = ResourceKey.create(Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "crossbow"));
 
     public static DamageSource bow(Level level, Entity shooter, Vec3 position) {
         Holder<DamageType> holder = level.registryAccess()
@@ -30,5 +32,17 @@ public final class ModDamageTypes {
 
     public static boolean isBow(DamageSource source) {
         return source != null && source.is(BOW);
+    }
+
+    /** 暗物质强化弩的独立伤害类型（同样不划入弹射物标签、直接实体为 null、来源坐标为箭位置）。 */
+    public static DamageSource crossbow(Level level, Entity shooter, Vec3 position) {
+        Holder<DamageType> holder = level.registryAccess()
+                .registryOrThrow(Registries.DAMAGE_TYPE)
+                .getHolderOrThrow(CROSSBOW);
+        return new DamageSource(holder, null, shooter, position);
+    }
+
+    public static boolean isCrossbow(DamageSource source) {
+        return source != null && source.is(CROSSBOW);
     }
 }
