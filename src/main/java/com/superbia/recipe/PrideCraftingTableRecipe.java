@@ -36,27 +36,82 @@ import java.util.Map;
  * }
  * </pre>
  *
- * 匹配规则：pattern 定义一个小矩形（宽高 ≤ 9），在 9x9 网格内**任意偏移**都能匹配；
- * 同时要求矩形**之外的所有格子为空**（否则玩家可以夹带用不上的材料）。
+ * 匹配规则：pattern 四周的空行、空列只用于展示排版，匹配时忽略；
+ * 其余材料围成的形状（宽高 ≤ 9）在 9x9 网格内任意平移都能匹配，形状之外及内部留空的位置必须为空。
  */
 public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipeInput> {
     public static final int GRID = 9;
 
-    /** pattern 每行一个字符串，空格 = 该格必须为空。 */
+    /** 展示用 pattern（保留 JSON 原始留白），每行一个字符串，空格 = 空槽。 */
     private final List<String> pattern;
+    /** 参与匹配的形状：去掉 pattern 四周全空的行与列，内部空格保留。 */
+    private final List<String> matchPattern;
     /** 字符 → 材料。 */
     private final Map<String, Ingredient> key;
     private final ItemStack result;
 
-    private final int width;
-    private final int height;
+    private final int matchWidth;
+    private final int matchHeight;
 
     public PrideCraftingTableRecipe(List<String> pattern, Map<String, Ingredient> key, ItemStack result) {
         this.pattern = pattern;
         this.key = key;
         this.result = result;
-        this.height = pattern.size();
-        this.width = pattern.stream().mapToInt(String::length).max().orElse(0);
+        this.matchPattern = trimBlankBorder(pattern);
+        this.matchHeight = matchPattern.size();
+        this.matchWidth = matchPattern.stream().mapToInt(String::length).max().orElse(0);
+    }
+
+    /** 去掉四周全空的行与列，只留下需要匹配的形状。 */
+    private static List<String> trimBlankBorder(List<String> raw) {
+        int top = 0;
+        int bottom = raw.size() - 1;
+        while (top <= bottom && isBlankRow(raw.get(top))) {
+            top++;
+        }
+        while (bottom >= top && isBlankRow(raw.get(bottom))) {
+            bottom--;
+        }
+        if (top > bottom) {
+            return List.of();
+        }
+        int cols = 0;
+        for (String row : raw) {
+            cols = Math.max(cols, row.length());
+        }
+        int left = cols;
+        int right = -1;
+        for (int y = top; y <= bottom; y++) {
+            String row = raw.get(y);
+            for (int x = 0; x < row.length(); x++) {
+                if (row.charAt(x) != ' ') {
+                    left = Math.min(left, x);
+                    right = Math.max(right, x);
+                }
+            }
+        }
+        if (right < left) {
+            return List.of();
+        }
+        List<String> trimmed = new ArrayList<>(bottom - top + 1);
+        for (int y = top; y <= bottom; y++) {
+            String row = raw.get(y);
+            StringBuilder line = new StringBuilder(right - left + 1);
+            for (int x = left; x <= right; x++) {
+                line.append(x < row.length() ? row.charAt(x) : ' ');
+            }
+            trimmed.add(line.toString());
+        }
+        return List.copyOf(trimmed);
+    }
+
+    private static boolean isBlankRow(String row) {
+        for (int i = 0; i < row.length(); i++) {
+            if (row.charAt(i) != ' ') {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** 读 JSON 与网络同步都用它。 */
@@ -97,11 +152,11 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
 
     @Override
     public boolean matches(PrideCraftingTableRecipeInput input, Level level) {
-        if (width == 0 || height == 0 || width > GRID || height > GRID) {
+        if (matchWidth == 0 || matchHeight == 0 || matchWidth > GRID || matchHeight > GRID) {
             return false;
         }
-        for (int oy = 0; oy + height <= GRID; oy++) {
-            for (int ox = 0; ox + width <= GRID; ox++) {
+        for (int oy = 0; oy + matchHeight <= GRID; oy++) {
+            for (int ox = 0; ox + matchWidth <= GRID; ox++) {
                 if (matchesAt(input, ox, oy)) {
                     return true;
                 }
@@ -114,14 +169,14 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
         for (int y = 0; y < GRID; y++) {
             for (int x = 0; x < GRID; x++) {
                 ItemStack stack = input.getItem(x + y * GRID);
-                boolean inRegion = x >= ox && x < ox + width && y >= oy && y < oy + height;
+                boolean inRegion = x >= ox && x < ox + matchWidth && y >= oy && y < oy + matchHeight;
                 if (!inRegion) {
                     if (!stack.isEmpty()) {
                         return false; // 矩形之外必须空
                     }
                     continue;
                 }
-                char c = pattern.get(y - oy).charAt(x - ox);
+                char c = matchPattern.get(y - oy).charAt(x - ox);
                 if (c == ' ') {
                     if (!stack.isEmpty()) {
                         return false;
@@ -146,7 +201,7 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
 
     @Override
     public boolean canCraftInDimensions(int w, int h) {
-        return w >= width && h >= height;
+        return matchWidth > 0 && matchHeight > 0 && w >= matchWidth && h >= matchHeight;
     }
 
     @Override
@@ -154,7 +209,7 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
         return result.copy();
     }
 
-    /** 图案行（每行 9 字符，空格代表空槽）。 */
+    /** 展示用图案行（保留设计时的留白布局）。 */
     public List<String> pattern() {
         return pattern;
     }
@@ -167,7 +222,7 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
     @Override
     public NonNullList<Ingredient> getIngredients() {
         NonNullList<Ingredient> list = NonNullList.create();
-        for (String row : pattern) {
+        for (String row : matchPattern) {
             for (char c : row.toCharArray()) {
                 if (c != ' ') {
                     Ingredient ing = key.get(String.valueOf(c));
@@ -193,12 +248,12 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
     /** 调试用：见 /ih 之外的自检，也可在日志里打印。 */
     @Override
     public String toString() {
-        return "PrideCraftingTableRecipe[" + width + "x" + height + " -> " + result + "]";
+        return "PrideCraftingTableRecipe[" + matchWidth + "x" + matchHeight + " -> " + result + "]";
     }
 
-    /** 供 GUI/调试：配方占用的矩形尺寸。 */
+    /** 供 GUI/调试：参与匹配的形状尺寸。 */
     public int[] footprint() {
-        return new int[] {width, height};
+        return new int[] {matchWidth, matchHeight};
     }
 
     /** 供数据生成/自检：把 pattern 展开成行列表的副本。 */
