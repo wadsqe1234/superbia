@@ -270,6 +270,8 @@ public final class SuperbiaClient {
                 DarkMatterArrowRenderer::new);
         event.registerEntityRenderer(com.superbia.ModEntities.BLACK_HOLE.get(),
                 BlackHoleRenderer::new);
+        event.registerEntityRenderer(com.superbia.ModEntities.ANNIHILATION_BOMB.get(),
+                AnnihilationBombRenderer::new);
 
     }
 

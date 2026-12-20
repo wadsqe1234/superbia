@@ -1,0 +1,70 @@
+{
+  "parent": "superbia:progress/artdarkmatter",
+  "display": {
+    "icon": {
+      "id": "superbia:artificial_dark_matter_mace"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.artdarkmatterweapon.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.artdarkmatterweapon.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 3,
+    "y": 14
+  },
+  "criteria": {
+    "shield": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:artificial_dark_matter_shield"
+          }
+        ]
+      }
+    },
+    "trident": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:artificial_dark_matter_trident"
+          }
+        ]
+      }
+    },
+    "crossbow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:artificial_dark_matter_crossbow"
+          }
+        ]
+      }
+    },
+    "mace": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:artificial_dark_matter_mace"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "shield",
+      "trident",
+      "crossbow",
+      "mace"
+    ]
+  ]
+}

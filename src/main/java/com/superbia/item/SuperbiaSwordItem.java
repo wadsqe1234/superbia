@@ -1,6 +1,6 @@
 package com.superbia.item;
 
-import com.superbia.combat.ForceKill;
+import com.superbia.combat.SwordKills;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -12,7 +12,7 @@ import net.minecraft.world.item.Tier;
  * 傲慢之剑。
  *
  * <p><b>只有玩家手持时才发挥"必杀"能力</b>；其它生物（僵尸、骷髅、铁傀儡、驯服的狼等）
- * 拾取并使用时只享受剑本身的 8 点攻击力，不会触发 {@link ForceKill}。
+ * 拾取并使用时只享受剑本身的 8 点攻击力，不会触发 {@link SwordKills} 的必杀。
  * 这既是平衡需要，也避免怪物拿着剑把玩家秒掉。</p>
  *
  * <h2>附魔规则</h2>
@@ -59,7 +59,7 @@ public class SuperbiaSwordItem extends SwordItem {
                 com.superbia.event.SuperbiaSetGuard.applySwordHit((Player) attacker, victim);
                 return super.hurtEnemy(stack, target, attacker);
             }
-            ForceKill.kill(target, target.damageSources().genericKill());
+            SwordKills.kill(target, (Player) attacker);
         }
         return super.hurtEnemy(stack, target, attacker);
     }
@@ -73,7 +73,7 @@ public class SuperbiaSwordItem extends SwordItem {
                 com.superbia.event.SuperbiaSetGuard.applySwordHit(player, victim);
                 return super.onLeftClickEntity(stack, player, entity);
             }
-            ForceKill.kill(entity, entity.damageSources().genericKill());
+            SwordKills.kill(entity, player);
         }
         return super.onLeftClickEntity(stack, player, entity);
     }

@@ -35,12 +35,12 @@ public class PrideCompressorMenu extends AbstractContainerMenu {
         this.container = container;
         this.data = data;
 
-        // 输入槽：任何物品（方块实体自己会过滤本模组成品）
+        // 输入槽：拒绝物质凝聚器黑名单标签内的物品
         // 坐标与贴图严格对齐，三段中轴对称：输入 48 / 进度 77..98 / 产出 112
         this.addSlot(new Slot(container, PrideCompressorBlockEntity.SLOT_INPUT, 48, 35) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return !PrideCompressorBlockEntity.isOwnProduct(stack);
+                return !PrideCompressorBlockEntity.isBlacklisted(stack);
             }
         });
 

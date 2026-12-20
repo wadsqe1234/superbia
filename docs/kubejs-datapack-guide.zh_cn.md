@@ -171,6 +171,13 @@ my_pack/
 
 保存为 `data/superbia/tags/item/my_tag.json`，在配方里用 `{ "tag": "superbia:my_tag" }`，或在
 
+内置物品标签：
+
+- `superbia:compressor_blacklist` — 物质凝聚器拒绝接收的物品（无法放入、不会增加进度）。默认包含本模组全部物品；数据包/KubeJS 可增删条目来调整黑名单。
+- `superbia:harden` — 掉落物不会因岩浆、火焰、仙人掌或爆炸被摧毁，但仍会按原版时间消失。
+- `superbia:immortal` — 掉落物既不会消失，也不会被摧毁；它是 `harden` 的完全升级版，加入 `immortal` 的物品不再加入 `harden`（两者同时存在时按 `immortal` 处理）。
+- `superbia:anti_disarm` — 受防缴械保护的物品，拒绝生成强制缴械掉落物。
+
 ---
 
 ## 6. KubeJS

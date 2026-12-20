@@ -24,6 +24,10 @@ public final class ModTags {
     public static final TagKey<Item> HARDEN = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "harden"));
 
+    /** 物质凝聚器黑名单：标签内的物品不能投入增加进度。 */
+    public static final TagKey<Item> COMPRESSOR_BLACKLIST = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "compressor_blacklist"));
+
     /** 防缴械：掉落物不会在受保护玩家附近生成。 */
     public static final TagKey<Item> ANTI_DISARM = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "anti_disarm"));

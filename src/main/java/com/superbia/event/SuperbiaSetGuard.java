@@ -5,7 +5,7 @@ import com.superbia.Superbia;
 import com.superbia.combat.ForceKillState;
 import com.superbia.combat.MaxHealthGuard;
 import com.superbia.combat.RawState;
-import net.minecraft.network.chat.Component;
+import com.superbia.combat.SwordKills;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -83,13 +83,6 @@ public final class SuperbiaSetGuard {
     private static int voidRescueTicks() {
         return com.superbia.SuperbiaConfig.voidRescueTicks();
     }
-
-    /** 最后的安全落脚点（UUID -> 位置），用于虚空救援就地拉回，而不是送回出生点。 */
-    private static final Map<UUID, SafeSpot> LAST_SAFE = new ConcurrentHashMap<>();
-
-    /** 安全落脚点：维度 + 坐标。 */
-    private record SafeSpot(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim,
-                            double x, double y, double z, float yaw, float pitch) {}
 
     private static final EquipmentSlot[] SLOTS = {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
@@ -243,7 +236,9 @@ public final class SuperbiaSetGuard {
             // 显式走一次死亡流程。只把血写 0 不够：LivingEntity#baseTick 会在 isDeadOrDying 时
             // 走 tickDeath()，20 tick 后直接 remove(KILLED) —— 不触发 LivingDeathEvent、没有掉落、没有死亡界面。
             if (!RawState.removed(target)) {
-                target.die(target.damageSources().playerAttack(attacker));
+                var swordSource = SwordKills.source(attacker);
+                SwordKills.recordSource(target, swordSource);
+                target.die(swordSource);
             }
             com.superbia.combat.VetoOverride.unmarkKill(target);
             // die() 正常走完时死亡事件已经发出、裁决已记录；若被吞掉则不会提交。
@@ -374,14 +369,7 @@ public final class SuperbiaSetGuard {
             return;
         }
         // 5) 记录最后的安全落脚点（虚空救援用，避免跨维度乱传）
-        if (player.onGround()
-                && !player.isPassenger()
-                && player.getY() > player.level().getMinBuildHeight() + 8
-                && player.getY() < player.level().getMaxBuildHeight() - 8) {
-            LAST_SAFE.put(id, new SafeSpot(player.level().dimension(),
-                    player.getX(), player.getY(), player.getZ(),
-                    player.getYRot(), player.getXRot()));
-        }
+        VoidRescue.recordIfSafe(player);
 
         // 6) 虚空救援：免疫了虚空伤害之后，必须负责把玩家捞出来
         boolean inVoid = player.getY() < player.level().getMinBuildHeight() - 16;
@@ -390,7 +378,7 @@ public final class SuperbiaSetGuard {
             VOID_TICKS.put(id, ticks);
             if (ticks >= voidRescueTicks()) {
                 VOID_TICKS.remove(id);
-                rescueFromVoid(player);
+                VoidRescue.rescue(player);
             }
         } else if (VOID_TICKS.remove(id) != null) {
             // 已经离开虚空，重置计数
@@ -419,35 +407,6 @@ public final class SuperbiaSetGuard {
         if (player.hurtDuration != 0) {
             player.hurtDuration = 0;
         }
-    }
-
-    /**
-     * 把卡在虚空里的玩家拉回来。
-     *
-     * <p>优先回到**同一维度里最后一次安全落脚点**（而不是出生点），
-     * 这样在下界/末地掉进虚空也不会被送回主世界；只有当没有安全点、
-     * 或者安全点已不在当前维度时，才退回该维度自己的出生点。</p>
-     */
-    private static void rescueFromVoid(Player player) {
-        if (!(player instanceof ServerPlayer sp)) {
-            return;
-        }
-        var level = sp.serverLevel();
-        SafeSpot spot = LAST_SAFE.get(sp.getUUID());
-        if (spot != null && spot.dim().equals(level.dimension())) {
-            sp.teleportTo(level, spot.x(), spot.y() + 1.0D, spot.z(), spot.yaw(), spot.pitch());
-            sp.displayClientMessage(Component.literal(
-                    "\u00a7b傲慢盔甲：已把你从虚空拉回最后的安全位置"), true);
-            return;
-        }
-        var spawn = level.getSharedSpawnPos();
-        int y = level.getHeight(
-                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                spawn.getX(), spawn.getZ());
-        sp.teleportTo(level, spawn.getX() + 0.5D, y + 1.0D, spawn.getZ() + 0.5D,
-                sp.getYRot(), sp.getXRot());
-        sp.displayClientMessage(Component.literal(
-                "\u00a7b傲慢盔甲：已把你从虚空拉回当前维度出生点"), true);
     }
 
     // ------------------------------------------------------------------ 免伤

@@ -108,6 +108,7 @@ public final class ItemDescriptions {
         put(ModItems.ARTIFICIAL_DARK_MATTER_CROSSBOW.get(), "artificial_dark_matter_crossbow");
         put(ModItems.ARTIFICIAL_DARK_MATTER_MACE.get(), "artificial_dark_matter_mace");
         put(ModItems.ADVANCED_UNDYING_TOTEM.get(), "advanced_undying_totem");
+        put(ModItems.UNSTABLE_SUPERBIA_BOMB.get(), "unstable_superbia_bomb");
 
         // 盔甲
         put(ModItems.SUPERBIA_HELMET.get(), "superbia_helmet");

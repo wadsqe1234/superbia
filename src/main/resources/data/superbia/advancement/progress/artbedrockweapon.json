@@ -28,6 +28,26 @@
         ]
       }
     },
+    "bow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:artificial_bedrock_bow"
+          }
+        ]
+      }
+    },
+    "pickaxe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:artificial_bedrock_pickaxe"
+          }
+        ]
+      }
+    },
     "axe": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
@@ -37,12 +57,36 @@
           }
         ]
       }
+    },
+    "shovel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:artificial_bedrock_shovel"
+          }
+        ]
+      }
+    },
+    "hoe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:artificial_bedrock_hoe"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
       "sword",
-      "axe"
+      "bow",
+      "pickaxe",
+      "axe",
+      "shovel",
+      "hoe"
     ]
   ]
 }

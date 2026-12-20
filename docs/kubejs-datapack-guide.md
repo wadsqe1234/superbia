@@ -174,6 +174,13 @@ Inline item icons in the body use `{{item:superbia:superbia_ingot}}`.
 
 Save as `data/superbia/tags/item/my_tag.json` and reference it as `{ "tag": "superbia:my_tag" }` or
 
+Built-in item tags:
+
+- `superbia:compressor_blacklist` — items that the Matter Compressor refuses to accept (cannot be inserted and add no progress). By default it contains every Superbia item; add entries to allow other items to be blocked, or remove entries with a data pack/KubeJS override.
+- `superbia:harden` — dropped items are indestructible, but still despawn after the normal lifetime.
+- `superbia:immortal` — dropped items neither despawn nor get destroyed. This is a strict upgrade of `harden`; items in `immortal` are not added to `harden` (if both are present, `immortal` wins).
+- `superbia:anti_disarm` — items protected from forced-disarm drops.
+
 ---
 
 ## 6. KubeJS

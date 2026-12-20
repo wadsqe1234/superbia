@@ -453,6 +453,16 @@ public final class ModItems {
                     .component(net.minecraft.core.component.DataComponents.BANNER_PATTERNS,
                             net.minecraft.world.level.block.entity.BannerPatternLayers.EMPTY)));
 
+    // ── 不稳定星辰物质湮灭弹 ────────────────────────────────────────────────
+    /** 不稳定星辰物质湮灭弹：右键打开坐标发射界面，稀有度 EPIC。 */
+    public static final DeferredHolder<Item, Item> UNSTABLE_SUPERBIA_BOMB = ITEMS.register(
+            "unstable_superbia_bomb",
+            () -> new com.superbia.item.UnstableSuperbiaBombItem(new Item.Properties().rarity(Rarity.EPIC)
+                    // 红色显示名，与傲慢系列一致
+                    .component(net.minecraft.core.component.DataComponents.ITEM_NAME,
+                            Component.translatable("item.superbia.unstable_superbia_bomb")
+                                    .withStyle(net.minecraft.ChatFormatting.RED))));
+
     // ── 改良型不死图腾 ──────────────────────────────────────────────────────
     /** 改良型不死图腾：材质与功能沿用原版不死图腾，稀有度 EPIC。 */
     public static final DeferredHolder<Item, Item> ADVANCED_UNDYING_TOTEM = ITEMS.register(
@@ -512,6 +522,7 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_DARK_MATTER_TRIDENT.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_CROSSBOW.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_MACE.get());
+                        output.accept(UNSTABLE_SUPERBIA_BOMB.get());
                         // ── 傲慢系列：武器 / 工具 / 装备 ──
                         output.accept(SUPERBIA_SWORD.get());
                         output.accept(SUPERBIA_BOW.get());

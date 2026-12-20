@@ -1,6 +1,7 @@
 package com.superbia.block;
 
 import com.superbia.ModItems;
+import com.superbia.tag.ModTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -12,7 +13,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
  *   <li>进度达到 {@link #target()}（64000）时产出一个 {@code tiny_artificial_blackhole}，
  *       余数保留继续累积（一次投入超过 64000 会连续产出多份）；</li>
  *   <li>输入槽对漏斗/管道开放（顶面），输出槽只出不进（底面可抽）；</li>
- *   <li>过滤：任意物品都可以，**本模组自己的成品除外**（防止误吞珍品）。</li>
+ *   <li>过滤：标签 {@code superbia:compressor_blacklist} 内的物品不可投入（默认包含本模组全部物品）。</li>
  * </ul>
  */
 public class PrideCompressorBlockEntity extends BaseContainerBlockEntity implements ContainerData {
@@ -92,16 +92,12 @@ public class PrideCompressorBlockEntity extends BaseContainerBlockEntity impleme
         if (slot != SLOT_INPUT || stack.isEmpty()) {
             return false;
         }
-        return !isOwnProduct(stack);
+        return !isBlacklisted(stack);
     }
 
-    /** 本模组自己的物品（成品）不允许被吞掉。 */
-    public static boolean isOwnProduct(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return false;
-        }
-        var key = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return key != null && com.superbia.Superbia.MODID.equals(key.getNamespace());
+    /** 物质凝聚器黑名单标签内的物品不允许投入。 */
+    public static boolean isBlacklisted(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(ModTags.COMPRESSOR_BLACKLIST);
     }
 
     /**
@@ -109,7 +105,7 @@ public class PrideCompressorBlockEntity extends BaseContainerBlockEntity impleme
      */
     @Override
     public void setItem(int slot, ItemStack stack) {
-        if (slot == SLOT_INPUT && !stack.isEmpty() && !isOwnProduct(stack)) {
+        if (slot == SLOT_INPUT && !stack.isEmpty() && !isBlacklisted(stack)) {
             int before = progress;
             addProgress(stack.getCount());
             items.set(SLOT_INPUT, ItemStack.EMPTY);

@@ -3,6 +3,7 @@ package com.superbia;
 import com.superbia.entity.BlackHole;
 import com.superbia.entity.DarkMatterArrow;
 import com.superbia.entity.EnergyDummy;
+import com.superbia.entity.FallingAnnihilationBomb;
 import com.superbia.entity.MirrorDummy;
 import com.superbia.entity.SuperbiaArrow;
 import com.superbia.entity.ThrownBlackhole;
@@ -69,6 +70,16 @@ public final class ModEntities {
                     .updateInterval(20)
                     .fireImmune()
                     .build("black_hole"));
+
+    /** 从天而降的湮灭弹实体（10 秒后落地爆炸）。 */
+    public static final DeferredHolder<EntityType<?>, EntityType<FallingAnnihilationBomb>> ANNIHILATION_BOMB =
+            ENTITIES.register("annihilation_bomb", () -> EntityType.Builder
+                    .<FallingAnnihilationBomb>of(FallingAnnihilationBomb::new, MobCategory.MISC)
+                    .sized(4.8F, 5.8F)
+                    .clientTrackingRange(16)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .build("annihilation_bomb"));
 
     static {
         if (DevFlags.DEBUG_TOOLS) {

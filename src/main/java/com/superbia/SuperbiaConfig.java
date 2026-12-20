@@ -39,6 +39,9 @@ public final class SuperbiaConfig {
     /** Anti-Disarm：拦截掉落物的半径（格）。 */
     public static final ModConfigSpec.DoubleValue ANTI_DISARM_RANGE;
 
+    /** 湮灭弹：是否允许破坏方块（关闭后所有发射都只能选择不破坏方块，其它效果照常）。 */
+    public static final ModConfigSpec.BooleanValue BOMB_BLOCK_DESTRUCTION;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -81,6 +84,12 @@ public final class SuperbiaConfig {
                 .defineInRange("items_per_core", 640, 1, 10_000_000);
         builder.pop();
 
+        builder.comment("Unstable Starmatter Annihilation Bomb").push("annihilation_bomb");
+        BOMB_BLOCK_DESTRUCTION = builder
+                .comment("Whether the annihilation bomb may destroy blocks (default true). When false, players can only launch in no-destruction mode; damage and visuals still occur.")
+                .define("allow_block_destruction", true);
+        builder.pop();
+
         SPEC = builder.build();
     }
 
@@ -114,5 +123,10 @@ public final class SuperbiaConfig {
 
     public static double antiDisarmRange() {
         return Math.max(0.5D, ANTI_DISARM_RANGE.get());
+    }
+
+    /** 配置是否允许湮灭弹破坏方块。 */
+    public static boolean bombBlockDestructionAllowed() {
+        return BOMB_BLOCK_DESTRUCTION.get();
     }
 }

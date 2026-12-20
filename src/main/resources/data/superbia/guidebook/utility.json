@@ -17,6 +17,25 @@
       ],
       "category": "utility",
       "order": 1
+    },
+    {
+      "id": "unstable_superbia_bomb",
+      "icon": "superbia:unstable_superbia_bomb",
+      "items": [
+        "superbia:unstable_superbia_bomb"
+      ],
+      "recipes": [
+        "superbia:unstable_superbia_bomb"
+      ],
+      "aliases": [
+        "buwending xingchen wuzhi yanmiedan",
+        "bwxcwz ymd",
+        "unstable starmatter annihilation bomb",
+        "annihilation bomb",
+        "bomb"
+      ],
+      "category": "utility",
+      "order": 2
     }
   ]
 }

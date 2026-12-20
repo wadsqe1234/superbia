@@ -44,4 +44,5 @@ public final class SuperbiaItems {
 
     // ── 实用物品 ────────────────────────────────────────────────────────────
     public static final Supplier<Item> ADVANCED_UNDYING_TOTEM = ModItems.ADVANCED_UNDYING_TOTEM::get;
+    public static final Supplier<Item> UNSTABLE_SUPERBIA_BOMB = ModItems.UNSTABLE_SUPERBIA_BOMB::get;
 }

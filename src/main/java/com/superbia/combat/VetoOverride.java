@@ -64,7 +64,7 @@ public final class VetoOverride {
         if (target instanceof net.minecraft.world.entity.LivingEntity le && RawState.deadOrDying(le)) {
             return;
         }
-        ForceKill.kill(target, target.damageSources().genericKill());
+        SwordKills.kill(target, event.getEntity());
         event.setCanceled(true);
     }
 

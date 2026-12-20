@@ -49,7 +49,7 @@ repositories of its optional development dependencies available.
 
 ### `SuperbiaItems`
 
-`Supplier<Item>` constants for the 25 tools, equipment and utility items.
+`Supplier<Item>` constants for the 26 tools, equipment and utility items.
 Accessors are lazy; call `.get()` at runtime only, never while registries are still being built.
 
 - Superbia series: `SUPERBIA_SWORD`, `SUPERBIA_BOW`, `SUPERBIA_PICKAXE`, `SUPERBIA_AXE`, `SUPERBIA_SHOVEL`,
@@ -59,7 +59,7 @@ Accessors are lazy; call `.get()` at runtime only, never while registries are st
   `ARTIFICIAL_BEDROCK_CHESTPLATE`, `ARTIFICIAL_BEDROCK_LEGGINGS`, `ARTIFICIAL_BEDROCK_BOOTS`
 - Artificial dark matter series: `ARTIFICIAL_DARK_MATTER_SHIELD`, `ARTIFICIAL_DARK_MATTER_TRIDENT`,
   `ARTIFICIAL_DARK_MATTER_CROSSBOW`, `ARTIFICIAL_DARK_MATTER_MACE`
-- Utility: `ADVANCED_UNDYING_TOTEM`
+- Utility: `ADVANCED_UNDYING_TOTEM`, `UNSTABLE_SUPERBIA_BOMB`
 
 Example: `stack.is(SuperbiaItems.ARTIFICIAL_BEDROCK_HELMET.get())`.
 The constants identify items only; they do not expose attributes, components, durability, recipes or behaviour.
