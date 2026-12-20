@@ -1,9 +1,9 @@
-package com.superbia.guide;
+package com.superbia.api;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.util.StringRepresentable;
 
-/** 指导书的目录分类（原 ResearchTier 分页；研发系统移除后改为目录，条目按目录归类）。 */
+/** 指导书目录分类；枚举顺序即终端目录页的显示顺序。 */
 public enum GuideCategory implements StringRepresentable {
     INTRO("intro"),            // 介绍
     MACHINES("machines"),      // 合成设备

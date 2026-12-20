@@ -57,7 +57,10 @@ add a new one, pick any new name.
 
 ### 3.1 The Pride Forge recipe (`superbia:pride_crafting_table`)
 
-A 9×9 pattern. `pattern` must have **exactly 9 strings of 9 characters**; a space means "empty slot".
+A 9×9 shaped recipe. `pattern` is a list of up to 9 strings of up to 9 characters; a space means "empty slot".
+Blank rows and columns around the outside of the pattern are ignored for matching: only the bounding shape of
+the non-space characters matters, and that shape may be placed anywhere inside the 9×9 grid. Empty cells inside
+the shape must stay empty, and no extra items are allowed outside it.
 
 ```json
 {
@@ -77,13 +80,13 @@ A 9×9 pattern. `pattern` must have **exactly 9 strings of 9 characters**; a spa
     "D": { "item": "minecraft:deepslate" },
     "X": { "item": "minecraft:obsidian" }
   },
-  "result": { "id": "superbia:artificial_bedrock", "count": 1 },
+  "result": { "id": "superbia:artificial_bedrock", "count": 1 }
 }
 ```
 
 | Field | Meaning |
 |---|---|
-| `pattern` | 9 rows × 9 characters |
+| `pattern` | up to 9 rows × 9 characters; outer blank rows/columns are ignored, the remaining shape can be placed anywhere in the 9×9 grid |
 | `key` | character → ingredient (item, tag or any ingredient JSON) |
 | `result` | `{ "id": "...", "count": 1 }` (1.21 item-stack format) |
 

@@ -1,8 +1,8 @@
 package com.superbia.client.terminal;
 
 import com.superbia.guide.GuideData;
-import com.superbia.guide.GuideEntry;
-import com.superbia.guide.GuideCategory;
+import com.superbia.api.GuideEntry;
+import com.superbia.api.GuideCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;

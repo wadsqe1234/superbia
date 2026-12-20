@@ -1,4 +1,4 @@
-package com.superbia.guide;
+package com.superbia.api;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

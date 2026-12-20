@@ -55,7 +55,9 @@ my_pack/
 
 ### 3.1 精密物质工作台配方（`superbia:pride_crafting_table`）
 
-9×9 图案。`pattern` 必须是 **9 行、每行 9 个字符**，空格表示空槽。
+9×9 有序配方。`pattern` 是最多 9 行、每行最多 9 个字符的字符串列表，空格表示空槽。
+匹配时忽略图案四周全空的行与列，只按非空格字符围成的形状匹配；该形状可以摆在 9×9 网格内的任意位置。
+形状内部的空格必须保持为空，形状之外也不能放任何多余物品。
 
 ```json
 {
@@ -75,13 +77,13 @@ my_pack/
     "D": { "item": "minecraft:deepslate" },
     "X": { "item": "minecraft:obsidian" }
   },
-  "result": { "id": "superbia:artificial_bedrock", "count": 1 },
+  "result": { "id": "superbia:artificial_bedrock", "count": 1 }
 }
 ```
 
 | 字段 | 含义 |
 |---|---|
-| `pattern` | 9 行 × 9 字符 |
+| `pattern` | 最多 9 行 × 9 字符；四周空行空列不参与匹配，剩余形状可在 9×9 网格内任意平移 |
 | `key` | 字符 → 原料（物品、标签或任意 ingredient） |
 | `result` | `{ "id": "...", "count": 1 }`（1.21 的物品栈格式） |
 

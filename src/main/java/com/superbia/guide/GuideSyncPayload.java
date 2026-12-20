@@ -2,6 +2,7 @@ package com.superbia.guide;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import com.superbia.api.GuideEntry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
