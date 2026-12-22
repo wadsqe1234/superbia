@@ -1,0 +1,28 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "BBB",
+    "BTB",
+    "BRB",
+    "BIB",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "superbia:artificial_bedrock"
+    },
+    "I": {
+      "item": "superbia:pride_iron_core"
+    },
+    "T": {
+      "item": "superbia:pride_terminal"
+    },
+    "R": {
+      "item": "superbia:artificial_blackhole_reader"
+    }
+  },
+  "result": {
+    "id": "superbia:artificial_blackhole_mobile_reader",
+    "count": 1
+  }
+}

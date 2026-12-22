@@ -7,13 +7,12 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 傲慢凝聚器的菜单：输入槽 + 输出槽 + 玩家背包，外加一条进度数据（0..64000）。
+ * 傲慢凝聚器的菜单：输入槽 + 输出槽 + 玩家背包，外加一条进度数据（0..配置目标值，默认 2560）。
  *
  * 客户端拿到的是占位 {@link SimpleContainer}（与工坊一致），进度通过 {@link ContainerData} 同步。
  */

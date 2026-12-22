@@ -121,6 +121,11 @@ public final class SuperbiaClient {
         event.register(ModMenus.DARK_MATTER_LAB.get(), DarkMatterLabScreen::new);
         event.register(ModMenus.PRIDE_ORIGIN_ANALYST.get(), OriginAnalystScreen::new);
         event.register(ModMenus.NETHER_PRESSURE_CORE.get(), NetherPressureCoreScreen::new);
+        event.register(ModMenus.ARTIFICIAL_BLACKHOLE_DRIVE_ARRAY.get(), DriveArrayScreen::new);
+        event.register(ModMenus.STORAGE_TERMINAL.get(),
+                com.superbia.client.storage.StorageTerminalScreen::new);
+        event.register(ModMenus.ARTIFICIAL_BLACKHOLE_INTERFACE.get(),
+                com.superbia.client.storage.BlackholeInterfaceScreen::new);
     }
 
     /**

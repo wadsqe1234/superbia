@@ -310,6 +310,44 @@ public final class SuperbiaRenderTypes {
                     .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
                     .createCompositeState(false));
 
+    // ------------------------------------------------------------------ 湮灭弹新特效（方案A：贴图化柔光公告板）
+    /** 烟雾/星云图集：256×256，4×4 张 64×64 柔和噪声烟团（程序化原创，tools/pixelbake/gen_nuke_fx.py）。 */
+    public static final ResourceLocation NUKE_SMOKE_TEX = ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "textures/entity/nuke_smoke.png");
+    /** 等离子辉光图集：白炽核心 + 日冕环 + 丝状射线。 */
+    public static final ResourceLocation NUKE_GLOW_TEX = ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "textures/entity/nuke_glow.png");
+
+    /** 烟雾层：原版带纹理 shader（零噪声计算，纯图集软烟团 + 顶点色），过绘面积最大所以不用自定义 shader。 */
+    public static final RenderType NUKE_SMOKE = RenderType.create("superbia_nuke_smoke",
+            DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 16384, false, true,
+            RenderType.CompositeState.builder()
+                    .setShaderState(RenderStateShard.POSITION_COLOR_TEX_LIGHTMAP_SHADER)
+                    .setTextureState(new RenderStateShard.TextureStateShard(NUKE_SMOKE_TEX, false, false))
+                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                    .setCullState(RenderStateShard.NO_CULL)
+                    .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                    .createCompositeState(false));
+
+    /** 辉光层：自定义 nuke_fx shader（2 层值噪声的流动等离子丝），加色混合。 */
+    public static final RenderType NUKE_GLOW = RenderType.create("superbia_nuke_glow",
+            DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 16384, false, true,
+            RenderType.CompositeState.builder()
+                    .setShaderState(new RenderStateShard.ShaderStateShard(() -> SuperbiaShaders.NUKE))
+                    .setTextureState(new RenderStateShard.TextureStateShard(NUKE_GLOW_TEX, false, false))
+                    .setOutputState(new RenderStateShard.OutputStateShard("superbia_nuke_glow_uniforms", () -> {
+                        var sh = SuperbiaShaders.NUKE;
+                        if (sh == null) return;
+                        var t = sh.getUniform("time");
+                        if (t != null) t.set((System.currentTimeMillis() % 1_000_000L) / 1000.0F);
+                        var g = sh.getUniform("glow");
+                        if (g != null) g.set(1.0F);
+                    }, () -> {}))
+                    .setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
+                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                    .setCullState(RenderStateShard.NO_CULL)
+                    .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                    .createCompositeState(false));
+
     // ------------------------------------------------------------------ 球面采样星空
     /** 一个遮罩对应一个 RenderType：矩形等 uniform 是逐物品的，不能共用实例。 */
     private static final Map<ResourceLocation, RenderType> COSMIC_SHELLS = new HashMap<>();

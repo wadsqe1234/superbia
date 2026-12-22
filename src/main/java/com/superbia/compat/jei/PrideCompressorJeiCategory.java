@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 物质凝聚器：投入**任意物品共 640 个** → 产出 1 个「微型人造黑洞」。
+ * 物质凝聚器：投入**任意物品共配置要求数量（默认 2560 个）** → 产出 1 个「微型人造黑洞」。
  *
  * 产物槽用 JEI 的 output slot 注册（按 R 可反查），输入槽手绘成 "?"。
  */

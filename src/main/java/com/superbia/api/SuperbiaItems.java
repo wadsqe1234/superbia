@@ -45,4 +45,6 @@ public final class SuperbiaItems {
     // ── 实用物品 ────────────────────────────────────────────────────────────
     public static final Supplier<Item> ADVANCED_UNDYING_TOTEM = ModItems.ADVANCED_UNDYING_TOTEM::get;
     public static final Supplier<Item> UNSTABLE_SUPERBIA_BOMB = ModItems.UNSTABLE_SUPERBIA_BOMB::get;
+    /** 人造黑洞驱动器：存储盘身份访问器（不暴露存储内容或行为；阵列方块不在 API 范围）。 */
+    public static final Supplier<Item> ARTIFICIAL_BLACKHOLE_DRIVE = ModItems.ARTIFICIAL_BLACKHOLE_DRIVE::get;
 }

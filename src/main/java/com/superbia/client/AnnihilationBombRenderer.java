@@ -18,15 +18,16 @@ import org.joml.Matrix4f;
  */
 public class AnnihilationBombRenderer extends EntityRenderer<FallingAnnihilationBomb> {
     /** 3D 实体整体放大倍率（图标保持 16×16，仅实体模型放大）。 */
-    private static final float MODEL_SCALE = 2.2F;
-    private static final int BODY = 0x403A60;
-    private static final int BODY_DARK = 0x262238;
-    private static final int BODY_LIGHT = 0x665E90;
-    private static final int FIN = 0x524A70;
-    private static final int HAZARD = 0xF6C652;
-    private static final int HAZARD_DARK = 0xB8842E;
-    private static final int ENERGY = 0x844EC4;
-    private static final int ENERGY_BRIGHT = 0xD698FF;
+    private static final float MODEL_SCALE = 1.95F;
+    // 星海终端重制配色：黑曜紫弹体 + 冷钢蓝尾翼 + 琥珀金危险带 + 品紫星核（与手持图标同一套色）
+    private static final int BODY = 0x2B3560;
+    private static final int BODY_DARK = 0x131829;
+    private static final int BODY_LIGHT = 0x5F78B0;
+    private static final int FIN = 0x3C4A7E;
+    private static final int HAZARD = 0xF4AA3A;
+    private static final int HAZARD_DARK = 0xC77020;
+    private static final int ENERGY = 0x8A3FE0;
+    private static final int ENERGY_BRIGHT = 0xE2A6FF;
 
     public AnnihilationBombRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -48,30 +49,30 @@ public class AnnihilationBombRenderer extends EntityRenderer<FallingAnnihilation
         VertexConsumer solid = buffers.getBuffer(SuperbiaRenderTypes.BLACKHOLE_CORE);
 
         // 尾端收束段与尾部尖头
-        box(pose, solid, -0.16F, 2.36F, -0.16F, 0.16F, 2.52F, 0.16F, BODY_DARK);
-        box(pose, solid, -0.28F, 1.98F, -0.28F, 0.28F, 2.36F, 0.28F, BODY_LIGHT);
+        box(pose, solid, -0.30F, 2.32F, -0.30F, 0.30F, 2.58F, 0.30F, BODY_DARK);
+        box(pose, solid, -0.50F, 1.98F, -0.50F, 0.50F, 2.34F, 0.50F, BODY_LIGHT);
         // 上半收束、弹腹、下半收束
-        box(pose, solid, -0.48F, 1.64F, -0.48F, 0.48F, 1.98F, 0.48F, BODY);
-        box(pose, solid, -0.62F, 0.84F, -0.62F, 0.62F, 1.66F, 0.62F, BODY);
-        box(pose, solid, -0.46F, 0.56F, -0.46F, 0.46F, 0.86F, 0.46F, BODY);
+        box(pose, solid, -0.74F, 1.64F, -0.74F, 0.74F, 2.00F, 0.74F, BODY);
+        box(pose, solid, -0.90F, 0.82F, -0.90F, 0.90F, 1.68F, 0.90F, BODY);
+        box(pose, solid, -0.64F, 0.50F, -0.64F, 0.64F, 0.84F, 0.64F, BODY);
         // 弹腹高光条
-        box(pose, solid, -0.66F, 1.03F, -0.18F, -0.63F, 1.50F, 0.18F, BODY_LIGHT);
+        box(pose, solid, -0.94F, 1.00F, -0.24F, -0.90F, 1.46F, 0.24F, BODY_LIGHT);
         // 黄色警示带（两段明暗）
-        box(pose, solid, -0.635F, 1.22F, -0.635F, 0.635F, 1.33F, 0.635F, HAZARD);
-        box(pose, solid, -0.635F, 1.33F, -0.635F, 0.635F, 1.43F, 0.635F, HAZARD_DARK);
+        box(pose, solid, -0.92F, 1.20F, -0.92F, 0.92F, 1.32F, 0.92F, HAZARD);
+        box(pose, solid, -0.92F, 1.32F, -0.92F, 0.92F, 1.44F, 0.92F, HAZARD_DARK);
         // 四片后掠尾翼
         finX(pose, solid, 1, FIN);
         finX(pose, solid, -1, FIN);
         finZ(pose, solid, 1, FIN);
         finZ(pose, solid, -1, FIN);
         // 弹头紫色星辰能量核心（实体层）
-        box(pose, solid, -0.30F, 0.22F, -0.30F, 0.30F, 0.58F, 0.30F, ENERGY);
-        box(pose, solid, -0.18F, 0.08F, -0.18F, 0.18F, 0.24F, 0.18F, ENERGY_BRIGHT);
+        box(pose, solid, -0.36F, 0.18F, -0.36F, 0.36F, 0.54F, 0.36F, ENERGY);
+        box(pose, solid, -0.22F, 0.04F, -0.22F, 0.22F, 0.22F, 0.22F, ENERGY_BRIGHT);
 
         // 能量核心的加色发光层
         VertexConsumer glow = buffers.getBuffer(SuperbiaRenderTypes.BLACKHOLE_GLOW);
-        glowBox(pose, glow, -0.34F, 0.24F, -0.34F, 0.34F, 0.54F, 0.34F, ENERGY_BRIGHT, 150);
-        glowBox(pose, glow, -0.625F, 1.30F, -0.625F, 0.625F, 1.36F, 0.625F, ENERGY_BRIGHT, 70);
+        glowBox(pose, glow, -0.42F, 0.20F, -0.42F, 0.42F, 0.50F, 0.42F, ENERGY_BRIGHT, 150);
+        glowBox(pose, glow, -0.94F, 1.28F, -0.94F, 0.94F, 1.37F, 0.94F, ENERGY_BRIGHT, 80);
 
         pose.popPose();
         super.render(entity, entityYaw, partialTick, pose, buffers, packedLight);
@@ -116,10 +117,10 @@ public class AnnihilationBombRenderer extends EntityRenderer<FallingAnnihilation
         Matrix4f m = pose.last().pose();
         float t = 0.06F;
         float[][] p = {
-                {0.26F * sign, 1.92F},
-                {0.26F * sign, 2.38F},
-                {1.08F * sign, 2.62F},
-                {0.95F * sign, 2.18F}
+                {0.32F * sign, 2.02F},
+                {0.32F * sign, 2.56F},
+                {1.20F * sign, 2.56F},
+                {1.20F * sign, 2.14F}
         };
         prism(m, vc, p, true, t, rgb);
     }
@@ -129,10 +130,10 @@ public class AnnihilationBombRenderer extends EntityRenderer<FallingAnnihilation
         Matrix4f m = pose.last().pose();
         float t = 0.06F;
         float[][] p = {
-                {0.26F * sign, 1.92F},
-                {0.26F * sign, 2.38F},
-                {1.08F * sign, 2.62F},
-                {0.95F * sign, 2.18F}
+                {0.32F * sign, 2.02F},
+                {0.32F * sign, 2.56F},
+                {1.20F * sign, 2.56F},
+                {1.20F * sign, 2.14F}
         };
         prism(m, vc, p, false, t, rgb);
     }

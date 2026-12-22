@@ -55,14 +55,14 @@ public class PrideCompressorScreen extends AbstractContainerScreen<PrideCompress
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         // 原版容器界面的深灰字（0x404040），配浅色面板
-        graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 0x404040, false);
+        graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xE8F0FC, false);
         graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY,
-                0x404040, false);
+                0xD2DDF0, false);
 
         // 进度数字：进度框正下方，居中（不遮挡任何元素）
         String text = menu.getProgress() + " / " + menu.getTarget();
         int x = (imageWidth - this.font.width(text)) / 2;
-        graphics.drawString(this.font, text, x, 58, 0x404040, false);
+        graphics.drawString(this.font, text, x, 58, 0xD8EFFF, false);
     }
 
     /**

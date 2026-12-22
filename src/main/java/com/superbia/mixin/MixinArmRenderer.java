@@ -24,8 +24,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 这两条是**第一人称手臂的唯一绘制入口**（`ItemInHandRenderer#renderPlayerArm` 调它们），
  * 且调用时 PoseStack 已由 vanilla 摆好、模型姿态也已就绪。</p>
  *
- * <p>注意：`PlayerRenderer` 里**没有** `renderArm` 方法（内部私有方法是 `renderHand`），
- * 曾经按错误方法名注入导致静默失效——这是 `require = 0` 的典型陷阱。</p>
+ * <p>第一人称手臂实际由私有方法 {@code renderHand} 绘制；注入点保持为对外的
+ * {@code renderRightHand / renderLeftHand} 尾部。</p>
  */
 @Mixin(PlayerRenderer.class)
 public abstract class MixinArmRenderer {
@@ -61,7 +61,9 @@ public abstract class MixinArmRenderer {
         PlayerModel<AbstractClientPlayer> model = (PlayerModel<AbstractClientPlayer>) raw;
         source.endBatch();
         VertexConsumer vc = buffers.getBuffer(SuperbiaRenderTypes.COSMIC_ARMOR);
+        // Cover both skin layers: the base arm and the outer sleeve/second-layer geometry.
         (left ? model.leftArm : model.rightArm).render(poseStack, vc, light, OverlayTexture.NO_OVERLAY);
+        (left ? model.leftSleeve : model.rightSleeve).render(poseStack, vc, light, OverlayTexture.NO_OVERLAY);
         source.endBatch(SuperbiaRenderTypes.COSMIC_ARMOR);
     }
 }

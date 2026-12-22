@@ -1,6 +1,5 @@
 package com.superbia.block;
 
-import com.superbia.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;

@@ -47,8 +47,8 @@ public final class SuperbiaConfig {
 
         builder.comment("Matter Compressor").push("pride_matter_compressor");
         COMPRESSOR_ITEMS_PER_OUTPUT = builder
-                .comment("Items required per Tiny Artificial Black Hole (default 6400)")
-                .defineInRange("items_per_output", 6400, 1, 10_000_000);
+                .comment("Items required per Tiny Artificial Black Hole (default 2560)")
+                .defineInRange("items_per_output", 2560, 1, 10_000_000);
         builder.pop();
 
         builder.comment("Dark Matter Lab").push("dark_matter_lab");

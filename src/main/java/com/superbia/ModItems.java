@@ -213,6 +213,24 @@ public final class ModItems {
                     () -> new com.superbia.item.PrideTerminalItem(
                     new Item.Properties().rarity(Rarity.EPIC).stacksTo(1)));
 
+    /** 人造黑洞驱动器：单格存储盘句柄（内容存于世界数据，按盘 UUID 索引）。 */
+    public static final DeferredHolder<Item, com.superbia.item.ArtificialBlackholeDriveItem> ARTIFICIAL_BLACKHOLE_DRIVE =
+        ITEMS.register("artificial_blackhole_drive",
+                    () -> new com.superbia.item.ArtificialBlackholeDriveItem(
+                            new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant()
+                                    .component(net.minecraft.core.component.DataComponents.ITEM_NAME,
+                                            Component.translatable("item.superbia.artificial_blackhole_drive")
+                                                    .withStyle(net.minecraft.ChatFormatting.RED))));
+
+    /** 便携式黑洞信息读取器：绑定频道后右键直达该频道，解除绑定后右键重新选择。 */
+    public static final DeferredHolder<Item, com.superbia.item.PortableBlackholeReaderItem> ARTIFICIAL_BLACKHOLE_MOBILE_READER =
+        ITEMS.register("artificial_blackhole_mobile_reader",
+                    () -> new com.superbia.item.PortableBlackholeReaderItem(
+                            new Item.Properties().rarity(Rarity.EPIC).stacksTo(1)
+                                    .component(net.minecraft.core.component.DataComponents.ITEM_NAME,
+                                            Component.translatable("item.superbia.artificial_blackhole_mobile_reader")
+                                                    .withStyle(net.minecraft.ChatFormatting.RED))));
+
     public static final DeferredHolder<Item, Item> ARTIFICIAL_BEDROCK_SMITHING_TEMPLATE = ITEMS.register(
             "artificial_bedrock_smithing_template",
             () -> new com.superbia.item.ArtificialBedrockSmithingTemplateItem(
@@ -236,7 +254,7 @@ public final class ModItems {
                             .attributes(SwordItem.createAttributes(Tiers.NETHERITE, 3.0F, -2.4F))));
 
     // ── 材料 ────────────────────────────────────────────────────────────────
-    /** 微型人造黑洞：傲慢凝聚器累计 64000 个物品后的产物，后续材料链的核心。 */
+    /** 微型人造黑洞：傲慢凝聚器累计默认 2560 个物品后的产物，后续材料链的核心。 */
     public static final DeferredHolder<Item, Item> TINY_BLACKHOLE = ITEMS.register(
             "tiny_artificial_blackhole",
             () -> new com.superbia.item.TinyBlackholeItem(
@@ -484,6 +502,11 @@ public final class ModItems {
                         output.accept(ModBlocks.DARK_MATTER_LAB_ITEM.get());
                         output.accept(ModBlocks.ORIGIN_ANALYST_ITEM.get());
                         output.accept(ModBlocks.NETHER_PRESSURE_CORE_ITEM.get());
+                        output.accept(ModBlocks.ARTIFICIAL_BLACKHOLE_DRIVE_ARRAY_ITEM.get());
+                        output.accept(ARTIFICIAL_BLACKHOLE_DRIVE.get());
+                        output.accept(ModBlocks.ARTIFICIAL_BLACKHOLE_READER_ITEM.get());
+                        output.accept(ARTIFICIAL_BLACKHOLE_MOBILE_READER.get());
+                        output.accept(ModBlocks.ARTIFICIAL_BLACKHOLE_INTERFACE_ITEM.get());
                         // ── 原材料 ──
                         output.accept(ModBlocks.ARTIFICIAL_BEDROCK_ITEM.get());
                         output.accept(TINY_BLACKHOLE.get());

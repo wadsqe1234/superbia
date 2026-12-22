@@ -1,15 +1,15 @@
 {
   "type": "superbia:pride_crafting_table",
   "pattern": [
-    "   BBB   ",
-    "  BDHDB  ",
-    " BDUUUDB ",
-    " BHUUUHB ",
-    " BHUUUHB ",
-    " BDUUUDB ",
-    "  BDHDB  ",
+    " BBBBBBB ",
     "  BBBBB  ",
-    " BBBBBBB "
+    "  BDHDB  ",
+    " BDUUUDB ",
+    " BHUUUHB ",
+    " BHUUUHB ",
+    " BDUUUDB ",
+    "  BDHDB  ",
+    "   BBB   "
   ],
   "key": {
     "B": {

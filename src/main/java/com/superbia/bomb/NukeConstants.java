@@ -5,7 +5,7 @@ import net.minecraft.server.level.TicketType;
 import java.util.Comparator;
 import java.util.concurrent.atomic.AtomicLong;
 
-/** 湮灭弹核爆的固定规格（第一阶段暂定值）。 */
+/** 湮灭弹核爆的固定规格。 */
 public final class NukeConstants {
     private NukeConstants() {}
 
@@ -21,8 +21,8 @@ public final class NukeConstants {
     public static final int OBSERVE_RADIUS = 256;
     /** 发射目标与发射者的最大水平距离（格）。 */
     public static final int LAUNCH_RANGE = 1000;
-    /** 引信：从出现到落地爆炸的时长（tick）。 */
-    public static final int FUSE_TICKS = 200;
+    /** 引信：从出现到落地爆炸的时长（tick，15 秒）。 */
+    public static final int FUSE_TICKS = 300;
     /** 分段伤害：段数、每段伤害、段间隔。 */
     public static final int DAMAGE_PULSES = 64;
     public static final float DAMAGE_PER_PULSE = 1000.0F;

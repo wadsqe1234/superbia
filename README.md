@@ -55,6 +55,8 @@ Multiplayer: install the jar on **both** the server and every client.
 | **Superbia set / 傲慢系列装备**                     | Sword, tools, bow, full armour — extremely expensive, extremely strong                                       |
 | **Artificial Bedrock set / 人造基岩系列装备**         | Upgraded diamond gear: 3× durability, high damage, no gimmicks                                               |
 | **Micro black hole / 微型人造黑洞**                 | Thrown item that briefly bends everything nearby                                                             |
+| **Artificial Black Hole storage / 人造黑洞存储系统** | Channel-based bulk item storage with drives, arrays, readers, a container interface and cross-dimension access |
+| **Annihilation bomb / 湮灭弹** | Launched destructive weapon with selectable coordinates, warning effects and configurable block destruction |
 
 Everything is balanced around a long, deliberately absurd resource chain — you are
 meant to automate it, not hand-craft it.
@@ -63,7 +65,7 @@ meant to automate it, not hand-craft it.
 
 - **Compatibility scope:** core gameplay does not branch on other mod ids. JEI is an optional client-side recipe-viewer adapter (`com.superbia.compat.jei`), never required to play. KubeJS appears only as a development/scripting dependency in the build; core Java code does not reference KubeJS classes or require KubeJS at runtime.
 - **Data packs / KubeJS:** recipes, guide entries, tags, loot tables, advancements and language can be modified as described in [docs/kubejs-datapack-guide.md](docs/kubejs-datapack-guide.md) (中文：[docs/kubejs-datapack-guide.zh_cn.md](docs/kubejs-datapack-guide.zh_cn.md)).
-- **Java add-on API:** a small read-only API (`com.superbia.api`, `API_VERSION = 1`) exposes tool/equipment item identities, machine data, the Pride Crafting Table recipe type and add-on guide registration. See [docs/extension-contract.md](docs/extension-contract.md). Run `gradlew publishToMavenLocal` to publish `com.superbia:superbia:3.0.0` for add-on builds.
+- **Java add-on API:** `com.superbia.api` exposes tool/equipment identities, machine data, the Pride Crafting Table recipe type, guide registration and external portable-reader sources; `com.superbia.api.storage` adds optional client search providers and permission-checked server-side channel operations. See [docs/extension-contract.md](docs/extension-contract.md). Run `gradlew publishToMavenLocal` to publish `com.superbia:superbia:3.0.0` for add-on builds.
 
 ## Credits / 致谢
 

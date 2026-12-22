@@ -50,17 +50,17 @@ public class OriginAnalystScreen extends AbstractContainerScreen<OriginAnalystMe
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 0x404040, false);
+        graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xE8F0FC, false);
         graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY,
-                0x404040, false);
+                0xD2DDF0, false);
 
         String progress = Component.translatable("gui.superbia.origin_analyst.progress",
                 menu.getProgress(), menu.getTarget()).getString();
-        graphics.drawString(this.font, progress, 44, 68, 0x404040, false);
+        graphics.drawString(this.font, progress, 44, 68, 0xD8F4FF, false);
 
         if (menu.getProgress() >= menu.getTarget()) {
             String hint = Component.translatable("gui.superbia.origin_analyst.need_blackhole").getString();
-            graphics.drawString(this.font, hint, 44, 80, 0x8B2ECA, false);
+            graphics.drawString(this.font, hint, 44, 80, 0xFFB0E6, false);
         }
     }
 

@@ -12,11 +12,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ChunkPos;
 
 /**
- * 从天而降的不稳定星辰物质湮灭弹实体：从 Y=400 匀速下落 10 秒（200 tick），
+ * 从天而降的不稳定星辰物质湮灭弹实体：从 Y=400 匀速下落 15 秒（300 tick），
  * 落到目标坐标最高方块上方后以 TNT 威力爆炸并消失。纯表现 + 服务端倒计时。
  */
 public class FallingAnnihilationBomb extends Entity {
-    /** 从出现到落地爆炸的时长：10 秒。 */
+    /** 从出现到落地爆炸的时长：15 秒。 */
     public static final int FUSE_TICKS = NukeConstants.FUSE_TICKS;
     /** 初始高度：Y=400。 */
     public static final double START_Y = 400.0D;

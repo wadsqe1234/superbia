@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "superbia:block/artificial_blackhole_interface_side",
+    "top": "superbia:block/artificial_blackhole_interface_top",
+    "bottom": "superbia:block/artificial_blackhole_interface_bottom",
+    "side": "superbia:block/artificial_blackhole_interface_side"
+  }
+}

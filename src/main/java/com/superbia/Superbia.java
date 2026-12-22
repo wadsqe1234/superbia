@@ -34,6 +34,7 @@ public class Superbia {
         ModArmorMaterials.ARMOR_MATERIALS.register(modEventBus);
         ModEntities.ENTITIES.register(modEventBus);
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
+        ModDataComponents.DATA_COMPONENTS.register(modEventBus);
         ModParticles.PARTICLES.register(modEventBus);
 
         // 物品能力：核心与外壳都向漏斗/管道暴露同一个物品栏（外壳代理到控制器）
@@ -60,6 +61,10 @@ public class Superbia {
                         return controller == null ? null
                                 : new net.neoforged.neoforge.items.wrapper.InvWrapper(controller);
                     });
+            // 黑洞交互接口：模式感知的 27 格物品能力（存入模式只进不出，取出模式只出不进）
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                    ModBlocks.ARTIFICIAL_BLACKHOLE_INTERFACE_BE.get(),
+                    (be, side) -> be.getExternalHandler());
         });
 
         // 受保护的掉落物不参与爆炸（ImmortalItems 给它们设了 invulnerable，

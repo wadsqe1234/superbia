@@ -13,6 +13,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -64,6 +65,11 @@ public final class ItemDescriptions {
         put(ModBlocks.DARK_MATTER_LAB_ITEM.get(), "dark_matter_lab");
         put(ModBlocks.ORIGIN_ANALYST_ITEM.get(), "pride_origin_analyst");
         put(ModBlocks.NETHER_PRESSURE_CORE_ITEM.get(), "nether_pressure_core");
+        put(ModItems.ARTIFICIAL_BLACKHOLE_DRIVE.get(), "artificial_blackhole_drive");
+        put(ModBlocks.ARTIFICIAL_BLACKHOLE_DRIVE_ARRAY_ITEM.get(), "artificial_blackhole_drive_array");
+        put(ModBlocks.ARTIFICIAL_BLACKHOLE_READER_ITEM.get(), "artificial_blackhole_reader");
+        put(ModItems.ARTIFICIAL_BLACKHOLE_MOBILE_READER.get(), "artificial_blackhole_mobile_reader");
+        put(ModBlocks.ARTIFICIAL_BLACKHOLE_INTERFACE_ITEM.get(), "artificial_blackhole_interface");
 
         // 材料
         put(ModItems.SUPERBIA_INGOT.get(), "superbia_ingot");
@@ -118,11 +124,6 @@ public final class ItemDescriptions {
 
     }
 
-    private static String toolId(Item item) {
-        var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
-        return id == null ? "unknown" : id.getPath();
-    }
-
     /** 该物品是否有描述。 */
     public static boolean hasDescription(ItemStack stack) {
         return !stack.isEmpty() && keys().containsKey(stack.getItem());
@@ -134,13 +135,19 @@ public final class ItemDescriptions {
         if (key == null) {
             return;
         }
-        tooltip.add(described(key));
+        tooltip.addAll(describedLines(key));
     }
 
-    private static Component described(String key) {
-        return Component.translatable(key)
-                .withStyle(ChatFormatting.DARK_GRAY)
-                .withStyle(ChatFormatting.ITALIC);
+    /** Resolves the localized description and turns each embedded newline into its own tooltip line. */
+    private static List<Component> describedLines(String key) {
+        String translated = Component.translatable(key).getString();
+        List<Component> lines = new ArrayList<>();
+        for (String part : translated.split("\\r?\\n", -1)) {
+            lines.add(Component.literal(part)
+                    .withStyle(ChatFormatting.DARK_GRAY)
+                    .withStyle(ChatFormatting.ITALIC));
+        }
+        return lines;
     }
 
     /** 其余物品：统一追加到 tooltip 末尾。 */
@@ -155,11 +162,8 @@ public final class ItemDescriptions {
             return;
         }
         java.util.List<Component> lines = event.getToolTip();
-        if (lines.isEmpty()) {
-            lines.add(described(key));
-        } else {
-            // 永远紧跟名称：插在索引 1（名称之后、所有属性/提示/注册名之前）
-            lines.add(1, described(key));
-        }
+        List<Component> described = describedLines(key);
+        // 永远紧跟名称：插在索引 1（名称之后、所有属性/提示/注册名之前），多行按顺序展开。
+        lines.addAll(lines.isEmpty() ? 0 : 1, described);
     }
 }

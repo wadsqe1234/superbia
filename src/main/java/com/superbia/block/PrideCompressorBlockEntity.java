@@ -24,15 +24,14 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
  * <h2>行为（按设计确认）</h2>
  * <ul>
  *   <li><b>放入即计数</b>：任何物品进入输入槽立刻被"消化"，每个物品让 {@link #progress} +1（瞬间生效）；</li>
- *   <li>进度达到 {@link #target()}（64000）时产出一个 {@code tiny_artificial_blackhole}，
- *       余数保留继续累积（一次投入超过 64000 会连续产出多份）；</li>
+ *   <li>进度达到 {@link #target()}（默认 2560，可配置）时产出一个 {@code tiny_artificial_blackhole}，
+ *       余数保留继续累积（一次投入超过目标值会连续产出多份）；</li>
  *   <li>输入槽对漏斗/管道开放（顶面），输出槽只出不进（底面可抽）；</li>
  *   <li>过滤：标签 {@code superbia:compressor_blacklist} 内的物品不可投入（默认包含本模组全部物品）。</li>
  * </ul>
  */
 public class PrideCompressorBlockEntity extends BaseContainerBlockEntity implements ContainerData {
 
-    /** 目标进度：目前 640（测试用），正式发布前改回更大的数值（曾设 64000）。 */
     /** 产出 1 份需要的物品数：从配置读取（改 superbia-common.toml 即可，无需改代码）。 */
     public static int target() {
         return com.superbia.SuperbiaConfig.compressorItemsPerOutput();

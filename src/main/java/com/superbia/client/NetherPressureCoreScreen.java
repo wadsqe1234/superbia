@@ -41,7 +41,7 @@ public class NetherPressureCoreScreen extends AbstractContainerScreen<NetherPres
     private static final long LAVA_FRAME_MS = 80L;
 
     /** 压力填充色：青蓝（与岩浆液位条区分）。 */
-    private static final int BAR_FILL = 0xFF4FB6FF;
+    private static final int BAR_FILL = 0xFFFF9A4D;   // 星海终端：熔橙压力条
 
     /** 装饰动画用的物品（静态缓存，避免每帧 new ItemStack）。 */
     private static final ItemStack DECO_INPUT_A = new ItemStack(net.minecraft.world.item.Items.NETHERRACK);
@@ -102,20 +102,20 @@ public class NetherPressureCoreScreen extends AbstractContainerScreen<NetherPres
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 0x404040, false);
+        graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xE8F0FC, false);
         graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY,
-                0x404040, false);
+                0xD2DDF0, false);
 
         // 压力数值：进度条下方居中
         String text = menu.getProgress() + " / " + menu.getTarget();
         int x = (imageWidth - this.font.width(text)) / 2;
-        graphics.drawString(this.font, text, x, 112, 0x404040, false);
+        graphics.drawString(this.font, text, x, 112, 0xFFD9B0, false);
 
         // 缺催化剂提示（红色）→ 右上角
         if (!menu.hasCatalyst()) {
             Component hint = Component.translatable("container.superbia.nether_pressure_core.need_catalyst");
             int hx = imageWidth - 6 - this.font.width(hint);
-            graphics.drawString(this.font, hint, hx, 7, 0xCC2222, false);
+            graphics.drawString(this.font, hint, hx, 7, 0xFFB199, false);
         }
     }
 

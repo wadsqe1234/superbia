@@ -3,6 +3,9 @@ package com.superbia;
 import com.superbia.block.PrideCraftingTableBlock;
 import com.superbia.block.PrideCraftingTableBlockEntity;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -35,7 +38,7 @@ public final class ModBlocks {
             BLOCK_ENTITIES.register("pride_crafting_table",
                     () -> BlockEntityType.Builder.of(PrideCraftingTableBlockEntity::new, PRIDE_CRAFTING_TABLE.get()).build(null));
 
-    /** 傲慢凝聚器（压缩机）：吞任意物品累积进度，64000 个产出微型人造黑洞。 */
+    /** 傲慢凝聚器（压缩机）：吞任意物品累积进度，默认 2560 个产出微型人造黑洞。 */
 
     public static final DeferredHolder<Block, com.superbia.block.PrideCompressorBlock> PRIDE_COMPRESSOR =
             BLOCKS.register("pride_matter_compressor", com.superbia.block.PrideCompressorBlock::new);
@@ -131,6 +134,61 @@ public final class ModBlocks {
             () -> BlockEntityType.Builder
                     .of(com.superbia.block.NetherPressureShellBlock.NetherPressureShellBlockEntity::new,
                             NETHER_PRESSURE_SHELL.get())
+                    .build(null));
+
+    /** 人造黑洞驱动器阵列：最多 10 块驱动器的频道路由存储方块。 */
+    public static final DeferredHolder<Block, com.superbia.block.ArtificialBlackholeDriveArrayBlock> ARTIFICIAL_BLACKHOLE_DRIVE_ARRAY =
+            BLOCKS.register("artificial_blackhole_drive_array",
+                    com.superbia.block.ArtificialBlackholeDriveArrayBlock::new);
+
+    public static final DeferredHolder<Item, com.superbia.item.BlackholeDriveArrayItem> ARTIFICIAL_BLACKHOLE_DRIVE_ARRAY_ITEM =
+            ModItems.ITEMS.register("artificial_blackhole_drive_array",
+                    () -> new com.superbia.item.BlackholeDriveArrayItem(ARTIFICIAL_BLACKHOLE_DRIVE_ARRAY.get(),
+                            new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant()
+                                    .component(DataComponents.ITEM_NAME,
+                                            Component.translatable("block.superbia.artificial_blackhole_drive_array")
+                                                    .withStyle(ChatFormatting.RED))));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.superbia.block.DriveArrayBlockEntity>>
+            ARTIFICIAL_BLACKHOLE_DRIVE_ARRAY_BE = BLOCK_ENTITIES.register("artificial_blackhole_drive_array",
+            () -> BlockEntityType.Builder
+                    .of(com.superbia.block.DriveArrayBlockEntity::new, ARTIFICIAL_BLACKHOLE_DRIVE_ARRAY.get())
+                    .build(null));
+
+    /** 黑洞信息读取器：可贴附在完整实心方块任意一面的 14×14 薄屏。 */
+    public static final DeferredHolder<Block, com.superbia.block.BlackholeReaderBlock> ARTIFICIAL_BLACKHOLE_READER =
+            BLOCKS.register("artificial_blackhole_reader",
+                    () -> new com.superbia.block.BlackholeReaderBlock(
+                            com.superbia.block.BlackholeReaderBlock.defaultProperties()));
+
+    public static final DeferredHolder<Item, BlockItem> ARTIFICIAL_BLACKHOLE_READER_ITEM =
+            ModItems.ITEMS.register("artificial_blackhole_reader",
+                    () -> new BlockItem(ARTIFICIAL_BLACKHOLE_READER.get(), new Item.Properties().rarity(Rarity.EPIC)
+                            .component(DataComponents.ITEM_NAME,
+                                    Component.translatable("block.superbia.artificial_blackhole_reader")
+                                            .withStyle(ChatFormatting.RED))));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.superbia.block.BlackholeReaderBlockEntity>>
+            ARTIFICIAL_BLACKHOLE_READER_BE = BLOCK_ENTITIES.register("artificial_blackhole_reader",
+            () -> BlockEntityType.Builder
+                    .of(com.superbia.block.BlackholeReaderBlockEntity::new, ARTIFICIAL_BLACKHOLE_READER.get())
+                    .build(null));
+
+    /** 黑洞交互接口：27 格缓冲桶仓，按过滤规则与绑定频道自动存入/取出。 */
+    public static final DeferredHolder<Block, com.superbia.block.BlackholeInterfaceBlock> ARTIFICIAL_BLACKHOLE_INTERFACE =
+            BLOCKS.register("artificial_blackhole_interface", com.superbia.block.BlackholeInterfaceBlock::new);
+
+    public static final DeferredHolder<Item, BlockItem> ARTIFICIAL_BLACKHOLE_INTERFACE_ITEM =
+            ModItems.ITEMS.register("artificial_blackhole_interface",
+                    () -> new BlockItem(ARTIFICIAL_BLACKHOLE_INTERFACE.get(), new Item.Properties().rarity(Rarity.EPIC)
+                            .component(DataComponents.ITEM_NAME,
+                                    Component.translatable("block.superbia.artificial_blackhole_interface")
+                                            .withStyle(ChatFormatting.RED))));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.superbia.block.BlackholeInterfaceBlockEntity>>
+            ARTIFICIAL_BLACKHOLE_INTERFACE_BE = BLOCK_ENTITIES.register("artificial_blackhole_interface",
+            () -> BlockEntityType.Builder
+                    .of(com.superbia.block.BlackholeInterfaceBlockEntity::new, ARTIFICIAL_BLACKHOLE_INTERFACE.get())
                     .build(null));
 
     /** 太虚本源之块：9 锭 → 1 块（1 块 → 9 锭）。 */

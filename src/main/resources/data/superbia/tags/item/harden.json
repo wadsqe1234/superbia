@@ -14,6 +14,8 @@
     "superbia:artificial_bedrock_shovel",
     "superbia:artificial_bedrock_smithing_template",
     "superbia:artificial_bedrock_sword",
+    "superbia:artificial_blackhole_mobile_reader",
+    "superbia:artificial_blackhole_reader",
     "superbia:artificial_dark_matter",
     "superbia:artificial_dark_matter_crossbow",
     "superbia:artificial_dark_matter_mace",
@@ -35,6 +37,7 @@
     "superbia:pride_origin_analyst",
     "superbia:pride_redstone_core",
     "superbia:pride_terminal",
-    "superbia:tiny_artificial_blackhole"
+    "superbia:tiny_artificial_blackhole",
+    "superbia:artificial_blackhole_interface"
   ]
 }

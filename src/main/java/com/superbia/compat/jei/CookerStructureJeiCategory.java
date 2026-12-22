@@ -15,10 +15,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * JEI：**下界高压锅多方块结构**的搭建预览。

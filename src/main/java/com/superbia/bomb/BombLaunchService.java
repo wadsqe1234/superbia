@@ -15,8 +15,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public final class BombLaunchService {
     private BombLaunchService() {}
 
-    /** 发射后的物品冷却：10 秒。 */
-    public static final int COOLDOWN_TICKS = 200;
+    /** 发射后的物品冷却：300 秒。 */
+    public static final int COOLDOWN_TICKS = 6000;
 
     /** 处理客户端发射请求；仅服务端主线程调用。 */
     public static boolean launch(ServerPlayer player, int x, int z, boolean requestedDestroy) {

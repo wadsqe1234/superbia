@@ -58,6 +58,8 @@ public final class NukeClientEffects {
 
     public static void onStrike(NukeStrikePayload payload) {
         STRIKES.add(new Strike(payload.dimension(), payload.x(), payload.y(), payload.z(), payload.fuseTicks()));
+        // 预警红字出现的同时播放防空警报（位置声源，仅本机触发者附近的客户端能听到）
+        playBombSfx(payload.x(), payload.y(), payload.z(), com.superbia.ModSounds.BOMB_WARN, 0.20F, 1.0F);
         // 同一目标重复宣告时只保留最新一条。
         Iterator<Strike> it = STRIKES.iterator();
         while (STRIKES.size() > 8 && it.hasNext()) {
@@ -91,6 +93,8 @@ public final class NukeClientEffects {
         }
         ResourceLocation dim = level.dimension().location();
         BLASTS.add(new Blast(dim, payload.x(), payload.y(), payload.z(), payload.seed()));
+        // 爆心位置的沉闷爆炸声（低频成分重，近距离才响亮）
+        playBombSfx(payload.x(), payload.y(), payload.z(), com.superbia.ModSounds.BOMB_DETONATE, 1.5F, 1.0F);
         // 移除对应的落地预警。
         STRIKES.removeIf(s -> s.dimension.equals(dim) && Math.abs(s.x - payload.x()) < 0.75D
                 && Math.abs(s.z - payload.z()) < 0.75D);
@@ -101,6 +105,22 @@ public final class NukeClientEffects {
                 shakeTicks = SHAKE_TICKS;
                 shakeSeed = (float) ((payload.seed() & 0xFFFFL) / 65535.0D) * 6.2831855F;
             }
+        }
+    }
+
+    /**
+     * 模组自制音效：仅当玩家在预警可观测范围内（WARN_RADIUS = 160 格，与红字提示同一判定）时播放；
+     * 范围内音量恒定、不随距离衰减（playNotifySound 为非位置声源）。
+     */
+    private static void playBombSfx(double x, double y, double z, net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null) {
+            return;
+        }
+        double limit = (double) NukeConstants.WARN_RADIUS * NukeConstants.WARN_RADIUS;
+        if (player.distanceToSqr(x, y, z) <= limit) {
+            player.playNotifySound(sound, net.minecraft.sounds.SoundSource.HOSTILE, volume, pitch);
         }
     }
 
@@ -207,11 +227,9 @@ public final class NukeClientEffects {
             heat = Math.max(heat, timeIn * sustain * distFactor * pulse);
         }
         if (heat > 0.005F) {
-            int alpha = (int) (Mth.clamp(heat, 0.0F, 1.0F) * HEAT_OVERLAY_ALPHA);
-            graphics.fill(0, 0, width, height, (alpha << 24) | 0xFF6A0E);
+            renderRadiationFilter(graphics, width, height, Mth.clamp(heat, 0.0F, 1.0F), time);
         }
 
-        // 2) 引爆瞬间的屏幕闪光（随距离与时间衰减）。
         float flash = 0.0F;
         for (Blast b : BLASTS) {
             if (!b.dimension.equals(dim)) {
@@ -231,7 +249,7 @@ public final class NukeClientEffects {
         }
         if (flash > 0.01F) {
             int alpha = (int) (Mth.clamp(flash, 0.0F, 1.0F) * 190.0F);
-            graphics.fill(0, 0, width, height, (alpha << 24) | 0xFFF2DC);
+            graphics.fill(0, 0, width, height, (alpha << 24) | 0xF4EAFF);
         }
 
         // 3) 落地前：距爆心 160 格内，屏幕中央闪烁红色 WARN!!!（无背景底色）。
@@ -261,6 +279,73 @@ public final class NukeClientEffects {
 
     // ── 程序化蘑菇云占位渲染 ───────────────────────────────────────────────
 
+    /**
+     * 湮灭辐射滤镜（多层屏幕后处理，纯 2D 绘制，无额外 shader 开销）：
+     * ① 紫色↔品红缓慢呼吸的基础染色；② 四边向内渐隐的紫红/靛紫暗角；③ 顶底边缘脉冲色散细带（品红/冷青）；
+     * ④ 自上而下扫掠的柔和能量带（~1.2s 一趟）；⑤ 向上飘散的紫/粉/青/白辐射星屑。所有周期都压在约 6 秒的滤镜寿命内，整体强度由 heat 驱动并随伤害结束淡出。
+     */
+    private static void renderRadiationFilter(GuiGraphics g, int w, int h, float heat, float time) {
+        // ① 基础染色：颜色在深紫与亮品红之间缓慢漂移，并整体提亮
+        int baseRgb = mix(0x7A2BFF, 0xD24DFF, 0.5F + 0.5F * Mth.sin(time * 2.6F));   // 周期≈2.4s
+        int baseA = (int) (heat * (116.0F + 16.0F * Mth.sin(time * 3.6F)));          // 周期≈1.75s 呼吸（幅度降低）
+        g.fill(0, 0, w, h, (baseA << 24) | baseRgb);
+
+        // ② 暗角：上缘亮品紫、下缘深靛紫（竖向渐变），左右两侧用细条带逼近横向渐变
+        int aEdge = (int) (heat * 195.0F);
+        int topH = Math.max(24, (int) (h * 0.36F));
+        g.fillGradient(0, 0, w, topH, (aEdge << 24) | 0xC24CFF, 0x00C24CFF);
+        int botY = (int) (h * 0.60F);
+        g.fillGradient(0, botY, w, h, 0x00422BD8, ((int) (heat * 205.0F) << 24) | 0x6A2BE6);
+        int sideW = Math.max(30, (int) (w * 0.27F));
+        int strips = 22;
+        for (int i = 0; i < strips; i++) {
+            float t = i / (float) (strips - 1);
+            int a = (int) (heat * 165.0F * (1.0F - t) * (1.0F - t));
+            if (a <= 0) continue;
+            int x0 = i * sideW / strips, x1 = (i + 1) * sideW / strips;
+            g.fill(x0, 0, x1, h, (a << 24) | 0xD24DFF);
+            g.fill(w - x1, 0, w - x0, h, (a << 24) | 0x8A5CFF);
+        }
+
+        // ③ 边缘色散细带：上方品红、下方冷青，随心跳脉冲
+        float beat = 0.5F + 0.5F * Mth.sin(time * 4.4F);                              // 周期≈1.43s 心跳
+        int fringeH = Math.max(10, (int) (h * 0.085F));
+        int fa = (int) (heat * (50.0F + 60.0F * beat));
+        g.fillGradient(0, 0, w, fringeH, (fa << 24) | 0xFF86EC, 0x00FF86EC);
+        g.fillGradient(0, h - fringeH, w, h, 0x0082ECFF, ((int) (heat * (45.0F + 55.0F * beat)) << 24) | 0x82ECFF);
+
+        // ④ 自上而下扫掠的等离子能浪（柔和亮带）
+        float sweep = (time * 0.85F) % 1.0F;                                          // 每≈1.18s 扫过一次，6s 内约 5 趟
+        int bandY = (int) (sweep * (h + 140)) - 70;
+        for (int k = -5; k <= 5; k++) {
+            int y0 = bandY + k * 9;
+            if (y0 + 10 < 0 || y0 > h) continue;
+            float fall = 1.0F - Math.abs(k) / 6.0F;
+            int a = (int) (heat * (26.0F + 20.0F * beat) * fall);
+            if (a > 0) g.fill(0, y0, w, y0 + 10, (a << 24) | 0xF2D8FF);
+        }
+
+        // ⑤ 向上漂移的辐射星屑（紫 / 粉 / 青 / 白）
+        long fxSeed = 0x51A7C0DEL;
+        for (int i = 0; i < 78; i++) {
+            float h1 = hash(fxSeed, i, 301), h2 = hash(fxSeed, i, 302), h3 = hash(fxSeed, i, 303);
+            float speed = 2.6F + 8.0F * h2;     // px/tick：一次滤镜内可上升 300+ px
+            float y = (float) ((h + 60.0F - ((time * speed + h1 * (h + 60.0F)) % (h + 60.0F))) - 30.0F);
+            float x = h2 * w + Mth.sin(time * 0.17F + i * 1.7F) * (10.0F + 22.0F * h3);   // 横向摆动周期≈1.85s
+            int size = 1 + (int) (h3 * 2.9F);
+            float twinkle = 0.84F + 0.16F * Mth.sin(time * 0.42F + i * 2.3F);   // 闪烁周期≈0.75s，明暗幅度 ±16%（原 ±45%）
+            int a = (int) (heat * (95.0F + 115.0F * h1) * twinkle);
+            if (a <= 4) continue;
+            int col = switch (i % 6) { case 0 -> 0xFFFFFF; case 1 -> 0xFF8CF2; case 2 -> 0x8CE8FF; case 3 -> 0xFFC46B; default -> 0xDCA6FF; };
+            g.fill((int) x, (int) y, (int) x + size, (int) y + size, (Math.min(255, a) << 24) | col);
+            if (size >= 3) {
+                int hx = (int) x + size / 2;
+                g.fill(hx, (int) y - 2, hx + 1, (int) y + size + 2, (Math.min(255, a / 2) << 24) | col);
+                g.fill((int) x - 2, (int) y + size / 2, (int) x + size + 2, (int) y + size / 2 + 1, (Math.min(255, a / 2) << 24) | col);
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || BLASTS.isEmpty()) {
@@ -289,7 +374,7 @@ public final class NukeClientEffects {
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
 
         // 自定义 RenderType 共用共享缓冲，同一时刻只能构建一种；烟尘与火光必须分两趟各自 endBatch。
-        VertexConsumer smoke = buffers.getBuffer(SuperbiaRenderTypes.DARK_SHIELD_FILM);
+        VertexConsumer smoke = buffers.getBuffer(SuperbiaRenderTypes.NUKE_SMOKE);
         for (Blast b : BLASTS) {
             if (!b.dimension.equals(dim)) {
                 continue;
@@ -301,9 +386,9 @@ public final class NukeClientEffects {
             }
             renderCloud(pose, smoke, cam, rot, b, t, false);
         }
-        buffers.endBatch(SuperbiaRenderTypes.DARK_SHIELD_FILM);
+        buffers.endBatch(SuperbiaRenderTypes.NUKE_SMOKE);
 
-        VertexConsumer glow = buffers.getBuffer(SuperbiaRenderTypes.BLACKHOLE_GLOW);
+        VertexConsumer glow = buffers.getBuffer(SuperbiaRenderTypes.NUKE_GLOW);
         for (Blast b : BLASTS) {
             if (!b.dimension.equals(dim)) {
                 continue;
@@ -315,174 +400,220 @@ public final class NukeClientEffects {
             }
             renderCloud(pose, glow, cam, rot, b, t, true);
         }
-        buffers.endBatch(SuperbiaRenderTypes.BLACKHOLE_GLOW);
+        buffers.endBatch(SuperbiaRenderTypes.NUKE_GLOW);
     }
 
+    /**
+     * 方案A 重写的湮灭云：贴图化柔光公告板 + 湮灭主题造型。
+     * 层次：① 吸积盘（双旋臂绕白炽核心）② 双螺旋上升的紫电浆烟柱 ③ 顶盖旋涡星云 + 中心吸积眼
+     * ④ 沿旋臂飞散的等离子星屑 ⑤ 贴地冷钢蓝星尘环 ⑥ 五圈错开扩散的细密同心冲击波。
+     * 时间轴与外部闪光/震屏/伤害结算不变。
+     */
     private static void renderCloud(PoseStack pose, VertexConsumer vc, Vec3 cam, Quaternionf rot,
                                     Blast b, float t, boolean glowPass) {
         long seed = b.seed;
-        float fadeOut = 1.0F - Mth.clamp((t - 6.5F) / 6.0F, 0.0F, 1.0F);
+        float fadeOut = 1.0F - Mth.clamp((t - 8.0F) / 5.0F, 0.0F, 1.0F);
         if (fadeOut <= 0.005F) {
             return;
         }
         float rise = smooth(Mth.clamp(t / 4.2F, 0.0F, 1.0F));
-        float capY = 28.0F + 52.0F * rise;
-        float capR = 10.0F + 56.0F * smooth(Mth.clamp(t / 4.8F, 0.0F, 1.0F));
+        float capY = 26.0F + 46.0F * rise;
+        float capR = 12.0F + 52.0F * smooth(Mth.clamp(t / 4.0F, 0.0F, 1.0F));
+        double bx = b.x, by = b.y, bz = b.z;
 
-        // 1) 上升的火球（加色发光）。
-        float fireFade = 1.0F - Mth.clamp((t - 1.6F) / 3.2F, 0.0F, 1.0F);
+        // ① 白炽核心 + 吸积盘（发光层，早期出现）
+        float fireFade = 1.0F - Mth.clamp((t - 2.2F) / 3.8F, 0.0F, 1.0F);
         if (glowPass && fireFade > 0.01F) {
-            float ballT = Mth.clamp(t / 2.6F, 0.0F, 1.0F);
-            float ballR = (8.0F + 34.0F * smooth(ballT)) * (1.0F - 0.28F * Mth.clamp((t - 2.6F) / 2.2F, 0.0F, 1.0F));
-            float ballY = 8.0F + 30.0F * smooth(Mth.clamp(t / 3.0F, 0.0F, 1.0F));
-            for (int i = 0; i < 32; i++) {
-                float h1 = hash(seed, i, 1);
-                float h2 = hash(seed, i, 2);
-                float h3 = hash(seed, i, 3);
-                float h4 = hash(seed, i, 4);
+            float diskT = smooth(Mth.clamp(t / 1.8F, 0.0F, 1.0F));
+            for (int i = 0; i < 8; i++) {
+                float h1 = hash(seed, i, 101), h2 = hash(seed, i, 102), h3 = hash(seed, i, 103);
                 float a = h1 * 6.2831855F;
-                float rad = (float) Math.sqrt(h2) * ballR * 0.82F;
-                double px = b.x + Mth.cos(a) * rad;
-                double pz = b.z + Mth.sin(a) * rad;
-                double py = b.y + ballY + (h3 - 0.35F) * ballR * 0.9F + (h4 - 0.5F) * 4.0F;
-                float r = ballR * (0.42F + 0.30F * h4);
-                int col = h3 > 0.55F ? 0xFFF3C4 : (h3 > 0.28F ? 0xFFB43C : 0xFF6B1E);
-                int alpha = (int) (fireFade * (120 + 80 * h2));
-                puff(pose, vc, cam, rot, px, py, pz, r * 1.15F, col, alpha / 2, 8);
-                puff(pose, vc, cam, rot, px, py, pz, r * 0.68F, col, alpha, 8);
+                float rad = h2 * 10.0F * diskT;
+                int col = i % 3 == 0 ? 0xFFFFFF : (i % 3 == 1 ? 0xFFF0FF : 0xE8C8FF);
+                double px = bx + Mth.cos(a) * rad;
+                double pz = bz + Mth.sin(a) * rad;
+                double py = by + 9.0F + (h3 - 0.5F) * 8.0F;
+                puff(pose, vc, cam, rot, px, py, pz, 13.0F + 9.0F * h3, col, (int) (200.0F * fireFade));
             }
-        }
-
-        // 2) 蘑菇柱（烟尘）。
-        float stemTop = capY - 14.0F;
-        if (!glowPass && t > 0.35F && stemTop > 4.0F) {
-            float stemAppear = smooth(Mth.clamp((t - 0.35F) / 2.0F, 0.0F, 1.0F));
-            for (int i = 0; i < 26; i++) {
-                float s = i / 25.0F;
-                float h1 = hash(seed, i, 11);
-                float h2 = hash(seed, i, 12);
-                float h3 = hash(seed, i, 13);
-                float a = h1 * 6.2831855F + s * 1.7F + t * 0.15F;
-                float rad = (5.0F + 12.0F * s) * stemAppear * (0.55F + 0.5F * h2);
-                double px = b.x + Mth.cos(a) * rad;
-                double pz = b.z + Mth.sin(a) * rad;
-                double py = b.y + 4.0F + s * stemTop * stemAppear + (h3 - 0.5F) * 5.0F;
-                float r = (8.0F + 8.0F * s) * (0.65F + 0.5F * h3);
-                int col = mix(0x8A5A3C, 0x4E4A52, Mth.clamp(s + t / 9.0F, 0.0F, 1.0F));
-                int alpha = (int) (fadeOut * (70 + 65 * h2) * stemAppear);
-                puff(pose, vc, cam, rot, px, py, pz, r, col, alpha, 8);
-            }
-        }
-
-        // 3) 伞盖（烟尘 + 早期底部火光）。
-        if (t > 0.8F) {
-            float capAppear = smooth(Mth.clamp((t - 0.8F) / 1.8F, 0.0F, 1.0F));
-            if (!glowPass) {
-            for (int i = 0; i < 56; i++) {
-                float h1 = hash(seed, i, 21);
-                float h2 = hash(seed, i, 22);
-                float h3 = hash(seed, i, 23);
-                float h4 = hash(seed, i, 24);
-                float a = i * 2.3999632F + (h1 - 0.5F) * 0.8F + seed * 0.00001F;
-                float rad = (float) Math.sqrt(h2) * capR * capAppear;
-                float dome = (float) Math.sqrt(Math.max(0.0F, 1.0F - (rad / Math.max(1.0F, capR)) * (rad / Math.max(1.0F, capR))));
-                double px = b.x + Mth.cos(a) * rad;
-                double pz = b.z + Mth.sin(a) * rad;
-                double py = b.y + capY + dome * capR * 0.36F + (h3 - 0.5F) * 9.0F;
-                float r = (8.0F + 11.0F * (capR / 66.0F)) * (0.7F + 0.6F * h4);
-                int warm = mix(0xA65A2C, 0xC98A42, h3);
-                int col = mix(warm, mix(0x56515C, 0x918C98, h3), Mth.clamp((t - 1.2F) / 3.0F, 0.0F, 1.0F));
-                int alpha = (int) (fadeOut * (78 + 70 * h2) * capAppear);
-                puff(pose, vc, cam, rot, px, py, pz, r, col, alpha, 8);
-            }
-            }
-            // 伞盖下方的橙红火光，早期明显，随后退去。
-            float capGlow = (1.0F - Mth.clamp((t - 1.0F) / 3.0F, 0.0F, 1.0F)) * capAppear;
-            if (glowPass && capGlow > 0.01F) {
-                for (int i = 0; i < 18; i++) {
-                    float h1 = hash(seed, i, 31);
-                    float h2 = hash(seed, i, 32);
-                    float a = h1 * 6.2831855F;
-                    float rad = (0.25F + 0.55F * h2) * capR * capAppear;
-                    double px = b.x + Mth.cos(a) * rad;
-                    double pz = b.z + Mth.sin(a) * rad;
-                    double py = b.y + capY - 4.0F - domeFactor(rad, capR) * 3.0F;
-                    int col = h2 > 0.5F ? 0xFFB040 : 0xFF7A22;
-                    puff(pose, vc, cam, rot, px, py, pz, 14.0F + 10.0F * h1, col,
-                            (int) (150.0F * capGlow), 8);
+            float diskR = 8.0F + 58.0F * diskT;
+            for (int arm = 0; arm < 2; arm++) {
+                for (int i = 0; i < 22; i++) {
+                    float s = (i + 0.5F) / 22.0F;
+                    float h1 = hash(seed, i, 110 + arm * 17), h2 = hash(seed, i, 120 + arm * 17);
+                    float spin = arm == 0 ? t * 0.9F : -t * 0.75F;
+                    float ang = arm * 3.1415927F + s * 8.4F + spin + (h1 - 0.5F) * 0.25F;
+                    float rr = 5.0F + diskR * s * (0.85F + 0.2F * h2);
+                    double px = bx + Mth.cos(ang) * rr;
+                    double pz = bz + Mth.sin(ang) * rr * 0.72F;
+                    double py = by + 10.0F + 13.0F * diskT + Mth.sin(ang + t * 2.0F) * 2.2F + (h2 - 0.5F) * 3.0F;
+                    int col = mix(0xFFFFFF, 0xE2A6FF, Mth.clamp(s * 1.3F, 0.0F, 1.0F));
+                    col = mix(col, 0xB56CFF, Mth.clamp((s - 0.55F) * 1.8F, 0.0F, 1.0F));
+                    int alpha = (int) (fireFade * (155.0F + 60.0F * h1) * (1.0F - 0.35F * s));
+                    puff(pose, vc, cam, rot, px, py, pz, 5.0F + 7.5F * s, col, alpha);
                 }
             }
         }
 
-        // 4) 贴地扩散的尘环与冲击波光环。
-        float ringLife = 1.0F - Mth.clamp((t - 2.0F) / 6.5F, 0.0F, 1.0F);
-        if (t > 0.2F && ringLife > 0.01F) {
-            float ringT = smooth(Mth.clamp((t - 0.2F) / 4.0F, 0.0F, 1.0F));
-            float ringR = 10.0F + 100.0F * ringT;
-            if (!glowPass) {
-            for (int i = 0; i < 34; i++) {
-                float h1 = hash(seed, i, 41);
-                float h2 = hash(seed, i, 42);
-                float a = i * 2.3999632F * 1.2F + (h1 - 0.5F) * 0.4F;
-                float rr = ringR + (h2 - 0.5F) * 14.0F;
-                double px = b.x + Mth.cos(a) * rr;
-                double pz = b.z + Mth.sin(a) * rr;
-                double py = b.y + 2.0F + h1 * 6.0F;
-                float r = (8.0F + 7.0F * ringT) * (0.7F + 0.6F * h2);
-                int col = mix(0x6F6358, 0x8C837D, h1);
-                int alpha = (int) (ringLife * (55.0F + 55.0F * h2));
-                puff(pose, vc, cam, rot, px, py, pz, r, col, alpha, 8);
-            }
-            }
-            float shock = 1.0F - Mth.clamp(t / 2.4F, 0.0F, 1.0F);
-            if (glowPass && shock > 0.01F) {
-                float sr = 8.0F + 108.0F * smooth(Mth.clamp(t / 2.4F, 0.0F, 1.0F));
+        // ② 双螺旋上升烟柱（烟雾层：底部紫电浆 → 顶部冷钢蓝星云）
+        float stemTop = capY - 12.0F;
+        if (!glowPass && t > 0.3F && stemTop > 4.0F) {
+            float stemAppear = smooth(Mth.clamp((t - 0.3F) / 2.0F, 0.0F, 1.0F));
+            for (int arm = 0; arm < 2; arm++) {
                 for (int i = 0; i < 30; i++) {
-                    float a = i * 6.2831855F / 30.0F;
-                    double px = b.x + Mth.cos(a) * sr;
-                    double pz = b.z + Mth.sin(a) * sr;
-                    puff(pose, vc, cam, rot, px, b.y + 1.2F, pz, 10.5F, 0xFFD890,
-                            (int) (115.0F * shock), 8);
+                    float s = (i + 0.5F) / 30.0F;
+                    float h1 = hash(seed, i, 130 + arm * 19), h2 = hash(seed, i, 140 + arm * 19), h3 = hash(seed, i, 150 + arm * 19);
+                    float a = arm * 3.1415927F + s * 7.6F + t * 0.45F + (h1 - 0.5F) * 0.5F;
+                    float rad = (6.0F + 17.0F * s) * stemAppear * (0.6F + 0.5F * h2);
+                    double px = bx + Mth.cos(a) * rad;
+                    double pz = bz + Mth.sin(a) * rad;
+                    double py = by + 3.0F + s * stemTop * stemAppear + (h3 - 0.5F) * 5.0F;
+                    float r = (8.0F + 10.0F * s) * (0.7F + 0.55F * h3);
+                    int col = mix(0x7A3BD0, 0x34457A, Mth.clamp(s * 0.9F + t / 13.0F, 0.0F, 1.0F));
+                    col = mix(col, 0x6B2FC4, (1.0F - s) * 0.35F);
+                    int alpha = (int) (fadeOut * (72.0F + 62.0F * h2) * stemAppear);
+                    puff(pose, vc, cam, rot, px, py, pz, r, col, alpha);
+                }
+            }
+        }
+
+        // ③ 顶盖旋涡星云（两条对数旋臂）+ 中心吸积眼
+        if (t > 0.7F) {
+            float capAppear = smooth(Mth.clamp((t - 0.7F) / 1.8F, 0.0F, 1.0F));
+            if (!glowPass) {
+                for (int arm = 0; arm < 2; arm++) {
+                    for (int i = 0; i < 36; i++) {
+                        float s = (i + 0.5F) / 36.0F;
+                        float h1 = hash(seed, i, 160 + arm * 23), h2 = hash(seed, i, 170 + arm * 23), h3 = hash(seed, i, 180 + arm * 23);
+                        float ang = arm * 3.1415927F + s * 9.2F + t * 0.16F + (h1 - 0.5F) * 0.35F;
+                        float domeK = Mth.clamp(1.0F - s * s, 0.0F, 1.0F);
+                        float rad = (5.0F + capR * 0.98F * s) * capAppear * (0.82F + 0.26F * h2);
+                        double px = bx + Mth.cos(ang) * rad;
+                        double pz = bz + Mth.sin(ang) * rad;
+                        double py = by + capY + Math.sqrt(domeK) * capR * 0.26F + (h3 - 0.5F) * 9.0F;
+                        float r = (8.0F + 11.0F * (capR / 64.0F)) * (0.68F + 0.6F * h3);
+                        int col = mix(mix(0x6B2FC4, 0xC77DFF, h1), mix(0x2B3560, 0x5F78B0, h2), Mth.clamp(s * 0.95F + (t - 1.2F) / 5.0F, 0.0F, 1.0F));
+                        int alpha = (int) (fadeOut * (78.0F + 66.0F * h2) * capAppear);
+                        puff(pose, vc, cam, rot, px, py, pz, r, col, alpha);
+                    }
+                }
+            }
+            float capGlow = (1.0F - Mth.clamp((t - 1.0F) / 4.0F, 0.0F, 1.0F)) * capAppear;
+            if (glowPass && capGlow > 0.01F) {
+                for (int i = 0; i < 20; i++) {
+                    float h1 = hash(seed, i, 190), h2 = hash(seed, i, 191);
+                    float ang = i * 0.46F + t * 0.9F * (i % 2 == 0 ? 1.0F : -1.0F) + h1 * 0.4F;
+                    float rad = (0.14F + 0.44F * ((i % 9) / 8.0F)) * capR * capAppear * (0.85F + 0.25F * h2);
+                    double px = bx + Mth.cos(ang) * rad;
+                    double pz = bz + Mth.sin(ang) * rad;
+                    double py = by + capY - 2.0F - rad * 0.10F + (h1 - 0.5F) * 3.0F;
+                    int col = i % 4 == 0 ? 0xFFFFFF : (i % 4 == 1 ? 0xF2C4FF : (i % 4 == 2 ? 0xD98CFF : 0xBE5CFF));
+                    int alpha = (int) (160.0F * capGlow * (0.65F + 0.35F * h2));
+                    puff(pose, vc, cam, rot, px, py, pz, 12.0F + 9.0F * h1, col, alpha);
+                }
+            }
+        }
+
+        // ④ 沿旋臂飞散的等离子星屑（发光层）
+        if (glowPass && t > 0.35F && t < 9.5F) {
+            float sparkFade = fadeOut * (1.0F - Mth.clamp((t - 7.2F) / 2.3F, 0.0F, 1.0F));
+            for (int i = 0; i < 34; i++) {
+                float h1 = hash(seed, i, 201), h2 = hash(seed, i, 202), h3 = hash(seed, i, 203);
+                float s = (h1 + (t * 0.09F) * (0.6F + 0.6F * h2)) % 1.0F;
+                int arm = i & 1;
+                float ang = arm * 3.1415927F + s * 8.0F + t * 0.42F + (h3 - 0.5F) * 0.6F;
+                float rad = (6.0F + 30.0F * s) * (0.5F + 0.7F * h2);
+                double px = bx + Mth.cos(ang) * rad;
+                double pz = bz + Mth.sin(ang) * rad;
+                double py = by + 4.0F + s * (capY - 8.0F) + (h3 - 0.5F) * 8.0F;
+                int col = h3 > 0.7F ? 0xFFFFFF : (h3 > 0.35F ? 0xE2C4FF : 0xD98CFF);
+                int alpha = (int) (sparkFade * (110.0F + 110.0F * h2) * (1.0F - 0.5F * s));
+                puff(pose, vc, cam, rot, px, py, pz, 2.4F + 4.6F * h3, col, alpha);
+            }
+        }
+
+        // ⑤ 贴地冷钢蓝星尘环（烟雾层）
+        float ringLife = 1.0F - Mth.clamp((t - 1.8F) / 6.5F, 0.0F, 1.0F);
+        if (!glowPass && t > 0.15F && ringLife > 0.01F) {
+            float ringT = smooth(Mth.clamp((t - 0.15F) / 4.0F, 0.0F, 1.0F));
+            float ringR = 10.0F + 102.0F * ringT;
+            for (int i = 0; i < 32; i++) {
+                float h1 = hash(seed, i, 211), h2 = hash(seed, i, 212), h3 = hash(seed, i, 213);
+                float a = i * 2.3999632F + (h1 - 0.5F) * 0.3F + t * 0.05F;
+                float rr = ringR + (h2 - 0.5F) * 12.0F;
+                double px = bx + Mth.cos(a) * rr;
+                double pz = bz + Mth.sin(a) * rr;
+                double py = by + 2.0F + h3 * 7.0F;
+                float r = (9.0F + 9.0F * ringT) * (0.65F + 0.6F * h2);
+                int col = mix(0x34457A, 0x7A90C8, h1);
+                int alpha = (int) (ringLife * (50.0F + 60.0F * h2));
+                puff(pose, vc, cam, rot, px, py, pz, r, col, alpha);
+            }
+        }
+
+        // ⑥ 五圈错开扩散的细密同心冲击波（发光层：越外圈越细越淡）
+        if (glowPass && t > 0.10F && t < 3.0F) {
+            int seg = 36;
+            for (int ring = 0; ring < 3; ring++) {
+                float rt = (t - 0.10F - ring * 0.13F) / 2.15F;
+                if (rt <= 0.0F || rt >= 1.0F) {
+                    continue;
+                }
+                float sr = 8.0F + (112.0F - ring * 6.0F) * smooth(rt);
+                float aFade = (1.0F - rt) * (1.0F - rt) * (1.0F - ring * 0.14F);
+                int col = ring % 2 == 0 ? 0xF2FBFF : 0xB9E6FF;
+                float pr = Math.max(2.4F, 3.4F + 2.6F * (1.0F - rt) - ring * 0.3F);
+                for (int i = 0; i < seg; i++) {
+                    float a = (float) (Math.PI * 2.0 * i / seg) + ring * 0.37F;
+                    double px = bx + Mth.cos(a) * sr;
+                    double pz = bz + Mth.sin(a) * sr;
+                    int segAlpha = (int) Mth.clamp(aFade * (95.0F + 55.0F * (1.0F - rt)), 0.0F, 235.0F);
+                    puff(pose, vc, cam, rot, px, by + 1.2F + ring * 0.4F, pz, pr, col, segAlpha);
                 }
             }
         }
     }
 
-    private static float domeFactor(float rad, float capR) {
-        float k = rad / Math.max(1.0F, capR);
-        return (float) Math.sqrt(Math.max(0.0F, 1.0F - k * k));
-    }
-
+    /**
+     * 方案A：带 UV 的柔光公告板。每片 puff 是一个正对镜头的四边形，从 4×4 图集里按世界坐标
+     * 确定性挑选图块并随机旋转；贴图提供径向软衰减与内部云絮/丝状细节，顶点色负责染色与透明度。
+     */
     private static void puff(PoseStack pose, VertexConsumer vc, Vec3 cam, Quaternionf rot,
-                             double worldX, double worldY, double worldZ, float radius, int rgb, int alpha, int sides) {
-        if (alpha <= 2 || radius <= 0.05F) {
+                             double worldX, double worldY, double worldZ, float radius, int rgb, int alpha) {
+        if (alpha <= 0 || radius <= 0.0F) {
             return;
         }
+        int r = (rgb >> 16) & 255;
+        int g = (rgb >> 8) & 255;
+        int b = rgb & 255;
+        int a = Mth.clamp(alpha, 0, 255);
+        long h = Double.doubleToLongBits(worldX) * 0x9E3779B97F4A7C15L
+                ^ Double.doubleToLongBits(worldY) * 0xC2B2AE3D27D4EB4FL
+                ^ Double.doubleToLongBits(worldZ) * 0x94D049BB133111EBL
+                ^ ((long) rgb) * 0xBF58476D1CE4E5B9L ^ ((long) a << 17);
+        h ^= (h >>> 33);
+        h *= 0xFF51AFD7ED558CCDL;
+        h ^= (h >>> 33);
+        int tile = (int) Math.floorMod(h, 16L);
+        float ang = ((h >>> 11) & 1023L) / 1024.0F * 6.2831855F;
+        float ca = Mth.cos(ang), sa = Mth.sin(ang);
+        float ts = 0.25F;
+        float u0 = (tile & 3) * ts, v0 = ((tile >> 2) & 3) * ts;
+        // 四个角：左下、右下、右上、左上（相机朝向平面内绕中心旋转）
+        float[] cx = {-1.0F, 1.0F, 1.0F, -1.0F};
+        float[] cy = {-1.0F, -1.0F, 1.0F, 1.0F};
+        float[] uu = {u0, u0 + ts, u0 + ts, u0};
+        float[] vv = {v0 + ts, v0 + ts, v0, v0};
         pose.pushPose();
         pose.translate(worldX - cam.x, worldY - cam.y, worldZ - cam.z);
         pose.mulPose(rot);
         Matrix4f m = pose.last().pose();
-        disc(vc, m, radius, rgb, alpha, sides);
-        pose.popPose();
-    }
-
-    /** 在相机朝向平面内画一个实心多边形圆片（QUADS 模式下用扇形三角化）。 */
-    private static void disc(VertexConsumer vc, Matrix4f m, float radius, int rgb, int alpha, int sides) {
-        int r = (rgb >> 16) & 255;
-        int g = (rgb >> 8) & 255;
-        int b = rgb & 255;
-        for (int i = 0; i < sides; i++) {
-            double a0 = Math.PI * 2.0 * i / sides;
-            double a1 = Math.PI * 2.0 * (i + 1) / sides;
-            float x0 = (float) Math.cos(a0) * radius;
-            float y0 = (float) Math.sin(a0) * radius;
-            float x1 = (float) Math.cos(a1) * radius;
-            float y1 = (float) Math.sin(a1) * radius;
-            vc.addVertex(m, 0.0F, 0.0F, 0.0F).setColor(r, g, b, alpha);
-            vc.addVertex(m, x0, y0, 0.0F).setColor(r, g, b, alpha);
-            vc.addVertex(m, x1, y1, 0.0F).setColor(r, g, b, alpha);
-            vc.addVertex(m, x1, y1, 0.0F).setColor(r, g, b, alpha);
+        for (int i = 0; i < 4; i++) {
+            float lx = cx[i] * radius, ly = cy[i] * radius;
+            float rx = lx * ca - ly * sa;
+            float ry = lx * sa + ly * ca;
+            vc.addVertex(m, rx, ry, 0.0F).setColor(r, g, b, a).setUv(uu[i], vv[i]).setLight(15728880);
         }
+        pose.popPose();
     }
 
     private static int mix(int a, int b, float t) {

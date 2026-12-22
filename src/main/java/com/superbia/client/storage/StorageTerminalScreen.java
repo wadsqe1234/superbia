@@ -1,0 +1,1341 @@
+package com.superbia.client.storage;
+
+import com.superbia.client.SuperbiaButton;
+import com.superbia.menu.StorageTerminalMenu;
+import com.superbia.storage.core.StorageFeedback;
+import com.superbia.storage.core.StorageLimits;
+import com.superbia.storage.net.ChannelSummary;
+import com.superbia.storage.net.StorageHeaderPayload;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Storage terminal screen (360 x 236 logical size).
+ *
+ * <p>Two views share the panel: the accessible-channel list and the subscribed channel view. The
+ * server stays authoritative for contents and for the carried ("cursor") stack; this screen only
+ * sends request payloads and renders what {@link StorageClientState} received. Player inventory
+ * slots use vanilla container handling. Owner management lives in {@link StorageManageOverlay}.</p>
+ */
+public class StorageTerminalScreen extends AbstractContainerScreen<StorageTerminalMenu> {
+    private static final int BG = 0xFF3F4E6C;
+    private static final int TOP_BG = 0xFF62749A;
+    private static final int BORDER = 0xFFB6C6E4;
+    private static final int SLOT_BG = 0xFF6A7996;
+    private static final int SLOT_BORDER = 0xFF2C3C58;
+    private static final int LIST_BG = 0xFF34435F;
+    private static final int ROW_HOVER = 0xFF4E6086;
+    private static final int CELL_HOVER = 0xFF8294B6;
+    private static final int TEXT = 0xFFF2F6FF;
+    private static final int DIM = 0xFFB4C4DE;
+    private static final int ACCENT = 0xFF9AD4FF;
+    private static final int GOLD = 0xFFFFE08A;
+    private static final int GOOD = 0xFF8FE8AE;
+    private static final int WARN = 0xFFFFA0A0;
+    private static final int CLOSE_IDLE = 0xFFB46A6A;
+
+    public static final int VISIBLE_ROWS = 5;
+    /** Storage grid: vanilla 18x18 inventory slots. */
+    public static final int SLOT_PITCH = 18;
+    private static final int LIST_X = 10;
+    private static final int LIST_Y = 47;
+    private static final int ROW_HEIGHT = 18;
+    private static final int CHANNEL_MANAGE_W = 46;
+    private static final int CHANNEL_MANAGE_H = 16;
+    /** Vertical breathing room between the storage grid panel and the player's main inventory wells. */
+    private static final int GRID_INVENTORY_GAP = 10;
+    private static final int GRID_MAX_EXTRA_PAD = 8;
+    /** Design bounds of the responsive panel; actual size is clamped to the current window. */
+    public static final int MAX_PANEL_W = 480;
+    public static final int MAX_PANEL_H = 340;
+    public static final int MIN_PANEL_W = 360;
+    public static final int MIN_PANEL_H = 236;
+
+    // Top bar (relative to leftPos/topPos).
+    private static final int BACK_X0 = 4;
+    private static final int BACK_X1 = 24;
+    private static final int TOP_HIT_Y0 = 2;
+    private static final int TOP_HIT_Y1 = 22;
+    private static final int TITLE_X = 28;
+    private static final int UNBIND_W = 56;
+    private static final int UNBIND_H = 16;
+    private static final int UNBIND_Y = 4;
+    private static final int UNBIND_GAP = 6;
+    private static final int UNBIND_FILL = 0xFF5A2226;
+    private static final int UNBIND_FILL_HOVER = 0xFF7A2E33;
+    private static final int UNBIND_OUTLINE = 0xFFB05050;
+    private static final int UNBIND_OUTLINE_HOVER = 0xFFFFA0A0;
+    private static final int UNBIND_TEXT = 0xFFFFDDDD;
+
+    // Toolbar row (widgets).
+    private static final int CONTROL_Y = 27;
+    private static final int CONTROL_H = 18;
+    private static final int SEARCH_X = 10;
+    private static final int SEARCH_W = 118;
+    private static final int SORT_X = 132;
+    private static final int SORT_W = 66;
+    private static final int MANAGE_W = 52;
+    private static final int MANAGE_MARGIN = 10;
+    private static final int REFRESH_W = 58;
+    private static final int SORT_MENU_W = 100;
+    private static final int SORT_OPTION_H = 16;
+    private static final int SORT_MENU_PAD = 2;
+
+    private static final long CONNECT_TIMEOUT_MS = 3500L;
+    private static final long LIST_LOADING_TIMEOUT_MS = 5000L;
+
+    private final StorageClientState state = StorageClient.state();
+    private final StorageManageOverlay manageOverlay = new StorageManageOverlay(this, this.state);
+    private int scrollRow;
+    private int channelScroll;
+    private int gridCols = 9;
+    private int gridRows = 5;
+    private int gridX = 99;
+    private int gridY = 48;
+    private int listH = 92;
+    private int mainX = 99;
+    private int mainY = 144;
+    private int hotbarY = 200;
+    private boolean sortMenuOpen;
+    private boolean requestedInitialList;
+    private boolean listLoading;
+    private int listRequestRevision;
+    private long listRequestAt;
+    private long connectStartedAt;
+    private boolean lastChannelView;
+
+    private EditBox searchBox;
+    private Button sortButton;
+    private Button manageButton;
+    private Button refreshButton;
+    private EditBox renameBox;
+    private EditBox whitelistBox;
+
+    public StorageTerminalScreen(StorageTerminalMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+        this.imageWidth = 360;
+        this.imageHeight = 236;
+    }
+
+    public StorageClientState state() {
+        return this.state;
+    }
+
+    public StorageManageOverlay manageOverlay() {
+        return this.manageOverlay;
+    }
+
+    public int scrollRow() {
+        return this.scrollRow;
+    }
+
+    /** Font accessor for the management panel. */
+    public Font font() {
+        return this.font;
+    }
+
+    /** Current logical panel height; the owner-management overlay stretches its background to match. */
+    public int panelHeightValue() {
+        return this.imageHeight;
+    }
+
+    // ------------------------------------------------------------------ setup / state sync
+
+    @Override
+    protected void init() {
+        // Use the available window space up to the design bounds, so the storage grid can grow with
+        // the window instead of leaving unused margins. Layout is computed before super.init() places
+        // the panel.
+        this.imageWidth = Math.max(MIN_PANEL_W, Math.min(MAX_PANEL_W, this.width - 3));
+        this.imageHeight = Math.max(MIN_PANEL_H, Math.min(MAX_PANEL_H, this.height - 3));
+        super.init();
+        this.layoutGridAndInventory();
+        this.titleLabelX = 10;
+        this.titleLabelY = 6;
+        this.inventoryLabelX = this.mainX;
+        this.inventoryLabelY = this.mainY - 10;
+        int left = this.leftPos;
+        int top = this.topPos;
+
+        EditBox search = new EditBox(this.font, left + SEARCH_X, top + CONTROL_Y, SEARCH_W, CONTROL_H,
+                Component.translatable("gui.superbia.storage.search.hint"));
+        search.setMaxLength(32);
+        search.setHint(Component.translatable("gui.superbia.storage.search.hint"));
+        search.setValue(this.state.filter);
+        search.setResponder(text -> {
+            this.state.setFilter(text);
+            this.scrollRow = Mth.clamp(this.scrollRow, 0, this.maxRowScroll());
+        });
+        this.searchBox = search;
+        this.addRenderableWidget(search);
+
+        this.sortButton = new SuperbiaButton(left + SORT_X, top + CONTROL_Y, SORT_W, CONTROL_H,
+                Component.translatable(this.state.sortMode.langKey()), b -> {
+            this.sortMenuOpen = !this.sortMenuOpen;
+            this.refreshWidgets();
+        });
+        this.addRenderableWidget(this.sortButton);
+
+        this.manageButton = new SuperbiaButton(left + this.imageWidth - MANAGE_MARGIN - MANAGE_W, top + CONTROL_Y,
+                MANAGE_W, CONTROL_H, Component.translatable("gui.superbia.storage.button.manage"),
+                b -> this.toggleManageOverlay());
+        this.addRenderableWidget(this.manageButton);
+
+        this.refreshButton = new SuperbiaButton(left + (this.imageWidth - REFRESH_W) / 2, top + CONTROL_Y,
+                REFRESH_W, CONTROL_H,
+                Component.translatable("gui.superbia.storage.channel_list.refresh"),
+                b -> this.requestChannelListTracked());
+        this.addRenderableWidget(this.refreshButton);
+
+        // Management inputs are children of this screen (events / narration) but are drawn by the
+        // overlay itself after its panel art, so they are registered with addWidget instead of
+        // addRenderableWidget.
+        EditBox rename = new EditBox(this.font,
+                left + StorageManageOverlay.RENAME_INPUT_X, top + StorageManageOverlay.RENAME_Y,
+                StorageManageOverlay.RENAME_INPUT_W, StorageManageOverlay.INPUT_H,
+                Component.translatable("gui.superbia.storage.manage.rename.hint"));
+        rename.setMaxLength(StorageLimits.MAX_NAME_CHARS);
+        rename.setHint(Component.translatable("gui.superbia.storage.manage.rename.hint"));
+        this.renameBox = rename;
+        this.addWidget(rename);
+
+        EditBox whitelist = new EditBox(this.font,
+                left + StorageManageOverlay.WH_INPUT_X, top + StorageManageOverlay.WH_INPUT_Y,
+                StorageManageOverlay.WH_INPUT_W, StorageManageOverlay.INPUT_H,
+                Component.translatable("gui.superbia.storage.manage.whitelist.hint"));
+        whitelist.setMaxLength(StorageLimits.MAX_NAME_CHARS);
+        whitelist.setHint(Component.translatable("gui.superbia.storage.manage.whitelist.hint"));
+        this.whitelistBox = whitelist;
+        this.addWidget(whitelist);
+
+        this.manageOverlay.bindInputs(rename, whitelist);
+        this.manageOverlay.reset();
+        this.setFocused(null);
+        this.refreshWidgets();
+    }
+
+    /** Recomputes the responsive storage grid and moves the 36 player-inventory slots to the bottom. */
+    private void layoutGridAndInventory() {
+        int listW = this.imageWidth - 2 * LIST_X;
+        this.gridCols = Math.max(9, (listW - 14) / SLOT_PITCH);
+        this.gridX = LIST_X + (listW - this.gridCols * SLOT_PITCH) / 2;
+        this.hotbarY = this.imageHeight - 34;
+        this.mainY = this.hotbarY - 55;
+        this.mainX = (this.imageWidth - 9 * SLOT_PITCH) / 2;
+        // Reserve GRID_INVENTORY_GAP between the list panel's bottom edge and the main inventory top.
+        int available = this.mainY - 1 - GRID_INVENTORY_GAP - LIST_Y;
+        this.gridRows = Math.max(1, (available - 2) / SLOT_PITCH);
+        int contentH = this.gridRows * SLOT_PITCH + 2;
+        int extraPad = Math.max(0, Math.min(GRID_MAX_EXTRA_PAD, available - contentH));
+        this.listH = contentH + extraPad;
+        this.gridY = LIST_Y + 1 + extraPad / 2;
+        this.menu.layoutPlayerSlots(this.mainX, this.mainY, this.hotbarY);
+    }
+
+    private boolean isChannelView() {
+        return this.state.currentChannelId != null && this.state.header != null;
+    }
+
+    /** A reader was opened with a known binding but its subscription header has not arrived yet. */
+    private boolean isAwaitingBoundHeader() {
+        return this.state.boundMode && this.state.boundChannelId != null && !this.isChannelView();
+    }
+
+    private boolean canManageCurrent() {
+        return this.isChannelView() && this.state.header != null && this.state.header.canManage();
+    }
+
+    /** The overlay may target the subscribed channel or an owned channel opened from the list. */
+    private boolean canManageOverlayTarget() {
+        if (this.state.listManageChannelId != null) {
+            return this.state.listManageHeader != null && this.state.listManageHeader.canManage();
+        }
+        return this.canManageCurrent();
+    }
+
+    private boolean hasCarried() {
+        return !this.menu.getCarried().isEmpty();
+    }
+
+    private int closeX0() {
+        return this.imageWidth - 24;
+    }
+
+    private int closeX1() {
+        return this.imageWidth - 4;
+    }
+
+    private int unbindX0() {
+        return this.closeX0() - UNBIND_GAP - UNBIND_W;
+    }
+
+    /** The unbind control is only drawn and clickable for a bound reader in the channel view. */
+    private boolean isUnbindHit(double rx, double ry) {
+        if (!this.state.boundMode || !this.isChannelView() || this.manageOverlay.isOpen()) {
+            return false;
+        }
+        int x = this.unbindX0();
+        return rx >= x && rx < x + UNBIND_W && ry >= UNBIND_Y && ry < UNBIND_Y + UNBIND_H;
+    }
+
+    private int listWidth() {
+        return this.imageWidth - 2 * LIST_X;
+    }
+
+    private int maxRowScroll() {
+        return Math.max(0, this.gridRowCount() - this.gridRows);
+    }
+
+    /** Number of grid rows needed for the current filtered/sorted view. */
+    private int gridRowCount() {
+        return (this.state.view.size() + this.gridCols - 1) / this.gridCols;
+    }
+
+    private int currentRowStart() {
+        return Mth.clamp(this.scrollRow, 0, this.maxRowScroll());
+    }
+
+    private int maxChannelScroll() {
+        return Math.max(0, this.state.channels.size() - VISIBLE_ROWS);
+    }
+
+    private int clampedChannelScroll() {
+        return Mth.clamp(this.channelScroll, 0, this.maxChannelScroll());
+    }
+
+    /** Keeps widget visibility, activity and labels in sync with the current view / sync phase. */
+    private void refreshWidgets() {
+        boolean channelView = this.isChannelView();
+        boolean overlayOpen = this.manageOverlay.isOpen();
+        if (overlayOpen && !this.canManageOverlayTarget()) {
+            this.manageOverlay.reset();
+            overlayOpen = false;
+        }
+        if (this.sortMenuOpen && (!channelView || overlayOpen)) {
+            this.sortMenuOpen = false;
+        }
+        if (this.searchBox != null) {
+            boolean vis = channelView && !overlayOpen;
+            this.searchBox.setVisible(vis);
+            this.searchBox.active = vis;
+            this.searchBox.setEditable(vis);
+            if (!vis && this.getFocused() == this.searchBox) {
+                this.setFocused(null);
+            }
+        }
+        if (this.sortButton != null && this.manageButton != null && this.refreshButton != null) {
+            this.sortButton.visible = channelView && !overlayOpen;
+            this.sortButton.active = this.sortButton.visible;
+            this.sortButton.setMessage(Component.translatable(this.state.sortMode.langKey()));
+
+            this.manageButton.visible = channelView && !overlayOpen && this.canManageCurrent();
+            this.manageButton.active = this.manageButton.visible;
+
+            this.refreshButton.visible = !channelView && !overlayOpen && !this.state.boundMode;
+            this.refreshButton.active = this.refreshButton.visible;
+        }
+        this.refreshOverlayInputs(overlayOpen);
+    }
+
+    private void refreshOverlayInputs(boolean overlayOpen) {
+        if (this.renameBox != null) {
+            this.renameBox.setVisible(overlayOpen);
+            this.renameBox.active = overlayOpen;
+            this.renameBox.setEditable(overlayOpen);
+            if (!overlayOpen && this.getFocused() == this.renameBox) {
+                this.setFocused(null);
+            }
+        }
+        if (this.whitelistBox != null) {
+            this.whitelistBox.setVisible(overlayOpen);
+            this.whitelistBox.active = overlayOpen;
+            this.whitelistBox.setEditable(overlayOpen);
+            if (!overlayOpen && this.getFocused() == this.whitelistBox) {
+                this.setFocused(null);
+            }
+        }
+    }
+
+    private void requestChannelListTracked() {
+        this.listLoading = true;
+        this.listRequestRevision = this.state.channelListRevision;
+        this.listRequestAt = System.currentTimeMillis();
+        StorageClient.requestChannelList();
+    }
+
+    private void toggleManageOverlay() {
+        if (this.manageOverlay.isOpen()) {
+            this.closeManageOverlay();
+            return;
+        }
+        this.openManageOverlayForCurrent();
+    }
+
+    /** Opens and pre-fills the owner management panel for the currently subscribed channel. */
+    private void openManageOverlayForCurrent() {
+        if (!this.canManageCurrent() || this.state.header == null) {
+            return;
+        }
+        this.setFocused(null);
+        this.manageOverlay.reset();
+        if (this.renameBox != null) {
+            this.renameBox.setValue(this.state.header.name());
+        }
+        if (this.whitelistBox != null) {
+            this.whitelistBox.setValue("");
+        }
+        this.manageOverlay.setOpen(true);
+        this.refreshWidgets();
+    }
+
+    /**
+     * Opens the management panel for one of the viewer's own channels straight from the channel
+     * list. The list view stays visible underneath; no subscription or channel switch is made.
+     */
+    private void openListManage(ChannelSummary summary) {
+        if (summary == null || !summary.canManage()) {
+            return;
+        }
+        this.setFocused(null);
+        this.manageOverlay.reset();
+        this.state.beginListManage(summary);
+        if (this.renameBox != null) {
+            this.renameBox.setValue(summary.name());
+        }
+        if (this.whitelistBox != null) {
+            this.whitelistBox.setValue("");
+        }
+        this.manageOverlay.setOpen(true);
+        StorageClient.requestManageInfo(summary.id());
+        this.refreshWidgets();
+    }
+
+    /** Closes the management panel and drops any focus held by its inputs. */
+    public void closeManageOverlay() {
+        boolean listMode = this.state.listManageChannelId != null;
+        this.manageOverlay.reset();
+        this.setFocused(null);
+        this.refreshWidgets();
+        if (listMode) {
+            // Pick up renames / mode changes / deletions made while managing from the list.
+            this.requestChannelListTracked();
+        }
+    }
+
+    // ------------------------------------------------------------------ tick
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        this.manageOverlay.tick();
+        long now = System.currentTimeMillis();
+        if (!this.requestedInitialList) {
+            this.requestedInitialList = true;
+            if (!this.state.boundMode && this.state.currentChannelId == null
+                    && this.state.phase == StorageClientState.SyncPhase.IDLE) {
+                this.requestChannelListTracked();
+            }
+        }
+        if (this.listLoading && (this.state.channelListRevision != this.listRequestRevision
+                || now - this.listRequestAt > LIST_LOADING_TIMEOUT_MS)) {
+            this.listLoading = false;
+        }
+
+        boolean channelView = this.isChannelView();
+        if (channelView && !this.lastChannelView) {
+            // Fresh header applied: start at the top of the new channel.
+            this.scrollRow = 0;
+            this.connectStartedAt = 0L;
+            this.manageOverlay.reset();
+            this.setFocused(null);
+            this.channelScroll = this.clampedChannelScroll();
+        } else if (!channelView && this.lastChannelView) {
+            // Channel closed by the server (deleted / access revoked) or reset locally.
+            this.scrollRow = 0;
+            this.connectStartedAt = 0L;
+            this.manageOverlay.reset();
+            if (this.searchBox != null && !this.searchBox.getValue().isEmpty()) {
+                this.searchBox.setValue("");
+            }
+            if (this.getFocused() != null) {
+                this.setFocused(null);
+            }
+        }
+        this.lastChannelView = channelView;
+
+        if (!channelView) {
+            StorageClientState.SyncPhase phase = this.state.phase;
+            if (this.state.currentChannelId == null
+                    && (phase == StorageClientState.SyncPhase.WAITING_HEADER || phase == StorageClientState.SyncPhase.SYNCING)) {
+                // A subscribe attempt that never answers (e.g. NO_ACCESS feedback) times out back to idle.
+                if (this.connectStartedAt == 0L) {
+                    this.connectStartedAt = now;
+                } else if (now - this.connectStartedAt > CONNECT_TIMEOUT_MS) {
+                    this.connectStartedAt = 0L;
+                    this.state.resetForChannelList();
+                    this.requestChannelListTracked();
+                }
+            } else {
+                this.connectStartedAt = 0L;
+            }
+            this.channelScroll = Mth.clamp(this.channelScroll, 0, this.maxChannelScroll());
+        } else {
+            this.scrollRow = Mth.clamp(this.scrollRow, 0, this.maxRowScroll());
+        }
+        this.refreshWidgets();
+    }
+
+    // ------------------------------------------------------------------ drawing
+
+    @Override
+    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        int left = this.leftPos;
+        int top = this.topPos;
+        graphics.fill(left - 2, top - 2, left + this.imageWidth + 2, top + this.imageHeight + 2, 0xFF172033);
+        // 星海终端：三段渐变 + 扫描纹 + 内缘光的代码面板底，替代原来的平色填充
+        com.superbia.client.AstralUi.paintPanel(graphics, left, top, this.imageWidth, this.imageHeight);
+        graphics.fill(left + 1, top + 1, left + this.imageWidth - 1, top + 24, TOP_BG);
+        graphics.renderOutline(left, top, this.imageWidth, this.imageHeight, BORDER);
+        // Storage / channel list area.
+        int listW = this.imageWidth - 2 * LIST_X;
+        graphics.fill(left + LIST_X, top + LIST_Y, left + LIST_X + listW, top + LIST_Y + this.listH, LIST_BG);
+        graphics.renderOutline(left + LIST_X, top + LIST_Y, listW, this.listH, SLOT_BORDER);
+        // Player inventory slot wells (36 vanilla slots).
+        for (Slot slot : this.menu.slots) {
+            int sx = left + slot.x - 1;
+            int sy = top + slot.y - 1;
+            com.superbia.client.AstralUi.drawWell(graphics, sx, sy);
+        }
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        boolean channelView = this.isChannelView();
+        boolean overlayOpen = this.manageOverlay.isOpen();
+        double rx = mouseX - this.leftPos;
+        double ry = mouseY - this.topPos;
+
+        // Top bar: back / title / info line / close.
+        boolean backHover = !overlayOpen && rx >= BACK_X0 && rx <= BACK_X1 && ry >= TOP_HIT_Y0 && ry <= TOP_HIT_Y1;
+        graphics.drawString(this.font, "\u2190", 9, 8, backHover ? TEXT : DIM, false);
+        boolean closeHover = !overlayOpen && rx >= this.closeX0() && rx <= this.closeX1()
+                && ry >= TOP_HIT_Y0 && ry <= TOP_HIT_Y1;
+        graphics.drawString(this.font, "\u2715", this.imageWidth - 19, 8, closeHover ? WARN : CLOSE_IDLE, false);
+        this.renderUnbindButton(graphics, rx, ry);
+
+        StorageHeaderPayload header = this.state.header;
+        String title = channelView && header != null ? header.name()
+                : Component.translatable("gui.superbia.storage.title").getString();
+        int titleRight = this.imageWidth - 28;
+        if (this.state.boundMode) {
+            // Reserve the unbind button's slot so the title and info line never run underneath it.
+            titleRight = this.unbindX0() - UNBIND_GAP;
+        }
+        int titleMaxW = Math.max(60, titleRight - TITLE_X);
+        this.drawClipped(graphics, title, TITLE_X, 4, titleMaxW, TEXT);
+        if (channelView && header != null) {
+            String owner = Component.translatable("gui.superbia.storage.channel.owner", header.ownerName()).getString();
+            String mode = Component.translatable(header.publicAccess()
+                    ? "gui.superbia.storage.channel.mode.public"
+                    : "gui.superbia.storage.channel.mode.private").getString();
+            String stats = Component.translatable("gui.superbia.storage.channel.stats",
+                    header.installedDrives(), this.state.rows.size(), header.typeCapacity(),
+                    StorageClientState.formatCompact(this.state.derivedTotalCount())).getString();
+            this.drawScaled(graphics, owner + " \u00b7 " + mode + " \u00b7 " + stats, TITLE_X, 14, titleMaxW, DIM);
+        } else if (this.isAwaitingBoundHeader()) {
+            // Bound readers go straight to the storage view; never paint channel-list labels meanwhile.
+            graphics.drawString(this.font, Component.translatable("gui.superbia.storage.channel.connecting"),
+                    TITLE_X, 14, ACCENT, false);
+        } else {
+            graphics.drawString(this.font, Component.translatable("gui.superbia.storage.channel_list.title"),
+                    TITLE_X, 14, DIM, false);
+            StorageClientState.SyncPhase phase = this.state.phase;
+            if (phase == StorageClientState.SyncPhase.WAITING_HEADER || phase == StorageClientState.SyncPhase.SYNCING) {
+                String connecting = Component.translatable("gui.superbia.storage.channel.connecting").getString();
+                graphics.drawString(this.font, connecting, this.imageWidth - 24 - this.font.width(connecting), 14, ACCENT, false);
+            }
+        }
+
+        if (channelView) {
+            this.renderStorageRows(graphics, rx, ry, overlayOpen);
+        } else if (!this.isAwaitingBoundHeader()) {
+            this.renderChannelRows(graphics, rx, ry, overlayOpen);
+        }
+        this.renderStatusLine(graphics, channelView, overlayOpen);
+    }
+
+    /** Red unbind button sitting left of the close glyph in bound reader mode. */
+    private void renderUnbindButton(GuiGraphics graphics, double rx, double ry) {
+        if (!this.state.boundMode || !this.isChannelView() || this.manageOverlay.isOpen()) {
+            return;
+        }
+        int x = this.unbindX0();
+        boolean hover = this.isUnbindHit(rx, ry);
+        com.superbia.client.AstralUi.paintButton(graphics, x, UNBIND_Y, UNBIND_W, UNBIND_H, hover ? 3 : 2);
+        String label = Component.translatable("gui.superbia.storage.button.unbind").getString();
+        int textX = x + (UNBIND_W - this.font.width(label)) / 2;
+        graphics.drawString(this.font, label, textX, UNBIND_Y + (UNBIND_H - 8) / 2,
+                hover ? 0xFFFFFFFF : UNBIND_TEXT, false);
+    }
+
+    private void renderStorageRows(GuiGraphics graphics, double rx, double ry, boolean overlayOpen) {
+        boolean synced = this.state.isSynced();
+        List<StorageClientState.Row> view = this.state.view;
+        if (view.isEmpty()) {
+            int textY = LIST_Y + 16;
+            if (!synced) {
+                Component msg = this.state.phase == StorageClientState.SyncPhase.SYNCING
+                        ? Component.translatable("gui.superbia.storage.channel.syncing",
+                                this.state.receivedEntries, this.state.totalEntries)
+                        : Component.translatable("gui.superbia.storage.channel.connecting");
+                graphics.drawString(this.font, msg, LIST_X + 8, textY, DIM, false);
+            } else {
+                Component msg = this.state.rows.isEmpty()
+                        ? Component.translatable("gui.superbia.storage.empty_channel")
+                        : Component.translatable("gui.superbia.storage.empty_search");
+                this.drawWrapped(graphics, msg, LIST_X + 8, textY, this.listWidth() - 24, 11, DIM);
+            }
+        } else {
+            int start = this.currentRowStart();
+            boolean inList = !overlayOpen && rx >= LIST_X && rx < LIST_X + this.listWidth()
+                    && ry >= LIST_Y && ry < LIST_Y + this.listH;
+            int hoveredIndex = inList ? this.cellIndexAt(rx, ry) : -1;
+            for (int gridRow = 0; gridRow < this.gridRows; gridRow++) {
+                for (int col = 0; col < this.gridCols; col++) {
+                    int index = (start + gridRow) * this.gridCols + col;
+                    int x = this.gridX + col * SLOT_PITCH;
+                    int y = this.gridY + gridRow * SLOT_PITCH;
+                    boolean hovered = synced && index == hoveredIndex;
+                    // Vanilla-style 18x18 item slot with the same well colours as the player inventory.
+                    com.superbia.client.AstralUi.drawWell(graphics, x - 1, y - 1, hovered);
+                    if (index >= view.size()) {
+                        continue;
+                    }
+                    StorageClientState.Row row = view.get(index);
+                    graphics.renderItem(row.descriptor, x, y);
+                    // Keep vanilla durability/cooldown decorations, but draw the count ourselves at a
+                    // smaller scale so compact values never spill across neighbouring slots.
+                    graphics.renderItemDecorations(this.font, row.descriptor, x, y);
+                    if (row.count > 1L) {
+                        this.drawSlotCount(graphics, StorageClientState.formatSlotCount(row.count), x, y);
+                    }
+                }
+            }
+        }
+        int maxScroll = this.maxRowScroll();
+        if (maxScroll > 0) {
+            int trackX = this.gridX + this.gridCols * SLOT_PITCH + 5;
+            int trackTop = this.gridY - 1;
+            int trackBottom = this.gridY + this.gridRows * SLOT_PITCH - 1;
+            graphics.fill(trackX, trackTop, trackX + 3, trackBottom, 0xFF263248);
+            int trackH = trackBottom - trackTop;
+            int totalRows = this.gridRowCount();
+            int thumbH = Math.max(10, trackH * this.gridRows / Math.max(this.gridRows, totalRows));
+            int thumbY = trackTop + (trackH - thumbH) * this.currentRowStart() / maxScroll;
+            graphics.fill(trackX, thumbY, trackX + 3, thumbY + thumbH, 0xFFC6D4EA);
+        }
+    }
+
+    /**
+     * Draws the compact stored amount in the lower-right corner of a slot at a reduced scale
+     * (0.75x, shrinking further only if needed to stay within 16 px) with the vanilla shadow.
+     */
+    private void drawSlotCount(GuiGraphics graphics, String text, int x, int y) {
+        int width = this.font.width(text);
+        if (width <= 0) {
+            return;
+        }
+        float scale = Math.min(0.75F, 16.0F / width);
+        float drawW = width * scale;
+        float top = y + 17.0F - 8.0F * scale;
+        graphics.pose().pushPose();
+        graphics.pose().translate(x + 17.0F - drawW, top, 210.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.drawString(this.font, text, 0, 0, 0xFFFFFFFF, true);
+        graphics.pose().popPose();
+    }
+
+    private void renderChannelRows(GuiGraphics graphics, double rx, double ry, boolean overlayOpen) {
+        List<ChannelSummary> channels = this.state.channels;
+        if (channels.isEmpty()) {
+            int textY = LIST_Y + 16;
+            StorageClientState.SyncPhase phase = this.state.phase;
+            if (this.listLoading || phase == StorageClientState.SyncPhase.WAITING_HEADER
+                    || phase == StorageClientState.SyncPhase.SYNCING) {
+                graphics.drawString(this.font, Component.translatable("gui.superbia.storage.channel.connecting"),
+                        LIST_X + 8, textY, DIM, false);
+            } else {
+                this.drawWrapped(graphics, Component.translatable("gui.superbia.storage.channel_list.empty"),
+                        LIST_X + 8, textY, this.listWidth() - 24, 11, DIM);
+            }
+        } else {
+            int start = this.clampedChannelScroll();
+            int listW = this.listWidth();
+            boolean inList = !overlayOpen && rx >= LIST_X && rx < LIST_X + listW
+                    && ry >= LIST_Y && ry < LIST_Y + this.listH;
+            int textX = LIST_X + 6;
+            int textRight = LIST_X + listW - 10;
+            for (int drawn = 0; drawn < VISIBLE_ROWS; drawn++) {
+                int index = start + drawn;
+                if (index >= channels.size()) {
+                    break;
+                }
+                ChannelSummary summary = channels.get(index);
+                int y = LIST_Y + drawn * ROW_HEIGHT;
+                boolean hovered = inList && ry >= y && ry < y + ROW_HEIGHT;
+                if (hovered) {
+                    graphics.fill(LIST_X + 1, y, LIST_X + listW - 1, y + ROW_HEIGHT, ROW_HOVER);
+                }
+                // Owned channels get an inline Manage button on the right of the row, so their
+                // settings are reachable directly from the channel list without entering first.
+                int rowRight = textRight;
+                if (summary.canManage()) {
+                    int manageX = textRight - CHANNEL_MANAGE_W;
+                    int manageY = y + 1;
+                    boolean manageHovered = inList && rx >= manageX && rx < manageX + CHANNEL_MANAGE_W
+                            && ry >= manageY && ry < manageY + CHANNEL_MANAGE_H;
+                    com.superbia.client.AstralUi.paintButton(graphics, manageX, manageY, CHANNEL_MANAGE_W, CHANNEL_MANAGE_H, manageHovered ? 1 : 0);
+                    String manageLabel = Component.translatable("gui.superbia.storage.button.manage").getString();
+                    int manageTextX = manageX + (CHANNEL_MANAGE_W - this.font.width(manageLabel)) / 2;
+                    graphics.drawString(this.font, manageLabel, manageTextX, manageY + 4,
+                            manageHovered ? 0xFFFFFFFF : GOLD, false);
+                    rowRight = manageX - 6;
+                }
+                // Line 1: name (left) and access mode (right).
+                String mode = Component.translatable(summary.publicAccess()
+                        ? "gui.superbia.storage.channel.mode.public"
+                        : "gui.superbia.storage.channel.mode.private").getString();
+                int modeW = this.font.width(mode);
+                int modeX = rowRight - modeW;
+                this.drawClipped(graphics, summary.name(), textX, y + 1, Math.max(12, modeX - 6 - textX),
+                        summary.canManage() ? GOLD : (hovered ? 0xFFFFFFFF : TEXT));
+                graphics.drawString(this.font, mode, modeX, y + 1, summary.publicAccess() ? ACCENT : DIM, false);
+                // Line 2: owner (left) and live statistics (right).
+                String owner = Component.translatable("gui.superbia.storage.channel.owner", summary.ownerName()).getString();
+                String stats = Component.translatable("gui.superbia.storage.channel.stats",
+                        summary.installedDrives(), summary.typeCount(), summary.typeCapacity(),
+                        StorageClientState.formatCompact(summary.totalCount())).getString();
+                int statsW = this.font.width(stats);
+                int maxStatsW = Math.max(60, Math.min(220, rowRight - textX - 96));
+                int statsDrawW = Math.min(statsW, maxStatsW);
+                int ownerMax = Math.max(20, rowRight - statsDrawW - 8 - textX);
+                this.drawClipped(graphics, owner, textX, y + 9, ownerMax, DIM);
+                this.drawScaledRight(graphics, stats, rowRight, y + 9, maxStatsW, DIM);
+            }
+        }
+        int maxScroll = this.maxChannelScroll();
+        if (maxScroll > 0) {
+            int trackX = LIST_X + this.listWidth() - 5;
+            int trackTop = LIST_Y + 2;
+            int trackBottom = LIST_Y + this.listH - 2;
+            graphics.fill(trackX, trackTop, trackX + 3, trackBottom, 0xFF263248);
+            int trackH = trackBottom - trackTop;
+            int thumbH = Math.max(10, trackH * VISIBLE_ROWS / Math.max(VISIBLE_ROWS, channels.size()));
+            int thumbY = trackTop + (trackH - thumbH) * this.clampedChannelScroll() / maxScroll;
+            graphics.fill(trackX, thumbY, trackX + 3, thumbY + thumbH, 0xFFC6D4EA);
+        }
+    }
+
+    /** Bottom status line: active feedback (or a context hint) on the left, sync state on the right. */
+    private void renderStatusLine(GuiGraphics graphics, boolean channelView, boolean overlayOpen) {
+        // Leave a little breathing room between the hotbar wells (which end at height-17) and the hint.
+        int y = this.imageHeight - 13;
+        int rightX = LIST_X + this.listWidth();
+        int leftLimit = rightX;
+        if (channelView) {
+            StorageClientState.SyncPhase phase = this.state.phase;
+            Component syncLabel;
+            int syncColor;
+            if (phase == StorageClientState.SyncPhase.SYNCED) {
+                syncLabel = Component.translatable("gui.superbia.storage.channel.ready");
+                syncColor = GOOD;
+            } else if (phase == StorageClientState.SyncPhase.SYNCING) {
+                syncLabel = Component.translatable("gui.superbia.storage.channel.syncing",
+                        this.state.receivedEntries, this.state.totalEntries);
+                syncColor = DIM;
+            } else {
+                syncLabel = Component.translatable("gui.superbia.storage.channel.connecting");
+                syncColor = ACCENT;
+            }
+            String syncText = syncLabel.getString();
+            int syncW = this.font.width(syncText);
+            graphics.drawString(this.font, syncText, rightX - syncW, y, syncColor, false);
+            leftLimit = rightX - syncW - 6;
+        }
+        int avail = Math.max(24, leftLimit - LIST_X);
+        StorageFeedback feedback = this.state.hasActiveFeedback()
+                ? StorageFeedback.fromOrdinal(this.state.feedbackCode) : null;
+        // Successful actions keep the persistent operation hint instead of flashing an "OK" label;
+        // real errors and a pending offline lookup still replace it temporarily.
+        if (feedback != null && feedback != StorageFeedback.OK) {
+            int color = feedback == StorageFeedback.LOOKUP_PENDING ? ACCENT : WARN;
+            this.drawScaled(graphics, Component.translatable(feedback.langKey()).getString(), LIST_X, y, avail, color);
+        } else if (channelView && this.state.isSynced() && !overlayOpen) {
+            Component hint = this.hasCarried()
+                    ? Component.translatable("gui.superbia.storage.hint.deposit")
+                    : Component.translatable("gui.superbia.storage.hint.take");
+            this.drawScaled(graphics, hint.getString(), LIST_X, y, avail, DIM);
+        }
+    }
+
+    // ------------------------------------------------------------------ text helpers
+
+    private void drawClipped(GuiGraphics graphics, String raw, int x, int y, int maxWidth, int color) {
+        if (raw == null || raw.isEmpty() || maxWidth <= 0) {
+            return;
+        }
+        String shown = raw;
+        if (this.font.width(shown) > maxWidth) {
+            String ellipsis = "\u2026";
+            int budget = Math.max(0, maxWidth - this.font.width(ellipsis));
+            shown = this.font.plainSubstrByWidth(shown, budget) + ellipsis;
+        }
+        graphics.drawString(this.font, shown, x, y, color, false);
+    }
+
+    private void drawScaled(GuiGraphics graphics, String raw, int x, int y, int maxWidth, int color) {
+        if (raw == null || raw.isEmpty() || maxWidth <= 0) {
+            return;
+        }
+        int width = this.font.width(raw);
+        if (width <= maxWidth) {
+            graphics.drawString(this.font, raw, x, y, color, false);
+            return;
+        }
+        float scale = Math.max(0.45F, maxWidth / (float) width);
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.drawString(this.font, raw, 0, 0, color, false);
+        graphics.pose().popPose();
+    }
+
+    private void drawScaledRight(GuiGraphics graphics, String raw, int rightX, int y, int maxWidth, int color) {
+        if (raw == null || raw.isEmpty()) {
+            return;
+        }
+        int width = this.font.width(raw);
+        if (width <= maxWidth) {
+            graphics.drawString(this.font, raw, rightX - width, y, color, false);
+            return;
+        }
+        float scale = Math.max(0.45F, maxWidth / (float) width);
+        float drawW = width * scale;
+        graphics.pose().pushPose();
+        graphics.pose().translate(rightX - drawW, y, 0.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.drawString(this.font, raw, 0, 0, color, false);
+        graphics.pose().popPose();
+    }
+
+    private void drawWrapped(GuiGraphics graphics, Component text, int x, int y, int maxWidth, int lineHeight, int color) {
+        List<FormattedCharSequence> lines = this.font.split(text, maxWidth);
+        int cy = y;
+        for (FormattedCharSequence line : lines) {
+            graphics.drawString(this.font, line, x, cy, color, false);
+            cy += lineHeight;
+        }
+    }
+
+    // ------------------------------------------------------------------ sort menu
+
+    private int sortMenuTop() {
+        return CONTROL_Y + CONTROL_H + 1;
+    }
+
+    private int sortMenuHeight() {
+        return SORT_MENU_PAD * 2 + StorageClientState.SortMode.values().length * SORT_OPTION_H;
+    }
+
+    /** Sort mode under the panel-relative mouse position, or {@code null} outside the option rows. */
+    private StorageClientState.SortMode sortOptionAt(double rx, double ry) {
+        int x = SORT_X + SORT_MENU_PAD;
+        int y = this.sortMenuTop() + SORT_MENU_PAD;
+        int innerW = SORT_MENU_W - SORT_MENU_PAD * 2;
+        int innerH = StorageClientState.SortMode.values().length * SORT_OPTION_H;
+        if (rx < x || rx >= x + innerW || ry < y || ry >= y + innerH) {
+            return null;
+        }
+        int index = (int) ((ry - y) / SORT_OPTION_H);
+        StorageClientState.SortMode[] modes = StorageClientState.SortMode.values();
+        return index >= 0 && index < modes.length ? modes[index] : null;
+    }
+
+    private void selectSortMode(StorageClientState.SortMode mode) {
+        this.state.setSortMode(mode);
+        this.scrollRow = 0;
+        this.sortMenuOpen = false;
+        this.refreshWidgets();
+    }
+
+    /** Dropdown listing every sort mode; drawn above the storage grid at an elevated Z. */
+    private void renderSortMenu(GuiGraphics graphics, int mouseX, int mouseY) {
+        int x = this.leftPos + SORT_X;
+        int y = this.topPos + this.sortMenuTop();
+        int height = this.sortMenuHeight();
+        graphics.fill(x, y, x + SORT_MENU_W, y + height, BG);
+        graphics.renderOutline(x, y, SORT_MENU_W, height, BORDER);
+        StorageClientState.SortMode hovered = this.sortOptionAt(mouseX - this.leftPos, mouseY - this.topPos);
+        StorageClientState.SortMode[] modes = StorageClientState.SortMode.values();
+        for (int i = 0; i < modes.length; i++) {
+            StorageClientState.SortMode mode = modes[i];
+            int ox = x + SORT_MENU_PAD;
+            int oy = y + SORT_MENU_PAD + i * SORT_OPTION_H;
+            int ow = SORT_MENU_W - SORT_MENU_PAD * 2;
+            boolean selected = mode == this.state.sortMode;
+            if (mode == hovered) {
+                graphics.fill(ox, oy, ox + ow, oy + SORT_OPTION_H, 0xFF6C82AC);
+            } else if (selected) {
+                graphics.fill(ox, oy, ox + ow, oy + SORT_OPTION_H, 0xFF4E6086);
+            }
+            String label = Component.translatable(mode.langKey()).getString();
+            int color = mode == hovered ? 0xFFFFFFFF : (selected ? GOLD : TEXT);
+            graphics.drawString(this.font, label, ox + 6, oy + 4, color, false);
+            if (selected) {
+                String mark = "\u2713";
+                graphics.drawString(this.font, mark, ox + ow - this.font.width(mark) - 5, oy + 4, GOLD, false);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ rendering entry
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        if (this.manageOverlay.isOpen()) {
+            // Items and their count overlays are drawn at a higher Z than plain text/backgrounds.
+            // Lift the whole management panel above them so the opaque panel covers the grid and
+            // inventory behind it instead of letting those items bleed through.
+            graphics.pose().pushPose();
+            graphics.pose().translate(0.0F, 0.0F, 500.0F);
+            try {
+                this.manageOverlay.render(graphics, mouseX, mouseY, partialTick);
+            } finally {
+                graphics.pose().popPose();
+            }
+            return;
+        }
+        if (this.sortMenuOpen) {
+            graphics.pose().pushPose();
+            graphics.pose().translate(0.0F, 0.0F, 450.0F);
+            try {
+                this.renderSortMenu(graphics, mouseX, mouseY);
+            } finally {
+                graphics.pose().popPose();
+            }
+            return;
+        }
+        StorageClientState.Row hovered = this.hoveredRow(mouseX, mouseY);
+        if (hovered != null) {
+            List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(this.minecraft, hovered.descriptor));
+            lines.add(Component.translatable("tooltip.superbia.storage.exact_count",
+                    StorageClientState.formatCount(hovered.count)).withStyle(ChatFormatting.GOLD));
+            graphics.renderComponentTooltip(this.font, lines, mouseX, mouseY);
+        } else {
+            this.renderTooltip(graphics, mouseX, mouseY);
+        }
+    }
+
+    /** View index of the grid cell under the panel-relative mouse position, or {@code -1}. */
+    private int cellIndexAt(double rx, double ry) {
+        double gx = rx - this.gridX;
+        double gy = ry - this.gridY;
+        if (gx < 0.0 || gy < 0.0) {
+            return -1;
+        }
+        int col = (int) (gx / SLOT_PITCH);
+        int row = (int) (gy / SLOT_PITCH);
+        if (col < 0 || col >= this.gridCols || row < 0 || row >= this.gridRows) {
+            return -1;
+        }
+        int index = (this.currentRowStart() + row) * this.gridCols + col;
+        return index >= 0 && index < this.state.view.size() ? index : -1;
+    }
+
+    private StorageClientState.Row hoveredRow(double mouseX, double mouseY) {
+        if (!this.isChannelView() || this.manageOverlay.isOpen()) {
+            return null;
+        }
+        double rx = mouseX - this.leftPos;
+        double ry = mouseY - this.topPos;
+        int index = this.cellIndexAt(rx, ry);
+        return index >= 0 ? this.state.view.get(index) : null;
+    }
+
+    // ------------------------------------------------------------------ input
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (this.manageOverlay.isOpen()) {
+            this.manageOverlay.mouseScrolled(mouseX, mouseY, scrollY);
+            return true;
+        }
+        if (this.sortMenuOpen) {
+            this.sortMenuOpen = false;
+            this.refreshWidgets();
+            return true;
+        }
+        double rx = mouseX - this.leftPos;
+        double ry = mouseY - this.topPos;
+        int dir = scrollY > 0.0 ? -1 : (scrollY < 0.0 ? 1 : 0);
+        if (dir != 0) {
+            if (this.isChannelView()) {
+                if (rx >= 0.0 && rx <= this.imageWidth && ry >= 0.0 && ry <= this.imageHeight) {
+                    int max = this.maxRowScroll();
+                    this.scrollRow = Mth.clamp(this.currentRowStart() + dir, 0, max);
+                    return true;
+                }
+            } else if (this.isInListArea(rx, ry)) {
+                int max = this.maxChannelScroll();
+                this.channelScroll = Mth.clamp(this.clampedChannelScroll() + dir, 0, max);
+                return true;
+            }
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    /** Dispatches to visible widgets only; mirrors {@code ContainerEventHandler.mouseClicked} focus rules. */
+    private boolean dispatchWidgetClick(double mouseX, double mouseY, int button) {
+        for (GuiEventListener child : this.children()) {
+            if (child.mouseClicked(mouseX, mouseY, button)) {
+                if (child instanceof EditBox) {
+                    this.setFocused(child);
+                    if (button == 0) {
+                        this.setDragging(true);
+                    }
+                } else {
+                    // Buttons do not keep keyboard focus, so Space/Enter cannot repeat an old action.
+                    this.setFocused(null);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isInListArea(double rx, double ry) {
+        return rx >= LIST_X && rx < LIST_X + this.listWidth() && ry >= LIST_Y && ry < LIST_Y + this.listH;
+    }
+
+    private boolean isInsidePanel(double mouseX, double mouseY) {
+        double rx = mouseX - this.leftPos;
+        double ry = mouseY - this.topPos;
+        return rx >= 0.0 && rx < this.imageWidth && ry >= 0.0 && ry < this.imageHeight;
+    }
+
+    private Slot slotAt(double mouseX, double mouseY) {
+        for (Slot slot : this.menu.slots) {
+            if (!slot.isActive()) {
+                continue;
+            }
+            double sx = this.leftPos + slot.x;
+            double sy = this.topPos + slot.y;
+            if (mouseX >= sx && mouseX < sx + 16.0 && mouseY >= sy && mouseY < sy + 16.0) {
+                return slot;
+            }
+        }
+        return null;
+    }
+
+    private boolean isOverAnySlot(double mouseX, double mouseY) {
+        return this.slotAt(mouseX, mouseY) != null;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        double rx = mouseX - this.leftPos;
+        double ry = mouseY - this.topPos;
+        // The open sort dropdown is modal: choosing an option applies it directly, any other
+        // click (including the sort button itself) only closes the dropdown.
+        if (this.sortMenuOpen) {
+            StorageClientState.SortMode picked = this.sortOptionAt(rx, ry);
+            if (button == 0 && picked != null) {
+                this.selectSortMode(picked);
+            } else {
+                this.sortMenuOpen = false;
+                this.refreshWidgets();
+            }
+            return true;
+        }
+        // 1. Real widgets: overlay inputs while the panel is open, toolbar controls otherwise.
+        if (this.dispatchWidgetClick(mouseX, mouseY, button)) {
+            return true;
+        }
+
+        // 2. Open management panel: modal, swallows everything below it.
+        if (this.manageOverlay.isOpen()) {
+            if (this.getFocused() != null) {
+                this.setFocused(null);
+            }
+            this.manageOverlay.mouseClicked(mouseX, mouseY, button);
+            return true;
+        }
+        // Non-widget click: drop text focus / stale button focus.
+        if (this.getFocused() != null) {
+            this.setFocused(null);
+        }
+
+        // 3. Self-drawn top bar: back and close glyphs.
+        if (ry >= TOP_HIT_Y0 && ry <= TOP_HIT_Y1) {
+            if (rx >= BACK_X0 && rx <= BACK_X1) {
+                this.onBackPressed();
+                return true;
+            }
+            if (this.isUnbindHit(rx, ry)) {
+                if (button == 0) {
+                    StorageClient.unbindReader();
+                }
+                return true;
+            }
+            if (rx >= this.closeX0() && rx <= this.closeX1()) {
+                this.onClose();
+                return true;
+            }
+        }
+
+        // 4. List area: storage rows / blank deposit or channel rows.
+        if (this.isInListArea(rx, ry)) {
+            if (this.isChannelView()) {
+                this.handleStorageListClick(rx, ry, button);
+            } else {
+                this.handleChannelListClick(rx, ry, button);
+            }
+            return true;
+        }
+
+        // 4b. Shift+left-click on a player inventory slot deposits that whole slot stack directly
+        // into storage. It never touches the cursor, so intercept before vanilla quick-move.
+        if (button == 0 && Screen.hasShiftDown() && this.isChannelView() && this.state.isSynced()
+                && this.state.currentChannelId != null) {
+            Slot hovered = this.slotAt(mouseX, mouseY);
+            if (hovered != null) {
+                ItemStack stack = hovered.getItem();
+                if (!stack.isEmpty()) {
+                    StorageClient.quickDeposit(this.state.currentChannelId, hovered.getContainerSlot());
+                }
+                return true;
+            }
+        }
+
+        // 5. Player inventory slots and clicks outside the panel use vanilla container behaviour.
+        if (this.isOverAnySlot(mouseX, mouseY) || !this.isInsidePanel(mouseX, mouseY)) {
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+        // 6. Decorative panel area: consume so vanilla does not start a quick-craft selection.
+        return true;
+    }
+
+    private void handleStorageListClick(double rx, double ry, int button) {
+        if (!this.state.isSynced() || this.state.currentChannelId == null) {
+            return;
+        }
+        if (button != 0 && button != 1) {
+            return;
+        }
+        UUID channelId = this.state.currentChannelId;
+        boolean shiftLeft = button == 0 && Screen.hasShiftDown();
+        int index = this.cellIndexAt(rx, ry);
+        boolean carrying = !this.menu.getCarried().isEmpty();
+        if (shiftLeft) {
+            // Shift actions interact with the player inventory directly and ignore the cursor.
+            // Shift+left on a stored type moves one full stack straight into the inventory.
+            if (index >= 0) {
+                StorageClientState.Row row = this.state.view.get(index);
+                StorageClient.quickWithdraw(channelId, row.typeId);
+            }
+            return;
+        }
+        if (carrying) {
+            // Any plain click on the storage grid deposits the whole cursor stack.
+            StorageClient.deposit(channelId, false);
+            return;
+        }
+        if (index < 0) {
+            return;
+        }
+        StorageClientState.Row row = this.state.view.get(index);
+        if (button == 0) {
+            StorageClient.extract(channelId, row.typeId, 1);
+        } else {
+            // Right-click: half of the stored amount (rounded up), capped at 32 per withdrawal.
+            long half = row.count / 2L + row.count % 2L;
+            int amount = (int) Math.min(32L, Math.max(1L, half));
+            StorageClient.extract(channelId, row.typeId, amount);
+        }
+    }
+
+    private void handleChannelListClick(double rx, double ry, int button) {
+        if (button != 0) {
+            return;
+        }
+        if (this.state.boundMode) {
+            // Bound mode has no channel-list navigation; the pending list runs with boundMode cleared.
+            return;
+        }
+        int drawn = (int) ((ry - LIST_Y) / ROW_HEIGHT);
+        int index = this.clampedChannelScroll() + drawn;
+        if (drawn < 0 || drawn >= VISIBLE_ROWS || index < 0 || index >= this.state.channels.size()) {
+            return;
+        }
+        ChannelSummary summary = this.state.channels.get(index);
+        int textRight = LIST_X + this.listWidth() - 10;
+        int manageX = textRight - CHANNEL_MANAGE_W;
+        int rowY = LIST_Y + drawn * ROW_HEIGHT;
+        boolean manageClick = summary.canManage()
+                && rx >= manageX && rx < manageX + CHANNEL_MANAGE_W
+                && ry >= rowY + 1 && ry < rowY + 1 + CHANNEL_MANAGE_H;
+        if (manageClick) {
+            this.openListManage(summary);
+            return;
+        }
+        this.setFocused(null);
+        this.connectStartedAt = System.currentTimeMillis();
+        StorageClient.subscribe(summary.id());
+        this.refreshWidgets();
+    }
+
+    private void onBackPressed() {
+        if (this.manageOverlay.isOpen()) {
+            this.closeManageOverlay();
+            return;
+        }
+        if (this.state.boundMode) {
+            // Bound readers have no channel-list navigation: leaving the channel closes the screen.
+            this.onClose();
+            return;
+        }
+        if (this.isChannelView()) {
+            this.backToChannelList();
+            return;
+        }
+        this.onClose();
+    }
+
+    /** Leaves the channel view: tells the server to drop the subscription and returns to the list. */
+    private void backToChannelList() {
+        if (this.state.boundMode) {
+            this.onClose();
+            return;
+        }
+        UUID channelId = this.state.currentChannelId;
+        if (channelId != null) {
+            StorageClient.unsubscribe(channelId);
+        }
+        this.manageOverlay.reset();
+        this.setFocused(null);
+        if (this.searchBox != null) {
+            this.searchBox.setValue("");
+        }
+        this.state.resetForChannelList();
+        this.scrollRow = 0;
+        this.channelScroll = 0;
+        this.connectStartedAt = 0L;
+        this.lastChannelView = false;
+        this.requestChannelListTracked();
+        this.refreshWidgets();
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (this.sortMenuOpen && keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            this.sortMenuOpen = false;
+            this.refreshWidgets();
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            if (this.manageOverlay.isOpen()) {
+                if (this.isTextInputFocused()) {
+                    this.setFocused(null);
+                    return true;
+                }
+                this.closeManageOverlay();
+                return true;
+            }
+            if (this.searchBox != null && this.searchBox.isFocused()) {
+                this.searchBox.setValue("");
+                this.setFocused(null);
+                this.scrollRow = Mth.clamp(this.scrollRow, 0, this.maxRowScroll());
+                return true;
+            }
+            if (this.state.boundMode) {
+                this.onClose();
+                return true;
+            }
+            if (this.isChannelView()) {
+                this.backToChannelList();
+                return true;
+            }
+            this.onClose();
+            return true;
+        }
+        if (this.manageOverlay.isOpen()) {
+            GuiEventListener focused = this.getFocused();
+            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+                if (focused == this.renameBox) {
+                    this.manageOverlay.submitRename();
+                    return true;
+                }
+                if (focused == this.whitelistBox) {
+                    this.manageOverlay.submitWhitelistAdd();
+                    return true;
+                }
+            }
+            if (focused instanceof EditBox box && box.canConsumeInput()) {
+                box.keyPressed(keyCode, scanCode, modifiers);
+                return true;
+            }
+            // Modal panel: ignore other keys (no inventory key / hotbar shortcuts leak through).
+            return true;
+        }
+        if (this.searchBox != null && this.searchBox.isFocused() && this.searchBox.canConsumeInput()) {
+            // While typing in the search box every key belongs to the box; otherwise "e" would close the menu.
+            this.searchBox.keyPressed(keyCode, scanCode, modifiers);
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    private boolean isTextInputFocused() {
+        GuiEventListener focused = this.getFocused();
+        return focused instanceof EditBox box && box.canConsumeInput();
+    }
+
+    // ------------------------------------------------------------------ closing
+
+    @Override
+    public void removed() {
+        super.removed();
+        this.manageOverlay.reset();
+        this.setFocused(null);
+        this.state.boundMode = false;
+        this.state.boundChannelId = null;
+        this.state.boundChannelName = null;
+        this.state.resetForChannelList();
+        this.scrollRow = 0;
+        this.channelScroll = 0;
+        this.listLoading = false;
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

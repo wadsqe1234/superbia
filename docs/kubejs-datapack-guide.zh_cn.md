@@ -121,7 +121,8 @@ my_pack/
   "entries": [
     {
       "id": "my_machine",
-      "tier": "advanced",
+      "category": "machines",
+      "order": 100,
       "icon": "superbia:pride_crafting_table",
       "items": ["superbia:pride_crafting_table"],
       "recipes": ["superbia:pride_crafting_table"],
@@ -134,7 +135,8 @@ my_pack/
 | 字段 | 含义 |
 |---|---|
 | `id` | 同时也是语言键后缀 |
-| `tier` | 出现在指导书哪一页 |
+| `category` | 目录页：`intro`、`machines`、`materials`、`utility`、`equipment`，默认 `intro` |
+| `order` | 同目录内的排序值，默认 `0` |
 | `icon` | 列表里的图标 |
 | `items` | 条目物品网格（每页 12 个） |
 | `recipes` | 显示为配方卡片的配方 id（多个可用箭头翻页） |
@@ -219,11 +221,13 @@ ServerEvents.recipes(event => {
       D: { item: 'minecraft:deepslate' },
       X: { item: 'minecraft:obsidian' }
     },
-    result: { id: 'superbia:artificial_bedrock', count: 2 },
-    unlock: 'artificial_bedrock_block'
+    result: { id: 'superbia:artificial_bedrock', count: 2 }
   }).id('kubejs:my_bedrock')
 })
 ```
+
+`pattern` 最多 9 行、每行最多 9 个字符；四周的空行空列不参与匹配，剩余形状仍可在 9×9 内任意平移。
+指导书展示时会自动把可见图案居中，不需要为了排版在 `pattern` 里手写留白。
 
 ### 6.2 删除 / 替换配方
 
@@ -272,7 +276,7 @@ ClientEvents.lang('zh_cn', event => {
 | 改了没反应 | 确认数据包在世界里已启用，再 `/reload` |
 | JEI 里看不到新配方 | JEI 缓存，等 1 秒或重启 |
 | 文本显示成 `guide.superbia.x.title` | 缺语言键（要用资源包或 KubeJS `ClientEvents.lang`） |
-| 未解锁配方的产物拿不出来 | 这是设计如此：`unlock` 组还没解锁 |
+| 指导书里找不到新条目 | 检查 `category` 是否为有效目录、文件是否位于 `data/superbia/guidebook/`，并确认语言键与 `id` 对应 |
 
 ---
 
@@ -282,6 +286,7 @@ ClientEvents.lang('zh_cn', event => {
 my_pack/
   pack.mcmeta
   data/superbia/recipe/cheap_terminal.json
+  data/superbia/guidebook/my_entries.json
 ```
 
 `cheap_terminal.json`：
@@ -297,19 +302,20 @@ my_pack/
 }
 ```
 
-`starter_kit.json`：
+`my_entries.json`（配合资源包或 KubeJS 语言键 `guide.superbia.my_terminal.title/text`）：
 
 ```json
 {
-  "tier": "basic",
-  "hidden": false,
-  "icon": "superbia:pride_terminal",
-  "x": 4,
-  "y": 0,
-  "requires": [],
-  "stages": [
-    { "objectives": [{ "type": "have_item", "target": "minecraft:book", "count": 1 }] }
-  ],
-  "unlocks": []
+  "entries": [
+    {
+      "id": "my_terminal",
+      "category": "utility",
+      "order": 100,
+      "icon": "superbia:pride_terminal",
+      "items": ["superbia:pride_terminal"],
+      "recipes": ["superbia:pride_terminal"],
+      "aliases": ["我的终端", "terminal"]
+    }
+  ]
 }
 ```

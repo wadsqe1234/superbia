@@ -17,7 +17,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * 傲慢凝聚器（压缩机）：把任意物品"吞"进进度条，64000 个换 1 个微型人造黑洞。
+ * 傲慢凝聚器（压缩机）：把任意物品"吞"进进度条，默认 2560 个换 1 个微型人造黑洞。
  *
  * 与傲慢工坊同构：{@link BaseEntityBlock} + 自带方块实体与菜单。
  */

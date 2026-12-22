@@ -15,6 +15,7 @@ Version 1.1.1 was the **first public release**.
 
 ### Added
 
+- Added the Artificial Black Hole Drive Array and the Artificial Black Hole Drive for frequency-based massive item storage.
 - Refined the Superbia Sword's attack behaviour and the Superbia armour's protection.
 - **Armour surface starfield**: the full Superbia armour set now renders an animated
   starfield directly on its plates (shader-based, follows the camera), and the same
@@ -24,9 +25,34 @@ Version 1.1.1 was the **first public release**.
   "Tools & Equipment" since it also holds the tools.
 - Added four new items: the Artificial Dark Matter Shield, Artificial Dark Matter Trident,
   Artificial Dark Matter Crossbow, and Artificial Dark Matter Mace.
+- **Storage add-on API**: added the public `com.superbia.api.storage` package with
+  `StorageApi` server-thread channel queries and logical insert/extract operations,
+  `StorageInterfaceBinding` lookup for black hole interfaces, the optional client
+  `StorageSearchApi` extension point, and read-only storage records.
+- A rebindable key binding (default `B`) opens the Portable Black Hole Information Reader
+  from the player's inventory, and its tooltip shows the current key in yellow. Added a guide
+  entry for the Artificial Black Hole Storage System under Utility items and centered the
+  terminal's Guide and Storage app icons and captions.
+- Added `PortableReaderApi` so add-ons can supply a Portable Black Hole Information Reader
+  held outside the main inventory; the hotkey, binding and unbinding flows use registered
+  handles with the main inventory taking priority.
+
+### Fixed
+
+- Fixed `StorageApi.insert` crediting an existing item type twice on a real insert.
+  Simulation stays side-effect free and real calls now write exactly once; `insert`
+  also rejects storage-drive items consistently with the storage rules.
 
 ### Changed
 
+- Release cleanup: removed unused imports and dead helper methods, and refreshed README,
+  store description, extension docs, and the Chinese/English KubeJS/data-pack guides for 3.0.0
+  (the removed research system is no longer documented).
+- Guide book recipe cards now center each crafting pattern's visible footprint inside the 9x9 display grid without changing recipe matching flexibility; the interface screen label is now "Interface Storage".
+- Reduced the default Matter Compressor requirement for one Tiny Artificial Black Hole
+  from 6,400 to 2,560 items; existing config files keep their saved value.
+- Annihilation bomb flight time increased from 10 to 15 seconds, and its launch cooldown
+  increased from 10 to 300 seconds; launch screen and launch message text follow the new timing.
 - Leggings now grant +100% movement speed while walking, sprinting and flying.
 - Creative tab order: the Personal Smart Terminal is now the very first item, and both
   bows sit directly after their series' sword.

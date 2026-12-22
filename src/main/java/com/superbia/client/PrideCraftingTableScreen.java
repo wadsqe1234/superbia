@@ -56,6 +56,13 @@ public class PrideCraftingTableScreen extends AbstractContainerScreen<PrideCraft
                 this.imageWidth, this.imageHeight, TEXTURE_WIDTH, TEXTURE_HEIGHT);
     }
 
+    /** 星海终端皮肤：标题与物品栏标签使用亮色（原版默认深灰字在新面板上不可读）。 */
+    @Override
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xE8F0FC, false);
+        graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 0xD2DDF0, false);
+    }
+
     /**
      * 1.21.1 的 {@code AbstractContainerScreen.render} **不再**渲染槽位 tooltip，
      * 容器界面必须自己补一次，否则悬停物品看不到提示。

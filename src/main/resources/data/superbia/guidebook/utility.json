@@ -36,6 +36,33 @@
       ],
       "category": "utility",
       "order": 2
+    },
+    {
+      "id": "artificial_blackhole_storage",
+      "icon": "superbia:artificial_blackhole_drive_array",
+      "items": [
+        "superbia:artificial_blackhole_drive_array",
+        "superbia:artificial_blackhole_drive",
+        "superbia:artificial_blackhole_reader",
+        "superbia:artificial_blackhole_mobile_reader",
+        "superbia:artificial_blackhole_interface"
+      ],
+      "recipes": [
+        "superbia:artificial_blackhole_drive_array",
+        "superbia:artificial_blackhole_drive",
+        "superbia:artificial_blackhole_reader",
+        "superbia:artificial_blackhole_mobile_reader",
+        "superbia:artificial_blackhole_interface"
+      ],
+      "aliases": [
+        "artificial black hole storage system",
+        "black hole storage",
+        "storage system",
+        "renzao heidong cunchu xitong",
+        "cunchu xitong"
+      ],
+      "category": "utility",
+      "order": 3
     }
   ]
 }

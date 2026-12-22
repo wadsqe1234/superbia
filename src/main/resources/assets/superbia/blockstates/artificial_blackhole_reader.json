@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=down": { "model": "superbia:block/artificial_blackhole_reader_down" },
+    "facing=up": { "model": "superbia:block/artificial_blackhole_reader_up" },
+    "facing=north": { "model": "superbia:block/artificial_blackhole_reader_north" },
+    "facing=south": { "model": "superbia:block/artificial_blackhole_reader_south" },
+    "facing=west": { "model": "superbia:block/artificial_blackhole_reader_west" },
+    "facing=east": { "model": "superbia:block/artificial_blackhole_reader_east" }
+  }
+}

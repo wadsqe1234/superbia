@@ -1,18 +1,21 @@
 # Superbia Add-on Extension Contract
 
-This document describes the small, read-only Java surface that add-ons may compile against.
-It is the only package covered by the `API_VERSION` compatibility promise.
+This document describes the small Java surface that add-ons may compile against. It combines
+identity/read-only accessors with opt-in client search hooks and a server-thread storage facade
+that performs permission-checked logical account operations.
+The `com.superbia.api` packages are the only surface covered by the `API_VERSION` compatibility promise.
 
 | Item | Value |
 |---|---|
 | Minecraft / loader | 1.21.1 / NeoForge 21.1.x |
 | Superbia version | 3.0.0 |
 | `SuperbiaApi.API_VERSION` | 1 |
-| API package | `com.superbia.api` |
+| API packages | `com.superbia.api`, `com.superbia.api.storage` |
 
 Everything outside `com.superbia.api` is an internal implementation detail and may change without notice.
 The API never registers items, changes equipment behaviour, replaces gameplay logic or branches on another
-mod's id. It only exposes identities and read-only data so add-ons can build their own integrations.
+mod's id. Add-ons own their integrations; the core only exposes the stable hooks and operations
+documented here.
 
 ## Dependency
 
@@ -49,7 +52,7 @@ repositories of its optional development dependencies available.
 
 ### `SuperbiaItems`
 
-`Supplier<Item>` constants for the 26 tools, equipment and utility items.
+`Supplier<Item>` constants for the 27 tools, equipment and utility items.
 Accessors are lazy; call `.get()` at runtime only, never while registries are still being built.
 
 - Superbia series: `SUPERBIA_SWORD`, `SUPERBIA_BOW`, `SUPERBIA_PICKAXE`, `SUPERBIA_AXE`, `SUPERBIA_SHOVEL`,
@@ -59,7 +62,7 @@ Accessors are lazy; call `.get()` at runtime only, never while registries are st
   `ARTIFICIAL_BEDROCK_CHESTPLATE`, `ARTIFICIAL_BEDROCK_LEGGINGS`, `ARTIFICIAL_BEDROCK_BOOTS`
 - Artificial dark matter series: `ARTIFICIAL_DARK_MATTER_SHIELD`, `ARTIFICIAL_DARK_MATTER_TRIDENT`,
   `ARTIFICIAL_DARK_MATTER_CROSSBOW`, `ARTIFICIAL_DARK_MATTER_MACE`
-- Utility: `ADVANCED_UNDYING_TOTEM`, `UNSTABLE_SUPERBIA_BOMB`
+- Utility: `ADVANCED_UNDYING_TOTEM`, `UNSTABLE_SUPERBIA_BOMB`, `ARTIFICIAL_BLACKHOLE_DRIVE`
 
 Example: `stack.is(SuperbiaItems.ARTIFICIAL_BEDROCK_HELMET.get())`.
 The constants identify items only; they do not expose attributes, components, durability, recipes or behaviour.
@@ -67,6 +70,10 @@ The constants identify items only; they do not expose attributes, components, du
 such item is added, a matching `Supplier<Item>` accessor is added in the same update and listed here. Adding
 accessors is a backward-compatible API addition and does not increment `API_VERSION`. Materials, blocks and
 recipe internals are not covered by this promise.
+
+`ARTIFICIAL_BLACKHOLE_DRIVE` is the storage-drive identity accessor: it only identifies the Artificial
+Black Hole Drive item. It does not expose stored contents, ledger data or any storage behaviour, and the
+Artificial Black Hole Drive Array block (including its block item) is outside the API scope.
 
 ### `SuperbiaMachines`
 
@@ -114,9 +121,95 @@ Lifecycle and precedence:
 - `unregister` only removes entries that were registered through `GuideApi`. Registering or unregistering at
   runtime takes effect on the next guide sync or data-pack reload.
 
+### `PortableReaderApi` and external reader sources
+
+Generic registry for add-ons that hold a Portable Black Hole Information Reader outside the
+player's main inventory (for example, an equipment or attachment slot managed by the add-on).
+It requires no third-party mod at load time; with no registered source all core behaviour is
+unchanged. `PortableReaderApi.API_VERSION = 1`.
+
+| Member | Meaning |
+|---|---|
+| `static void registerSource(PortableReaderSource source)` | Register a source. Null is rejected; registering the same instance twice is a no-op. |
+| `static boolean unregisterSource(PortableReaderSource source)` | Remove a previously registered source and return whether it was present. |
+| `static List<PortableReaderSource> sources()` | Immutable snapshot in registration order for diagnostics/tests. |
+
+- `PortableReaderSource.find(Player player)` returns `Optional<PortableReaderHandle>` for the reader currently held for that player. It is called on the server thread with a server player.
+- `PortableReaderHandle.stack()` returns the current reader stack (a copy is acceptable; never null, empty if gone).
+- `valid(Player player)` reports whether the handle still refers to a reader held by this source.
+- `commit(Player player, ItemStack updatedStack)` must persist and synchronise the updated stack back into the source's own slot, replacing the old stack, and return whether it was stored.
+
+The registry is thread-safe and preserves registration order. The player's main inventory is
+always searched first; external sources are queried in order only when no main-inventory reader is
+available. A `RuntimeException` or `LinkageError` from a source or handle is isolated and treated
+as no result for that source. Opening a reader, binding a channel and unbinding all use the same
+handle lifecycle: validate the handle, apply binding component changes to the updated stack, then
+call `commit`. If the handle becomes invalid before commit, the source is treated as gone and no
+other item is modified.
+
+### `com.superbia.api.storage`
+
+This subpackage is the public storage surface. It contains client search registration, server-side
+channel operations and read-only records. Internal classes such as `StorageManager`, ledgers, type
+tables and block entities are not part of the API.
+
+#### `StorageApi` (`API_VERSION = 1`)
+
+All methods taking a `MinecraftServer` or `ServerLevel` must run on the server thread; calls from
+another thread throw `IllegalStateException`. Mutating operations check access for `actorId` and
+return the amount actually moved. They are logical account credits/debits: `insert` does not consume
+source items and `extract` does not create delivered items, so callers own physical item movement
+and duplication safety.
+
+| Member | Meaning |
+|---|---|
+| `static Optional<StorageChannelInfo> channel(MinecraftServer, UUID)` | Read-only channel summary. |
+| `static List<StorageChannelInfo> accessibleChannels(MinecraftServer, UUID viewerId)` | Channels the viewer may access, ordered by name then id. |
+| `static boolean canAccess(MinecraftServer, UUID channelId, UUID actorId)` | Current channel access check. |
+| `static List<StorageStoredType> contents(MinecraftServer, UUID channelId, UUID viewerId, int offset, int limit)` | Stable read-only page ordered by internal type id; limit is capped at `MAX_CONTENT_PAGE` (1024). Descriptors are count-1 defensive copies. Unauthorized/unknown channels return empty. |
+| `static long count(MinecraftServer, UUID channelId, UUID viewerId, ItemStack prototype)` | Total stored amount matching item and components (count ignored). |
+| `static long insert(MinecraftServer, UUID actorId, UUID channelId, ItemStack stack, long amount, boolean simulate)` | Credit up to `amount` of the stack's type. `simulate=true` never mutates ledger or type table and returns the acceptable amount. `simulate=false` performs exactly one real ledger insert, runs `afterContentMutation` once when something was added, and returns that amount. Drive items themselves are rejected with `0`. |
+| `static long extract(MinecraftServer, UUID actorId, UUID channelId, ItemStack prototype, long amount, boolean simulate)` | Debit up to `amount`; simulate never mutates. Real removals notify content listeners once. |
+| `static Optional<StorageInterfaceBinding> interfaceBinding(ServerLevel level, BlockPos pos)` | Read-only active binding lookup for a black hole interface. |
+
+`insert` returns truncated amounts at the total-count and per-channel type-slot limits. A real insert
+of a new type interns the descriptor only after simulation succeeds; a simulation never allocates a
+type id or marks data dirty. `StorageApi.insert` has regression coverage for existing types, new
+types, `Long.MAX_VALUE` truncation and exhausted type slots.
+
+Records:
+
+- `StorageChannelInfo(UUID id, String name, UUID ownerId, boolean publicAccess, int installedDrives, int typeCapacity, int typeCount, long totalCount)`.
+- `StorageStoredType(ItemStack descriptor, long count)` with defensive count-1 copies on construction and `descriptor()`.
+- `StorageInterfaceBinding(UUID channelId, UUID actorId, long revision)`: `channelId` is the bound channel, `actorId` is the player whose access authorises the binding (`boundBy`), and `revision` is the bound channel's current content ledger revision.
+
+`interfaceBinding(level, pos)` requires non-null arguments and the server thread. It returns
+`Optional.empty()` when the position is not a live black hole interface, it is unbound, the channel
+no longer exists, or the binding player can no longer access that channel. It is side-effect free.
+`revision` is intended only as a cache-invalidation token: it changes when channel content may have
+changed (real insert/extract, drive mount/unmount/aggregate mount, restored ledger state). It is not
+a network protocol, persistence format or player-facing value. Callers should re-check
+`interfaceBinding` rather than caching an authorisation decision.
+
+#### `StorageSearchApi` (`API_VERSION = 1`)
+
+Client-side optional search matching for the storage terminal. Register during client setup and
+never as a hard gameplay dependency.
+
+| Member | Meaning |
+|---|---|
+| `static void register(String id, int priority, StorageSearchProvider provider)` | Register or replace by id. Lower priority values run first; order only affects short-circuiting because results are OR-ed. Thread-safe. |
+| `static boolean unregister(String id)` | Remove a provider by id. |
+| `static List<String> providerIds()` | Ids in current call order. |
+| `static boolean matchesOptional(StorageSearchEntry entry, String normalizedQuery)` | Called by the core per stored row; providers normally do not call this directly. |
+
+- `StorageSearchEntry(String itemId, String displayName, String modId)` is immutable; displayName is the current localized plain text. Query text is trimmed and lower-cased with `Locale.ROOT` before reaching providers.
+- `StorageSearchProvider.matches(StorageSearchEntry entry, String normalizedQuery)` returns whether the optional matcher accepts the item. It is OR-ed with the built-in localized-name/item-id substring search and never disables it. Exceptions from a provider are isolated.
+- With no registered provider, the core search is unchanged. Core ships no pinyin data or pinyin logic.
+
 ## Compatibility policy
 
-- Adding new API members or new content accessors does not change `API_VERSION`.
+- Adding new API members, new content accessors or fixing an API method to match its documented logical-account behaviour does not change `API_VERSION`.
 - Removing or incompatibly changing an API member, type or documented behaviour increments `API_VERSION`.
 - Outside `com.superbia.api`, only vanilla/NeoForge types appearing in API signatures are guaranteed by their
   own projects; no internal `com.superbia.*` class is a stable contract.

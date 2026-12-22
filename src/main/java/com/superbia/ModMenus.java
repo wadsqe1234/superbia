@@ -51,4 +51,24 @@ public final class ModMenus {
             MENUS.register("pride_origin_analyst", () -> new MenuType<com.superbia.menu.OriginAnalystMenu>(
                     com.superbia.menu.OriginAnalystMenu::new,
                     FeatureFlags.VANILLA_SET));
+
+    /** 人造黑洞驱动器阵列盘舱：10 个盘槽 + 玩家背包。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<com.superbia.menu.DriveArrayMenu>> ARTIFICIAL_BLACKHOLE_DRIVE_ARRAY =
+            MENUS.register("artificial_blackhole_drive_array", () -> new MenuType<com.superbia.menu.DriveArrayMenu>(
+                    com.superbia.menu.DriveArrayMenu::new,
+                    FeatureFlags.VANILLA_SET));
+
+    /** 储物终端：仅玩家背包 36 格，仓库行由屏幕自绘、经载荷存取。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<com.superbia.menu.StorageTerminalMenu>> STORAGE_TERMINAL =
+            MENUS.register("storage_terminal", () -> new MenuType<com.superbia.menu.StorageTerminalMenu>(
+                    com.superbia.menu.StorageTerminalMenu::new,
+                    FeatureFlags.VANILLA_SET));
+
+    /** 黑洞交互接口：接口桶仓 27 格 + 玩家背包 36 格。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<com.superbia.menu.BlackholeInterfaceMenu>>
+            ARTIFICIAL_BLACKHOLE_INTERFACE =
+            MENUS.register("artificial_blackhole_interface", () -> new MenuType<com.superbia.menu.BlackholeInterfaceMenu>(
+                    com.superbia.menu.BlackholeInterfaceMenu::new,
+                    FeatureFlags.VANILLA_SET));
+
 }

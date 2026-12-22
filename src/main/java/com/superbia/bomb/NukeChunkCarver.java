@@ -1,5 +1,6 @@
 package com.superbia.bomb;
 
+import com.superbia.tag.ModTags;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -83,6 +84,10 @@ final class NukeChunkCarver {
                         pos.set(minX + lx, y, minZ + lz);
                         // 生存模式不可破坏（硬度 < 0）的方块保留。
                         if (state.getDestroySpeed(level, pos) < 0.0F) {
+                            continue;
+                        }
+                        // Data-driven immunity tag: protected blocks survive the clearing pass untouched.
+                        if (state.is(ModTags.ANNIHILATION_BOMB_IMMUNITY)) {
                             continue;
                         }
                         if (copy == null) {

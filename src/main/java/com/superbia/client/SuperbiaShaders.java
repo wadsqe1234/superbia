@@ -28,6 +28,9 @@ public final class SuperbiaShaders {
     /** 背翼底面/亮边（带像素溶解）。 */
     public static ShaderInstance WING;
 
+    /** 湮灭弹新特效：贴图公告板 + fbm 侵蚀/等离子丝（烟雾与辉光共用，glow uniform 区分）。 */
+    public static ShaderInstance NUKE;
+
     private SuperbiaShaders() {}
 
     public static void onRegisterShaders(RegisterShadersEvent event) {
@@ -52,6 +55,13 @@ public final class SuperbiaShaders {
                             DefaultVertexFormat.NEW_ENTITY),
                     shader -> {
                         WING = shader;
+                    });
+            event.registerShader(
+                    new ShaderInstance(event.getResourceProvider(),
+                            ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "nuke_fx"),
+                            DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP),
+                    shader -> {
+                        NUKE = shader;
                     });
         } catch (IOException e) {
             LOGGER.error("[superbia] failed to load cosmic shell shader", e);

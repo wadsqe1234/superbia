@@ -23,6 +23,9 @@ the chain, not hand-craft it. Drop it into any pack: it adds no world generation
 - **Artificial Bedrock set** — diamond gear upgraded at a smithing table: 3× durability,
   high damage, no gimmicks, plus decapitation on the sword and axe.
 - **Micro black hole** — a thrown item that briefly bends everything nearby.
+- **Artificial Black Hole storage system** — channel-based bulk item storage with drive arrays,
+  drives, wall-mounted and portable readers, a filtered container interface and cross-dimension access.
+- **Annihilation bomb** — a launched wide-area weapon with warning effects and configurable block destruction.
 - **Superbia ingot, nugget and block** — with animated textures and a storage chain.
 
 ## 🔧 Requirements
@@ -49,7 +52,6 @@ For a server, install the jar on the server **and** on every client.
 ## 🙏 Credits
 
 - Inspired by the design philosophy of classic endgame progression mods.
-  those projects are used.
 - Vanilla Minecraft textures © Mojang Studios / Microsoft; modified textures are used under
   the terms that allow mods to work with the game's assets.
 
@@ -84,6 +86,9 @@ crash report and your mod list.
 - **傲慢套装**：剑、镐、斧、铲、锄、弓与整套护甲。掉落物永不消失/不会被摧毁，昂贵但强大。
 - **人造基岩套装**：钻石装备在锻造台上升级而来——3 倍于钻石制品的耐久、更高的伤害，剑与斧附带"斩首"。
 - **微型人造黑洞**：投掷后在短时间内牵引周围实体。
+- **人造黑洞存储系统**：基于频道的超大量物品存储，包含驱动器阵列、驱动器、壁挂与便携读取器、
+  可过滤的交互接口，并支持跨维度访问。
+- **湮灭弹**：选定坐标发射的大范围武器，带预警演出与可配置的方块破坏。
 - **太虚本源之锭 / 粒 / 块**：带动画材质与完整的储值链。
 
 ## 🔧 运行环境

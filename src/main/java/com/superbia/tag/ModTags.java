@@ -4,6 +4,7 @@ import com.superbia.Superbia;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.item.Item;
 
 /**
@@ -31,4 +32,8 @@ public final class ModTags {
     /** 防缴械：掉落物不会在受保护玩家附近生成。 */
     public static final TagKey<Item> ANTI_DISARM = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "anti_disarm"));
+
+    /** Blocks carrying this tag are skipped by the unstable annihilation bomb's clearing pass. */
+    public static final TagKey<Block> ANNIHILATION_BOMB_IMMUNITY = TagKey.create(Registries.BLOCK,
+            ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "annihilation_bomb_immunity"));
 }

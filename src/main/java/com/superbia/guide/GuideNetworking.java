@@ -11,8 +11,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 /**
  * 指导书（私人智能终端）的数据加载与网络。
  *
- * <p>这里的三件事原本都挂在 {@code event/ResearchNetworking} 上：研发系统移除后那个类被删，
- * 结果终端打不开。指导书本身仍在，所以把它独立出来：</p>
+ * <p>指导书的资源重载、网络载荷注册与条目同步：</p>
  * <ul>
  *   <li>{@link Reload} —— 重载时读取 {@code data/superbia/guidebook/*.json}；</li>
  *   <li>{@link Payloads} —— 注册 {@code OpenTerminalPayload}（服务端→客户端：打开界面）

@@ -1,0 +1,33 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "BBBCBBB",
+    "BDDDDDB",
+    "BDHHHDB",
+    "CDHVHDC",
+    "BDHHHDB",
+    "BDDDDDB",
+    "BBBCBBB"
+  ],
+  "key": {
+    "B": {
+      "item": "superbia:artificial_bedrock"
+    },
+    "D": {
+      "item": "superbia:artificial_dark_matter"
+    },
+    "H": {
+      "item": "superbia:tiny_artificial_blackhole"
+    },
+    "V": {
+      "item": "superbia:virtual_universe"
+    },
+    "C": {
+      "item": "superbia:pride_iron_core"
+    }
+  },
+  "result": {
+    "id": "superbia:artificial_blackhole_drive_array",
+    "count": 1
+  }
+}

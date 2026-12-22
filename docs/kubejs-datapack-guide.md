@@ -124,7 +124,8 @@ Guide entries live in `data/superbia/guidebook/<group>.json`; every file holds a
   "entries": [
     {
       "id": "my_machine",
-      "tier": "advanced",
+      "category": "machines",
+      "order": 100,
       "icon": "superbia:pride_crafting_table",
       "items": ["superbia:pride_crafting_table"],
       "recipes": ["superbia:pride_crafting_table"],
@@ -137,7 +138,8 @@ Guide entries live in `data/superbia/guidebook/<group>.json`; every file holds a
 | Field | Meaning |
 |---|---|
 | `id` | also the lang key suffix |
-| `tier` | which guide page the entry appears under |
+| `category` | guide page: `intro`, `machines`, `materials`, `utility`, `equipment` (default `intro`) |
+| `order` | sort order inside that page (default `0`) |
 | `icon` | icon shown in the entry list |
 | `items` | items rendered in the entry's item grid (12 per page) |
 | `recipes` | recipe ids shown as recipe cards (arrows page through them) |
@@ -222,11 +224,12 @@ ServerEvents.recipes(event => {
       D: { item: 'minecraft:deepslate' },
       X: { item: 'minecraft:obsidian' }
     },
-    result: { id: 'superbia:artificial_bedrock', count: 2 },
-    unlock: 'artificial_bedrock_block'
+    result: { id: 'superbia:artificial_bedrock', count: 2 }
   }).id('kubejs:my_bedrock')
 })
 ```
+
+`pattern` has at most 9 rows of at most 9 characters. Fully blank outer rows/columns are ignored for matching, and the remaining shape may be placed anywhere inside the 9×9 grid. Guide recipe cards automatically center the visible pattern, so manual padding is not needed.
 
 ### 6.2 Removing or replacing recipes
 
@@ -275,9 +278,8 @@ reload the world after editing. Datapacks and KubeJS scripts cannot change these
 |---|---|
 | Nothing changes | Check the pack is enabled in the world, then `/reload` |
 | Recipe invisible in JEI | JEI caching; wait a second or restart |
-| Guide entry not visible | `unlock` group/node not completed, or the tier is wrong |
+| New guide entry not visible | Check that `category` is valid, the file is under `data/superbia/guidebook/`, and the lang keys match the `id` |
 | Text shows raw keys like `guide.superbia.x.title` | Missing lang entry (needs resource pack or KubeJS `ClientEvents.lang`) |
-| Locked recipe result cannot be taken | That is intended: the recipe's `unlock` group is not unlocked |
 
 ---
 
@@ -287,6 +289,7 @@ reload the world after editing. Datapacks and KubeJS scripts cannot change these
 my_pack/
   pack.mcmeta
   data/superbia/recipe/cheap_terminal.json
+  data/superbia/guidebook/my_entries.json
 ```
 
 `cheap_terminal.json`:
@@ -302,19 +305,20 @@ my_pack/
 }
 ```
 
-`starter_kit.json`:
+`my_entries.json` (with resource-pack or KubeJS lang keys `guide.superbia.my_terminal.title/text`):
 
 ```json
 {
-  "tier": "basic",
-  "hidden": false,
-  "icon": "superbia:pride_terminal",
-  "x": 4,
-  "y": 0,
-  "requires": [],
-  "stages": [
-    { "objectives": [{ "type": "have_item", "target": "minecraft:book", "count": 1 }] }
-  ],
-  "unlocks": []
+  "entries": [
+    {
+      "id": "my_terminal",
+      "category": "utility",
+      "order": 100,
+      "icon": "superbia:pride_terminal",
+      "items": ["superbia:pride_terminal"],
+      "recipes": ["superbia:pride_terminal"],
+      "aliases": ["my terminal", "terminal"]
+    }
+  ]
 }
 ```

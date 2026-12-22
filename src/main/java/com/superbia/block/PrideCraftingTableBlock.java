@@ -1,7 +1,6 @@
 package com.superbia.block;
 
 import com.mojang.serialization.MapCodec;
-import com.superbia.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
