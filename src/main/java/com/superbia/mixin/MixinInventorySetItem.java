@@ -1,6 +1,7 @@
 package com.superbia.mixin;
 
 import com.superbia.event.AntiDisarm;
+import com.superbia.event.FixedMode;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -29,6 +30,10 @@ public abstract class MixinInventorySetItem {
         }
         Inventory inventory = (Inventory) (Object) this;
         ItemStack old = inventory.getItem(slot);
+        if (FixedMode.blocksReplace(serverPlayer, slot, stack)) {
+            ci.cancel();
+            return;
+        }
         if (AntiDisarm.shouldBlockClear(serverPlayer, old, stack)) {
             ci.cancel();
         }

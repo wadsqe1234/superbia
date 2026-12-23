@@ -15,6 +15,16 @@ Version 1.1.1 was the **first public release**.
 
 ### Added
 
+- Player-level **Fixed Mode** (`H` by default, rebindable): while enabled, Superbia tools and
+  armour in the hotbar, offhand or armour slots lock to those slots automatically, including gear that
+  enters later. A small padlock badge marks affected slots without moving or replacing the item
+  icon. Death drops are allowed only through the scoped settlement of a committed death; the
+  switch persists across death and `keepInventory`, and operators can force it off with
+  `/superbia fixed off <targets>`. Explicit operator commands such as `/clear` remain usable.
+- The Superbia chestplate now uses an independent synced flight toggle (double-jump, handled
+  client-side even when vanilla abilities are cleared) and enforces it at server tick end, so
+  mods that reset `mayfly`/`flying` every player tick cannot prevent starting, sustaining or
+  stopping flight. Removing the chestplate still clears the intent and revokes flight.
 - Added the Artificial Black Hole Drive Array and the Artificial Black Hole Drive for frequency-based massive item storage.
 - Refined the Superbia Sword's attack behaviour and the Superbia armour's protection.
 - **Armour surface starfield**: the full Superbia armour set now renders an animated
@@ -45,6 +55,10 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
+- The Superbia helmet now grants a hidden infinite Night Vision effect and removes its own effect
+  when the helmet is taken off, instead of periodically renewing a finite duration. This prevents
+  brightness flicker when server ticks or network updates lag; player-visible external Night Vision
+  is left alone when the helmet is not worn.
 - Storage optimizations that preserve the existing wire format, save format and public API:
   interface extraction caches now refresh after drives are mounted or unmounted; terminal delta
   bursts rebuild the sorted view lazily on the next read and reuse cached plain item names;

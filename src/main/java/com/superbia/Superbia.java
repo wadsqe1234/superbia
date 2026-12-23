@@ -73,6 +73,9 @@ public class Superbia {
                 event -> event.getAffectedEntities().removeIf(entity ->
                         entity instanceof net.minecraft.world.entity.item.ItemEntity item && item.isInvulnerable()));
 
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.RegisterCommandsEvent.class,
+                event -> com.superbia.command.FixedModeCommand.register(event.getDispatcher()));
+
         // 以下均为**仅开发环境**：测试实体属性表 + 调试命令
         if (DevFlags.DEBUG_TOOLS) {
             modEventBus.addListener(net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent.class,

@@ -19,13 +19,15 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * 傲慢盔甲套装的特殊能力。
  *
  * <p>设计原则：**不使用可见状态效果**——能走属性的走属性，能走逻辑的走逻辑；
- * 唯一的例外是夜视（渲染需要原版效果），用「隐藏粒子 + 不显示图标」的
- * {@link MobEffectInstance}（ambient=false, visible=false, showIcon=false）实现。</p>
+ * 唯一的例外是夜视（渲染需要原版效果），用「隐藏粒子 + 不显示图标 + 无限时长」的
+ * {@link MobEffectInstance}（ambient=false, visible=false, showIcon=false）实现，
+ * 由头盔负责添加和移除，不依赖定时续期。</p>
  *
  * <table border="1">
  *   <tr><th>部位</th><th>能力</th><th>实现</th></tr>
@@ -68,7 +70,57 @@ public final class ArmorAbilities {
         return player.getItemBySlot(slot).is(item);
     }
 
+    /** Matches only the hidden infinite night vision granted and owned by the helmet. */
+    private static boolean isManagedNightVision(MobEffectInstance effect) {
+        return effect != null
+                && effect.getEffect().equals(MobEffects.NIGHT_VISION)
+                && effect.isInfiniteDuration()
+                && effect.getAmplifier() == 0
+                && !effect.isAmbient()
+                && !effect.isVisible()
+                && !effect.showIcon();
+    }
+
     // ------------------------------------------------------------------ 每 tick
+    public static boolean hasFlightChest(Player player) {
+        return is(player, EquipmentSlot.CHEST, ModItems.SUPERBIA_CHESTPLATE.get());
+    }
+
+    /** Server tick end: enforce the independent flight state after every player tick handler. */
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        for (var player : event.getServer().getPlayerList().getPlayers()) {
+            boolean chest = hasFlightChest(player);
+            boolean active = player.getData(ModAttachments.CHEST_FLIGHT_ACTIVE.get());
+            if (!chest || player.isSpectator()) {
+                if (active) {
+                    player.setData(ModAttachments.CHEST_FLIGHT_ACTIVE.get(), false);
+                }
+                if (chest == false && !player.isCreative() && !player.isSpectator()) {
+                    var a = player.getAbilities();
+                    if (a.mayfly || a.flying) {
+                        a.mayfly = false;
+                        a.flying = false;
+                        player.onUpdateAbilities();
+                    }
+                }
+                if (player.getData(ModAttachments.CHEST_FLYING.get())) {
+                    player.setData(ModAttachments.CHEST_FLYING.get(), false);
+                }
+                continue;
+            }
+            var a = player.getAbilities();
+            if (!a.mayfly || a.flying != active) {
+                a.mayfly = true;
+                a.flying = active;
+                player.onUpdateAbilities();
+            }
+            if (player.getData(ModAttachments.CHEST_FLYING.get()) != active) {
+                player.setData(ModAttachments.CHEST_FLYING.get(), active);
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
@@ -82,7 +134,6 @@ public final class ArmorAbilities {
         }
 
         boolean helmet = is(player, EquipmentSlot.HEAD, ModItems.SUPERBIA_HELMET.get());
-        boolean chest = is(player, EquipmentSlot.CHEST, ModItems.SUPERBIA_CHESTPLATE.get());
         boolean legs = is(player, EquipmentSlot.LEGS, ModItems.SUPERBIA_LEGGINGS.get());
         boolean boots = is(player, EquipmentSlot.FEET, ModItems.SUPERBIA_BOOTS.get());
 
@@ -90,39 +141,24 @@ public final class ArmorAbilities {
         if (helmet) {
             player.getFoodData().setFoodLevel(20);
             player.getFoodData().setSaturation(20.0F);
-            // 隐藏夜视：无粒子、不显示图标。
-            // 注意：原版在剩余 200 tick（10 秒）时会开始「即将失效」的闪烁
-            // （MobEffectUtil#getNightVisionScale），所以必须在剩余 240 tick 时续期，
-            // 否则亮度会先闪一下再被重置。
+            // 隐藏夜视：无粒子、不显示图标、无限时长。原版在有限效果剩余不超过 200 tick
+            // 时会进入亮度振荡；无限时长不倒数，卡顿时也不会跌破闪烁阈值。只由头盔管理，
+            // 不再周期性移除重加。
             MobEffectInstance nv = player.getEffect(MobEffects.NIGHT_VISION);
-            if (nv == null || nv.getDuration() <= 240) {
-                player.removeEffect(MobEffects.NIGHT_VISION);
-                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0,
-                        false, false, false));
+            if (!isManagedNightVision(nv)) {
+                if (nv != null) {
+                    player.removeEffect(MobEffects.NIGHT_VISION);
+                }
+                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION,
+                        MobEffectInstance.INFINITE_DURATION, 0, false, false, false));
             }
             if (player.getAirSupply() < player.getMaxAirSupply()) {
                 player.setAirSupply(player.getMaxAirSupply());
             }
-        }
-
-        // ---------------- 胸甲：创造飞行 + 清负面 ----------------
-        if (chest) {
-            if (!player.getAbilities().mayfly) {
-                player.getAbilities().mayfly = true;
-                player.onUpdateAbilities();
-            }
-        } else if (!player.isCreative() && !player.isSpectator()) {
-            // 脱下胸甲且不是创造/旁观：收回飞行
-            if (player.getAbilities().mayfly) {
-                player.getAbilities().mayfly = false;
-                player.getAbilities().flying = false;
-                player.onUpdateAbilities();
-            }
-        }
-        // 背翼同步状态：穿胸甲且正在飞行（仅变化时写入）
-        boolean wingFlying = chest && player.getAbilities().flying;
-        if (player.getData(ModAttachments.CHEST_FLYING) != wingFlying) {
-            player.setData(ModAttachments.CHEST_FLYING, wingFlying);
+        } else if (isManagedNightVision(player.getEffect(MobEffects.NIGHT_VISION))) {
+            // Remove only the hidden infinite effect granted by the helmet; leave external
+            // visible or differently configured night vision untouched.
+            player.removeEffect(MobEffects.NIGHT_VISION);
         }
 
         // ---------------- 护腿 ----------------
@@ -139,7 +175,7 @@ public final class ArmorAbilities {
             player.clearFire();
             player.setSharedFlagOnFire(false);
         }
-        // 加速已按用户要求移除：移速属性 + 飞行速度都不再改动，
+        // 移速加成走 applyLeggingsSpeed 的输入注入，不改移速属性，
         // 这样原版视场角公式的分母不会被影响，FOV 完全交给原版处理。
         // 这里仍然显式清除历史修饰符，保证老存档里的旧加成不会残留。
         applyModifier(player, Attributes.MOVEMENT_SPEED, SPEED_ID, null,
