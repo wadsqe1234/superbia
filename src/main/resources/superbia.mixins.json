@@ -11,6 +11,7 @@
     "MixinInventoryTick",
     "MixinInventorySetItem",
     "MixinInventoryFixedMode",
+    "MixinNonNullListFixedMode",
     "MixinEquipableFixedMode",
     "MixinPlayerFixedMode",
     "MixinSlotFixedMode",

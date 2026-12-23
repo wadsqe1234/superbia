@@ -17,8 +17,9 @@ Version 1.1.1 was the **first public release**.
 
 - Player-level **Fixed Mode** (`H` by default, rebindable): while enabled, Superbia tools and
   armour in the hotbar, offhand or armour slots lock to those slots automatically, including gear that
-  enters later. A small padlock badge marks affected slots without moving or replacing the item
-  icon. Death drops are allowed only through the scoped settlement of a committed death; the
+  enters later. Toggling shows a brief action-bar status message; no permanent slot/HUD badge is
+  drawn. While enabled, item cooldowns on carried Superbia equipment are cleared. Death drops are
+  allowed only through the scoped settlement of a committed death; the
   switch persists across death and `keepInventory`, and operators can force it off with
   `/superbia fixed off <targets>`. Explicit operator commands such as `/clear` remain usable.
 - The Superbia chestplate now uses an independent synced flight toggle (double-jump, handled

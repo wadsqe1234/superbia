@@ -66,6 +66,7 @@ meant to automate it, not hand-craft it.
 - **Compatibility scope:** core gameplay does not branch on other mod ids. JEI is an optional client-side recipe-viewer adapter (`com.superbia.compat.jei`), never required to play. KubeJS appears only as a development/scripting dependency in the build; core Java code does not reference KubeJS classes or require KubeJS at runtime.
 - **Data packs / KubeJS:** recipes, guide entries, tags, loot tables, advancements and language can be modified as described in [docs/kubejs-datapack-guide.md](docs/kubejs-datapack-guide.md) (中文：[docs/kubejs-datapack-guide.zh_cn.md](docs/kubejs-datapack-guide.zh_cn.md)).
 - **Java add-on API:** `com.superbia.api` exposes tool/equipment identities, machine data, the Pride Crafting Table recipe type, guide registration and external portable-reader sources; `com.superbia.api.storage` adds optional client search providers and permission-checked server-side channel operations. See [docs/extension-contract.md](docs/extension-contract.md). Run `gradlew publishToMavenLocal` to publish `com.superbia:superbia:3.0.0` for add-on builds.
+- **Fixed Mode:** opt-in slot locking and cooldown protection for Superbia equipment. See [docs/fixed-mode.md](docs/fixed-mode.md) for behaviour and protection boundaries.
 
 ## Credits / 致谢
 

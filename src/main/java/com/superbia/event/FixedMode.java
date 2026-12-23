@@ -20,6 +20,10 @@ public final class FixedMode {
     private static final int ARMOR_START = 36;
     private static final int ARMOR_END = 39;
     private static final int OFFHAND = 40;
+    public static final int LIST_NONE = 0;
+    public static final int LIST_ITEMS = 1;
+    public static final int LIST_ARMOR = 2;
+    public static final int LIST_OFFHAND = 3;
 
     /**
      * Set only while a committed death is executing the vanilla equipment-drop phase. This is a
@@ -116,6 +120,39 @@ public final class FixedMode {
     public static boolean blocksLiveStack(Player player, ItemStack stack) {
         return player instanceof ServerPlayer && !isDeathDropAllowed(player)
                 && isLockedLiveStack(player, stack);
+    }
+
+    public static boolean blocksRawListWrite(ServerPlayer player, int kind, int listIndex, Object incoming) {
+        if (!isEnabled(player) || isDeathDropAllowed(player)) {
+            return false;
+        }
+        int combinedIndex = combinedIndex(kind, listIndex);
+        if (combinedIndex < 0) {
+            return false;
+        }
+        return !(incoming instanceof ItemStack stack) || blocksReplace(player, combinedIndex, stack);
+    }
+
+    public static boolean blocksRawListRemoval(ServerPlayer player, int kind, int listIndex) {
+        if (!isEnabled(player) || isDeathDropAllowed(player)) {
+            return false;
+        }
+        int combinedIndex = combinedIndex(kind, listIndex);
+        return combinedIndex >= 0 && blocksRemoval(player, combinedIndex);
+    }
+
+    public static boolean blocksRawListInsertion(ServerPlayer player, int kind, int listIndex) {
+        return isEnabled(player) && !isDeathDropAllowed(player);
+    }
+
+    private static int combinedIndex(int kind, int listIndex) {
+        return switch (kind) {
+            case LIST_ITEMS -> listIndex >= HOTBAR_START && listIndex <= HOTBAR_END ? listIndex : -1;
+            case LIST_ARMOR -> listIndex >= 0 && listIndex < ARMOR_END - ARMOR_START + 1
+                    ? ARMOR_START + listIndex : -1;
+            case LIST_OFFHAND -> listIndex == 0 ? OFFHAND : -1;
+            default -> -1;
+        };
     }
 
     public static boolean isDeathDropAllowed(Player player) {
