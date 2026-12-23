@@ -22,11 +22,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
 import java.util.UUID;
 
 /**
@@ -342,22 +342,22 @@ public final class StorageSyncService {
     // ------------------------------------------------------------------ snapshot / delta internals
 
     private void freezeSnapshot(Subscription sub, ChannelRecord channel, SuperbiaStorageData data) {
-        TreeMap<Integer, Long> sorted = new TreeMap<>();
+        int[] ids = new int[channel.ledger.typeCount()];
+        int[] filled = {0};
         channel.ledger.forEachType((typeId, count) -> {
-            if (count > 0L && !data.types.descriptor(typeId).isEmpty()) {
-                sorted.put(typeId, count);
+            if (count > 0L && !data.types.descriptor(typeId).isEmpty() && filled[0] < ids.length) {
+                ids[filled[0]++] = typeId;
             }
         });
-        int n = sorted.size();
-        sub.snapIds = new int[n];
+        int n = filled[0];
+        Arrays.sort(ids, 0, n);
+        sub.snapIds = Arrays.copyOf(ids, n);
         sub.snapCounts = new long[n];
         long total = 0L;
-        int i = 0;
-        for (Map.Entry<Integer, Long> e : sorted.entrySet()) {
-            sub.snapIds[i] = e.getKey();
-            sub.snapCounts[i] = e.getValue();
-            total += e.getValue();
-            i++;
+        for (int i = 0; i < n; i++) {
+            long count = channel.ledger.getCount(sub.snapIds[i]);
+            sub.snapCounts[i] = count;
+            total += count;
         }
         sub.totalEntries = n;
         sub.frozenTotalCount = total;

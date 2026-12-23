@@ -55,6 +55,8 @@ public final class StorageClientState {
         /** Immutable view handed to optional search providers. */
         public final StorageSearchEntry searchEntry;
         public final Component name;
+        /** Resolved plain display name, cached once for search and name-based sorting. */
+        public final String plainName;
         public String formattedCount;
 
         public Row(int typeId, long count, ItemStack descriptor) {
@@ -62,10 +64,11 @@ public final class StorageClientState {
             this.descriptor = descriptor.copyWithCount(1);
             this.count = count;
             this.name = this.descriptor.getHoverName();
+            this.plainName = this.name.getString();
             String itemKey = BuiltInRegistries.ITEM.getKey(this.descriptor.getItem()).toString();
             this.modId = BuiltInRegistries.ITEM.getKey(this.descriptor.getItem()).getNamespace();
-            this.searchKey = (this.name.getString() + " " + itemKey).toLowerCase(Locale.ROOT);
-            this.searchEntry = new StorageSearchEntry(itemKey, this.name.getString(), this.modId);
+            this.searchKey = (this.plainName + " " + itemKey).toLowerCase(Locale.ROOT);
+            this.searchEntry = new StorageSearchEntry(itemKey, this.plainName, this.modId);
             this.formattedCount = formatCount(count);
         }
     }
@@ -86,7 +89,8 @@ public final class StorageClientState {
 
     public String filter = "";
     public SortMode sortMode = SortMode.NAME_ASC;
-    public final List<Row> view = new ArrayList<>();
+    private final List<Row> view = new ArrayList<>();
+    private boolean viewDirty;
 
     public StorageHeaderPayload header;
     public final List<WhitelistEntry> whitelist = new ArrayList<>();
@@ -212,6 +216,7 @@ public final class StorageClientState {
         this.receivedEntries = 0;
         this.rows.clear();
         this.view.clear();
+        this.viewDirty = false;
         this.header = null;
         this.whitelist.clear();
         this.filter = "";
@@ -242,6 +247,7 @@ public final class StorageClientState {
         this.receivedEntries = 0;
         this.rows.clear();
         this.view.clear();
+        this.viewDirty = false;
         this.header = payload;
         this.whitelist.clear();
     }
@@ -312,7 +318,8 @@ public final class StorageClientState {
             }
         }
         this.localRevision = payload.revision();
-        rebuildView();
+        // Coalesce bursts of delta packets into one rebuild on the next view read.
+        this.viewDirty = true;
         return false;
     }
 
@@ -372,6 +379,14 @@ public final class StorageClientState {
 
     // ------------------------------------------------------------------ filter / sort / view cache
 
+    /** Returns the filtered/sorted row view, rebuilding once if deltas arrived since the last read. */
+    public List<Row> view() {
+        if (this.viewDirty) {
+            rebuildView();
+        }
+        return this.view;
+    }
+
     public void setFilter(String filter) {
         String normalized = filter == null ? "" : filter;
         if (!normalized.equals(this.filter)) {
@@ -424,7 +439,7 @@ public final class StorageClientState {
             }
         }
         Comparator<Row> byName = (a, b) -> {
-            int cmp = String.CASE_INSENSITIVE_ORDER.compare(a.name.getString(), b.name.getString());
+            int cmp = String.CASE_INSENSITIVE_ORDER.compare(a.plainName, b.plainName);
             return cmp != 0 ? cmp : Integer.compare(a.typeId, b.typeId);
         };
         Comparator<Row> byMod = (a, b) -> {
@@ -450,5 +465,6 @@ public final class StorageClientState {
             };
         };
         this.view.sort(comparator);
+        this.viewDirty = false;
     }
 }

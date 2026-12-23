@@ -6,8 +6,7 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.Arrays;
 import java.util.UUID;
 import java.util.zip.CRC32;
 
@@ -28,20 +27,27 @@ public final class LedgerCodec {
     private LedgerCodec() {}
 
     public static byte[] encode(DriveLedger ledger) {
-        TreeMap<Integer, Long> sorted = new TreeMap<>();
-        ledger.forEach(sorted::put);
-        if (sorted.size() > StorageLimits.TYPES_PER_DRIVE) {
-            throw new LedgerCodecException("Too many types to encode: " + sorted.size());
+        int[] ids = new int[ledger.typeCount()];
+        int[] filled = {0};
+        ledger.forEach((typeId, count) -> {
+            if (filled[0] < ids.length) {
+                ids[filled[0]++] = typeId;
+            }
+        });
+        int n = filled[0];
+        if (n > StorageLimits.TYPES_PER_DRIVE || n != ledger.typeCount()) {
+            throw new LedgerCodecException("Invalid type count to encode: " + n);
         }
+        Arrays.sort(ids, 0, n);
         try {
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream(12 + sorted.size() * 12 + 4);
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream(12 + n * 12 + 4);
             DataOutputStream out = new DataOutputStream(bytes);
             out.writeInt(MAGIC);
             out.writeInt(VERSION);
-            out.writeInt(sorted.size());
-            for (Map.Entry<Integer, Long> e : sorted.entrySet()) {
-                out.writeInt(e.getKey());
-                out.writeLong(e.getValue());
+            out.writeInt(n);
+            for (int i = 0; i < n; i++) {
+                out.writeInt(ids[i]);
+                out.writeLong(ledger.get(ids[i]));
             }
             out.flush();
             CRC32 crc = new CRC32();

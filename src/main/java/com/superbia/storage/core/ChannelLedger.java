@@ -20,7 +20,7 @@ public final class ChannelLedger {
     private final IntLongMap home = new IntLongMap();
     private long totalCount;
     private long revision;
-    /** Runtime-only counter bumped whenever a type id becomes present after being absent. */
+    /** Runtime-only counter bumped when a type becomes present or drives are mounted/unmounted. */
     private long typeGeneration;
 
     public ChannelLedger(long initialRevision) {
@@ -31,7 +31,7 @@ public final class ChannelLedger {
         return this.revision;
     }
 
-    /** Changes only when the set of present type ids can have gained a member, not on count edits. */
+    /** Changes on new-type inserts and drive mount/unmount, but not on ordinary count edits. */
     public long typeGeneration() {
         return this.typeGeneration;
     }
@@ -265,6 +265,8 @@ public final class ChannelLedger {
     }
 
     private void applyMount(int slot, DriveLedger drive) {
+        // Mounting can introduce types already stored on the drive; invalidate derived caches.
+        this.typeGeneration++;
         final int slotIndex = slot;
         drive.forEach((typeId, count) -> {
             long old = this.totals.get(typeId);
@@ -311,6 +313,7 @@ public final class ChannelLedger {
         this.drives[slot] = null;
         this.totalCount -= d.totalCount();
         this.revision++;
+        this.typeGeneration++;
         return d;
     }
 

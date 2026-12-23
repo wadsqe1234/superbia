@@ -45,6 +45,10 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
+- Storage optimizations that preserve the existing wire format, save format and public API:
+  interface extraction caches now refresh after drives are mounted or unmounted; terminal delta
+  bursts rebuild the sorted view lazily on the next read and reuse cached plain item names;
+  snapshot freezing and drive encoding sort primitive type-id arrays instead of boxed TreeMaps.
 - Release cleanup: removed unused imports and dead helper methods, and refreshed README,
   store description, extension docs, and the Chinese/English KubeJS/data-pack guides for 3.0.0
   (the removed research system is no longer documented).

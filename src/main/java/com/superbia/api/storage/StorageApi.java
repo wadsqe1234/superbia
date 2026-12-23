@@ -98,23 +98,23 @@ public final class StorageApi {
         }
         SuperbiaStorageData data = manager.data();
         int pageSize = Math.min(limit, MAX_CONTENT_PAGE);
-        record TypeCount(int typeId, long count) {}
-        List<TypeCount> all = new ArrayList<>();
+        record Entry(int typeId, StorageStoredType value) {}
+        List<Entry> all = new ArrayList<>();
         channel.ledger.forEachType((typeId, count) -> {
-            if (count > 0L) {
-                all.add(new TypeCount(typeId, count));
+            if (count <= 0L) {
+                return;
+            }
+            ItemStack descriptor = data.types.descriptor(typeId);
+            if (!descriptor.isEmpty()) {
+                all.add(new Entry(typeId, new StorageStoredType(descriptor, count)));
             }
         });
-        all.sort(Comparator.comparingInt(TypeCount::typeId));
+        all.sort(Comparator.comparingInt(Entry::typeId));
         int from = Math.min(offset, all.size());
         int to = Math.min(all.size(), from + pageSize);
         List<StorageStoredType> page = new ArrayList<>(Math.max(0, to - from));
         for (int i = from; i < to; i++) {
-            TypeCount entry = all.get(i);
-            ItemStack descriptor = data.types.descriptor(entry.typeId());
-            if (!descriptor.isEmpty()) {
-                page.add(new StorageStoredType(descriptor, entry.count()));
-            }
+            page.add(all.get(i).value());
         }
         return List.copyOf(page);
     }

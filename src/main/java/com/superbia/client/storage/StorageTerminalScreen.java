@@ -305,7 +305,7 @@ public class StorageTerminalScreen extends AbstractContainerScreen<StorageTermin
 
     /** Number of grid rows needed for the current filtered/sorted view. */
     private int gridRowCount() {
-        return (this.state.view.size() + this.gridCols - 1) / this.gridCols;
+        return (this.state.view().size() + this.gridCols - 1) / this.gridCols;
     }
 
     private int currentRowStart() {
@@ -597,7 +597,7 @@ public class StorageTerminalScreen extends AbstractContainerScreen<StorageTermin
 
     private void renderStorageRows(GuiGraphics graphics, double rx, double ry, boolean overlayOpen) {
         boolean synced = this.state.isSynced();
-        List<StorageClientState.Row> view = this.state.view;
+        List<StorageClientState.Row> view = this.state.view();
         if (view.isEmpty()) {
             int textY = LIST_Y + 16;
             if (!synced) {
@@ -967,7 +967,7 @@ public class StorageTerminalScreen extends AbstractContainerScreen<StorageTermin
             return -1;
         }
         int index = (this.currentRowStart() + row) * this.gridCols + col;
-        return index >= 0 && index < this.state.view.size() ? index : -1;
+        return index >= 0 && index < this.state.view().size() ? index : -1;
     }
 
     private StorageClientState.Row hoveredRow(double mouseX, double mouseY) {
@@ -977,7 +977,7 @@ public class StorageTerminalScreen extends AbstractContainerScreen<StorageTermin
         double rx = mouseX - this.leftPos;
         double ry = mouseY - this.topPos;
         int index = this.cellIndexAt(rx, ry);
-        return index >= 0 ? this.state.view.get(index) : null;
+        return index >= 0 ? this.state.view().get(index) : null;
     }
 
     // ------------------------------------------------------------------ input
@@ -1158,7 +1158,7 @@ public class StorageTerminalScreen extends AbstractContainerScreen<StorageTermin
             // Shift actions interact with the player inventory directly and ignore the cursor.
             // Shift+left on a stored type moves one full stack straight into the inventory.
             if (index >= 0) {
-                StorageClientState.Row row = this.state.view.get(index);
+            StorageClientState.Row row = this.state.view().get(index);
                 StorageClient.quickWithdraw(channelId, row.typeId);
             }
             return;
@@ -1171,7 +1171,7 @@ public class StorageTerminalScreen extends AbstractContainerScreen<StorageTermin
         if (index < 0) {
             return;
         }
-        StorageClientState.Row row = this.state.view.get(index);
+            StorageClientState.Row row = this.state.view().get(index);
         if (button == 0) {
             StorageClient.extract(channelId, row.typeId, 1);
         } else {

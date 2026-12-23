@@ -1551,7 +1551,7 @@ class ChannelLedgerTest {
     }
 
     @Test
-    void typeGenerationChangesOnlyWhenATypeBecomesNewlyPresent() {
+    void typeGenerationChangesOnNewTypeInsertButNotOnCountEdits() {
         ChannelLedger ledger = new ChannelLedger(0L);
         assertTrue(ledger.mount(0, new DriveLedger(uuid(1))));
         long generation = ledger.typeGeneration();
@@ -1566,5 +1566,22 @@ class ChannelLedgerTest {
         assertEquals(generation + 1L, ledger.typeGeneration());
         assertEquals(1L, ledger.insert(7, 1L, false));
         assertEquals(generation + 2L, ledger.typeGeneration());
+    }
+
+    @Test
+    void mountingUnmountingAndBatchMountingDrivesInvalidateTypeGeneration() {
+        ChannelLedger ledger = new ChannelLedger(0L);
+        DriveLedger drive = new DriveLedger(uuid(1));
+        assertEquals(123L, drive.add(7, 123L));
+        long generation = ledger.typeGeneration();
+        assertTrue(ledger.mount(0, drive));
+        assertEquals(generation + 1L, ledger.typeGeneration());
+        assertEquals(123L, ledger.getCount(7));
+        assertNotNull(ledger.unmount(0));
+        assertEquals(generation + 2L, ledger.typeGeneration());
+        assertEquals(0L, ledger.getCount(7));
+        assertTrue(ledger.mountAll(Collections.singletonList(drive)));
+        assertEquals(generation + 3L, ledger.typeGeneration());
+        assertEquals(123L, ledger.getCount(7));
     }
 }
