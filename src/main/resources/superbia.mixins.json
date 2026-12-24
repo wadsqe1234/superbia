@@ -35,6 +35,7 @@
   ],
   "client": [
     "MixinItemRenderer",
+    "MixinLocalPlayerFixedMode",
     "MixinThrownTridentRenderer",
     "MixinGameRenderer",
     "MixinArmRenderer",
