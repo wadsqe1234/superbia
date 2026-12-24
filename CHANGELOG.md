@@ -22,11 +22,6 @@ Version 1.1.1 was the **first public release**.
   allowed only through the scoped settlement of a committed death; the
   switch persists across death and `keepInventory`, and operators can force it off with
   `/superbia fixed off <targets>`. Explicit operator commands such as `/clear` remain usable.
-- The Superbia chestplate now uses an independent synced flight toggle (double-jump, handled
-  client-side even when vanilla abilities are cleared) and enforces it at server tick end, so
-  mods that reset `mayfly`/`flying` every player tick cannot prevent starting, sustaining or
-  stopping flight. Once activated flight leaves the ground, touching the ground again disables
-  it automatically; removing the chestplate still clears the intent and revokes flight.
 - Added the Artificial Black Hole Drive Array and the Artificial Black Hole Drive for frequency-based massive item storage.
 - Refined the Superbia Sword's attack behaviour and the Superbia armour's protection.
 - **Armour surface starfield**: the full Superbia armour set now renders an animated
@@ -35,8 +30,8 @@ Version 1.1.1 was the **first public release**.
 - Guide book: recipe cards for all five machines (the nether pressure cooker previously
   pointed to JEI instead of showing its recipe), and the equipment category is renamed
   "Tools & Equipment" since it also holds the tools.
-- Added four new items: the Artificial Dark Matter Shield, Artificial Dark Matter Trident,
-  Artificial Dark Matter Crossbow, and Artificial Dark Matter Mace.
+- Added five new items: the Artificial Dark Matter Shield, Artificial Dark Matter Trident,
+  Artificial Dark Matter Crossbow, Artificial Dark Matter Mace, and Unstable Starmatter Annihilation bomb.
 - **Storage add-on API**: added the public `com.superbia.api.storage` package with
   `StorageApi` server-thread channel queries and logical insert/extract operations,
   `StorageInterfaceBinding` lookup for black hole interfaces, the optional client
@@ -75,15 +70,12 @@ Version 1.1.1 was the **first public release**.
 - Guide book recipe cards now center each crafting pattern's visible footprint inside the 9x9 display grid without changing recipe matching flexibility; the interface screen label is now "Interface Storage".
 - Reduced the default Matter Compressor requirement for one Tiny Artificial Black Hole
   from 6,400 to 2,560 items; existing config files keep their saved value.
-- Annihilation bomb flight time increased from 10 to 15 seconds, and its launch cooldown
-  increased from 10 to 300 seconds; launch screen and launch message text follow the new timing.
 - Leggings now grant +100% movement speed while walking, sprinting and flying.
-- Creative tab order: the Personal Smart Terminal is now the very first item, and both
-  bows sit directly after their series' sword.
 
 ## [2.2.0] - 2026-12-12
 
 ### Added
+
 - Item tags `superbia:immortal` and `superbia:harden`, both datapack-editable. Drops of tagged
   items are no longer destroyed by fire, lava, cacti or explosions; `immortal` drops also never
   despawn, while `harden` drops still disappear on the vanilla timer. Both are still removed by
@@ -95,6 +87,7 @@ Version 1.1.1 was the **first public release**.
 - Redrawn textures for the nine pride cores, all animated.
 
 ### Changed
+
 - The star veil worn by the full armour set is now more transparent, so the dark layer over the
   player reads lighter.
 - The precision matter crafting table and its recipe type, menu, recipe viewer category and
@@ -105,12 +98,14 @@ Version 1.1.1 was the **first public release**.
 - The bow no longer creates an explosion on impact. The in-game guide text was restored to match.
 
 ### Fixed
+
 - Fixed possible fake-death cases for armoured players, including a respawn issue that could leave
   the player invisible to others.
 
 ## [2.1.5] - 2026-12-08
 
 ### Changed
+
 - Tightened the internal reflective fallback used by combat handling: it no longer touches
   max/min/base-style health setters or methods declared by the base game.
 - The bundled KubeJS example no longer removes a core recipe when copied as-is.
@@ -118,10 +113,12 @@ Version 1.1.1 was the **first public release**.
 ## [2.1.4] - 2026-12-06
 
 ### Added
+
 - Datapack and KubeJS guide: docs/kubejs-datapack-guide.md (English) and
   docs/kubejs-datapack-guide.zh_cn.md (Chinese).
 
 ### Changed
+
 - Research screen text layout refined: long objective lines wrap instead of shrinking, lists scroll
   by real row height, and the objective area is clipped so it cannot overlap the result strip.
 - Localization cleanup: remaining hardcoded labels now use language keys, separators are
@@ -130,10 +127,12 @@ Version 1.1.1 was the **first public release**.
 ## [2.1.3] - 2026-12-06
 
 ### Added
+
 - New players now receive a Personal Smart Terminal on their first join. Can be turned off with the
   starter.give_terminal config option.
 
 ### Fixed
+
 - English guide text now wraps on word boundaries instead of splitting words.
 - Long entry titles and station names scale down to fit their panel.
 - English research tabs no longer overflow their buttons.
@@ -141,21 +140,25 @@ Version 1.1.1 was the **first public release**.
 ## [2.1.2] - 2026-12-06
 
 ### Changed
+
 - Improved some internal wording.
 
 ## [2.1.1] - 2026-12-06
 
 ### Added
+
 - Guide entry for the **Artificial Bedrock Smithing Template** (basic tier), including both its
   crafting recipe and its duplication recipe (pageable cards).
 
 ### Fixed
+
 - Recipe cards now show the result stack size (e.g. the template duplication recipe shows x2).
 - Crash on clients without JEI installed (carried over from 2.1.0 hotfix).
 
 ## [2.1.0] - 2026-12-06
 
 ### Added
+
 - **Personal Smart Terminal (`superbia:pride_terminal`)**: a hand-held device that opens a phone-style
   UI; crafted shapeless from iron ingot + redstone + any glass pane + book.
 - **Guide app**: four tiers matching the research levels. Entries are grouped (e.g. all nine cores in
@@ -169,12 +172,14 @@ Version 1.1.1 was the **first public release**.
 - Entry list scrolling (auto-scrolling once a tier has more entries than fit).
 
 ### Changed
+
 - Ultimate research node `superbia_tools` now requires 64 (was 640) deepslate / netherrack / end
   stone.
 - The Dark Matter Laboratory only runs with a black hole inserted; the unused `fast_ticks` config
   option was removed.
 
 ### Fixed
+
 - Crash on clients **without JEI** installed (NoClassDefFoundError: mezz/jei/...): the JEI
   refresh ticker is now guarded by a mod-presence check and fails silently.
 - Guide entries unlocked by group now resolve correctly (previously compared the group name against
@@ -185,6 +190,7 @@ Version 1.1.1 was the **first public release**.
 ## [2.0.0] - 2026-12-05
 
 ### Added
+
 - **Research system (研发系统)**: a full progression gate for the mod's content.
   - 13 research nodes across four tiers (basic / advanced / expert / ultimate), each with one or
     more stages. Nodes must be started manually and confirmed manually after all stages finish.
@@ -197,6 +203,7 @@ Version 1.1.1 was the **first public release**.
   - Decorative obfuscated descriptions for the two ultimate combat nodes.
 
 ### Added
+
 - **Origin Research Console (superbia:pride_research_console)**: directional terminal block that
   opens the research screen; recipe on the vanilla crafting table (any glass pane colour).
 - Machine GUIs and 9x9 recipes are now gated by research groups; locked recipes show no output
@@ -204,6 +211,7 @@ Version 1.1.1 was the **first public release**.
 - JEI integration: locked recipes, machine categories and locked items are hidden until researched.
 
 ### Changed
+
 - Artificial bedrock smithing template now uses the vanilla smithing-template tooltip and its
   duplication recipe moved to the Precision Matter Crafting Table (9x9).
 - Dark Matter Laboratory now requires a Tiny Artificial Black Hole to operate (no more passive
@@ -213,6 +221,7 @@ Version 1.1.1 was the **first public release**.
 ## [1.2.1] — 2026-12-02
 
 ### Added
+
 - **Origin Research Console / 本源研究终端** (superbia:pride_research_console): a new
   directional functional block that faces the player when placed. Top face shows a glowing
   screen and keyboard, sides use a PC-case look, bottom is dark metal. Functionality is
@@ -222,12 +231,14 @@ Version 1.1.1 was the **first public release**.
   the smithing table.
 
 ### Changed
+
 - The Origin Research Console sits in the second creative-tab slot, right next to the
   Precision Matter Crafting Table.
 
 ## [1.2.0] — 2026-12-01
 
 ### Added
+
 - **Advancement tree** ("Superbia" tab) with 18 entries covering the whole progression:
   machines, cores, materials, gear and the endgame chain.
 - **Custom advancement triggers** `superbia:cooker_formed`, `superbia:full_bedrock_set` and
@@ -239,6 +250,7 @@ Version 1.1.1 was the **first public release**.
 - Advancement names and descriptions in Chinese and English.
 
 ### Fixed
+
 - **Nether Pressure Cooker shell block name**: now "下界高压锅外壳" /
   "Nether Pressure Cooker Shell", so Jade/TOP no longer show a raw translation key.
 - **Landing dust particles** on the multiblock shells no longer render as missing textures
@@ -249,6 +261,7 @@ Version 1.1.1 was the **first public release**.
 ## [1.1.1] — 2026-11-30
 
 ### Fixed
+
 - **Artificial Bedrock set damage cap:** the 5-damage cap now applies to *final*
   damage (after armour/enchantment reduction) instead of raw damage, so the set no
   longer trivialises ordinary hits by stacking the cap with armour.
@@ -263,6 +276,7 @@ Version 1.1.1 was the **first public release**.
   ingot is placed before the Superbia ingot.
 
 ### Added
+
 - **Artificial Bedrock gear set** (helmet, chestplate, leggings, boots, sword,
   pickaxe, axe, shovel, hoe, bow) — diamond gear upgraded at a smithing table with the
   Bedrock Upgrade Smithing Template and Artificial Bedrock.
@@ -285,6 +299,7 @@ Version 1.1.1 was the **first public release**.
 - **Mod icon** and in-game logo.
 
 ### Changed
+
 - Superbia armour descriptions are pinned directly under the item name.
 - Tool tooltips use bright yellow for mode state and light purple for the hint line.
 - The Superbia Block texture was rebuilt from the vanilla netherite block with proper
@@ -297,4 +312,5 @@ Version 1.1.1 was the **first public release**.
   tech mod: it adds no world generation, dimensions or tech-tree progression.
 
 ### Notes
+
 - Versions 0.1.0, 1.0.0 and 1.1.0 were internal builds and were never published.
