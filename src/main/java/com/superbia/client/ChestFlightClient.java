@@ -18,6 +18,9 @@ public final class ChestFlightClient {
     private static boolean jumpWasDown;
     /** Client ticks left to accept the second press, matching vanilla's seven-tick window. */
     private static int jumpTicksRemaining;
+    private static boolean ourGrantActive;
+    private static boolean externalMayflyAtGrant;
+    private static LocalPlayer grantOwner;
 
     private ChestFlightClient() {}
 
@@ -25,6 +28,10 @@ public final class ChestFlightClient {
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
+        if (grantOwner != player) {
+            ourGrantActive = false;
+            grantOwner = player;
+        }
         if (player == null || minecraft.screen != null) {
             jumpWasDown = false;
             jumpTicksRemaining = 0;
@@ -44,13 +51,24 @@ public final class ChestFlightClient {
         if (jumpTicksRemaining > 0) {
             jumpTicksRemaining--;
         }
-        if (ArmorAbilities.hasFlightChest(player)) {
+        if (ArmorAbilities.hasFlightChest(player) && player.getData(ModAttachments.CHEST_FLIGHT_ACTIVE.get())) {
+            if (!ourGrantActive) {
+                externalMayflyAtGrant = player.getAbilities().mayfly;
+                ourGrantActive = true;
+            }
             boolean desired = player.getData(ModAttachments.CHEST_FLIGHT_ACTIVE.get());
             var abilities = player.getAbilities();
             if (!abilities.mayfly || abilities.flying != desired) {
                 abilities.mayfly = true;
                 abilities.flying = desired;
             }
+        } else if (ourGrantActive) {
+            var abilities = player.getAbilities();
+            abilities.flying = false;
+            if (!externalMayflyAtGrant) {
+                abilities.mayfly = false;
+            }
+            ourGrantActive = false;
         }
     }
 }

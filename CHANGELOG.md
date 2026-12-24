@@ -46,6 +46,10 @@ Version 1.1.1 was the **first public release**.
 
 ### Fixed
 
+- Fixed the Superbia chestplate's flight controller revoking flight granted by other mods or
+  items in survival mode (for example Re-Avaritia's chestplate). It now changes abilities only
+  while its own flight grant is active and releases only that grant; landing, toggling off,
+  removing the chestplate or spectating no longer clears unrelated flight providers.
 - Fixed `StorageApi.insert` crediting an existing item type twice on a real insert.
   Simulation stays side-effect free and real calls now write exactly once; `insert`
   also rejects storage-drive items consistently with the storage rules.

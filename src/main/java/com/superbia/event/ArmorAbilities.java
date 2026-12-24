@@ -6,6 +6,7 @@ import com.superbia.Superbia;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -61,6 +62,8 @@ public final class ArmorAbilities {
             ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "boots_jump");
     /** Server-side memory of whether active flight has left the ground, to auto-stop on landing. */
     private static final Map<Player, Boolean> FLIGHT_AIRBORNE = new WeakHashMap<>();
+    /** Active sessions only: whether mayfly was already granted externally when our flight began. */
+    private static final Map<Player, Boolean> FLIGHT_EXTERNAL_MAYFLY = new WeakHashMap<>();
 
     /** 台阶高度：0.6 -> 1.05（可自动走上一格高的方块）。 */
     private static final double STEP_VALUE = 1.05D;
@@ -102,14 +105,7 @@ public final class ArmorAbilities {
                 if (active) {
                     player.setData(ModAttachments.CHEST_FLIGHT_ACTIVE.get(), false);
                 }
-                if (chest == false && !player.isCreative() && !player.isSpectator()) {
-                    var a = player.getAbilities();
-                    if (a.mayfly || a.flying) {
-                        a.mayfly = false;
-                        a.flying = false;
-                        player.onUpdateAbilities();
-                    }
-                }
+                releaseOurFlight(player);
                 if (player.getData(ModAttachments.CHEST_FLYING.get())) {
                     player.setData(ModAttachments.CHEST_FLYING.get(), false);
                 }
@@ -117,16 +113,28 @@ public final class ArmorAbilities {
             }
             if (!active) {
                 FLIGHT_AIRBORNE.remove(player);
+                releaseOurFlight(player);
+                if (player.getData(ModAttachments.CHEST_FLYING.get())) {
+                    player.setData(ModAttachments.CHEST_FLYING.get(), false);
+                }
+                continue;
             } else if (player.onGround()) {
                 if (FLIGHT_AIRBORNE.getOrDefault(player, false)) {
                     FLIGHT_AIRBORNE.remove(player);
                     player.setData(ModAttachments.CHEST_FLIGHT_ACTIVE.get(), false);
-                    active = false;
+                    releaseOurFlight(player);
+                    if (player.getData(ModAttachments.CHEST_FLYING.get())) {
+                        player.setData(ModAttachments.CHEST_FLYING.get(), false);
+                    }
+                    continue;
                 }
             } else {
                 FLIGHT_AIRBORNE.put(player, true);
             }
             var a = player.getAbilities();
+            if (!FLIGHT_EXTERNAL_MAYFLY.containsKey(player)) {
+                FLIGHT_EXTERNAL_MAYFLY.put(player, a.mayfly);
+            }
             if (!a.mayfly || a.flying != active) {
                 a.mayfly = true;
                 a.flying = active;
@@ -135,6 +143,27 @@ public final class ArmorAbilities {
             if (player.getData(ModAttachments.CHEST_FLYING.get()) != active) {
                 player.setData(ModAttachments.CHEST_FLYING.get(), active);
             }
+        }
+    }
+
+    /** Ends only the abilities granted by our active flight; never revokes an unrelated provider. */
+    private static void releaseOurFlight(ServerPlayer player) {
+        Boolean externalMayfly = FLIGHT_EXTERNAL_MAYFLY.remove(player);
+        if (externalMayfly == null) {
+            return;
+        }
+        var a = player.getAbilities();
+        boolean changed = false;
+        if (a.flying) {
+            a.flying = false;
+            changed = true;
+        }
+        if (!externalMayfly && a.mayfly) {
+            a.mayfly = false;
+            changed = true;
+        }
+        if (changed) {
+            player.onUpdateAbilities();
         }
     }
 
