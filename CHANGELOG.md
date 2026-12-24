@@ -56,6 +56,12 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
+- Superbia chestplate effect protection is now a single-piece ability and accepts only
+  BENEFICIAL effects: newly applied harmful and neutral effects are rejected at the source.
+  The existing mixin approach still prevents them from ever entering the player, so no
+  short-lived icons or particles are shown. A server player-tick fallback also removes
+  harmful and neutral effects that were already active or arrived while the mixin was
+  unavailable, while keeping the chestplate worn. The guide text was updated in both languages.
 - Fixed English text overlaps across the UI: bomb launch coordinate labels now position their
   input fields dynamically and feedback text is fitted; machine/guide/JEI labels are shortened,
   widened or scaled to their available columns instead of colliding with neighbouring controls.

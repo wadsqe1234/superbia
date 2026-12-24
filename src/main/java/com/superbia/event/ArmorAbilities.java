@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -22,6 +23,8 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -37,8 +40,8 @@ import java.util.WeakHashMap;
  *   <tr><th>部位</th><th>能力</th><th>实现</th></tr>
  *   <tr><td>头盔</td><td>满饱和度 / 夜视 / 水下呼吸</td>
  *       <td>每 tick 回满饥饿与饱和；隐藏夜视效果；每 tick 补满氧气</td></tr>
- *   <tr><td>胸甲</td><td>创造飞行 / 清除负面效果</td>
- *       <td>abilities.mayfly + 每 tick 移除 HARMFUL 效果</td></tr>
+ *   <tr><td>胸甲</td><td>双跳飞行 / 仅允许正面状态效果</td>
+ *       <td>同步的飞行状态；{@code MixinLivingEntityEffects} 入口拒绝非 BENEFICIAL，事件层兜底清理已有非正面效果</td></tr>
  *   <tr><td>护腿</td><td>火焰免疫 / 熄灭燃烧状态 / 不被任何流体减速 / 移动速度加成</td>
  *       <td>伤害事件里拦截火焰类；每 tick 清零剩余燃烧 tick；
  *           流体减速由 {@code MixinFluidSlowdown} 在 {@code LivingEntity#travel} 里改回陆地数值；
@@ -177,6 +180,23 @@ public final class ArmorAbilities {
         }
         if (player.level().isClientSide()) {
             return;
+        }
+
+        if (hasFlightChest(player)) {
+            List<Holder<MobEffect>> toRemove = null;
+            for (MobEffectInstance active : player.getActiveEffects()) {
+                if (!active.getEffect().value().isBeneficial()) {
+                    if (toRemove == null) {
+                        toRemove = new ArrayList<>();
+                    }
+                    toRemove.add(active.getEffect());
+                }
+            }
+            if (toRemove != null) {
+                for (Holder<MobEffect> effect : toRemove) {
+                    player.removeEffect(effect);
+                }
+            }
         }
 
         boolean helmet = is(player, EquipmentSlot.HEAD, ModItems.SUPERBIA_HELMET.get());
