@@ -25,7 +25,8 @@ Version 1.1.1 was the **first public release**.
 - The Superbia chestplate now uses an independent synced flight toggle (double-jump, handled
   client-side even when vanilla abilities are cleared) and enforces it at server tick end, so
   mods that reset `mayfly`/`flying` every player tick cannot prevent starting, sustaining or
-  stopping flight. Removing the chestplate still clears the intent and revokes flight.
+  stopping flight. Once activated flight leaves the ground, touching the ground again disables
+  it automatically; removing the chestplate still clears the intent and revokes flight.
 - Added the Artificial Black Hole Drive Array and the Artificial Black Hole Drive for frequency-based massive item storage.
 - Refined the Superbia Sword's attack behaviour and the Superbia armour's protection.
 - **Armour surface starfield**: the full Superbia armour set now renders an animated
@@ -56,6 +57,10 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
+- Fixed English text overlaps across the UI: bomb launch coordinate labels now position their
+  input fields dynamically and feedback text is fitted; machine/guide/JEI labels are shortened,
+  widened or scaled to their available columns instead of colliding with neighbouring controls.
+  Chinese and English language files remain key-for-key aligned.
 - The Superbia helmet now grants a hidden infinite Night Vision effect and removes its own effect
   when the helmet is taken off, instead of periodically renewing a finite duration. This prevents
   brightness flicker when server ticks or network updates lag; player-visible external Night Vision

@@ -29,7 +29,7 @@ public class DarkMatterLabJeiCategory extends AbstractMachineCategory {
     private static final int OUT_X = PAD + SLOT + 4 + ARROW_W + 4;
     private static final int TEXT_X = OUT_X + SLOT + 6;
 
-    private static final int WIDTH_PX = 196;
+    private static final int WIDTH_PX = 248;
     private static final int HEIGHT_PX = 26;
 
     private final IDrawable icon;

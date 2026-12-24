@@ -36,7 +36,7 @@ public class NetherPressureCoreJeiCategory implements IRecipeCategory<NetherPres
     private static final int OUT_X = INPUT_X + SLOT + ARROW_W + 6;
     private static final int TEXT_X = OUT_X + SLOT + 8;
 
-    private static final int WIDTH_PX = 212;
+    private static final int WIDTH_PX = 264;
     private static final int HEIGHT_PX = 38;
 
     private final IGuiHelper guiHelper;

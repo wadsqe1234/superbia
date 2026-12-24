@@ -27,7 +27,7 @@ public class OriginAnalystJeiCategory implements IRecipeCategory<OriginAnalystJe
     private static final int OUT_X = ARROW_X + ARROW_W + 4;
     private static final int TEXT_X = OUT_X + SLOT + 6;
 
-    private static final int WIDTH = 196;
+    private static final int WIDTH = 252;
     private static final int HEIGHT = 26;
 
     private final IGuiHelper guiHelper;

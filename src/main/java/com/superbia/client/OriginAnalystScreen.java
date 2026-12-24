@@ -56,12 +56,26 @@ public class OriginAnalystScreen extends AbstractContainerScreen<OriginAnalystMe
 
         String progress = Component.translatable("gui.superbia.origin_analyst.progress",
                 menu.getProgress(), menu.getTarget()).getString();
-        graphics.drawString(this.font, progress, 44, 68, 0xD8F4FF, false);
+        drawFitted(graphics, progress, 44, 68, imageWidth - 6 - 44, 0xD8F4FF);
 
         if (menu.getProgress() >= menu.getTarget()) {
             String hint = Component.translatable("gui.superbia.origin_analyst.need_blackhole").getString();
-            graphics.drawString(this.font, hint, 44, 80, 0xFFB0E6, false);
+            drawFitted(graphics, hint, 44, 80, imageWidth - 6 - 44, 0xFFB0E6);
         }
+    }
+
+    private void drawFitted(GuiGraphics graphics, String raw, int x, int y, int maxWidth, int color) {
+        int width = this.font.width(raw);
+        if (width <= maxWidth) {
+            graphics.drawString(this.font, raw, x, y, color, false);
+            return;
+        }
+        float scale = maxWidth / (float) width;
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.drawString(this.font, raw, 0, 0, color, false);
+        graphics.pose().popPose();
     }
 
     @Override

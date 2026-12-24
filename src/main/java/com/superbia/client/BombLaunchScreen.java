@@ -40,8 +40,10 @@ public class BombLaunchScreen extends Screen {
         this.top = (this.height - PANEL_H) / 2;
         this.feedback = null;
         this.destroyBlocks = this.destructionAllowed;
-        int fieldX = left + 74;
-        int fieldW = PANEL_W - 94;
+        Component xLabel = Component.translatable("gui.superbia.bomb.x");
+        Component zLabel = Component.translatable("gui.superbia.bomb.z");
+        int fieldX = Math.max(left + 74, left + 24 + Math.max(this.font.width(xLabel), this.font.width(zLabel)));
+        int fieldW = Math.max(80, left + PANEL_W - 10 - fieldX);
         this.xInput = new EditBox(this.font, fieldX, top + 34, fieldW, 20,
                 Component.translatable("gui.superbia.bomb.x"));
         this.zInput = new EditBox(this.font, fieldX, top + 60, fieldW, 20,
@@ -124,11 +126,26 @@ public class BombLaunchScreen extends Screen {
         graphics.drawString(this.font, Component.translatable("gui.superbia.bomb.z"),
                 left + 16, top + 66, 0xFFC6D6E8, false);
         if (feedback != null) {
-            graphics.drawCenteredString(this.font, feedback, cx, top + 148, 0xFFE07A7A);
+            drawCenteredFitted(graphics, feedback, cx, top + 148, PANEL_W - 16, 0xFFE07A7A);
         } else {
-            graphics.drawCenteredString(this.font, Component.translatable("gui.superbia.bomb.hint"),
-                    cx, top + 148, 0xFF8FA6C0);
+            drawCenteredFitted(graphics, Component.translatable("gui.superbia.bomb.hint"),
+                    cx, top + 148, PANEL_W - 16, 0xFF8FA6C0);
         }
+    }
+
+    private void drawCenteredFitted(GuiGraphics graphics, Component text, int cx, int y, int maxWidth, int color) {
+        String raw = text.getString();
+        int width = this.font.width(raw);
+        if (width <= maxWidth) {
+            graphics.drawCenteredString(this.font, raw, cx, y, color);
+            return;
+        }
+        float scale = maxWidth / (float) width;
+        graphics.pose().pushPose();
+        graphics.pose().translate(cx, y, 0);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.drawString(this.font, raw, -width / 2, 0, color, false);
+        graphics.pose().popPose();
     }
 
     @Override

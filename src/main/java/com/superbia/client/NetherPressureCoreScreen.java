@@ -111,11 +111,18 @@ public class NetherPressureCoreScreen extends AbstractContainerScreen<NetherPres
         int x = (imageWidth - this.font.width(text)) / 2;
         graphics.drawString(this.font, text, x, 112, 0xFFD9B0, false);
 
-        // 缺催化剂提示（红色）→ 右上角
+        // Missing-catalyst hint on its own centred line below the title.
         if (!menu.hasCatalyst()) {
             Component hint = Component.translatable("container.superbia.nether_pressure_core.need_catalyst");
-            int hx = imageWidth - 6 - this.font.width(hint);
-            graphics.drawString(this.font, hint, hx, 7, 0xFFB199, false);
+            String raw = hint.getString();
+            int hw = this.font.width(raw);
+            int maxWidth = imageWidth - 10;
+            float scale = hw > maxWidth ? maxWidth / (float) hw : 1.0F;
+            graphics.pose().pushPose();
+            graphics.pose().translate(imageWidth / 2.0F, 22, 0);
+            graphics.pose().scale(scale, scale, 1.0F);
+            graphics.drawString(this.font, raw, -hw / 2, 0, 0xFFB199, false);
+            graphics.pose().popPose();
         }
     }
 

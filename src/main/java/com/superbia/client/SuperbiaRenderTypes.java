@@ -297,13 +297,19 @@ public final class SuperbiaRenderTypes {
      */
     public static final RenderType DARK_SHIELD_FILM = RenderType.create(
             "superbia_dark_shield_film",
-            DefaultVertexFormat.POSITION_COLOR,
+            DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
             VertexFormat.Mode.QUADS,
             8192,
             false,
             true,
             RenderType.CompositeState.builder()
-                    .setShaderState(RenderStateShard.POSITION_COLOR_SHADER)
+                    .setShaderState(new RenderStateShard.ShaderStateShard(() -> SuperbiaShaders.SHIELD))
+                    .setOutputState(new RenderStateShard.OutputStateShard("superbia_energy_shield_uniforms", () -> {
+                        var sh = SuperbiaShaders.SHIELD;
+                        if (sh == null) return;
+                        var t = sh.getUniform("time");
+                        if (t != null) t.set((System.currentTimeMillis() % 1_000_000L) / 1000.0F);
+                    }, () -> {}))
                     .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
                     .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                     .setCullState(RenderStateShard.NO_CULL)

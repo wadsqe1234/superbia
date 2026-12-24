@@ -45,8 +45,8 @@ public final class DarkMatterShieldEffect {
     private static final float RADIUS_X = 1.05F;
     private static final float RADIUS_Y = 1.16F;
     private static final float RADIUS_Z = 1.05F;
-    private static final int STACKS = 16;
-    private static final int SLICES = 24;
+    private static final int STACKS = 24;
+    private static final int SLICES = 36;
 
     // ── 颜色 / 透明度（美术后续可集中调这里） ──
     private static final int DEEP_R = 44;
@@ -152,13 +152,12 @@ public final class DarkMatterShieldEffect {
                                        double offX, double offY, double offZ,
                                        float strength, float age) {
         // 形成过程中从 82% 平滑扩张到 100%
-        float formed = strength * strength * (3.0F - 2.0F * strength);
-        float scale = 0.82F + 0.18F * formed;
-        // 极轻微的呼吸感（±5% 透明度）
-        float pulse = 0.95F + 0.05F * Mth.sin(age * 0.25F);
+        // 出现/消失只做显形强度渐变，护盾大小始终为 100%，不再缩放
+        float scale = 1.0F;
         float rx = RADIUS_X * scale;
         float ry = RADIUS_Y * scale;
         float rz = RADIUS_Z * scale;
+        float pulse = 1.0F;   // 呼吸/扫波现由着色器按 time 负责
 
         for (int i = 0; i < STACKS; i++) {
             float phi0 = (float) (Math.PI * i / STACKS);
@@ -178,46 +177,13 @@ public final class DarkMatterShieldEffect {
                                   double offX, double offY, double offZ,
                                   float rx, float ry, float rz,
                                   float phi, float theta, float strength, float pulse) {
-        float sp = Mth.sin(phi);
-        float cp = Mth.cos(phi);
-        float st = Mth.sin(theta);
-        float ct = Mth.cos(theta);
-
-        // 以脚底 y=0 为原点的局部坐标
+        float sp = Mth.sin(phi), cp = Mth.cos(phi), st = Mth.sin(theta), ct = Mth.cos(theta);
         float lx = rx * sp * ct;
         float ly = CENTER_Y + ry * cp;
         float lz = rz * sp * st;
-
-        // 椭球表面法线 ∝ (x/rx², y'/ry², z/rz²)
-        float nx = sp * ct / rx;
-        float ny = cp / ry;
-        float nz = sp * st / rz;
-        float nLen = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
-        if (nLen > 1e-6F) {
-            nx /= nLen;
-            ny /= nLen;
-            nz /= nLen;
-        }
-
-        // 平移后的相机位于原点：计算表面点指向相机的单位视线
-        double wx = offX + lx;
-        double wy = offY + ly;
-        double wz = offZ + lz;
-        double wLen = Math.sqrt(wx * wx + wy * wy + wz * wz);
-        float vx = wLen > 1e-6 ? (float) (-wx / wLen) : 0.0F;
-        float vy = wLen > 1e-6 ? (float) (-wy / wLen) : 0.0F;
-        float vz = wLen > 1e-6 ? (float) (-wz / wLen) : 0.0F;
-
-        // 掠射程度：正对镜头为 0（更透更暗），轮廓边缘为 1（更亮更实）
-        float rim = Mth.clamp(1.0F - Math.abs(nx * vx + ny * vy + nz * vz), 0.0F, 1.0F);
-        rim = rim * rim;
-
-        int r = Math.round(Mth.lerp(rim, DEEP_R, RIM_R));
-        int g = Math.round(Mth.lerp(rim, DEEP_G, RIM_G));
-        int b = Math.round(Mth.lerp(rim, DEEP_B, RIM_B));
-        float alpha = Mth.lerp(rim, MIN_ALPHA, MAX_ALPHA) * strength * pulse;
-        int a = Mth.clamp(Math.round(alpha * 255.0F), 0, 255);
-
-        consumer.addVertex(matrix, lx, ly, lz).setColor(r, g, b, a);
+        // 顶点色 alpha 携带显形强度；UV 为球面参数，晶格/菲涅尔/扫波全部在 energy_shield.fsh 中实时计算
+        int a = Mth.clamp(Math.round(strength * 255.0F), 0, 255);
+        consumer.addVertex(matrix, lx, ly, lz).setColor(255, 255, 255, a)
+                .setUv(theta / 6.2831855F, phi / 3.1415927F).setLight(15728880);
     }
 }

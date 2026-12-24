@@ -21,6 +21,9 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 /**
  * 傲慢盔甲套装的特殊能力。
  *
@@ -56,6 +59,8 @@ public final class ArmorAbilities {
             ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "boots_step");
     private static final ResourceLocation JUMP_ID =
             ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "boots_jump");
+    /** Server-side memory of whether active flight has left the ground, to auto-stop on landing. */
+    private static final Map<Player, Boolean> FLIGHT_AIRBORNE = new WeakHashMap<>();
 
     /** 台阶高度：0.6 -> 1.05（可自动走上一格高的方块）。 */
     private static final double STEP_VALUE = 1.05D;
@@ -93,6 +98,7 @@ public final class ArmorAbilities {
             boolean chest = hasFlightChest(player);
             boolean active = player.getData(ModAttachments.CHEST_FLIGHT_ACTIVE.get());
             if (!chest || player.isSpectator()) {
+                FLIGHT_AIRBORNE.remove(player);
                 if (active) {
                     player.setData(ModAttachments.CHEST_FLIGHT_ACTIVE.get(), false);
                 }
@@ -108,6 +114,17 @@ public final class ArmorAbilities {
                     player.setData(ModAttachments.CHEST_FLYING.get(), false);
                 }
                 continue;
+            }
+            if (!active) {
+                FLIGHT_AIRBORNE.remove(player);
+            } else if (player.onGround()) {
+                if (FLIGHT_AIRBORNE.getOrDefault(player, false)) {
+                    FLIGHT_AIRBORNE.remove(player);
+                    player.setData(ModAttachments.CHEST_FLIGHT_ACTIVE.get(), false);
+                    active = false;
+                }
+            } else {
+                FLIGHT_AIRBORNE.put(player, true);
             }
             var a = player.getAbilities();
             if (!a.mayfly || a.flying != active) {

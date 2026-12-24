@@ -175,9 +175,9 @@ public class TerminalScreen extends Screen {
                     i == this.categoryIndex ? 0xFF4E6086 : 0xFF62749A);
             graphics.renderOutline(left + 12, y, panelW - 24, 24, 0xFF2C3C58);
             int count = GuideData.visible(categories[i]).size();
-            graphics.drawString(this.font, Component.translatable(
-                            "guide.superbia.category." + categories[i].getSerializedName()),
-                    left + 20, y + 8, 0xFFF2F6FF, false);
+            drawFitted(graphics, Component.translatable(
+                    "guide.superbia.category." + categories[i].getSerializedName()),
+                    left + 20, y + 8, panelW - 68, 0xFFF2F6FF, false);
             graphics.drawString(this.font, "(" + count + ")", left + panelW - 40, y + 8,
                     0xFFD2DDF0, false);
         }
@@ -452,8 +452,8 @@ public class TerminalScreen extends Screen {
     /** 配方卡片：9×9 图案按图案绘制，其它类型用原料网格。 */
     private void drawRecipeCard(GuiGraphics graphics, int x, int y, int width) {
         if (this.current == null || this.current.recipes().isEmpty()) {
-            graphics.drawString(this.font, Component.translatable("guide.superbia.recipe.missing"),
-                    x, y, 0xFFA9B8D0, false);
+            drawFitted(graphics, Component.translatable("guide.superbia.recipe.missing"),
+                    x, y, width, 0xFFA9B8D0, false);
             return;
         }
         var level = Minecraft.getInstance().level;
@@ -465,8 +465,8 @@ public class TerminalScreen extends Screen {
         ResourceLocation recipeId = this.current.recipes().get(this.recipePage);
         var holder = level.getRecipeManager().byKey(recipeId);
         if (holder.isEmpty()) {
-            graphics.drawString(this.font, Component.translatable("guide.superbia.recipe.missing"),
-                    x, y, 0xFFA9B8D0, false);
+            drawFitted(graphics, Component.translatable("guide.superbia.recipe.missing"),
+                    x, y, width, 0xFFA9B8D0, false);
             return;
         }
         var recipe = holder.get().value();
@@ -584,7 +584,8 @@ public class TerminalScreen extends Screen {
         String catalystLine = Component.translatable("guide.superbia.machine.catalyst").getString();
         int lineY = y + table.length * 12 + 4;
         for (String part : catalystLine.split("\\n")) {
-            graphics.drawString(this.font, part, x, lineY, 0xFFB8C6DC, false);
+            drawFitted(graphics, Component.literal(part), x, lineY,
+                    left + panelW - 8 - x, 0xFFB8C6DC, false);
             lineY += 10;
         }
     }
@@ -1054,33 +1055,36 @@ public class TerminalScreen extends Screen {
     /** 物质凝聚器配方：任意物品 ×N → 微型人造黑洞。 */
     private void drawCompressorRecipe(GuiGraphics graphics, int x, int y) {
         int need = com.superbia.SuperbiaConfig.compressorItemsPerOutput();
+        int textWidth = left + panelW - 8 - x;
         graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF62749A);
         graphics.renderOutline(x - 1, y - 1, 18, 18, 0xFF2C3C58);
         graphics.drawString(this.font, "?", x + 5, y + 4, 0xFFC8D2E4, false);
         graphics.drawString(this.font, "\u2192", x + 22, y + 4, 0xFFD2DDF0, false);
         graphics.renderItem(new ItemStack(com.superbia.ModItems.TINY_BLACKHOLE.get()), x + 36, y);
-        graphics.drawString(this.font, Component.translatable("jei.superbia.compressor.line1", need),
-                x, y + 22, 0xFFF2F6FF, false);
-        graphics.drawString(this.font, Component.translatable("jei.superbia.compressor.line2"),
-                x, y + 34, 0xFFD2DDF0, false);
+        drawFitted(graphics, Component.translatable("jei.superbia.compressor.line1", need),
+                x, y + 22, textWidth, 0xFFF2F6FF, false);
+        drawFitted(graphics, Component.translatable("jei.superbia.compressor.line2"),
+                x, y + 34, textWidth, 0xFFD2DDF0, false);
     }
 
     /** 暗物质实验室配方：微型人造黑洞（催化剂）→ 人造暗物质。 */
     private void drawLabRecipe(GuiGraphics graphics, int x, int y) {
         int seconds = Math.max(1, com.superbia.block.DarkMatterLabBlockEntity.baseTicks() / 20);
+        int textWidth = left + panelW - 8 - x;
         graphics.renderItem(new ItemStack(com.superbia.ModItems.TINY_BLACKHOLE.get()), x, y);
         graphics.drawString(this.font, "\u2192", x + 22, y + 4, 0xFFD2DDF0, false);
         graphics.renderItem(new ItemStack(com.superbia.ModItems.ARTIFICIAL_DARK_MATTER.get()), x + 36, y);
-        graphics.drawString(this.font, Component.translatable("jei.superbia.lab.fast", seconds),
-                x, y + 22, 0xFFF2F6FF, false);
+        drawFitted(graphics, Component.translatable("jei.superbia.lab.fast", seconds),
+                x, y + 22, textWidth, 0xFFF2F6FF, false);
         String hint = Component.translatable("jei.superbia.lab.hint").getString();
         if (!hint.isBlank()) {
-            graphics.drawString(this.font, hint, x, y + 34, 0xFFD2DDF0, false);
+            drawFitted(graphics, Component.literal(hint), x, y + 34, textWidth, 0xFFD2DDF0, false);
         }
     }
 
     /** 下界高压锅配方：远古残骸（样本，不消耗）+ 压力原料 → 远古残骸。 */
     private void drawNetherPressureCoreRecipe(GuiGraphics graphics, int x, int y) {
+        int textWidth = left + panelW - 8 - x;
         // 样本槽（不消耗）+ 原料槽（三类压力原料）→ 产物槽
         int[] boxes = {x - 1, x + 31, x + 63};
         for (int bx : boxes) {
@@ -1108,13 +1112,13 @@ public class TerminalScreen extends Screen {
             pressures.append(new ItemStack(materials[i]).getHoverName().getString())
                     .append(" +").append(points[i]);
         }
-        graphics.drawString(this.font, pressures.toString(), x, y + 22, 0xFFF2F6FF, false);
-        graphics.drawString(this.font,
-                Component.translatable("jei.superbia.cooker.target",
+        drawFitted(graphics, Component.literal(pressures.toString()), x, y + 22,
+                textWidth, 0xFFF2F6FF, false);
+        drawFitted(graphics, Component.translatable("jei.superbia.cooker.target",
                         com.superbia.block.NetherPressureCoreBlockEntity.TARGET),
-                x, y + 34, 0xFFD2DDF0, false);
-        graphics.drawString(this.font, Component.translatable("jei.superbia.cooker.lava"),
-                x, y + 46, 0xFFD2DDF0, false);
+                x, y + 34, textWidth, 0xFFD2DDF0, false);
+        drawFitted(graphics, Component.translatable("jei.superbia.cooker.lava"),
+                x, y + 46, textWidth, 0xFFD2DDF0, false);
     }
 
 }

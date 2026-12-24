@@ -31,6 +31,9 @@ public final class SuperbiaShaders {
     /** 湮灭弹新特效：贴图公告板 + fbm 侵蚀/等离子丝（烟雾与辉光共用，glow uniform 区分）。 */
     public static ShaderInstance NUKE;
 
+    /** 暗物质能量护盾：菲涅尔边缘 + 六边形晶格 + 上行能量扫波（实时核心着色器）。 */
+    public static ShaderInstance SHIELD;
+
     private SuperbiaShaders() {}
 
     public static void onRegisterShaders(RegisterShadersEvent event) {
@@ -62,6 +65,13 @@ public final class SuperbiaShaders {
                             DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP),
                     shader -> {
                         NUKE = shader;
+                    });
+            event.registerShader(
+                    new ShaderInstance(event.getResourceProvider(),
+                            ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "energy_shield"),
+                            DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP),
+                    shader -> {
+                        SHIELD = shader;
                     });
         } catch (IOException e) {
             LOGGER.error("[superbia] failed to load cosmic shell shader", e);
