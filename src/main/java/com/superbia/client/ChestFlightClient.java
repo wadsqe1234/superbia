@@ -38,7 +38,7 @@ public final class ChestFlightClient {
             return;
         }
         boolean jumpDown = minecraft.options.keyJump.isDown();
-        if (jumpDown && !jumpWasDown && ArmorAbilities.hasFlightChest(player) && !player.isSpectator()) {
+        if (jumpDown && !jumpWasDown && ArmorAbilities.isWearingSuperbiaChestplate(player) && !player.isSpectator()) {
             if (jumpTicksRemaining > 0) {
                 boolean target = !player.getData(ModAttachments.CHEST_FLIGHT_ACTIVE.get());
                 PacketDistributor.sendToServer(new ChestFlightTogglePayload(target));
@@ -51,7 +51,7 @@ public final class ChestFlightClient {
         if (jumpTicksRemaining > 0) {
             jumpTicksRemaining--;
         }
-        if (ArmorAbilities.hasFlightChest(player) && player.getData(ModAttachments.CHEST_FLIGHT_ACTIVE.get())) {
+        if (ArmorAbilities.isWearingSuperbiaChestplate(player) && player.getData(ModAttachments.CHEST_FLIGHT_ACTIVE.get())) {
             if (!ourGrantActive) {
                 externalMayflyAtGrant = player.getAbilities().mayfly;
                 ourGrantActive = true;

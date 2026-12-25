@@ -24,7 +24,7 @@ public abstract class MixinLivingEntityEffects {
         if (!((Object) this instanceof Player player)) {
             return;
         }
-        if (!ArmorAbilities.hasFlightChest(player)) {
+        if (!ArmorAbilities.isWearingSuperbiaChestplate(player)) {
             return;
         }
         cir.setReturnValue(false);

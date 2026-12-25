@@ -46,6 +46,8 @@ Version 1.1.1 was the **first public release**.
 
 ### Fixed
 
+- Fixed Superbia boots fall immunity being gated behind the leggings: boots alone now cancel
+  FALL damage. The guide text (zh/en) now lists fall damage immunity for the boots.
 - Fixed the Superbia chestplate's flight controller revoking flight granted by other mods or
   items in survival mode (for example Re-Avaritia's chestplate). It now changes abilities only
   while its own flight grant is active and releases only that grant; landing, toggling off,

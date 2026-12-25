@@ -48,8 +48,8 @@ import java.util.WeakHashMap;
  *           加速用 {@code moveRelative} 注入位移（不动 MOVEMENT_SPEED 属性，所以 FOV 不变）</td></tr>
  *   <tr><td>头盔</td><td>熔岩（及细雪）下视野清晰</td>
  *       <td>客户端 {@code HelmetVision}（ViewportEvent.RenderFog）</td></tr>
- *   <tr><td>靴子</td><td>自动上台阶 / 跳跃 +5 格</td>
- *       <td>STEP_HEIGHT 属性；JUMP_STRENGTH 属性</td></tr>
+ *   <tr><td>靴子</td><td>摔落免疫 / 自动上台阶 / 跳跃加成</td>
+ *       <td>抵消 FALL 伤害；STEP_HEIGHT 属性；JUMP_STRENGTH 属性</td></tr>
  * </table>
  */
 @EventBusSubscriber(modid = Superbia.MODID)
@@ -93,7 +93,8 @@ public final class ArmorAbilities {
     }
 
     // ------------------------------------------------------------------ 每 tick
-    public static boolean hasFlightChest(Player player) {
+    /** True only while the player's chest slot holds the Superbia chestplate itself. */
+    public static boolean isWearingSuperbiaChestplate(Player player) {
         return is(player, EquipmentSlot.CHEST, ModItems.SUPERBIA_CHESTPLATE.get());
     }
 
@@ -101,7 +102,7 @@ public final class ArmorAbilities {
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         for (var player : event.getServer().getPlayerList().getPlayers()) {
-            boolean chest = hasFlightChest(player);
+            boolean chest = isWearingSuperbiaChestplate(player);
             boolean active = player.getData(ModAttachments.CHEST_FLIGHT_ACTIVE.get());
             if (!chest || player.isSpectator()) {
                 FLIGHT_AIRBORNE.remove(player);
@@ -182,7 +183,7 @@ public final class ArmorAbilities {
             return;
         }
 
-        if (hasFlightChest(player)) {
+        if (isWearingSuperbiaChestplate(player)) {
             List<Holder<MobEffect>> toRemove = null;
             for (MobEffectInstance active : player.getActiveEffects()) {
                 if (!active.getEffect().value().isBeneficial()) {
@@ -333,13 +334,10 @@ public final class ArmorAbilities {
         }
     }
 
-    // ------------------------------------------------------------------ 火焰免疫（护腿）
+    // ------------------------------------------------------------------ 靴子摔落免疫 / 护腿火焰免疫
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof Player player)) {
-            return;
-        }
-        if (!is(player, EquipmentSlot.LEGS, ModItems.SUPERBIA_LEGGINGS.get())) {
             return;
         }
         var source = event.getSource();
@@ -347,9 +345,14 @@ public final class ArmorAbilities {
         if (key == null) {
             return;
         }
-        if (is(player, EquipmentSlot.FEET, ModItems.SUPERBIA_BOOTS.get())
-                && key == net.minecraft.world.damagesource.DamageTypes.FALL) {
-            event.setCanceled(true);
+        // Boots alone grant fall immunity; it must not depend on the leggings branch below.
+        if (key == net.minecraft.world.damagesource.DamageTypes.FALL) {
+            if (is(player, EquipmentSlot.FEET, ModItems.SUPERBIA_BOOTS.get())) {
+                event.setCanceled(true);
+            }
+            return;
+        }
+        if (!is(player, EquipmentSlot.LEGS, ModItems.SUPERBIA_LEGGINGS.get())) {
             return;
         }
         if (key == net.minecraft.world.damagesource.DamageTypes.IN_FIRE

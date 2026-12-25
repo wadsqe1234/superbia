@@ -25,7 +25,7 @@ public record ChestFlightTogglePayload(boolean flying) implements CustomPacketPa
     public static void handle(ChestFlightTogglePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player && !player.isSpectator()
-                    && ArmorAbilities.hasFlightChest(player)) {
+                    && ArmorAbilities.isWearingSuperbiaChestplate(player)) {
                 player.setData(ModAttachments.CHEST_FLIGHT_ACTIVE.get(), payload.flying());
             }
         });
