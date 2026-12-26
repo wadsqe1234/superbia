@@ -59,4 +59,56 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> ADVANCED_UNDYING_TOTEM = ITEMS.register(
             "advanced_undying_totem",
             () -> new Item(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+
+    /** 人造基岩锻造模板。 */
+    public static final DeferredHolder<Item, Item> ARTIFICIAL_BEDROCK_SMITHING_TEMPLATE = ITEMS.register(
+            "artificial_bedrock_smithing_template",
+            () -> new com.superbia.item.ArtificialBedrockSmithingTemplateItem(
+                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+
+    // Nine charge cores. Their ids, rarities and fire resistance match the upstream definitions.
+    public static final DeferredHolder<Item, Item> PRIDE_COPPER_CORE = ITEMS.register(
+            "pride_copper_core",
+            () -> new com.superbia.item.LightningCoreItem(
+                    new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
+
+    public static final DeferredHolder<Item, Item> PRIDE_IRON_CORE = ITEMS.register(
+            "pride_iron_core",
+            () -> new com.superbia.item.UniversalCoreItem(
+                    new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
+
+    public static final DeferredHolder<Item, Item> PRIDE_GOLD_CORE = ITEMS.register(
+            "pride_gold_core",
+            () -> new com.superbia.item.WealthCoreItem(
+                    new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
+
+    public static final DeferredHolder<Item, Item> PRIDE_DIAMOND_CORE = ITEMS.register(
+            "pride_diamond_core",
+            () -> new com.superbia.item.TreasureCoreItem(
+                    new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
+
+    public static final DeferredHolder<Item, Item> PRIDE_EMERALD_CORE = ITEMS.register(
+            "pride_emerald_core",
+            () -> new com.superbia.item.VillagerCoreItem(
+                    new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
+
+    public static final DeferredHolder<Item, Item> PRIDE_NETHERITE_CORE = ITEMS.register(
+            "pride_netherite_core",
+            () -> new com.superbia.item.MemoryCoreItem(
+                    new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
+
+    public static final DeferredHolder<Item, Item> PRIDE_COAL_CORE = ITEMS.register(
+            "pride_coal_core",
+            () -> new com.superbia.item.SmeltingCoreItem(
+                    new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
+
+    public static final DeferredHolder<Item, Item> PRIDE_REDSTONE_CORE = ITEMS.register(
+            "pride_redstone_core",
+            () -> new com.superbia.item.InspirationCoreItem(
+                    new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
+
+    public static final DeferredHolder<Item, Item> PRIDE_LAPIS_CORE = ITEMS.register(
+            "pride_lapis_core",
+            () -> new com.superbia.item.EnchantCoreItem(
+                    new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
 }
