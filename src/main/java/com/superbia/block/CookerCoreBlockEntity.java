@@ -37,6 +37,7 @@ public abstract class CookerCoreBlockEntity extends BaseContainerBlockEntity imp
 
     protected CookerCoreBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+        this.formed = state.hasProperty(NetherPressureCoreBlock.FORMED) && state.getValue(NetherPressureCoreBlock.FORMED);
     }
 
     public boolean isFormed() { return this.formed; }

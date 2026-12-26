@@ -132,4 +132,18 @@ public final class ModBlocks {
             ORIGIN_ANALYST_BE = BLOCK_ENTITIES.register("pride_origin_analyst",
                     () -> new BlockEntityType<>(com.superbia.block.OriginAnalystBlockEntity::new,
                             ORIGIN_ANALYST.get()));
+
+    /** Nether pressure cooker core. Shell/port formation blocks are staged for a later batch. */
+    public static final DeferredBlock<com.superbia.block.NetherPressureCoreBlock> NETHER_PRESSURE_CORE =
+            BLOCKS.registerBlock("nether_pressure_core", com.superbia.block.NetherPressureCoreBlock::new,
+                    properties -> com.superbia.block.NetherPressureCoreBlock.defaultProperties());
+
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> NETHER_PRESSURE_CORE_ITEM =
+            ModItems.ITEMS.registerSimpleBlockItem("nether_pressure_core", NETHER_PRESSURE_CORE,
+                    properties -> properties.rarity(Rarity.EPIC));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.superbia.block.NetherPressureCoreBlockEntity>>
+            NETHER_PRESSURE_CORE_BE = BLOCK_ENTITIES.register("nether_pressure_core",
+                    () -> new BlockEntityType<>(com.superbia.block.NetherPressureCoreBlockEntity::create,
+                            NETHER_PRESSURE_CORE.get()));
 }
