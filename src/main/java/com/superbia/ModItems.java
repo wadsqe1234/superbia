@@ -281,6 +281,11 @@ public final class ModItems {
                             .axe(ToolMaterial.NETHERITE, 25.0F, -3.0F)
                             .component(DataComponents.ENCHANTABLE, null));
 
+    /** 微型人造黑洞：雪球式投掷物，命中后展开黑洞牵引生物与掉落物5秒。 */
+    public static final DeferredItem<com.superbia.item.TinyBlackholeItem> TINY_BLACKHOLE =
+            ITEMS.registerItem("tiny_artificial_blackhole", com.superbia.item.TinyBlackholeItem::new,
+                    props -> props.fireResistant().rarity(Rarity.EPIC));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_TABS.register(
             "main",
             () -> CreativeModeTab.builder()
@@ -291,6 +296,7 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_BLACKHOLE_DRIVE.get());
                         // Raw materials and the nine charge cores.
                         output.accept(ModBlocks.ARTIFICIAL_BEDROCK_ITEM.get());
+                        output.accept(TINY_BLACKHOLE.get());
                         output.accept(ARTIFICIAL_DARK_MATTER.get());
                         output.accept(PRIDE_COPPER_CORE.get());
                         output.accept(PRIDE_IRON_CORE.get());

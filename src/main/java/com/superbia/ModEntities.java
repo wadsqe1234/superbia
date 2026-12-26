@@ -1,0 +1,29 @@
+package com.superbia;
+
+import com.superbia.entity.BlackHole;
+import com.superbia.entity.ThrownBlackhole;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * Superbia 26-line entity registry, migrated incrementally.
+ * The target Entities register assigns the required registry ResourceKey to each builder.
+ * Arrows, bomb entity and debug dummies remain on the upstream line until migrated.
+ */
+public final class ModEntities {
+    private ModEntities() {}
+
+    public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(Superbia.MODID);
+
+    /** Snowball-like thrown mini black hole: on impact it expands into a BlackHole. */
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownBlackhole>> THROWN_BLACKHOLE =
+            ENTITIES.registerEntityType("thrown_blackhole", ThrownBlackhole::new, MobCategory.MISC,
+                    builder -> builder.sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
+
+    /** Expanded black hole: 5 seconds of gravity pull, then discarded. */
+    public static final DeferredHolder<EntityType<?>, EntityType<BlackHole>> BLACK_HOLE =
+            ENTITIES.registerEntityType("black_hole", BlackHole::new, MobCategory.MISC,
+                    builder -> builder.sized(1.8F, 1.8F).clientTrackingRange(10).updateInterval(20).fireImmune());
+}
