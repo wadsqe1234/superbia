@@ -35,4 +35,10 @@ public final class ModMenus {
             MENUS.register("dark_matter_lab", () -> new MenuType<com.superbia.menu.DarkMatterLabMenu>(
                     com.superbia.menu.DarkMatterLabMenu::new,
                     FeatureFlags.VANILLA_SET));
+
+    /** 本源解析器：材料槽 + 催化剂槽 + 产出槽 + 进度/目标/配方号三路数据。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<com.superbia.menu.OriginAnalystMenu>> PRIDE_ORIGIN_ANALYST =
+            MENUS.register("pride_origin_analyst", () -> new MenuType<com.superbia.menu.OriginAnalystMenu>(
+                    com.superbia.menu.OriginAnalystMenu::new,
+                    FeatureFlags.VANILLA_SET));
 }
