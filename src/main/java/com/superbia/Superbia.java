@@ -32,6 +32,9 @@ public class Superbia {
         ModRecipes.RECIPE_TYPES.register(modEventBus);
         ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
         com.superbia.progress.ModCriteria.TRIGGERS.register(modEventBus);
+        modEventBus.addListener(com.superbia.guide.GuideNetworking::onRegisterPayloads);
+        NeoForge.EVENT_BUS.addListener(com.superbia.guide.GuideNetworking::onAddReloadListener);
+        NeoForge.EVENT_BUS.addListener(com.superbia.guide.GuideNetworking::onDatapackSync);
     }
 
     @SubscribeEvent
