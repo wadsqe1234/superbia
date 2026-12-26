@@ -19,12 +19,24 @@ repositories {
             includeGroup 'net.mezzdev.config'
         }
     }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
 }
 
 dependencies {
     // Optional JEI integration; the API is compile-only and the full plugin runs only in dev.
     compileOnly 'mezz.jei:jei-26.1.2-neoforge-api:29.54.0.123'
     runtimeOnly 'mezz.jei:jei-26.1.2-neoforge:29.54.0.123'
+    // KubeJS target beta is a dev-runtime compatibility test only; Superbia ships no KubeJS classes.
+    runtimeOnly 'maven.modrinth:kubejs:26.1.2-8.0.9+neoforge'
+    // KubeJS 8.0.9's mandatory range is [2101.2.8-build.91,); the older release is rejected.
+    runtimeOnly 'maven.modrinth:rhino:2101.2.8-build.91+Rhino-1.21'
+    runtimeOnly 'maven.modrinth:better-advanced-tooltips:2601.1.0-build.11'
 }
 
 // Codec/NBT regression tests use the target NeoForge classes on the same Java 25 toolchain.
