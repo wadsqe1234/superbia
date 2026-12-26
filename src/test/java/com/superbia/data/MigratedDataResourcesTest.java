@@ -104,11 +104,11 @@ class MigratedDataResourcesTest {
     void packagedDataHasExpectedMigratedCounts() throws IOException {
         Path data = resourceDirectory("/data");
         List<Path> all = jsonFiles(data);
-        assertEquals(96, all.size());
+        assertEquals(103, all.size());
         assertEquals(35, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
-        assertEquals(7, jsonFiles(resourceDirectory("/data/superbia/tags")).size());
+        assertEquals(9, jsonFiles(resourceDirectory("/data/superbia/tags")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/c/tags")).size());
-        assertEquals(15, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
+        assertEquals(20, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
         assertEquals(6, jsonFiles(resourceDirectory("/data/superbia/loot_table")).size());
         assertEquals(4, jsonFiles(resourceDirectory("/data/superbia/damage_type")).size());
         assertEquals(15, jsonFiles(resourceDirectory("/data/superbia/advancement")).size());
