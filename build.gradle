@@ -10,6 +10,23 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
 }
 
+repositories {
+    maven {
+        name = 'BlameJared (JEI)'
+        url = 'https://maven.blamejared.com'
+        content {
+            includeGroup 'mezz.jei'
+            includeGroup 'net.mezzdev.config'
+        }
+    }
+}
+
+dependencies {
+    // Optional JEI integration; the API is compile-only and the full plugin runs only in dev.
+    compileOnly 'mezz.jei:jei-26.1.2-neoforge-api:29.54.0.123'
+    runtimeOnly 'mezz.jei:jei-26.1.2-neoforge:29.54.0.123'
+}
+
 // Codec/NBT regression tests use the target NeoForge classes on the same Java 25 toolchain.
 sourceSets.test.compileClasspath += configurations.compileClasspath
 sourceSets.test.runtimeClasspath += configurations.runtimeClasspath
