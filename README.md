@@ -19,7 +19,7 @@ gradlew.bat build
 ## Notes
 
 - 26 线不承诺读取 1.21.1 旧存档；启动期 ASM watchdog 首版暂不迁入，常规护甲防护与 Mixin/事件层继续迁移。
-- JEI：目标 `29.54.0.123` 已以 compileOnly API + runtimeOnly 完整模组接入开发配置并真实加载（MezzConfig 0.7.1，ERROR/FATAL0），最终jar不捆绑JEI类。阶段插件已按目标API迁入，实际注册3个手绘机器分类/催化物：物质凝聚器(占位1条)、暗物质实验室(旧线实际只注册lab_fast这一条)、本源解析器(9条材料→核心)。傲慢工坊9×9真实配方页/转移处理器尚未迁（目标客户端不再向模组暴露旧getAllRecipesFor，需目标配方展示/同步），高压锅两分类仍缺未迁机器，当前未注册；尚无页面视觉操作验收。KubeJS：开发runtimeOnly锁定beta `26.1.2-8.0.9+neoforge`，必需Rhino beta `2101.2.8-build.91+Rhino-1.21`（实机证明旧release build.85被KubeJS拒绝）及Better Advanced Tooltips release `2601.1.0-build.11`；三者仅开发测试、最终jar不捆绑。整合客户端已同时加载KubeJS/Rhino/工具提示/JEI/本模组：startup/client/server脚本0 errors/0 warnings，KubeJS扫描1550配方skipped0/modifications0；**尚无Superbia专属KubeJS插件/事件测试或自定义脚本改配验证**，不能据此宣称数据/事件兼容全面通过。
+- JEI：目标 `29.54.0.123` 已以 compileOnly API + runtimeOnly 完整模组接入开发配置并真实加载（MezzConfig 0.7.1，ERROR/FATAL0），最终jar不捆绑JEI类。阶段插件已按目标API迁入，实际注册3个手绘机器分类/催化物：物质凝聚器(占位1条)、暗物质实验室(旧线实际只注册lab_fast这一条)、本源解析器(9条材料→核心)。傲慢工坊9×9真实配方页/转移处理器尚未迁（目标客户端不再向模组暴露旧getAllRecipesFor，需目标配方展示/同步），高压锅两分类仍缺未迁机器，当前未注册；尚无页面视觉操作验收。KubeJS：开发runtimeOnly锁定beta `26.1.2-8.0.9+neoforge`，必需Rhino beta `2101.2.8-build.91+Rhino-1.21`（实机证明旧release build.85被KubeJS拒绝）及Better Advanced Tooltips release `2601.1.0-build.11`；三者仅开发测试、最终jar不捆绑。整合客户端已同时加载KubeJS/Rhino/工具提示/JEI/本模组：startup/client/server脚本0 errors/0 warnings，KubeJS扫描1550配方skipped0/modifications0；开发期`ServerEvents.recipes`探针已实测精确定位`superbia:virtual_universe`（count=1）并remove：KubeJS扫描Found1550/skipped0后报告removed1/failed0，ERROR/FATAL0（探针不打包、测后已移除）。这只验证KubeJS能识别并删除本模组自定义序列化配方；**新增/改材料/改产物、机器/核心事件、专属插件与客户端联动未验证**，不能据此宣称全面兼容。
 
 ## Layout
 
