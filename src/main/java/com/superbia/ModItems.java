@@ -249,6 +249,13 @@ public final class ModItems {
                             .hoe(ToolMaterial.NETHERITE, 16.0F, 0.0F)
                             .component(DataComponents.ENCHANTABLE, null));
 
+    /** 生命凋落之斧：瞬间挖掘/无视等级、一键砍树、Shift切换；非Shift右键保留目标默认斧动作。 */
+    public static final DeferredItem<com.superbia.item.SuperbiaAxeItem> SUPERBIA_AXE =
+            ITEMS.registerItem("superbia_axe", com.superbia.item.SuperbiaAxeItem::new,
+                    props -> superbiaToolProps(props, "superbia_axe")
+                            .axe(ToolMaterial.NETHERITE, 25.0F, -3.0F)
+                            .component(DataComponents.ENCHANTABLE, null));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_TABS.register(
             "main",
             () -> CreativeModeTab.builder()
@@ -284,6 +291,7 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_BEDROCK_BOOTS.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_SHIELD.get());
                         output.accept(SUPERBIA_PICKAXE.get());
+                        output.accept(SUPERBIA_AXE.get());
                         output.accept(SUPERBIA_SHOVEL.get());
                         output.accept(SUPERBIA_HOE.get());
                         output.accept(SUPERBIA_HELMET.get());
