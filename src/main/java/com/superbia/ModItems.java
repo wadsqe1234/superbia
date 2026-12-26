@@ -2,14 +2,24 @@ package com.superbia;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.item.enchantment.Repairable;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -122,6 +132,89 @@ public final class ModItems {
                                     TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true))
                             .component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY));
 
+    // ── Artificial bedrock armor (4/7/10/4 defense, multiplier 99, toughness 3, +20% knockback each) ──
+    public static final DeferredItem<com.superbia.item.ArtificialBedrockArmorItem> ARTIFICIAL_BEDROCK_HELMET =
+            ITEMS.registerItem("artificial_bedrock_helmet",
+                    props -> new com.superbia.item.ArtificialBedrockArmorItem(ModArmorMaterials.ARTIFICIAL_BEDROCK,
+                            ArmorType.HELMET, artificialBedrockArmorProps(props, ArmorType.HELMET)));
+    public static final DeferredItem<com.superbia.item.ArtificialBedrockArmorItem> ARTIFICIAL_BEDROCK_CHESTPLATE =
+            ITEMS.registerItem("artificial_bedrock_chestplate",
+                    props -> new com.superbia.item.ArtificialBedrockArmorItem(ModArmorMaterials.ARTIFICIAL_BEDROCK,
+                            ArmorType.CHESTPLATE, artificialBedrockArmorProps(props, ArmorType.CHESTPLATE)));
+    public static final DeferredItem<com.superbia.item.ArtificialBedrockArmorItem> ARTIFICIAL_BEDROCK_LEGGINGS =
+            ITEMS.registerItem("artificial_bedrock_leggings",
+                    props -> new com.superbia.item.ArtificialBedrockArmorItem(ModArmorMaterials.ARTIFICIAL_BEDROCK,
+                            ArmorType.LEGGINGS, artificialBedrockArmorProps(props, ArmorType.LEGGINGS)));
+    public static final DeferredItem<com.superbia.item.ArtificialBedrockArmorItem> ARTIFICIAL_BEDROCK_BOOTS =
+            ITEMS.registerItem("artificial_bedrock_boots",
+                    props -> new com.superbia.item.ArtificialBedrockArmorItem(ModArmorMaterials.ARTIFICIAL_BEDROCK,
+                            ArmorType.BOOTS, artificialBedrockArmorProps(props, ArmorType.BOOTS)));
+
+    // ── Superbia armor (5/12/8/5 defense, multiplier 37, toughness 5, enchant value 15) ──
+    public static final DeferredItem<com.superbia.item.SuperbiaArmorItem> SUPERBIA_HELMET =
+            ITEMS.registerItem("superbia_helmet",
+                    props -> new com.superbia.item.SuperbiaArmorItem(ModArmorMaterials.SUPERBIA,
+                            ArmorType.HELMET, superbiaArmorProps(props, ArmorType.HELMET, 0.20D)));
+    public static final DeferredItem<com.superbia.item.SuperbiaArmorItem> SUPERBIA_CHESTPLATE =
+            ITEMS.registerItem("superbia_chestplate",
+                    props -> new com.superbia.item.SuperbiaArmorItem(ModArmorMaterials.SUPERBIA,
+                            ArmorType.CHESTPLATE, superbiaArmorProps(props, ArmorType.CHESTPLATE, 0.35D)));
+    public static final DeferredItem<com.superbia.item.SuperbiaArmorItem> SUPERBIA_LEGGINGS =
+            ITEMS.registerItem("superbia_leggings",
+                    props -> new com.superbia.item.SuperbiaArmorItem(ModArmorMaterials.SUPERBIA,
+                            ArmorType.LEGGINGS, superbiaArmorProps(props, ArmorType.LEGGINGS, 0.25D)));
+    public static final DeferredItem<com.superbia.item.SuperbiaArmorItem> SUPERBIA_BOOTS =
+            ITEMS.registerItem("superbia_boots",
+                    props -> new com.superbia.item.SuperbiaArmorItem(ModArmorMaterials.SUPERBIA,
+                            ArmorType.BOOTS, superbiaArmorProps(props, ArmorType.BOOTS, 0.20D)));
+
+    private static Item.Properties applyArmorAttributes(Item.Properties props, ArmorMaterial material,
+                                                        ArmorType type, double knockbackBoost, Identifier knockbackId) {
+        EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(type.getSlot());
+        var builder = ItemAttributeModifiers.builder();
+        builder.add(Attributes.ARMOR, new AttributeModifier(
+                        Identifier.fromNamespaceAndPath(Superbia.MODID, "base_armor_" + type.getName()),
+                        material.defense().get(type), AttributeModifier.Operation.ADD_VALUE), group);
+        if (material.toughness() > 0.0F) {
+            builder.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(
+                            Identifier.fromNamespaceAndPath(Superbia.MODID, "base_toughness_" + type.getName()),
+                            material.toughness(), AttributeModifier.Operation.ADD_VALUE), group);
+        }
+        if (knockbackBoost > 0.0D) {
+            builder.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(
+                    knockbackId, knockbackBoost, AttributeModifier.Operation.ADD_VALUE), group);
+        }
+        return props.attributes(builder.build());
+    }
+
+    private static Item.Properties artificialBedrockArmorProps(Item.Properties props, ArmorType type) {
+        ArmorMaterial material = ModArmorMaterials.ARTIFICIAL_BEDROCK;
+        props.rarity(Rarity.RARE).fireResistant().stacksTo(1)
+                .humanoidArmor(material, type)
+                // Use the deferred holder itself: resolving .get() during registration is too early.
+                .component(DataComponents.REPAIRABLE,
+                        new Repairable(HolderSet.direct(ModBlocks.ARTIFICIAL_BEDROCK_ITEM)));
+        return applyArmorAttributes(props, material, type, 0.2D,
+                Identifier.fromNamespaceAndPath(Superbia.MODID, "artificial_bedrock_knockback_resistance"));
+    }
+
+    private static Item.Properties superbiaArmorProps(Item.Properties props, ArmorType type, double knockbackBoost) {
+        ArmorMaterial material = ModArmorMaterials.SUPERBIA;
+        props.rarity(Rarity.EPIC).fireResistant().stacksTo(1)
+                .durability(type.getDurability(material.durability()))
+                .component(DataComponents.EQUIPPABLE, Equippable.builder(type.getSlot())
+                        .setEquipSound(material.equipSound()).setAsset(material.assetId()).build())
+                .component(DataComponents.REPAIRABLE, new Repairable(HolderSet.direct(SUPERBIA_INGOT)))
+                .component(DataComponents.ITEM_NAME,
+                        Component.translatable("item.superbia.superbia_" + type.getName()).withStyle(ChatFormatting.RED))
+                .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                .component(DataComponents.TOOLTIP_DISPLAY,
+                        TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true));
+        // Deliberately no ENCHANTABLE component: upstream forbids enchanting-table use.
+        return applyArmorAttributes(props, material, type, knockbackBoost,
+                Identifier.fromNamespaceAndPath(Superbia.MODID, "knockback_" + type.getName()));
+    }
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_TABS.register(
             "main",
             () -> CreativeModeTab.builder()
@@ -151,7 +244,15 @@ public final class ModItems {
                         output.accept(ADVANCED_UNDYING_TOTEM.get());
                         // Migrated smithing template and dark-matter shield.
                         output.accept(ARTIFICIAL_BEDROCK_SMITHING_TEMPLATE.get());
+                        output.accept(ARTIFICIAL_BEDROCK_HELMET.get());
+                        output.accept(ARTIFICIAL_BEDROCK_CHESTPLATE.get());
+                        output.accept(ARTIFICIAL_BEDROCK_LEGGINGS.get());
+                        output.accept(ARTIFICIAL_BEDROCK_BOOTS.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_SHIELD.get());
+                        output.accept(SUPERBIA_HELMET.get());
+                        output.accept(SUPERBIA_CHESTPLATE.get());
+                        output.accept(SUPERBIA_LEGGINGS.get());
+                        output.accept(SUPERBIA_BOOTS.get());
                     })
                     .build());
 }

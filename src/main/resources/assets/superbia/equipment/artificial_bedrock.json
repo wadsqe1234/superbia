@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "superbia:artificial_bedrock"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "superbia:artificial_bedrock"
+      }
+    ]
+  }
+}
