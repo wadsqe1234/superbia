@@ -72,7 +72,17 @@ public final class ModItems {
 
     /** 改良型不死图腾。 */
     public static final DeferredItem<Item> ADVANCED_UNDYING_TOTEM = ITEMS.registerSimpleItem(
-            "advanced_undying_totem", props -> props.stacksTo(1).rarity(Rarity.EPIC));
+            "advanced_undying_totem", props -> props.stacksTo(1).rarity(Rarity.EPIC)
+                    .component(DataComponents.DEATH_PROTECTION,
+                            new net.minecraft.world.item.component.DeathProtection(java.util.List.of(
+                                    new net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect(
+                                            java.util.List.of(
+                                                    new net.minecraft.world.effect.MobEffectInstance(
+                                                            net.minecraft.world.effect.MobEffects.ABSORPTION, 100, 4),
+                                                    new net.minecraft.world.effect.MobEffectInstance(
+                                                            net.minecraft.world.effect.MobEffects.REGENERATION, 100, 4),
+                                                    new net.minecraft.world.effect.MobEffectInstance(
+                                                            net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 600, 0)))))));
 
     /** 人造基岩锻造模板。 */
     public static final DeferredItem<Item> ARTIFICIAL_BEDROCK_SMITHING_TEMPLATE = ITEMS.registerItem(

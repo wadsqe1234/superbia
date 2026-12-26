@@ -16,7 +16,11 @@
     "MixinThrownTridentDamage",
     "AbstractArrowAccessor",
     "MixinAnvilMenuDarkCrossbow",
-    "MixinEnchantmentHelperDarkCrossbow"
+    "MixinEnchantmentHelperDarkCrossbow",
+    "MixinLivingEntityTotem"
+  ],
+  "client": [
+    "MixinGameRenderer"
   ],
   "injectors": {
     "defaultRequire": 1

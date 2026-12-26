@@ -35,6 +35,7 @@ public class Superbia {
         modEventBus.addListener(com.superbia.guide.GuideNetworking::onRegisterPayloads);
         modEventBus.addListener(com.superbia.ChestFlightNetworking::onRegisterPayloads);
         modEventBus.addListener(com.superbia.FixedModeNetworking::onRegisterPayloads);
+        modEventBus.addListener(com.superbia.AdvancedTotemNetworking::onRegisterPayloads);
         NeoForge.EVENT_BUS.addListener(com.superbia.guide.GuideNetworking::onAddReloadListener);
         NeoForge.EVENT_BUS.addListener(com.superbia.guide.GuideNetworking::onDatapackSync);
         // Protected drops (ImmortalItems marks them invulnerable) must not be carried away by explosions.
