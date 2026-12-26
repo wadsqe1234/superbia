@@ -1,0 +1,141 @@
+package com.superbia.data;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Regression checks over the actual processed resources on the test runtime classpath.
+ * These are intentionally plain-JVM checks: no FML bootstrap or registry binding is needed.
+ */
+class MigratedDataResourcesTest {
+    private static Path resourceDirectory(String absoluteResource) {
+        URL url = MigratedDataResourcesTest.class.getResource(absoluteResource);
+        assertNotNull(url, absoluteResource);
+        try {
+            return Path.of(url.toURI());
+        } catch (URISyntaxException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static List<Path> jsonFiles(Path root) throws IOException {
+        try (Stream<Path> paths = Files.walk(root)) {
+            return paths.filter(Files::isRegularFile)
+                    .filter(p -> p.getFileName().toString().endsWith(".json"))
+                    .toList();
+        }
+    }
+
+    private static JsonObject readObject(Path path) throws IOException {
+        try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(reader).getAsJsonObject();
+        }
+    }
+
+    /** Any object with only an item/tag key is the removed legacy Ingredient shape. */
+    private static int legacyIngredientObjects(JsonElement element) {
+        if (element.isJsonObject()) {
+            JsonObject object = element.getAsJsonObject();
+            int count = object.size() == 1 && (object.has("item") || object.has("tag")) ? 1 : 0;
+            for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
+                count += legacyIngredientObjects(entry.getValue());
+            }
+            return count;
+        }
+        if (element.isJsonArray()) {
+            int count = 0;
+            var array = element.getAsJsonArray();
+            for (int i = 0; i < array.size(); i++) {
+                count += legacyIngredientObjects(array.get(i));
+            }
+            return count;
+        }
+        return 0;
+    }
+
+    @Test
+    void migratedRecipesUseTypedTargetIngredients() throws IOException {
+        Path root = resourceDirectory("/data/superbia/recipe");
+        List<Path> recipes = jsonFiles(root);
+        assertEquals(35, recipes.size());
+        int itemStrings = 0;
+        int tagStrings = 0;
+        for (Path recipe : recipes) {
+            JsonObject json = readObject(recipe);
+            assertFalse(json.get("type").getAsString().startsWith("minecraft:smithing_trim"));
+            assertEquals(0, legacyIngredientObjects(json), recipe.getFileName().toString());
+            JsonElement key = json.get("key");
+            if (key != null && key.isJsonObject()) {
+                for (Map.Entry<String, JsonElement> entry : key.getAsJsonObject().entrySet()) {
+                    String value = entry.getValue().getAsString();
+                    assertTrue(value.contains(":") && !value.startsWith("{"));
+                    if (value.startsWith("#")) {
+                        tagStrings++;
+                    } else {
+                        itemStrings++;
+                    }
+                }
+            }
+        }
+        // Only shaped/9x9 recipe key entries; smithing recipe fields are outside "key".
+        assertEquals(87, itemStrings);
+        assertEquals(5, tagStrings);
+    }
+
+    @Test
+    void packagedDataHasExpectedMigratedCounts() throws IOException {
+        Path data = resourceDirectory("/data");
+        List<Path> all = jsonFiles(data);
+        assertEquals(96, all.size());
+        assertEquals(35, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
+        assertEquals(7, jsonFiles(resourceDirectory("/data/superbia/tags")).size());
+        assertEquals(9, jsonFiles(resourceDirectory("/data/c/tags")).size());
+        assertEquals(15, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
+        assertEquals(6, jsonFiles(resourceDirectory("/data/superbia/loot_table")).size());
+        assertEquals(4, jsonFiles(resourceDirectory("/data/superbia/damage_type")).size());
+        assertEquals(15, jsonFiles(resourceDirectory("/data/superbia/advancement")).size());
+        assertEquals(5, jsonFiles(resourceDirectory("/data/superbia/guidebook")).size());
+    }
+
+    @Test
+    void everyRegisteredItemHasTargetInfoDefinition() throws IOException {
+        List<Path> definitions = jsonFiles(resourceDirectory("/assets/superbia/items"));
+        assertEquals(43, definitions.size());
+        int shieldSpecial = 0;
+        for (Path definition : definitions) {
+            JsonObject model = readObject(definition).getAsJsonObject("model");
+            assertNotNull(model, definition.getFileName().toString());
+            assertTrue(model.has("type"), definition.getFileName().toString());
+            String type = model.get("type").getAsString();
+            if (definition.getFileName().toString().equals("artificial_dark_matter_shield.json")) {
+                assertEquals("minecraft:condition", type);
+                JsonObject special = model.getAsJsonObject("on_false");
+                assertEquals("minecraft:special", special.get("type").getAsString());
+                assertEquals("minecraft:shield", special.getAsJsonObject("model").get("type").getAsString());
+                shieldSpecial++;
+            } else {
+                assertEquals("minecraft:model", type, definition.getFileName().toString());
+                assertTrue(model.get("model").getAsString().startsWith("superbia:item/"));
+            }
+        }
+        assertEquals(1, shieldSpecial);
+    }
+}
