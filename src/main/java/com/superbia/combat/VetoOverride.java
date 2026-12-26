@@ -14,8 +14,7 @@ import java.util.IdentityHashMap;
 import java.util.Set;
 
 /** 我方剑击杀的事件裁决：最高优先级先手结算，最低优先级收回死亡否决。 */
-// Staged until the target sword item and complete death-guard mixin set are enabled together.
-// @EventBusSubscriber(modid = Superbia.MODID)
+@EventBusSubscriber(modid = Superbia.MODID)
 public final class VetoOverride {
     private VetoOverride() {}
 

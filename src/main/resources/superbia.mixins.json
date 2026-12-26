@@ -18,10 +18,16 @@
     "MixinAnvilMenuDarkCrossbow",
     "MixinEnchantmentHelperDarkCrossbow",
     "MixinLivingEntityTotem",
-    "LivingEntityAccessors"
+    "LivingEntityAccessors",
+    "MixinDieGuard",
+    "MixinLocalHealthClamp",
+    "MixinInventoryTick",
+    "MixinRespawnBypass",
+    "ServerCommonListenerAccessors"
   ],
   "client": [
-    "MixinGameRenderer"
+    "MixinGameRenderer",
+    "MixinClientPacketListener"
   ],
   "injectors": {
     "defaultRequire": 1

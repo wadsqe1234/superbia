@@ -2,10 +2,12 @@ package com.superbia.item;
 
 import com.superbia.combat.SwordKills;
 import com.superbia.event.SuperbiaSetGuard;
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 
 /**
  * Pride sword, rebuilt as a component-built target Item (target removed SwordItem and
@@ -33,5 +35,14 @@ public class SuperbiaSwordItem extends Item {
     @Override
     public boolean isFoil(ItemStack stack) {
         return false;
+    }
+
+    /**
+     * Target enchanting-table eligibility separately requires ENCHANTABLE (removed at registration),
+     * while anvil book support calls this NeoForge item hook. Upstream explicitly allowed books.
+     */
+    @Override
+    public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
+        return true;
     }
 }

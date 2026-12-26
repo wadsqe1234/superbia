@@ -102,11 +102,12 @@ public final class ForceKillState {
                     boolean patchedDead = p.isDeadOrDying();
                     if (patched != raw || patchedDead != (raw <= 0.0F)) {
                         DIAG.info("[superbia] diag srv {} raw={} getHealth={} deadOrDying={} alive={} isRemoved={} "
-                                        + "rawRemoved={} deathTime={} tracked={}",
+                                        + "rawRemoved={} deathTime={} tracked={} guarded={} committed={}",
                                 p.getGameProfile().name(), raw, patched, patchedDead, p.isAlive(),
                                 p.isRemoved(), RawState.removed(p), p.deathTime,
-                                TRACKED.contains(p));
-                        // Full-set guarded/committed diagnostics return when SuperbiaSetGuard is ported.
+                                TRACKED.contains(p),
+                                com.superbia.event.SuperbiaSetGuard.isGuarded(p),
+                                com.superbia.event.SuperbiaSetGuard.isDeathCommitted(p));
                     }
                 }
             }

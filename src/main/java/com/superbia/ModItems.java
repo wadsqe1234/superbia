@@ -172,6 +172,22 @@ public final class ModItems {
                             // Vanilla crossbow enchantability; target requires ENCHANTABLE for table rolls.
                             .enchantable(1));
 
+    /**
+     * Pride sword: netherite sword attributes (+3 baseline, -2.4 speed), fire resistant and unbreakable.
+     * Target sword properties add ENCHANTABLE; removing it keeps the enchanting table unavailable.
+     * The item class itself accepts anvil books via supportsEnchantment and never renders foil.
+     */
+    public static final DeferredItem<com.superbia.item.SuperbiaSwordItem> SUPERBIA_SWORD =
+            ITEMS.registerItem("superbia_sword", com.superbia.item.SuperbiaSwordItem::new,
+                    props -> props.fireResistant()
+                            .sword(net.minecraft.world.item.ToolMaterial.NETHERITE, 3.0F, -2.4F)
+                            .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                            .component(DataComponents.ITEM_NAME,
+                                    Component.translatable("item.superbia.superbia_sword").withStyle(ChatFormatting.RED))
+                            // Null component entries remove the material-added ENCHANTABLE at item build.
+                            .component(DataComponents.ENCHANTABLE,
+                                    (net.minecraft.world.item.enchantment.Enchantable) null));
+
     /** Pride bow: 500 max base damage scaled by draw, no ammo required, automatic full-draw fire. */
     public static final DeferredItem<com.superbia.item.SuperbiaBowItem> SUPERBIA_BOW =
             ITEMS.registerItem("superbia_bow", com.superbia.item.SuperbiaBowItem::new,
@@ -390,6 +406,7 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_DARK_MATTER_TRIDENT.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_CROSSBOW.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_MACE.get());
+                        output.accept(SUPERBIA_SWORD.get());
                         output.accept(SUPERBIA_BOW.get());
                         output.accept(SUPERBIA_PICKAXE.get());
                         output.accept(SUPERBIA_AXE.get());

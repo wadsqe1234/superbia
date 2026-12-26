@@ -38,8 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 四件齐全时把倒计时刷到 {@link #GRACE_TICKS}，掉落一件后逐 tick 递减，期间仍然完全受保护；
  * 只对「曾经穿齐过」的玩家生效。
  */
-// Staged until the target sword item and complete death-guard mixin set are enabled together.
-// @EventBusSubscriber(modid = Superbia.MODID)
+@EventBusSubscriber(modid = Superbia.MODID)
 public final class SuperbiaSetGuard {
     private SuperbiaSetGuard() {}
 
