@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "pride_terminal",
+      "icon": "superbia:pride_terminal",
+      "items": [
+        "superbia:pride_terminal"
+      ],
+      "recipes": [
+        "superbia:pride_terminal"
+      ],
+      "aliases": [
+        "benyuan yanjiu zhongduan",
+        "byyjzd",
+        "terminal"
+      ],
+      "category": "intro",
+      "order": 1
+    }
+  ]
+}

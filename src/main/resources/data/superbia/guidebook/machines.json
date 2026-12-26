@@ -1,0 +1,105 @@
+{
+  "entries": [
+    {
+      "id": "pride_crafting_table",
+      "icon": "superbia:pride_crafting_table",
+      "items": [
+        "superbia:pride_crafting_table"
+      ],
+      "recipes": [
+        "superbia:pride_crafting_table"
+      ],
+      "aliases": [
+        "jingmi wuzhi gongzuotai",
+        "jmwzgzt"
+      ],
+      "category": "machines",
+      "order": 1
+    },
+    {
+      "id": "pride_matter_compressor",
+      "icon": "superbia:pride_matter_compressor",
+      "items": [
+        "superbia:pride_matter_compressor"
+      ],
+      "recipes": [
+        "superbia:pride_matter_compressor"
+      ],
+      "aliases": [
+        "wuzhi ningjuqi",
+        "wznjq",
+        "compressor"
+      ],
+      "category": "machines",
+      "order": 2
+    },
+    {
+      "id": "dark_matter_lab",
+      "icon": "superbia:dark_matter_lab",
+      "items": [
+        "superbia:dark_matter_lab"
+      ],
+      "recipes": [
+        "superbia:dark_matter_lab"
+      ],
+      "aliases": [
+        "anwuzhi shiyanshi",
+        "awzsys",
+        "lab"
+      ],
+      "category": "machines",
+      "order": 3
+    },
+    {
+      "id": "nether_pressure_cooker",
+      "icon": "superbia:nether_pressure_core",
+      "items": [
+        "superbia:nether_pressure_core"
+      ],
+      "recipes": [
+        "superbia:nether_pressure_core"
+      ],
+      "structure": [
+        [
+          "NNN",
+          "NBN",
+          "NNN"
+        ],
+        [
+          "NBN",
+          "BCB",
+          "NBN"
+        ],
+        [
+          "NNN",
+          "NBN",
+          "NNN"
+        ]
+      ],
+      "aliases": [
+        "xiajie gaoyaguo",
+        "xjgyg",
+        "cooker"
+      ],
+      "category": "machines",
+      "order": 4
+    },
+    {
+      "id": "origin_analyst",
+      "icon": "superbia:pride_origin_analyst",
+      "items": [
+        "superbia:pride_origin_analyst"
+      ],
+      "recipes": [
+        "superbia:pride_origin_analyst"
+      ],
+      "aliases": [
+        "benyuan jiexiqi",
+        "byjxq",
+        "analyst"
+      ],
+      "category": "machines",
+      "order": 5
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "entries": [
+    {
+      "id": "artificial_bedrock",
+      "icon": "superbia:artificial_bedrock",
+      "items": [
+        "superbia:artificial_bedrock"
+      ],
+      "recipes": [
+        "superbia:artificial_bedrock"
+      ],
+      "aliases": [
+        "renzao jiyan",
+        "rzjy"
+      ],
+      "category": "materials",
+      "order": 1
+    },
+    {
+      "id": "tiny_artificial_blackhole",
+      "category": "materials",
+      "order": 2,
+      "icon": "superbia:tiny_artificial_blackhole",
+      "items": [
+        "superbia:tiny_artificial_blackhole"
+      ],
+      "machine": "pride_matter_compressor"
+    },
+    {
+      "id": "artificial_dark_matter",
+      "category": "materials",
+      "order": 3,
+      "icon": "superbia:artificial_dark_matter",
+      "items": [
+        "superbia:artificial_dark_matter"
+      ],
+      "machine": "dark_matter_lab"
+    },
+    {
+      "id": "core_force",
+      "icon": "superbia:pride_gold_core",
+      "items": [
+        "superbia:pride_copper_core",
+        "superbia:pride_iron_core",
+        "superbia:pride_gold_core",
+        "superbia:pride_diamond_core",
+        "superbia:pride_emerald_core",
+        "superbia:pride_coal_core",
+        "superbia:pride_redstone_core",
+        "superbia:pride_lapis_core",
+        "superbia:pride_netherite_core"
+      ],
+      "recipes": [],
+      "aliases": [
+        "hexin zhili",
+        "hxzl",
+        "core"
+      ],
+      "machine": "origin_analyst",
+      "category": "materials",
+      "order": 4
+    },
+    {
+      "id": "galaxy_in_jar",
+      "icon": "superbia:galaxy_in_jar",
+      "items": [
+        "superbia:galaxy_in_jar"
+      ],
+      "recipes": [
+        "superbia:galaxy_in_jar"
+      ],
+      "aliases": [
+        "guanzhong xingxi",
+        "gzxx",
+        "galaxy"
+      ],
+      "category": "materials",
+      "order": 5
+    },
+    {
+      "id": "unstable_ingot",
+      "icon": "superbia:unstable_superbia_ingot",
+      "items": [
+        "superbia:unstable_superbia_ingot"
+      ],
+      "recipes": [
+        "superbia:unstable_superbia_ingot"
+      ],
+      "aliases": [
+        "buwending xingchen wuzhi ding",
+        "bwdxcwzd",
+        "unstable"
+      ],
+      "category": "materials",
+      "order": 6
+    },
+    {
+      "id": "virtual_world",
+      "icon": "superbia:virtual_universe",
+      "items": [
+        "superbia:virtual_universe"
+      ],
+      "recipes": [
+        "superbia:virtual_universe"
+      ],
+      "aliases": [
+        "xuni yuzhou",
+        "xnyz",
+        "virtual"
+      ],
+      "category": "materials",
+      "order": 7
+    },
+    {
+      "id": "superbia_material",
+      "icon": "superbia:superbia_ingot",
+      "items": [
+        "superbia:superbia_ingot",
+        "superbia:superbia_nugget",
+        "superbia:superbia_block"
+      ],
+      "recipes": [
+        "superbia:superbia_ingot"
+      ],
+      "aliases": [
+        "taixu benyuan zhi ding",
+        "txbyzd",
+        "superbia ingot"
+      ],
+      "category": "materials",
+      "order": 8
+    }
+  ]
+}

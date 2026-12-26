@@ -1,0 +1,68 @@
+{
+  "entries": [
+    {
+      "id": "advanced_undying_totem",
+      "icon": "superbia:advanced_undying_totem",
+      "items": [
+        "superbia:advanced_undying_totem"
+      ],
+      "recipes": [
+        "superbia:advanced_undying_totem"
+      ],
+      "aliases": [
+        "gailiangxing busi tuteng",
+        "glxbstt",
+        "advanced undying totem",
+        "totem"
+      ],
+      "category": "utility",
+      "order": 1
+    },
+    {
+      "id": "unstable_superbia_bomb",
+      "icon": "superbia:unstable_superbia_bomb",
+      "items": [
+        "superbia:unstable_superbia_bomb"
+      ],
+      "recipes": [
+        "superbia:unstable_superbia_bomb"
+      ],
+      "aliases": [
+        "buwending xingchen wuzhi yanmiedan",
+        "bwxcwz ymd",
+        "unstable starmatter annihilation bomb",
+        "annihilation bomb",
+        "bomb"
+      ],
+      "category": "utility",
+      "order": 2
+    },
+    {
+      "id": "artificial_blackhole_storage",
+      "icon": "superbia:artificial_blackhole_drive_array",
+      "items": [
+        "superbia:artificial_blackhole_drive_array",
+        "superbia:artificial_blackhole_drive",
+        "superbia:artificial_blackhole_reader",
+        "superbia:artificial_blackhole_mobile_reader",
+        "superbia:artificial_blackhole_interface"
+      ],
+      "recipes": [
+        "superbia:artificial_blackhole_drive_array",
+        "superbia:artificial_blackhole_drive",
+        "superbia:artificial_blackhole_reader",
+        "superbia:artificial_blackhole_mobile_reader",
+        "superbia:artificial_blackhole_interface"
+      ],
+      "aliases": [
+        "artificial black hole storage system",
+        "black hole storage",
+        "storage system",
+        "renzao heidong cunchu xitong",
+        "cunchu xitong"
+      ],
+      "category": "utility",
+      "order": 3
+    }
+  ]
+}
