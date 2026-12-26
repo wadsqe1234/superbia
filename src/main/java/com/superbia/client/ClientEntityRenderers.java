@@ -16,5 +16,8 @@ public final class ClientEntityRenderers {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.DARK_MATTER_ARROW.get(), DarkMatterArrowRenderer::new);
         event.registerEntityRenderer(ModEntities.SUPERBIA_ARROW.get(), SuperbiaArrowRenderer::new);
+        event.registerBlockEntityRenderer(com.superbia.ModBlocks.ORIGIN_ANALYST_BE.get(), OriginAnalystRenderer::new);
+        event.registerBlockEntityRenderer(com.superbia.ModBlocks.PRIDE_COMPRESSOR_BE.get(), PrideCompressorRenderer::new);
+        event.registerBlockEntityRenderer(com.superbia.ModBlocks.DARK_MATTER_LAB_BE.get(), DarkMatterLabRenderer::new);
     }
 }
