@@ -1,0 +1,14 @@
+{
+  "unstable_bomb.warn": {
+    "subtitle": "subtitles.superbia.unstable_bomb.warn",
+    "sounds": [
+      { "name": "superbia:unstable_bomb/warn", "volume": 1.0, "pitch": 1.0, "stream": false }
+    ]
+  },
+  "unstable_bomb.detonate": {
+    "subtitle": "subtitles.superbia.unstable_bomb.detonate",
+    "sounds": [
+      { "name": "superbia:unstable_bomb/detonate", "volume": 1.0, "pitch": 1.0, "stream": false }
+    ]
+  }
+}

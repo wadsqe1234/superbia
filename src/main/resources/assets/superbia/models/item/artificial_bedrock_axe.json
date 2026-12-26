@@ -1,0 +1,6 @@
+{
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "superbia:item/artificial_bedrock_axe"
+  }
+}

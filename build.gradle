@@ -35,7 +35,9 @@ neoForge {
 
 // TODO: generateModMetadata 把 ${mod_id} 等展开进 META-INF/neoforge.mods.toml。
 processResources {
-    expand project.properties
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand project.properties
+    }
 }
 
 test {
