@@ -44,6 +44,12 @@ public class SuperbiaJeiPlugin implements IModPlugin {
     public static final IRecipeType<OriginAnalystJeiRecipe> ORIGIN_ANALYST_JEI_TYPE =
             IRecipeType.create(Identifier.fromNamespaceAndPath(Superbia.MODID, "pride_origin_analyst_jei"),
                     OriginAnalystJeiRecipe.class);
+    public static final IRecipeType<NetherPressureCoreJeiCategory.CookerRecipe> NETHER_PRESSURE_CORE_JEI_TYPE =
+            IRecipeType.create(Identifier.fromNamespaceAndPath(Superbia.MODID, "nether_pressure_core_jei"),
+                    NetherPressureCoreJeiCategory.CookerRecipe.class);
+    public static final IRecipeType<CookerStructureJeiCategory.StructurePage> COOKER_STRUCTURE_JEI_TYPE =
+            IRecipeType.create(Identifier.fromNamespaceAndPath(Superbia.MODID, "cooker_structure_jei"),
+                    CookerStructureJeiCategory.StructurePage.class);
     public static final IRecipeHolderType<PrideCraftingTableRecipe> PRIDE_CRAFTING_TABLE_JEI_TYPE =
             IRecipeHolderType.create(Identifier.fromNamespaceAndPath(Superbia.MODID, "pride_crafting_table"));
 
@@ -59,7 +65,9 @@ public class SuperbiaJeiPlugin implements IModPlugin {
                 new PrideCraftingTableCategory(helper),
                 new PrideCompressorJeiCategory(helper),
                 new DarkMatterLabJeiCategory(helper),
-                new OriginAnalystJeiCategory(helper));
+                new OriginAnalystJeiCategory(helper),
+                new NetherPressureCoreJeiCategory(helper),
+                new CookerStructureJeiCategory(helper));
         LOGGER.info("[superbia/jei] categories registered: pride_crafting_table / compressor / dark_matter_lab / origin_analyst");
     }
 
@@ -83,8 +91,16 @@ public class SuperbiaJeiPlugin implements IModPlugin {
             analystRecipes.add(new OriginAnalystJeiRecipe(new ItemStack(pair[0]), new ItemStack(pair[1])));
         }
         registration.addRecipes(ORIGIN_ANALYST_JEI_TYPE, analystRecipes);
-        LOGGER.info("[superbia/jei] registered pride_crafting_table={} compressor=1 lab=1 origin_analyst={}",
-                prideRecipes.size(), analystRecipes.size());
+        List<NetherPressureCoreJeiCategory.CookerRecipe> cookerRecipes = List.of(
+                new NetherPressureCoreJeiCategory.CookerRecipe(new ItemStack(net.minecraft.world.item.Items.NETHERRACK), 1),
+                new NetherPressureCoreJeiCategory.CookerRecipe(new ItemStack(net.minecraft.world.item.Items.BASALT), 2),
+                new NetherPressureCoreJeiCategory.CookerRecipe(new ItemStack(net.minecraft.world.item.Items.BLACKSTONE), 4));
+        registration.addRecipes(NETHER_PRESSURE_CORE_JEI_TYPE, cookerRecipes);
+        List<CookerStructureJeiCategory.StructurePage> structurePages =
+                List.of(new CookerStructureJeiCategory.StructurePage(0));
+        registration.addRecipes(COOKER_STRUCTURE_JEI_TYPE, structurePages);
+        LOGGER.info("[superbia/jei] registered pride_crafting_table={} compressor=1 lab=1 origin_analyst={} nether_pressure_core={} cooker_structure={}",
+                prideRecipes.size(), analystRecipes.size(), cookerRecipes.size(), structurePages.size());
     }
 
     @Override
@@ -93,6 +109,8 @@ public class SuperbiaJeiPlugin implements IModPlugin {
         registration.addCraftingStation(PRIDE_COMPRESSOR_JEI_TYPE, ModBlocks.PRIDE_COMPRESSOR_ITEM.get());
         registration.addCraftingStation(DARK_MATTER_LAB_JEI_TYPE, ModBlocks.DARK_MATTER_LAB_ITEM.get());
         registration.addCraftingStation(ORIGIN_ANALYST_JEI_TYPE, ModBlocks.ORIGIN_ANALYST_ITEM.get());
+        registration.addCraftingStation(NETHER_PRESSURE_CORE_JEI_TYPE, ModBlocks.NETHER_PRESSURE_CORE_ITEM.get());
+        registration.addCraftingStation(COOKER_STRUCTURE_JEI_TYPE, ModBlocks.NETHER_PRESSURE_CORE_ITEM.get());
         LOGGER.info("[superbia/jei] registered catalysts for pride_crafting_table / compressor / dark_matter_lab / origin_analyst");
     }
 
