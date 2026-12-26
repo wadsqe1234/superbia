@@ -104,11 +104,11 @@ class MigratedDataResourcesTest {
     void packagedDataHasExpectedMigratedCounts() throws IOException {
         Path data = resourceDirectory("/data");
         List<Path> all = jsonFiles(data);
-        assertEquals(116, all.size());
+        assertEquals(117, all.size());
         assertEquals(40, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/superbia/tags")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/c/tags")).size());
-        assertEquals(26, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
+        assertEquals(27, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
         assertEquals(6, jsonFiles(resourceDirectory("/data/superbia/loot_table")).size());
         assertEquals(4, jsonFiles(resourceDirectory("/data/superbia/damage_type")).size());
         assertEquals(17, jsonFiles(resourceDirectory("/data/superbia/advancement")).size());
@@ -149,5 +149,14 @@ class MigratedDataResourcesTest {
             }
         }
         assertEquals(1, shieldSpecial);
+    }
+
+    @Test
+    void bothCustomArrowsAreInVanillaArrowEntityTag() throws IOException {
+        JsonObject tag = readObject(resourceDirectory("/data/minecraft/tags/entity_type").resolve("arrows.json"));
+        assertFalse(tag.get("replace").getAsBoolean());
+        List<String> values = new java.util.ArrayList<>();
+        tag.getAsJsonArray("values").forEach(value -> values.add(value.getAsString()));
+        assertEquals(List.of("superbia:superbia_arrow", "superbia:dark_matter_arrow"), values);
     }
 }
