@@ -38,6 +38,7 @@ gradlew.bat build
 - `TotemActivationStateTest`3项纯JDK回归锁定HUD高级图腾标记语义：无标记/一次性消费后拒绝再次消费；`markAdvancedTotem()`期限精确为调用时刻+5000ms窗口；反射设为已过期或0的标记由`consumeAdvancedTotem()`拒绝并清零。测试不启动Minecraft，也未验证真实收包到event35的时序或HUD图标。
 - **JEI 9×9傲慢工坊真实配方页与转移处理器已迁**：`PrideCraftingTableCategory`实现目标JEI29 `IRecipeCategory<RecipeHolder<PrideCraftingTableRecipe>>`，以`IRecipeHolderType.create(Identifier)`匹配`superbia:pride_crafting_table`，206×164面板、九行九列全部81个输入槽（含空槽）行优先生成、标准槽底图，材料用`.add(Ingredient)`、产物在(188,73)用`.add(ItemStack)`，箭头用目标`GuiGraphicsExtractor`绘制。`PrideCraftingRecipeSync.onDatapackSync`在目标`OnDatapackSyncEvent.sendRecipes(ModRecipes.prideForgeType())`请求服务端原始自定义配方同步；客户端`PrideCraftingRecipeClientCache`监听`RecipesReceivedEvent`，按`RecipeMap.byType`缓存不可变List，`ClientPlayerNetworkEvent.LoggingOut`清空。`SuperbiaJeiPlugin`注册第4类/催化、注入真实25条配方并恢复`registerRecipeTransferHandlers`（PrideCraftingTableMenu, PRIDE_CRAFTING_TABLE MenuType, 输入槽0..80, 玩家背包起点82, 36格）。实机确认客户端收到并注册真实25条，无序列化/类别/转移错误；未实际打开JEI翻页/搜索、点击转移、真实合成或重载刷新。
 - 数据回归 `prideTableRecipeDataCountMatchesRegisteredJeiCategoryExpectation` 锁定内置工坊类型配方恰 **25条**（与launch-940实际JEI注册25一致；KubeJS opt-in示例不计入内置数据），逐条检查pattern不超过9行、key非空且所有值均为typed Ingredient字符串，旧对象型原料若回流会失败。测试总数100。
+- JEI类别已清除目标过时API使用：三套手绘类的`.addItemStack(...)`改`.add(...)`、`.addDrawable(drawable,x,y)`改目标`addDrawableWidget(...).setPosition(x,y)`，位置常量与文字保持；`mc_gradle compileJava`现为**0警告**，launch-944实机重验四类/催化/真实25条/转移器正常且ERROR/FATAL、相关WARN均0。尚未目视确认新widget与原drawable位置/层级完全一致。
 
 ## Layout
 

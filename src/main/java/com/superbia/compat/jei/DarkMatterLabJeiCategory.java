@@ -52,16 +52,16 @@ public class DarkMatterLabJeiCategory extends AbstractMachineCategory {
         if (withCatalyst(recipe)) {
             builder.addInputSlot(SLOT_X, SLOT_Y)
                     .setStandardSlotBackground()
-                    .addItemStack(new ItemStack(ModItems.TINY_BLACKHOLE.get()));
+                    .add(new ItemStack(ModItems.TINY_BLACKHOLE.get()));
         }
         builder.addOutputSlot(OUT_X, SLOT_Y)
                 .setStandardSlotBackground()
-                .addItemStack(new ItemStack(ModItems.ARTIFICIAL_DARK_MATTER.get()));
+                .add(new ItemStack(ModItems.ARTIFICIAL_DARK_MATTER.get()));
     }
 
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder extras, MachineInfo recipe, IFocusGroup focuses) {
-        extras.addDrawable(this.arrow, SLOT_X + SLOT + 4, SLOT_Y + 1);
+        extras.addDrawableWidget(this.arrow).setPosition(SLOT_X + SLOT + 4, SLOT_Y + 1);
         int seconds = DarkMatterLabBlockEntity.baseTicks() / 20;
         extras.addText(Component.translatable("jei.superbia.lab.fast", seconds), TEXT_X, 2)
                 .setColor(DARK_PURPLE).setShadow(false);

@@ -61,16 +61,16 @@ public class OriginAnalystJeiCategory implements IRecipeCategory<OriginAnalystJe
     public void setRecipe(IRecipeLayoutBuilder builder, OriginAnalystJeiRecipe recipe, IFocusGroup focuses) {
         builder.addInputSlot(PAD, PAD)
                 .setStandardSlotBackground()
-                .addItemStack(recipe.material());
+                .add(recipe.material());
         builder.addOutputSlot(OUT_X, PAD)
                 .setStandardSlotBackground()
-                .addItemStack(recipe.core());
+                .add(recipe.core());
     }
 
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder extras, OriginAnalystJeiRecipe recipe,
                                    IFocusGroup focuses) {
-        extras.addDrawable(this.arrow, ARROW_X, PAD + 1);
+        extras.addDrawableWidget(this.arrow).setPosition(ARROW_X, PAD + 1);
         int need = SuperbiaConfig.originAnalystItemsPerCore();
         extras.addText(Component.translatable("jei.superbia.origin_analyst.line1", need), TEXT_X, 2)
                 .setColor(DARK_PURPLE).setShadow(false);

@@ -46,16 +46,16 @@ public class PrideCompressorJeiCategory extends AbstractMachineCategory {
     protected void addSlots(IRecipeLayoutBuilder builder, MachineInfo recipe) {
         builder.addOutputSlot(OUT_X, INPUT_Y)
                 .setStandardSlotBackground()
-                .addItemStack(new ItemStack(ModItems.TINY_BLACKHOLE.get()));
+                .add(new ItemStack(ModItems.TINY_BLACKHOLE.get()));
     }
 
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder extras, MachineInfo recipe, IFocusGroup focuses) {
         // Any-item input has no finite ingredient list, so draw its slot and question mark.
-        extras.addDrawable(this.slotDrawable, INPUT_X - 1, INPUT_Y - 1);
+        extras.addDrawableWidget(this.slotDrawable).setPosition(INPUT_X - 1, INPUT_Y - 1);
         extras.addText(Component.literal("?"), INPUT_X + 5, INPUT_Y + 5)
                 .setColor(0xFF9A9A9A).setShadow(false);
-        extras.addDrawable(this.arrow, INPUT_X + SLOT + 4, INPUT_Y + 1);
+        extras.addDrawableWidget(this.arrow).setPosition(INPUT_X + SLOT + 4, INPUT_Y + 1);
         int required = com.superbia.SuperbiaConfig.compressorItemsPerOutput();
         extras.addText(Component.translatable("jei.superbia.compressor.line1", required), TEXT_X, 2)
                 .setColor(DARK_PURPLE).setShadow(false);
