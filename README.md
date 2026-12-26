@@ -19,7 +19,7 @@ gradlew.bat build
 ## Notes
 
 - 26 线不承诺读取 1.21.1 旧存档；启动期 ASM watchdog 首版暂不迁入，常规护甲防护与 Mixin/事件层继续迁移。
-- JEI：目标 `29.54.0.123` 已以 compileOnly API + runtimeOnly 完整模组接入开发配置，并真实随整合客户端启动（MezzConfig 0.7.1，注册1919原料，ERROR/FATAL0）；最终jar不包含JEI类，玩家可不装。**旧10个JEI兼容类尚未迁入**，当前JEI中还没有Superbia专属分类/配方页/转移处理器。KubeJS目标beta依赖与数据/事件兼容仍待接入，禁止沿用1.21.1依赖。
+- JEI：目标 `29.54.0.123` 已以 compileOnly API + runtimeOnly 完整模组接入开发配置并真实加载（MezzConfig 0.7.1，ERROR/FATAL0），最终jar不捆绑JEI类。阶段插件已按目标API迁入，实际注册3个手绘机器分类/催化物：物质凝聚器(占位1条)、暗物质实验室(旧线实际只注册lab_fast这一条)、本源解析器(9条材料→核心)。傲慢工坊9×9真实配方页/转移处理器尚未迁（目标客户端不再向模组暴露旧getAllRecipesFor，需目标配方展示/同步），高压锅两分类仍缺未迁机器，当前未注册；尚无页面视觉操作验收。KubeJS目标beta依赖与数据/事件兼容仍待接入，禁止沿用1.21.1依赖。
 
 ## Layout
 

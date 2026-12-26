@@ -1,0 +1,87 @@
+package com.superbia.compat.jei;
+
+import com.mojang.logging.LogUtils;
+import com.superbia.ModBlocks;
+import com.superbia.Superbia;
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import org.slf4j.Logger;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Staged JEI 29.54 plugin for machines/content already migrated on the 26 line.
+ * Hand-drawn machine pages do not depend on missing items. The 9x9 crafting category and
+ * cooker categories return when their target recipe display/machine content is available.
+ */
+@JeiPlugin
+public class SuperbiaJeiPlugin implements IModPlugin {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    public static final Identifier PLUGIN_UID =
+            Identifier.fromNamespaceAndPath(Superbia.MODID, "jei_plugin");
+
+    public static final IRecipeType<MachineInfo> PRIDE_COMPRESSOR_JEI_TYPE =
+            IRecipeType.create(Identifier.fromNamespaceAndPath(Superbia.MODID, "pride_matter_compressor_jei"),
+                    MachineInfo.class);
+    public static final IRecipeType<MachineInfo> DARK_MATTER_LAB_JEI_TYPE =
+            IRecipeType.create(Identifier.fromNamespaceAndPath(Superbia.MODID, "dark_matter_lab_jei"),
+                    MachineInfo.class);
+    public static final IRecipeType<OriginAnalystJeiRecipe> ORIGIN_ANALYST_JEI_TYPE =
+            IRecipeType.create(Identifier.fromNamespaceAndPath(Superbia.MODID, "pride_origin_analyst_jei"),
+                    OriginAnalystJeiRecipe.class);
+
+    @Override
+    public Identifier getPluginUid() {
+        return PLUGIN_UID;
+    }
+
+    @Override
+    public void registerCategories(IRecipeCategoryRegistration registration) {
+        IGuiHelper helper = registration.getJeiHelpers().getGuiHelper();
+        registration.addRecipeCategories(
+                new PrideCompressorJeiCategory(helper),
+                new DarkMatterLabJeiCategory(helper),
+                new OriginAnalystJeiCategory(helper));
+        LOGGER.info("[superbia/jei] categories registered: compressor / dark_matter_lab / origin_analyst");
+    }
+
+    @Override
+    public void registerRecipes(IRecipeRegistration registration) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) {
+            LOGGER.warn("[superbia/jei] no client level yet, skip recipe registration");
+            return;
+        }
+        // Placeholder machine entries; the category lays out the real products and times.
+        // The upstream plugin registered only "lab_fast" here, so preserve that actual payload.
+        registration.addRecipes(PRIDE_COMPRESSOR_JEI_TYPE, List.of(new MachineInfo("compressor")));
+        registration.addRecipes(DARK_MATTER_LAB_JEI_TYPE, List.of(new MachineInfo("lab_fast")));
+
+        List<OriginAnalystJeiRecipe> analystRecipes = new ArrayList<>();
+        for (net.minecraft.world.item.Item[] pair : com.superbia.block.OriginAnalystBlockEntity.CONVERSIONS) {
+            analystRecipes.add(new OriginAnalystJeiRecipe(new ItemStack(pair[0]), new ItemStack(pair[1])));
+        }
+        registration.addRecipes(ORIGIN_ANALYST_JEI_TYPE, analystRecipes);
+        LOGGER.info("[superbia/jei] registered compressor=1 lab=1 origin_analyst={}",
+                analystRecipes.size());
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        registration.addCraftingStation(PRIDE_COMPRESSOR_JEI_TYPE, ModBlocks.PRIDE_COMPRESSOR_ITEM.get());
+        registration.addCraftingStation(DARK_MATTER_LAB_JEI_TYPE, ModBlocks.DARK_MATTER_LAB_ITEM.get());
+        registration.addCraftingStation(ORIGIN_ANALYST_JEI_TYPE, ModBlocks.ORIGIN_ANALYST_ITEM.get());
+        LOGGER.info("[superbia/jei] registered catalysts for compressor / dark_matter_lab / origin_analyst");
+    }
+}
