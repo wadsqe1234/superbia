@@ -23,4 +23,10 @@ public final class ModMenus {
                     (windowId, inv) -> new PrideCraftingTableMenu(windowId, inv,
                             new SimpleContainer(PrideCraftingTableMenu.CONTAINER_SLOTS)),
                     FeatureFlags.VANILLA_SET));
+
+    /** 傲慢凝聚器：输入/输出两格 + 进度条。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<com.superbia.menu.PrideCompressorMenu>> PRIDE_COMPRESSOR =
+            MENUS.register("pride_matter_compressor", () -> new MenuType<com.superbia.menu.PrideCompressorMenu>(
+                    com.superbia.menu.PrideCompressorMenu::new,
+                    FeatureFlags.VANILLA_SET));
 }

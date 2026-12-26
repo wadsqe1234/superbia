@@ -75,4 +75,23 @@ public final class ModBlocks {
             PRIDE_CRAFTING_TABLE_BE = BLOCK_ENTITIES.register("pride_crafting_table",
                     () -> new BlockEntityType<>(com.superbia.block.PrideCraftingTableBlockEntity::new,
                             PRIDE_CRAFTING_TABLE.get()));
+
+    /** 傲慢凝聚器：自发光/无遮挡玻璃机器，吞入物品累积进度产出微型黑洞。 */
+    public static final DeferredBlock<com.superbia.block.PrideCompressorBlock> PRIDE_COMPRESSOR =
+            BLOCKS.registerBlock("pride_matter_compressor", com.superbia.block.PrideCompressorBlock::new,
+                    properties -> properties.mapColor(MapColor.COLOR_BLACK)
+                            .instrument(NoteBlockInstrument.BASEDRUM)
+                            .strength(3.0F, 3600.0F)
+                            .lightLevel(state -> 15)
+                            .noOcclusion()
+                            .sound(SoundType.METAL));
+
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> PRIDE_COMPRESSOR_ITEM =
+            ModItems.ITEMS.registerSimpleBlockItem("pride_matter_compressor", PRIDE_COMPRESSOR,
+                    properties -> properties.rarity(Rarity.EPIC));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.superbia.block.PrideCompressorBlockEntity>>
+            PRIDE_COMPRESSOR_BE = BLOCK_ENTITIES.register("pride_matter_compressor",
+                    () -> new BlockEntityType<>(com.superbia.block.PrideCompressorBlockEntity::new,
+                            PRIDE_COMPRESSOR.get()));
 }
