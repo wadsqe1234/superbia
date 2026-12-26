@@ -17,3 +17,6 @@ mandatory=true
 modId="minecraft"
 versionRange="${minecraft_version_range}"
 mandatory=true
+
+[[mixins]]
+config="superbia.mixins.json"

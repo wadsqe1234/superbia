@@ -20,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -96,6 +97,21 @@ public final class ArmorAbilities {
     /** True only while the player's chest slot holds the Superbia chestplate itself. */
     public static boolean isWearingSuperbiaChestplate(Player player) {
         return is(player, EquipmentSlot.CHEST, ModItems.SUPERBIA_CHESTPLATE.get());
+    }
+
+    /**
+     * Target-side equivalent of the upstream addEffect mixin: reject newly applied harmful or
+     * neutral effects for a Superbia chestplate wearer before they enter the active effect map.
+     */
+    @SubscribeEvent
+    public static void onEffectApplicable(MobEffectEvent.Applicable event) {
+        MobEffectInstance instance = event.getEffectInstance();
+        if (instance == null || instance.getEffect().value().isBeneficial()) {
+            return;
+        }
+        if (event.getEntity() instanceof Player player && isWearingSuperbiaChestplate(player)) {
+            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+        }
     }
 
     /** Server tick end: enforce the independent flight state after every player tick handler. */
