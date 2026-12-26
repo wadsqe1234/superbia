@@ -141,6 +141,17 @@ public final class ModItems {
                             .attributes(com.superbia.item.DarkMatterTridentItem.createAttributes())
                             .component(DataComponents.TOOL, net.minecraft.world.item.TridentItem.createToolProperties()));
 
+    /** Artificial dark-matter mace: +17 melee, doubled smash bonus, smash AoE and charged wind burst. */
+    public static final DeferredItem<com.superbia.item.DarkMatterMaceItem> ARTIFICIAL_DARK_MATTER_MACE =
+            ITEMS.registerItem("artificial_dark_matter_mace", com.superbia.item.DarkMatterMaceItem::new,
+                    props -> props.rarity(Rarity.EPIC).durability(500)
+                            .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                            .component(DataComponents.TOOL,
+                                    net.minecraft.world.item.MaceItem.createToolProperties())
+                            .attributes(com.superbia.item.DarkMatterMaceItem.createAttributes())
+                            // Target ItemStack.hurtEnemy only reports weapon hits when WEAPON is present.
+                            .component(DataComponents.WEAPON, new net.minecraft.world.item.component.Weapon(1)));
+
     // ── Artificial bedrock armor (4/7/10/4 defense, multiplier 99, toughness 3, +20% knockback each) ──
     public static final DeferredItem<com.superbia.item.ArtificialBedrockArmorItem> ARTIFICIAL_BEDROCK_HELMET =
             ITEMS.registerItem("artificial_bedrock_helmet",
@@ -339,6 +350,7 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_BEDROCK_BOOTS.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_SHIELD.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_TRIDENT.get());
+                        output.accept(ARTIFICIAL_DARK_MATTER_MACE.get());
                         output.accept(SUPERBIA_PICKAXE.get());
                         output.accept(SUPERBIA_AXE.get());
                         output.accept(SUPERBIA_SHOVEL.get());

@@ -1,0 +1,26 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "     DD  ",
+    "    DTTD ",
+    "    DTHTD",
+    "     DTTD",
+    "    B DD ",
+    "   R     ",
+    "  R      ",
+    " B       ",
+    "G        "
+  ],
+  "key": {
+    "B": "superbia:artificial_bedrock",
+    "D": "superbia:artificial_dark_matter",
+    "T": "superbia:tiny_artificial_blackhole",
+    "G": "superbia:galaxy_in_jar",
+    "H": "minecraft:heavy_core",
+    "R": "minecraft:breeze_rod"
+  },
+  "result": {
+    "id": "superbia:artificial_dark_matter_mace",
+    "count": 1
+  }
+}
