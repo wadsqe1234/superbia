@@ -22,6 +22,8 @@
     "MixinEquipableFixedMode",
     "EntityRemovalMixin",
     "MixinDarkMatterShield",
+    "MixinBlockDestroyProgress",
+    "MixinAdvancementOrder",
     "AbstractArrowAccessor",
     "MixinAnvilMenuDarkCrossbow",
     "MixinEnchantmentHelperDarkCrossbow",
