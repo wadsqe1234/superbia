@@ -17,9 +17,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class MixinDarkMatterShield {
     @Redirect(
             method = "applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)F",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/arrow/AbstractArrow;getPierceLevel()I"),
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/arrow/AbstractArrow;getPierceLevel()B"),
             require = 1)
-    private int superbia$ignorePierceForDarkMatterShield(AbstractArrow arrow) {
+    private byte superbia$ignorePierceForDarkMatterShield(AbstractArrow arrow) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (self.isUsingItem()) {
             var using = self.getUseItem();
