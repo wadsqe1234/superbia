@@ -14,6 +14,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.equipment.ArmorMaterial;
@@ -215,6 +216,25 @@ public final class ModItems {
                 Identifier.fromNamespaceAndPath(Superbia.MODID, "knockback_" + type.getName()));
     }
 
+    /**
+     * 地壳崩坏之镐：目标 ToolMaterial.NETHERITE 通过 pickaxe 组件生成工具属性与基础数值，
+     * 随后移除 ENCHANTABLE（旧实现禁止附魔台）；瞬间挖掘/范围平面逻辑在自定义 Item 钩子中。
+     */
+    public static final DeferredItem<com.superbia.item.SuperbiaPickaxeItem> SUPERBIA_PICKAXE =
+            ITEMS.registerItem("superbia_pickaxe", com.superbia.item.SuperbiaPickaxeItem::new,
+                    props -> superbiaToolProps(props, "superbia_pickaxe")
+                            .pickaxe(ToolMaterial.NETHERITE, 21.0F, -2.8F)
+                            .component(DataComponents.ENCHANTABLE, null));
+
+    private static Item.Properties superbiaToolProps(Item.Properties props, String toolName) {
+        return props.fireResistant()
+                .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                .component(DataComponents.TOOLTIP_DISPLAY,
+                        TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true))
+                .component(DataComponents.ITEM_NAME,
+                        Component.translatable("item.superbia." + toolName).withStyle(ChatFormatting.RED));
+    }
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_TABS.register(
             "main",
             () -> CreativeModeTab.builder()
@@ -249,6 +269,7 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_BEDROCK_LEGGINGS.get());
                         output.accept(ARTIFICIAL_BEDROCK_BOOTS.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_SHIELD.get());
+                        output.accept(SUPERBIA_PICKAXE.get());
                         output.accept(SUPERBIA_HELMET.get());
                         output.accept(SUPERBIA_CHESTPLATE.get());
                         output.accept(SUPERBIA_LEGGINGS.get());
