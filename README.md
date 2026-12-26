@@ -30,6 +30,7 @@ gradlew.bat build
 - 弓弩暴击粒子客户端工厂已补：旧`TextureSheetParticle`目标改为`SingleQuadParticle`、构造用`TextureAtlasSprite`、provider接收`RandomSource`并以`getLayer()=OPAQUE`；`ClientParticleProviders`把`ModParticles.STEEL_CRIT`→`SteelCritParticle.Provider`、`VIOLET_CRIT`→`VioletCritParticle.Provider`注册到目标`RegisterParticleProvidersEvent.registerSpriteSet`，两类JSON与贴图已打包。保留冷钢/紫罗兰颜色系数、衰减、重力、摩擦、寿命与quad尺寸公式；尚未实际生成暴击粒子视觉验收。
 - 傲慢之弓客户端动作循环`BowClientCycle`已迁入（与旧源hash一致）：ClientTick.Post当本地玩家正在使用傲慢之弓且蓄力≥20tick，客户端同样releaseUsingItem并在仍持弓时立即startUsingItem，使自动连射期间pull谓词从0重新涨满；目标API直接编译通过。实际按住右键的视觉/连发节奏尚未受控验证。
 - 暗物质实验室界面`DarkMatterLabScreen`已按目标提取式GUI重写并注册到`ClientMenuScreens`（RegisterMenuScreensEvent→ModMenus.DARK_MATTER_LAB）：继承目标`AbstractContainerScreen(menu,inv,title,176,166)`，覆写`extractContents`先用`GuiGraphicsExtractor.blit(RenderPipelines.GUI_TEXTURED,Identifier,...)`画176×166背景并`fill`紫色进度，再super让目标画labels/slots/tooltip；`extractLabels`用目标`text(font,Component/String,...,ARGB,false)`保留标题/背包名/剩余时间坐标。贴图dark_matter_lab.png已在jar。仅启动/注册验证，尚未受控右键打开界面视觉验收；其余3套已迁机器Screen未迁。
+- 傲慢凝聚器、9×9傲慢工坊、本源解析器三套Screen也完成目标提取式重写并由`ClientMenuScreens`注册全部四个已迁机器菜单（PRIDE_COMPRESSOR/PRIDE_CRAFTING_TABLE/PRIDE_ORIGIN_ANALYST/DARK_MATTER_LAB）。凝聚器保留青蓝进度fill与`progress / target`文字；工坊用目标`AbstractContainerScreen`四参构造、IMAGE_WIDTH/HEIGHT常量与256×278显式贴图UV、高于窗口时topPos=0；解析器保留青蓝进度、产物预览`GuiGraphicsExtractor.item(preview,leftPos+140,topPos+9)`及`Matrix3x2fStack pushMatrix/translate/scale/popMatrix`自适应文字缩放。三张贴图均在jar，仅编译/注册/启动验证；尚未受控实际打开四屏，像素/文本/槽位/点击/tooltip未视觉验收。
 
 ## Layout
 
