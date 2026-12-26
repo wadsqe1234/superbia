@@ -1,0 +1,19 @@
+package com.superbia.client;
+
+import com.superbia.ModMenus;
+import com.superbia.Superbia;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+
+/** Client factories for the migrated machine menus (other screens return with their target ports). */
+@EventBusSubscriber(modid = Superbia.MODID, value = Dist.CLIENT)
+public final class ClientMenuScreens {
+    private ClientMenuScreens() {}
+
+    @SubscribeEvent
+    public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.DARK_MATTER_LAB.get(), DarkMatterLabScreen::new);
+    }
+}

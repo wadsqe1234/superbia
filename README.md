@@ -29,6 +29,7 @@ gradlew.bat build
 - 伤害来源基础层：`combat/ModDamageTypes`与`SwordDamageSource`已按目标Identifier、`RegistryAccess.lookupOrThrow`、`Registry.getOrThrow`适配并编译，提供bow/crossbow/superbia_sword/annihilation的ResourceKey与构造工厂；当前尚无已迁武器/炸弹调用这些新工厂（伤害数据文件此前已加载），不视为对应玩法已恢复。
 - 弓弩暴击粒子客户端工厂已补：旧`TextureSheetParticle`目标改为`SingleQuadParticle`、构造用`TextureAtlasSprite`、provider接收`RandomSource`并以`getLayer()=OPAQUE`；`ClientParticleProviders`把`ModParticles.STEEL_CRIT`→`SteelCritParticle.Provider`、`VIOLET_CRIT`→`VioletCritParticle.Provider`注册到目标`RegisterParticleProvidersEvent.registerSpriteSet`，两类JSON与贴图已打包。保留冷钢/紫罗兰颜色系数、衰减、重力、摩擦、寿命与quad尺寸公式；尚未实际生成暴击粒子视觉验收。
 - 傲慢之弓客户端动作循环`BowClientCycle`已迁入（与旧源hash一致）：ClientTick.Post当本地玩家正在使用傲慢之弓且蓄力≥20tick，客户端同样releaseUsingItem并在仍持弓时立即startUsingItem，使自动连射期间pull谓词从0重新涨满；目标API直接编译通过。实际按住右键的视觉/连发节奏尚未受控验证。
+- 暗物质实验室界面`DarkMatterLabScreen`已按目标提取式GUI重写并注册到`ClientMenuScreens`（RegisterMenuScreensEvent→ModMenus.DARK_MATTER_LAB）：继承目标`AbstractContainerScreen(menu,inv,title,176,166)`，覆写`extractContents`先用`GuiGraphicsExtractor.blit(RenderPipelines.GUI_TEXTURED,Identifier,...)`画176×166背景并`fill`紫色进度，再super让目标画labels/slots/tooltip；`extractLabels`用目标`text(font,Component/String,...,ARGB,false)`保留标题/背包名/剩余时间坐标。贴图dark_matter_lab.png已在jar。仅启动/注册验证，尚未受控右键打开界面视觉验收；其余3套已迁机器Screen未迁。
 
 ## Layout
 
