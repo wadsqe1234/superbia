@@ -111,4 +111,13 @@ public final class ModItems {
             "pride_lapis_core",
             () -> new com.superbia.item.EnchantCoreItem(
                     new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
+
+    /** 人造黑洞驱动器：单格存储盘句柄（内容存于世界数据，按盘 UUID 索引）。 */
+    public static final DeferredHolder<Item, com.superbia.item.ArtificialBlackholeDriveItem> ARTIFICIAL_BLACKHOLE_DRIVE =
+            ITEMS.register("artificial_blackhole_drive",
+                    () -> new com.superbia.item.ArtificialBlackholeDriveItem(
+                            new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant()
+                                    .component(DataComponents.ITEM_NAME,
+                                            Component.translatable("item.superbia.artificial_blackhole_drive")
+                                                    .withStyle(ChatFormatting.RED))));
 }
