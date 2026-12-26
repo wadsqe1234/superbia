@@ -27,6 +27,6 @@ public record OpenBombScreenPayload(boolean blockDestructionAllowed) implements 
     }
 
     public static void handle(OpenBombScreenPayload payload, IPayloadContext context) {
-        // Staged protocol only until BombLaunchScreen and its networking are enabled.
+        context.enqueueWork(() -> com.superbia.client.BombLaunchScreen.open(payload.blockDestructionAllowed()));
     }
 }

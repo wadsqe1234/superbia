@@ -5,6 +5,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Client -> server launch request. Target codec migrated; handler stays staged until launch service is active. */
@@ -26,6 +27,10 @@ public record BombLaunchPayload(int x, int z, boolean destroyBlocks) implements 
     }
 
     public static void handle(BombLaunchPayload payload, IPayloadContext context) {
-        // Staged protocol only: BombNetworking is not registered until the server launch path is enabled.
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                BombLaunchService.launch(player, payload.x(), payload.z(), payload.destroyBlocks());
+            }
+        });
     }
 }
