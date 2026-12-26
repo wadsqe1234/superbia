@@ -82,7 +82,10 @@ public abstract class CookerCoreBlockEntity extends BaseContainerBlockEntity imp
 
     /** Server tick adapter: raw item stacks/catalyst/formed guards around pure pressure state. */
     public static CookerProcessingState.TickResult serverTick(Level level, BlockPos pos, BlockState state, CookerCoreBlockEntity be) {
-        if (!be.formed || !be.hasCatalyst()) return noChange(be);
+        if (!be.formed) return noChange(be);
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel && serverLevel.getGameTime() % 20L == 0L
+                && !NetherPressureCoreBlockEntity.validateStructure(serverLevel, pos)) return noChange(be);
+        if (!be.hasCatalyst()) return noChange(be);
         ItemStack input = be.items.get(SLOT_INPUT);
         int points = pointsOf(input);
         if (points <= 0) return noChange(be);

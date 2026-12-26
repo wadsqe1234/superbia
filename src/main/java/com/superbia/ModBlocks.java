@@ -146,4 +146,13 @@ public final class ModBlocks {
             NETHER_PRESSURE_CORE_BE = BLOCK_ENTITIES.register("nether_pressure_core",
                     () -> new BlockEntityType<>(com.superbia.block.NetherPressureCoreBlockEntity::create,
                             NETHER_PRESSURE_CORE.get()));
+
+    public static final DeferredBlock<com.superbia.block.NetherPressureShellBlock> NETHER_PRESSURE_SHELL =
+            BLOCKS.registerBlock("nether_pressure_shell", com.superbia.block.NetherPressureShellBlock::new,
+                    properties -> com.superbia.block.NetherPressureShellBlock.defaultProperties());
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.superbia.block.NetherPressureShellBlock.NetherPressureShellBlockEntity>>
+            NETHER_PRESSURE_SHELL_BE = BLOCK_ENTITIES.register("nether_pressure_shell",
+                    () -> new BlockEntityType<>(com.superbia.block.NetherPressureShellBlock.NetherPressureShellBlockEntity::create,
+                            NETHER_PRESSURE_SHELL.get()));
 }
