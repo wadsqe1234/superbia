@@ -2,6 +2,7 @@ package com.superbia;
 
 import com.superbia.entity.BlackHole;
 import com.superbia.entity.DarkMatterArrow;
+import com.superbia.entity.FallingAnnihilationBomb;
 import com.superbia.entity.SuperbiaArrow;
 import com.superbia.entity.ThrownBlackhole;
 import net.minecraft.world.entity.EntityType;
@@ -38,4 +39,9 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<SuperbiaArrow>> SUPERBIA_ARROW =
             ENTITIES.registerEntityType("superbia_arrow", SuperbiaArrow::new, MobCategory.MISC,
                     builder -> builder.sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20));
+
+    /** Falling annihilation bomb: registered type only until launch/client rendering are enabled. */
+    public static final DeferredHolder<EntityType<?>, EntityType<FallingAnnihilationBomb>> ANNIHILATION_BOMB =
+            ENTITIES.registerEntityType("annihilation_bomb", FallingAnnihilationBomb::new, MobCategory.MISC,
+                    builder -> builder.sized(4.8F, 5.8F).clientTrackingRange(16).updateInterval(1).fireImmune());
 }
