@@ -152,6 +152,16 @@ public final class ModItems {
                             // Target ItemStack.hurtEnemy only reports weapon hits when WEAPON is present.
                             .component(DataComponents.WEAPON, new net.minecraft.world.item.component.Weapon(1)));
 
+    /** Artificial dark-matter crossbow: no ammo required, always fires its own DarkMatterArrow. */
+    public static final DeferredItem<com.superbia.item.DarkMatterCrossbowItem> ARTIFICIAL_DARK_MATTER_CROSSBOW =
+            ITEMS.registerItem("artificial_dark_matter_crossbow", com.superbia.item.DarkMatterCrossbowItem::new,
+                    props -> props.rarity(Rarity.EPIC).stacksTo(1).durability(465)
+                            .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                            .component(DataComponents.CHARGED_PROJECTILES,
+                                    net.minecraft.world.item.component.ChargedProjectiles.EMPTY)
+                            // Vanilla crossbow enchantability; target requires ENCHANTABLE for table rolls.
+                            .enchantable(1));
+
     // ── Artificial bedrock armor (4/7/10/4 defense, multiplier 99, toughness 3, +20% knockback each) ──
     public static final DeferredItem<com.superbia.item.ArtificialBedrockArmorItem> ARTIFICIAL_BEDROCK_HELMET =
             ITEMS.registerItem("artificial_bedrock_helmet",
@@ -351,6 +361,7 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_DARK_MATTER_SHIELD.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_TRIDENT.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_MACE.get());
+                        output.accept(ARTIFICIAL_DARK_MATTER_CROSSBOW.get());
                         output.accept(SUPERBIA_PICKAXE.get());
                         output.accept(SUPERBIA_AXE.get());
                         output.accept(SUPERBIA_SHOVEL.get());

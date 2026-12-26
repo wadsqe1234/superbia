@@ -1,0 +1,25 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "   DDDDDT",
+    " GD    W ",
+    " DDD  W  ",
+    "D DDDW   ",
+    "D  DW    ",
+    "D  W B   ",
+    "D W   B  ",
+    "DW     B ",
+    "T       B"
+  ],
+  "key": {
+    "B": "superbia:artificial_bedrock",
+    "D": "superbia:artificial_dark_matter",
+    "T": "superbia:tiny_artificial_blackhole",
+    "G": "superbia:galaxy_in_jar",
+    "W": "#minecraft:wool"
+  },
+  "result": {
+    "id": "superbia:artificial_dark_matter_crossbow",
+    "count": 1
+  }
+}

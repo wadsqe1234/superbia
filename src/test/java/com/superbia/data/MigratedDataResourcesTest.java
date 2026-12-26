@@ -75,7 +75,7 @@ class MigratedDataResourcesTest {
     void migratedRecipesUseTypedTargetIngredients() throws IOException {
         Path root = resourceDirectory("/data/superbia/recipe");
         List<Path> recipes = jsonFiles(root);
-        assertEquals(37, recipes.size());
+        assertEquals(38, recipes.size());
         int itemStrings = 0;
         int tagStrings = 0;
         for (Path recipe : recipes) {
@@ -96,36 +96,40 @@ class MigratedDataResourcesTest {
             }
         }
         // Only shaped/9x9 recipe key entries; smithing recipe fields are outside "key".
-        assertEquals(97, itemStrings);
-        assertEquals(5, tagStrings);
+        assertEquals(101, itemStrings);
+        assertEquals(6, tagStrings);
     }
 
     @Test
     void packagedDataHasExpectedMigratedCounts() throws IOException {
         Path data = resourceDirectory("/data");
         List<Path> all = jsonFiles(data);
-        assertEquals(109, all.size());
-        assertEquals(37, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
+        assertEquals(112, all.size());
+        assertEquals(38, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/superbia/tags")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/c/tags")).size());
-        assertEquals(24, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
+        assertEquals(25, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
         assertEquals(6, jsonFiles(resourceDirectory("/data/superbia/loot_table")).size());
         assertEquals(4, jsonFiles(resourceDirectory("/data/superbia/damage_type")).size());
-        assertEquals(15, jsonFiles(resourceDirectory("/data/superbia/advancement")).size());
+        assertEquals(16, jsonFiles(resourceDirectory("/data/superbia/advancement")).size());
         assertEquals(5, jsonFiles(resourceDirectory("/data/superbia/guidebook")).size());
     }
 
     @Test
     void everyRegisteredItemHasTargetInfoDefinition() throws IOException {
         List<Path> definitions = jsonFiles(resourceDirectory("/assets/superbia/items"));
-        assertEquals(45, definitions.size());
+        assertEquals(46, definitions.size());
         int shieldSpecial = 0;
         for (Path definition : definitions) {
             JsonObject model = readObject(definition).getAsJsonObject("model");
             assertNotNull(model, definition.getFileName().toString());
             assertTrue(model.has("type"), definition.getFileName().toString());
             String type = model.get("type").getAsString();
-            if (definition.getFileName().toString().equals("artificial_dark_matter_shield.json")) {
+            if (definition.getFileName().toString().equals("artificial_dark_matter_crossbow.json")) {
+                assertEquals("minecraft:select", type);
+                assertEquals("minecraft:charge_type", model.get("property").getAsString());
+                assertEquals(2, model.getAsJsonArray("cases").size());
+            } else if (definition.getFileName().toString().equals("artificial_dark_matter_shield.json")) {
                 assertEquals("minecraft:condition", type);
                 JsonObject special = model.getAsJsonObject("on_false");
                 assertEquals("minecraft:special", special.get("type").getAsString());

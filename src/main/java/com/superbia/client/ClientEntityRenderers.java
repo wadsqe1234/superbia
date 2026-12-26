@@ -1,0 +1,19 @@
+package com.superbia.client;
+
+import com.superbia.ModEntities;
+import com.superbia.Superbia;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+
+/** Client-only renderer registrations for migrated projectiles. */
+@EventBusSubscriber(modid = Superbia.MODID, value = Dist.CLIENT)
+public final class ClientEntityRenderers {
+    private ClientEntityRenderers() {}
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.DARK_MATTER_ARROW.get(), DarkMatterArrowRenderer::new);
+    }
+}

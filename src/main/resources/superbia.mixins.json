@@ -13,7 +13,10 @@
     "MixinPlayerFixedMode",
     "MixinEquippableFixedMode",
     "MixinSlotFixedMode",
-    "MixinThrownTridentDamage"
+    "MixinThrownTridentDamage",
+    "AbstractArrowAccessor",
+    "MixinAnvilMenuDarkCrossbow",
+    "MixinEnchantmentHelperDarkCrossbow"
   ],
   "injectors": {
     "defaultRequire": 1
