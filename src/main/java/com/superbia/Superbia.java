@@ -29,6 +29,7 @@ public class Superbia {
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);
         ModParticles.PARTICLES.register(modEventBus);
+        com.superbia.bomb.NukeTicketTypes.TICKET_TYPES.register(modEventBus);
         ModRecipes.RECIPE_TYPES.register(modEventBus);
         ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
         com.superbia.progress.ModCriteria.TRIGGERS.register(modEventBus);
