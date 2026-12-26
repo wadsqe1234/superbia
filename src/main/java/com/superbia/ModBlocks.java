@@ -94,4 +94,23 @@ public final class ModBlocks {
             PRIDE_COMPRESSOR_BE = BLOCK_ENTITIES.register("pride_matter_compressor",
                     () -> new BlockEntityType<>(com.superbia.block.PrideCompressorBlockEntity::new,
                             PRIDE_COMPRESSOR.get()));
+
+    /** 暗物质实验室：使用微型人造黑洞作催化剂生产人造暗物质。 */
+    public static final DeferredBlock<com.superbia.block.DarkMatterLabBlock> DARK_MATTER_LAB =
+            BLOCKS.registerBlock("dark_matter_lab", com.superbia.block.DarkMatterLabBlock::new,
+                    properties -> properties.mapColor(MapColor.COLOR_PURPLE)
+                            .instrument(NoteBlockInstrument.BASEDRUM)
+                            .strength(3.0F, 3600.0F)
+                            .lightLevel(state -> 15)
+                            .noOcclusion()
+                            .sound(SoundType.METAL));
+
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> DARK_MATTER_LAB_ITEM =
+            ModItems.ITEMS.registerSimpleBlockItem("dark_matter_lab", DARK_MATTER_LAB,
+                    properties -> properties.rarity(Rarity.EPIC));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.superbia.block.DarkMatterLabBlockEntity>>
+            DARK_MATTER_LAB_BE = BLOCK_ENTITIES.register("dark_matter_lab",
+                    () -> new BlockEntityType<>(com.superbia.block.DarkMatterLabBlockEntity::new,
+                            DARK_MATTER_LAB.get()));
 }

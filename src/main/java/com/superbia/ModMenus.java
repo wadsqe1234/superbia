@@ -29,4 +29,10 @@ public final class ModMenus {
             MENUS.register("pride_matter_compressor", () -> new MenuType<com.superbia.menu.PrideCompressorMenu>(
                     com.superbia.menu.PrideCompressorMenu::new,
                     FeatureFlags.VANILLA_SET));
+
+    /** 暗物质实验室：催化剂槽 + 产出槽 + 进度/目标两路数据。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<com.superbia.menu.DarkMatterLabMenu>> DARK_MATTER_LAB =
+            MENUS.register("dark_matter_lab", () -> new MenuType<com.superbia.menu.DarkMatterLabMenu>(
+                    com.superbia.menu.DarkMatterLabMenu::new,
+                    FeatureFlags.VANILLA_SET));
 }

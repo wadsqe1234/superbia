@@ -295,6 +295,7 @@ public final class ModItems {
                         // Functional items migrated so far.
                         output.accept(ModBlocks.PRIDE_CRAFTING_TABLE_ITEM.get());
                         output.accept(ModBlocks.PRIDE_COMPRESSOR_ITEM.get());
+                        output.accept(ModBlocks.DARK_MATTER_LAB_ITEM.get());
                         output.accept(ARTIFICIAL_BLACKHOLE_DRIVE.get());
                         // Raw materials and the nine charge cores.
                         output.accept(ModBlocks.ARTIFICIAL_BEDROCK_ITEM.get());
