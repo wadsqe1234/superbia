@@ -18,6 +18,8 @@
     "MixinPlayerShieldDisable",
     "MixinLivingEntityEffects",
     "MixinProjectileTargetFilter",
+    "MixinInventorySetItem",
+    "MixinEquipableFixedMode",
     "AbstractArrowAccessor",
     "MixinAnvilMenuDarkCrossbow",
     "MixinEnchantmentHelperDarkCrossbow",
@@ -31,7 +33,9 @@
   ],
   "client": [
     "MixinGameRenderer",
-    "MixinClientPacketListener"
+    "MixinClientPacketListener",
+    "MixinLocalPlayerFixedMode",
+    "MixinHealthPacketScope"
   ],
   "injectors": {
     "defaultRequire": 1
