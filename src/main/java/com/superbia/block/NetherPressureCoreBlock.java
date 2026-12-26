@@ -51,8 +51,9 @@ public class NetherPressureCoreBlock extends BaseEntityBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return (lvl, pos, st, be) -> {
-            if (be instanceof CookerCoreBlockEntity core && !lvl.isClientSide()) {
-                CookerCoreBlockEntity.serverTick(lvl, pos, st, core);
+            if (be instanceof NetherPressureCoreBlockEntity core) {
+                if (lvl.isClientSide()) NetherPressureCoreBlockEntity.clientTick(lvl, pos, st, core);
+                else CookerCoreBlockEntity.serverTick(lvl, pos, st, core);
             }
         };
     }

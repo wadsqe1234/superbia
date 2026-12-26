@@ -7,6 +7,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -46,6 +47,27 @@ public class NetherPressureShellBlock extends BaseEntityBlock {
             }
         }
         return InteractionResult.PASS;
+    }
+
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                           Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        if (!stack.is(Items.LAVA_BUCKET)) return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+        if (!(level instanceof ServerLevel serverLevel)) return InteractionResult.PASS;
+        NetherPressureCoreBlockEntity controller = NetherPressureCoreBlockEntity.findController(serverLevel, pos);
+        if (controller == null) return InteractionResult.PASS;
+        int accepted = controller.lavaTank().fill(new net.neoforged.neoforge.fluids.FluidStack(
+                        net.minecraft.world.level.material.Fluids.LAVA, 1000),
+                net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+        if (accepted <= 0) return InteractionResult.SUCCESS;
+        if (!player.getAbilities().instabuild) {
+            stack.shrink(1);
+            player.getInventory().placeItemBackInInventory(new ItemStack(Items.BUCKET));
+        }
+        serverLevel.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                net.minecraft.sounds.SoundEvents.BUCKET_EMPTY_LAVA, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
+        return InteractionResult.SUCCESS;
     }
 
     @Override

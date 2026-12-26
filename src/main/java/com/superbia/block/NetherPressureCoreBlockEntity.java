@@ -6,6 +6,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
 import java.util.Optional;
 
@@ -122,5 +123,19 @@ public final class NetherPressureCoreBlockEntity extends CookerCoreBlockEntity {
         if (structurallyIntact(level, core)) return true;
         unformFromBreak(level, core);
         return false;
+    }
+
+    public static void clientTick(Level level, BlockPos pos, BlockState state, NetherPressureCoreBlockEntity be) {
+        if (!be.isFormed() || level.getRandom().nextInt(3) != 0) return;
+        var random = level.getRandom();
+        double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 2.6;
+        double y = pos.getY() + random.nextDouble() * 2.6 - 1.0;
+        double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 2.6;
+        if (random.nextInt(3) == 0) {
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.LAVA, x, y, z, 0.0, 0.0, 0.0);
+        } else {
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z,
+                    0.0, 0.02 + random.nextDouble() * 0.02, 0.0);
+        }
     }
 }
