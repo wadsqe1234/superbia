@@ -46,6 +46,8 @@ public class Superbia {
                         entity instanceof net.minecraft.world.entity.item.ItemEntity item && item.isInvulnerable()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent event) ->
                 com.superbia.command.FixedModeCommand.register(event.getDispatcher()));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent event) ->
+                com.superbia.command.KillTestCommand.register(event.getDispatcher()));
     }
 
     @SubscribeEvent
