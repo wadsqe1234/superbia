@@ -10,8 +10,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -56,4 +58,21 @@ public final class ModBlocks {
                             .component(DataComponents.ITEM_NAME,
                                     Component.translatable("block.superbia.superbia_block")
                                             .withStyle(ChatFormatting.RED)));
+
+    /** 傲慢工坊：9×9 合成台，带 82 槽方块实体与菜单。 */
+    public static final DeferredBlock<com.superbia.block.PrideCraftingTableBlock> PRIDE_CRAFTING_TABLE =
+            BLOCKS.registerBlock("pride_crafting_table", com.superbia.block.PrideCraftingTableBlock::new,
+                    properties -> properties.mapColor(MapColor.COLOR_BLACK)
+                            .instrument(NoteBlockInstrument.BASEDRUM)
+                            .strength(3.0F, 3600.0F)
+                            .sound(SoundType.METAL));
+
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> PRIDE_CRAFTING_TABLE_ITEM =
+            ModItems.ITEMS.registerSimpleBlockItem("pride_crafting_table", PRIDE_CRAFTING_TABLE,
+                    properties -> properties.rarity(Rarity.EPIC));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.superbia.block.PrideCraftingTableBlockEntity>>
+            PRIDE_CRAFTING_TABLE_BE = BLOCK_ENTITIES.register("pride_crafting_table",
+                    () -> new BlockEntityType<>(com.superbia.block.PrideCraftingTableBlockEntity::new,
+                            PRIDE_CRAFTING_TABLE.get()));
 }

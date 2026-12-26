@@ -293,6 +293,7 @@ public final class ModItems {
                     .icon(() -> new ItemStack(SUPERBIA_INGOT.get()))
                     .displayItems((params, output) -> {
                         // Functional items migrated so far.
+                        output.accept(ModBlocks.PRIDE_CRAFTING_TABLE_ITEM.get());
                         output.accept(ARTIFICIAL_BLACKHOLE_DRIVE.get());
                         // Raw materials and the nine charge cores.
                         output.accept(ModBlocks.ARTIFICIAL_BEDROCK_ITEM.get());

@@ -1,0 +1,57 @@
+package com.superbia.block;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * 9x9 合成台（傲慢工坊）。
+ *
+ * 用 {@link BaseEntityBlock} 而不是 {@code CraftingTableBlock}：原版合成台把 3x3 的
+ * CraftingMenu 写死在方块类里，9x9 必须自带方块实体与菜单。
+ */
+public class PrideCraftingTableBlock extends BaseEntityBlock {
+    public static final MapCodec<PrideCraftingTableBlock> CODEC = simpleCodec(PrideCraftingTableBlock::new);
+
+    public PrideCraftingTableBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
+    /** 有方块实体且要正常渲染模型（不是 ENTITYBLOCK_ANIMATED）。 */
+    @Override
+    protected net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
+        return net.minecraft.world.level.block.RenderShape.MODEL;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new PrideCraftingTableBlockEntity(pos, state);
+    }
+
+    /** 右键（空手/手持都要能开）：真正的开启逻辑只在服务端跑。 */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                               Player player, BlockHitResult hitResult) {
+if (!level.isClientSide() && level.getBlockEntity(pos) instanceof PrideCraftingTableBlockEntity forge) {
+            player.openMenu(forge);
+        }
+        return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
+    }
+
+    // Content dropping is provided by the target BlockEntity.preRemoveSideEffects for Containers.
+}
