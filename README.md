@@ -1,6 +1,6 @@
-# superbia
+# Superbia — Minecraft 26.1.2 / NeoForge
 
-superbia — a NeoForge mod for Minecraft 26.1.2 (NeoForge 26.1.2.99), scaffolded by minecraft-dev.
+分立的 26 线开发工程。当前是 P0/P1 空壳：Minecraft 26.1.2、NeoForge 26.1.2.130、Java 25、ModDevGradle 2.0.147、Gradle 9.2.1。业务源码、资源与测试尚未迁入；`mod_version=0.1.0` 是脚手架占位，不是 26 线发行决定。
 
 ## Build
 
@@ -12,12 +12,12 @@ gradlew.bat build
 ./gradlew build
 ```
 
-产物 `build/libs/superbia-0.1.0.jar` 拖入 `mods/` 启动测试；`gradlew runClient`/`runServer`/`runData` 可用。
+产物位于 `build/libs/`。本机专用工具链、Gradle home、临时目录与 JDK ZipFS 兼容回退由 Windows wrapper 提供，详情见仓库外交接文档；其它机器可让 wrapper 使用正常的 `JAVA_HOME` / Gradle 配置。
 
 ## Notes
 
-- 26.x 属新线（26.2 自 2026-06、26.3 自 2026-09-15）：26.3 目前官方只发 `-beta` 构建（`26.3.0.x-beta`），生态跟进中，第三方模组库可能滞后（R5）。
-- 首次构建 NeoForm 反编译可达一小时（R9）。
+- 26 线不承诺读取 1.21.1 旧存档；启动期 ASM watchdog 首版暂不迁入，常规护甲防护与 Mixin/事件层继续迁移。
+- JEI 与 KubeJS 仍属目标功能，需按 26.1.2 对应版本重新接入，禁止沿用 1.21.1 依赖。
 
 ## Layout
 
