@@ -7,13 +7,17 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.recipe.types.IRecipeHolderType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IRecipeTransferRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import com.superbia.recipe.PrideCraftingTableRecipe;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -40,6 +44,8 @@ public class SuperbiaJeiPlugin implements IModPlugin {
     public static final IRecipeType<OriginAnalystJeiRecipe> ORIGIN_ANALYST_JEI_TYPE =
             IRecipeType.create(Identifier.fromNamespaceAndPath(Superbia.MODID, "pride_origin_analyst_jei"),
                     OriginAnalystJeiRecipe.class);
+    public static final IRecipeHolderType<PrideCraftingTableRecipe> PRIDE_CRAFTING_TABLE_JEI_TYPE =
+            IRecipeHolderType.create(Identifier.fromNamespaceAndPath(Superbia.MODID, "pride_crafting_table"));
 
     @Override
     public Identifier getPluginUid() {
@@ -50,10 +56,11 @@ public class SuperbiaJeiPlugin implements IModPlugin {
     public void registerCategories(IRecipeCategoryRegistration registration) {
         IGuiHelper helper = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(
+                new PrideCraftingTableCategory(helper),
                 new PrideCompressorJeiCategory(helper),
                 new DarkMatterLabJeiCategory(helper),
                 new OriginAnalystJeiCategory(helper));
-        LOGGER.info("[superbia/jei] categories registered: compressor / dark_matter_lab / origin_analyst");
+        LOGGER.info("[superbia/jei] categories registered: pride_crafting_table / compressor / dark_matter_lab / origin_analyst");
     }
 
     @Override
@@ -63,6 +70,9 @@ public class SuperbiaJeiPlugin implements IModPlugin {
             LOGGER.warn("[superbia/jei] no client level yet, skip recipe registration");
             return;
         }
+        List<RecipeHolder<PrideCraftingTableRecipe>> prideRecipes = PrideCraftingRecipeClientCache.recipes();
+        registration.addRecipes(PRIDE_CRAFTING_TABLE_JEI_TYPE, prideRecipes);
+
         // Placeholder machine entries; the category lays out the real products and times.
         // The upstream plugin registered only "lab_fast" here, so preserve that actual payload.
         registration.addRecipes(PRIDE_COMPRESSOR_JEI_TYPE, List.of(new MachineInfo("compressor")));
@@ -73,15 +83,30 @@ public class SuperbiaJeiPlugin implements IModPlugin {
             analystRecipes.add(new OriginAnalystJeiRecipe(new ItemStack(pair[0]), new ItemStack(pair[1])));
         }
         registration.addRecipes(ORIGIN_ANALYST_JEI_TYPE, analystRecipes);
-        LOGGER.info("[superbia/jei] registered compressor=1 lab=1 origin_analyst={}",
-                analystRecipes.size());
+        LOGGER.info("[superbia/jei] registered pride_crafting_table={} compressor=1 lab=1 origin_analyst={}",
+                prideRecipes.size(), analystRecipes.size());
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        registration.addCraftingStation(PRIDE_CRAFTING_TABLE_JEI_TYPE, ModBlocks.PRIDE_CRAFTING_TABLE_ITEM.get());
         registration.addCraftingStation(PRIDE_COMPRESSOR_JEI_TYPE, ModBlocks.PRIDE_COMPRESSOR_ITEM.get());
         registration.addCraftingStation(DARK_MATTER_LAB_JEI_TYPE, ModBlocks.DARK_MATTER_LAB_ITEM.get());
         registration.addCraftingStation(ORIGIN_ANALYST_JEI_TYPE, ModBlocks.ORIGIN_ANALYST_ITEM.get());
-        LOGGER.info("[superbia/jei] registered catalysts for compressor / dark_matter_lab / origin_analyst");
+        LOGGER.info("[superbia/jei] registered catalysts for pride_crafting_table / compressor / dark_matter_lab / origin_analyst");
+    }
+
+    @Override
+    public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
+        // 81 grid slots (0..80) map to recipe slots 0..80; player inventory starts at 82, 36 slots.
+        registration.addRecipeTransferHandler(
+                com.superbia.menu.PrideCraftingTableMenu.class,
+                com.superbia.ModMenus.PRIDE_CRAFTING_TABLE.get(),
+                PRIDE_CRAFTING_TABLE_JEI_TYPE,
+                0,
+                com.superbia.menu.PrideCraftingTableMenu.INPUT_SLOTS,
+                com.superbia.menu.PrideCraftingTableMenu.CONTAINER_SLOTS,
+                36);
+        LOGGER.info("[superbia/jei] recipe transfer handler registered for pride_crafting_table");
     }
 }

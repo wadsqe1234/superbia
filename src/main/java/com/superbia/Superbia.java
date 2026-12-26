@@ -38,6 +38,7 @@ public class Superbia {
         modEventBus.addListener(com.superbia.AdvancedTotemNetworking::onRegisterPayloads);
         NeoForge.EVENT_BUS.addListener(com.superbia.guide.GuideNetworking::onAddReloadListener);
         NeoForge.EVENT_BUS.addListener(com.superbia.guide.GuideNetworking::onDatapackSync);
+        NeoForge.EVENT_BUS.addListener(com.superbia.compat.PrideCraftingRecipeSync::onDatapackSync);
         // Protected drops (ImmortalItems marks them invulnerable) must not be carried away by explosions.
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate.class,
                 event -> event.getAffectedEntities().removeIf(entity ->
