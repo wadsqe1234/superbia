@@ -1,0 +1,25 @@
+{
+  "parent": "superbia:progress/pressurecooker",
+  "display": {
+    "icon": {
+      "id": "superbia:pride_netherite_core"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.buildpressurecooker.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.buildpressurecooker.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 5,
+    "y": 8
+  },
+  "criteria": {
+    "formed": {
+      "trigger": "superbia:cooker_formed"
+    }
+  }
+}

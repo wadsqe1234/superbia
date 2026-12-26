@@ -75,7 +75,7 @@ class MigratedDataResourcesTest {
     void migratedRecipesUseTypedTargetIngredients() throws IOException {
         Path root = resourceDirectory("/data/superbia/recipe");
         List<Path> recipes = jsonFiles(root);
-        assertEquals(41, recipes.size());
+        assertEquals(42, recipes.size());
         int itemStrings = 0;
         int tagStrings = 0;
         for (Path recipe : recipes) {
@@ -96,7 +96,7 @@ class MigratedDataResourcesTest {
             }
         }
         // Only shaped/9x9 recipe key entries; smithing recipe fields are outside "key".
-        assertEquals(107, itemStrings);
+        assertEquals(111, itemStrings);
         assertEquals(7, tagStrings);
     }
 
@@ -104,14 +104,14 @@ class MigratedDataResourcesTest {
     void packagedDataHasExpectedMigratedCounts() throws IOException {
         Path data = resourceDirectory("/data");
         List<Path> all = jsonFiles(data);
-        assertEquals(119, all.size());
-        assertEquals(41, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
+        assertEquals(123, all.size());
+        assertEquals(42, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/superbia/tags")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/c/tags")).size());
         assertEquals(27, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
-        assertEquals(6, jsonFiles(resourceDirectory("/data/superbia/loot_table")).size());
+        assertEquals(7, jsonFiles(resourceDirectory("/data/superbia/loot_table")).size());
         assertEquals(4, jsonFiles(resourceDirectory("/data/superbia/damage_type")).size());
-        assertEquals(18, jsonFiles(resourceDirectory("/data/superbia/advancement")).size());
+        assertEquals(20, jsonFiles(resourceDirectory("/data/superbia/advancement")).size());
         assertEquals(5, jsonFiles(resourceDirectory("/data/superbia/guidebook")).size());
     }
 
@@ -177,6 +177,6 @@ class MigratedDataResourcesTest {
             }
         }
         // Legacy set: 25 before the sword restoration; the restored sword recipe makes 26 built-in entries.
-        assertEquals(26, prideTables);
+        assertEquals(27, prideTables);
     }
 }
