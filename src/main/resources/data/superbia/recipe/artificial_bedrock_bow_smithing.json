@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "superbia:artificial_bedrock_smithing_template",
+  "base": "minecraft:bow",
+  "addition": "superbia:artificial_bedrock",
+  "result": {
+    "id": "superbia:artificial_bedrock_bow",
+    "count": 1
+  }
+}

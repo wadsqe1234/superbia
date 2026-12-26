@@ -162,6 +162,14 @@ public final class ModItems {
                             // Vanilla crossbow enchantability; target requires ENCHANTABLE for table rolls.
                             .enchantable(1));
 
+    /** Artificial bedrock bow: vanilla draw/enchant pipeline with doubled arrow base damage. */
+    public static final DeferredItem<com.superbia.item.ArtificialBedrockBowItem> ARTIFICIAL_BEDROCK_BOW =
+            ITEMS.registerItem("artificial_bedrock_bow", com.superbia.item.ArtificialBedrockBowItem::new,
+                    props -> props.rarity(Rarity.RARE).fireResistant().durability(384 * 3).enchantable(1)
+                            .component(DataComponents.REPAIRABLE,
+                                    new net.minecraft.world.item.enchantment.Repairable(
+                                            net.minecraft.core.HolderSet.direct(ModBlocks.ARTIFICIAL_BEDROCK_ITEM))));
+
     // ── Artificial bedrock armor (4/7/10/4 defense, multiplier 99, toughness 3, +20% knockback each) ──
     public static final DeferredItem<com.superbia.item.ArtificialBedrockArmorItem> ARTIFICIAL_BEDROCK_HELMET =
             ITEMS.registerItem("artificial_bedrock_helmet",
@@ -354,6 +362,7 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_BEDROCK_AXE.get());
                         output.accept(ARTIFICIAL_BEDROCK_SHOVEL.get());
                         output.accept(ARTIFICIAL_BEDROCK_HOE.get());
+                        output.accept(ARTIFICIAL_BEDROCK_BOW.get());
                         output.accept(ARTIFICIAL_BEDROCK_HELMET.get());
                         output.accept(ARTIFICIAL_BEDROCK_CHESTPLATE.get());
                         output.accept(ARTIFICIAL_BEDROCK_LEGGINGS.get());
