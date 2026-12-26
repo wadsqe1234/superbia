@@ -1,0 +1,25 @@
+{
+  "parent": "superbia:progress/artbedrock",
+  "display": {
+    "icon": {
+      "id": "superbia:artificial_bedrock_helmet"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.artbedrockgear.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.artbedrockgear.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 3,
+    "y": 1
+  },
+  "criteria": {
+    "worn": {
+      "trigger": "superbia:full_bedrock_set"
+    }
+  }
+}

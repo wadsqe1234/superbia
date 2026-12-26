@@ -1,0 +1,32 @@
+{
+  "parent": "superbia:progress/galaxyinjar",
+  "display": {
+    "icon": {
+      "id": "superbia:virtual_universe"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.virtualuniverse.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.virtualuniverse.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 4,
+    "y": 15
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:virtual_universe"
+          }
+        ]
+      }
+    }
+  }
+}
