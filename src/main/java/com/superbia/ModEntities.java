@@ -2,7 +2,9 @@ package com.superbia;
 
 import com.superbia.entity.BlackHole;
 import com.superbia.entity.DarkMatterArrow;
+import com.superbia.entity.EnergyDummy;
 import com.superbia.entity.FallingAnnihilationBomb;
+import com.superbia.entity.MirrorDummy;
 import com.superbia.entity.SuperbiaArrow;
 import com.superbia.entity.ThrownBlackhole;
 import net.minecraft.world.entity.EntityType;
@@ -44,4 +46,20 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<FallingAnnihilationBomb>> ANNIHILATION_BOMB =
             ENTITIES.registerEntityType("annihilation_bomb", FallingAnnihilationBomb::new, MobCategory.MISC,
                     builder -> builder.sized(4.8F, 5.8F).clientTrackingRange(16).updateInterval(1).fireImmune());
+
+    /** Development-only ForceKill structural test dummies; production builds leave these null. */
+    public static final DeferredHolder<EntityType<?>, EntityType<MirrorDummy>> MIRROR_DUMMY;
+    public static final DeferredHolder<EntityType<?>, EntityType<EnergyDummy>> ENERGY_DUMMY;
+
+    static {
+        if (DevFlags.DEBUG_TOOLS) {
+            MIRROR_DUMMY = ENTITIES.registerEntityType("mirror_dummy", MirrorDummy::new, MobCategory.CREATURE,
+                    builder -> builder.sized(0.9F, 1.4F));
+            ENERGY_DUMMY = ENTITIES.registerEntityType("energy_dummy", EnergyDummy::new, MobCategory.CREATURE,
+                    builder -> builder.sized(0.9F, 1.4F));
+        } else {
+            MIRROR_DUMMY = null;
+            ENERGY_DUMMY = null;
+        }
+    }
 }

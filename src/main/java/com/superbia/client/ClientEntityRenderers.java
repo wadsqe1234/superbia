@@ -23,5 +23,9 @@ public final class ClientEntityRenderers {
         event.registerBlockEntityRenderer(com.superbia.ModBlocks.ORIGIN_ANALYST_BE.get(), OriginAnalystRenderer::new);
         event.registerBlockEntityRenderer(com.superbia.ModBlocks.PRIDE_COMPRESSOR_BE.get(), PrideCompressorRenderer::new);
         event.registerBlockEntityRenderer(com.superbia.ModBlocks.DARK_MATTER_LAB_BE.get(), DarkMatterLabRenderer::new);
+        if (com.superbia.DevFlags.DEBUG_TOOLS) {
+            event.registerEntityRenderer(ModEntities.MIRROR_DUMMY.get(), net.minecraft.client.renderer.entity.CowRenderer::new);
+            event.registerEntityRenderer(ModEntities.ENERGY_DUMMY.get(), net.minecraft.client.renderer.entity.CowRenderer::new);
+        }
     }
 }

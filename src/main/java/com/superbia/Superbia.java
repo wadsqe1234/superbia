@@ -46,8 +46,20 @@ public class Superbia {
                         entity instanceof net.minecraft.world.entity.item.ItemEntity item && item.isInvulnerable()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent event) ->
                 com.superbia.command.FixedModeCommand.register(event.getDispatcher()));
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent event) ->
-                com.superbia.command.KillTestCommand.register(event.getDispatcher()));
+        // Development-only test entities, their attributes and debug kill-test command.
+        if (DevFlags.DEBUG_TOOLS) {
+            modEventBus.addListener(net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent.class, event -> {
+                var attrs = net.minecraft.world.entity.Mob.createMobAttributes()
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 20.0)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, 0.25)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 1.0)
+                        .build();
+                event.put(ModEntities.MIRROR_DUMMY.get(), attrs);
+                event.put(ModEntities.ENERGY_DUMMY.get(), attrs);
+            });
+            NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent event) ->
+                    com.superbia.command.KillTestCommand.register(event.getDispatcher()));
+        }
     }
 
     @SubscribeEvent
