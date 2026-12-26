@@ -1,6 +1,6 @@
 # Superbia — Minecraft 26.1.2 / NeoForge
 
-分立的 26 线开发工程。当前完成 P0–P2，正在做 P3/P4/P5：Minecraft 26.1.2、NeoForge 26.1.2.130、Java 25、ModDevGradle 2.0.147、Gradle 9.2.1。已迁入纯 JDK 存储核心、账本写入/搜索扩展点、配方图案裁剪；现有 12 个测试类共 90 项（含目标存储 codec 往返测试与图鉴 JSON 解码测试）。P3 已迁入配置、开发开关、声音标识符、玩家附件、粒子、存储数据组件、进度触发器、标签键、按目标 API 重写的 9×9 自定义配方与序列化器、图鉴/便携读取器/API 版本与配方只读入口，以及 **28 个 ModItems 注册物品、2 个方块及其 BlockItem**（含 7 个基础成品、锻造模板、9 个蓄力核心、人工基岩、超级块、人造黑洞驱动盘、暗物质护盾、8 件数据驱动护甲、组件化地壳崩坏之镐），并注册仅列出当前已迁30个物品的创造页签 `main`；P4 已迁入 `storage/data` 的频道记录、类型表和基于 `SavedDataType`/Codec 的世界存储数据层，全部旧 `assets/`（309 文件）和模组图标，以及 5 个经目标 codec 实测可解码的 `guidebook` 数据文件（22 条目）；其余 `data/` 数据包（tags/recipes/loot/advancements/damage_type）尚未迁；图鉴的服务端重载监听器与同步 payload、存储协议的共享 DTO/wire codecs 与同步条目计量器、目标 equipment asset 定义及护甲贴图路径已适配。**目标开发客户端已实际启动到运行态**：完成当前物品/方块的注册、读取并生成 common 配置、加载 `mod/superbia` 资源与全部纹理图集；已清理 atlas 重复 sprite 警告，加入创造页签、护甲及镐后再次启动无错误。尚无世界内存活、背包画面或玩法验收。ModItems/ModBlocks 仍是**部分注册**，其余工具/武器、弓弩/投射物、终端/阅读器/炸弹、存储设备/机器方块与方块实体、菜单、实体、完整创造页签条目、玩法、网络注册及客户端类仍在旧线，已复制资源不代表全部目标版本可用。`mod_version=0.1.0` 是脚手架占位，不是 26 线发行决定。
+分立的 26 线开发工程。当前完成 P0–P2，正在做 P3/P4/P5：Minecraft 26.1.2、NeoForge 26.1.2.130、Java 25、ModDevGradle 2.0.147、Gradle 9.2.1。已迁入纯 JDK 存储核心、账本写入/搜索扩展点、配方图案裁剪；现有 12 个测试类共 90 项（含目标存储 codec 往返测试与图鉴 JSON 解码测试）。P3 已迁入配置、开发开关、声音标识符、玩家附件、粒子、存储数据组件、进度触发器、标签键、按目标 API 重写的 9×9 自定义配方与序列化器、图鉴/便携读取器/API 版本与配方只读入口，以及 **30 个 ModItems 注册物品、2 个方块及其 BlockItem**（含 7 个基础成品、锻造模板、9 个蓄力核心、人工基岩、超级块、人造黑洞驱动盘、暗物质护盾、8 件数据驱动护甲、组件化地壳崩坏之镐/大地重塑之铲/绿洲再临之锄），并注册仅列出当前已迁32个物品的创造页签 `main`；P4 已迁入 `storage/data` 的频道记录、类型表和基于 `SavedDataType`/Codec 的世界存储数据层，全部旧 `assets/`（309 文件）和模组图标，以及 5 个经目标 codec 实测可解码的 `guidebook` 数据文件（22 条目）；其余 `data/` 数据包（tags/recipes/loot/advancements/damage_type）尚未迁；图鉴的服务端重载监听器与同步 payload、存储协议的共享 DTO/wire codecs 与同步条目计量器、目标 equipment asset 定义及护甲贴图路径已适配。**目标开发客户端已实际启动到运行态**：完成当前物品/方块的注册、读取并生成 common 配置、加载 `mod/superbia` 资源与全部纹理图集；已清理 atlas 重复 sprite 警告，加入创造页签、护甲及三把组件工具后再次启动无错误。尚无世界内存活、背包画面或玩法验收。ModItems/ModBlocks 仍是**部分注册**，其余斧/人工基岩工具/剑/弓弩与投射物、终端/阅读器/炸弹、存储设备/机器方块与方块实体、菜单、实体、完整创造页签条目、玩法、网络注册及客户端类仍在旧线，已复制资源不代表全部目标版本可用。`mod_version=0.1.0` 是脚手架占位，不是 26 线发行决定。
 
 ## Build
 
@@ -26,7 +26,7 @@ gradlew.bat build
 - `src/main/java/com/superbia/Superbia.java` — `@Mod` 主类 + mod bus / game bus 注册点
 - `src/main/java/com/superbia/storage/core/` — 无 Minecraft 依赖的账本、规则、编解码与限额
 - `src/main/java/com/superbia/ModDataComponents.java`、`ModAttachments.java`、`ModParticles.java` — 已迁入的 P3 首批注册
-- `src/main/resources/assets/superbia/` — 从旧线逐字节迁入的客户端资源；目标 26.1.2 的实际模型/装备/着色器加载尚未验收
+- `src/main/resources/assets/superbia/` — 从旧线逐字节迁入的客户端资源，另有目标装备资产 JSON/映射 PNG；原版式资源与图集实机加载无错，模型/装备纹理外观及星光着色器视觉尚未验收
 - `src/test/java/` — 当前 10 个纯 JVM 测试类；构建不通过不等于玩法通过
 - `src/main/resources/META-INF/neoforge.mods.toml` — 26.x 形态（无 modLoader/loaderVersion，license 必填）
 - `build.gradle` — moddev 2.0.147 + Java 25 toolchain，无映射配置块（官方 MDK 现状）

@@ -235,6 +235,20 @@ public final class ModItems {
                         Component.translatable("item.superbia." + toolName).withStyle(ChatFormatting.RED));
     }
 
+    /** 大地重塑之铲：组件工具，保留瞬间挖掘、无视等级、13×13平面与默认 flatten/douse。 */
+    public static final DeferredItem<com.superbia.item.SuperbiaShovelItem> SUPERBIA_SHOVEL =
+            ITEMS.registerItem("superbia_shovel", com.superbia.item.SuperbiaShovelItem::new,
+                    props -> superbiaToolProps(props, "superbia_shovel")
+                            .shovel(ToolMaterial.NETHERITE, 22.0F, -3.0F)
+                            .component(DataComponents.ENCHANTABLE, null));
+
+    /** 绿洲再临之锄：瞬间挖掘 + Shift/右键催生，普通右键保留目标默认耕地动作。 */
+    public static final DeferredItem<com.superbia.item.SuperbiaHoeItem> SUPERBIA_HOE =
+            ITEMS.registerItem("superbia_hoe", com.superbia.item.SuperbiaHoeItem::new,
+                    props -> superbiaToolProps(props, "superbia_hoe")
+                            .hoe(ToolMaterial.NETHERITE, 16.0F, 0.0F)
+                            .component(DataComponents.ENCHANTABLE, null));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_TABS.register(
             "main",
             () -> CreativeModeTab.builder()
@@ -270,6 +284,8 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_BEDROCK_BOOTS.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_SHIELD.get());
                         output.accept(SUPERBIA_PICKAXE.get());
+                        output.accept(SUPERBIA_SHOVEL.get());
+                        output.accept(SUPERBIA_HOE.get());
                         output.accept(SUPERBIA_HELMET.get());
                         output.accept(SUPERBIA_CHESTPLATE.get());
                         output.accept(SUPERBIA_LEGGINGS.get());
