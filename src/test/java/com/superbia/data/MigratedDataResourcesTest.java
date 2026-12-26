@@ -159,4 +159,24 @@ class MigratedDataResourcesTest {
         tag.getAsJsonArray("values").forEach(value -> values.add(value.getAsString()));
         assertEquals(List.of("superbia:superbia_arrow", "superbia:dark_matter_arrow"), values);
     }
+
+    @Test
+    void prideTableRecipeDataCountMatchesRegisteredJeiCategoryExpectation() throws IOException {
+        int prideTables = 0;
+        for (Path recipe : jsonFiles(resourceDirectory("/data/superbia/recipe"))) {
+            JsonObject json = readObject(recipe);
+            if ("superbia:pride_crafting_table".equals(json.get("type").getAsString())) {
+                assertTrue(json.getAsJsonObject("key").size() > 0, recipe.getFileName().toString());
+                assertTrue(json.get("pattern").getAsJsonArray().size() <= 9, recipe.getFileName().toString());
+                for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject("key").entrySet()) {
+                    String ingredient = entry.getValue().getAsString();
+                    assertTrue(ingredient.startsWith("#") || ingredient.contains(":"),
+                            recipe.getFileName().toString());
+                }
+                prideTables++;
+            }
+        }
+        // Runtime launch-940/943: JEI registered 25 built-in entries, plus the 3 opt-in KubeJS examples.
+        assertEquals(25, prideTables);
+    }
 }
