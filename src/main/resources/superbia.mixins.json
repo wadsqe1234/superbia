@@ -20,6 +20,8 @@
     "MixinProjectileTargetFilter",
     "MixinInventorySetItem",
     "MixinEquipableFixedMode",
+    "EntityRemovalMixin",
+    "MixinDarkMatterShield",
     "AbstractArrowAccessor",
     "MixinAnvilMenuDarkCrossbow",
     "MixinEnchantmentHelperDarkCrossbow",

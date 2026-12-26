@@ -141,6 +141,14 @@ public final class ModItems {
                             .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
                             .component(DataComponents.TOOLTIP_DISPLAY,
                                     TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true))
+                            .delayedComponent(DataComponents.BLOCKS_ATTACKS, context -> new net.minecraft.world.item.component.BlocksAttacks(
+                                    0.0F, 1.0F,
+                                    java.util.List.of(new net.minecraft.world.item.component.BlocksAttacks.DamageReduction(
+                                            180.0F, java.util.Optional.empty(), 0.0F, 1.0F)),
+                                    new net.minecraft.world.item.component.BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F),
+                                    java.util.Optional.of(context.getOrThrow(net.minecraft.tags.DamageTypeTags.BYPASSES_SHIELD)),
+                                    java.util.Optional.of(net.minecraft.sounds.SoundEvents.SHIELD_BLOCK),
+                                    java.util.Optional.of(net.minecraft.sounds.SoundEvents.SHIELD_BREAK)))
                             .component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY));
 
     /** Artificial dark-matter trident: +26 melee, 3x thrown/riptide damage, unrestricted riptide start. */
