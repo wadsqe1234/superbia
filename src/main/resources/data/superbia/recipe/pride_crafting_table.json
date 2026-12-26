@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NSN",
+    "DTD",
+    "NDN"
+  ],
+  "key": {
+    "N": "minecraft:obsidian",
+    "S": "minecraft:diamond_block",
+    "D": "minecraft:diamond_block",
+    "T": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "superbia:pride_crafting_table",
+    "count": 1
+  }
+}

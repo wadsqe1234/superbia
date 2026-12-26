@@ -1,0 +1,23 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "BBBBB",
+    "BPDPB",
+    "BHCHB",
+    "BCHCB",
+    "BHCHB",
+    "BPDPB",
+    "BBBBB"
+  ],
+  "key": {
+    "B": "superbia:artificial_bedrock",
+    "D": "superbia:artificial_dark_matter",
+    "H": "superbia:tiny_artificial_blackhole",
+    "C": "superbia:pride_redstone_core",
+    "P": "superbia:pride_copper_core"
+  },
+  "result": {
+    "id": "superbia:artificial_blackhole_drive",
+    "count": 1
+  }
+}

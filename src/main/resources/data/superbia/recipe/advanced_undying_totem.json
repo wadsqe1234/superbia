@@ -1,0 +1,23 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "         ",
+    "   BMB   ",
+    "   DBD   ",
+    "   BBB   ",
+    " BMBBBMB ",
+    "  BBMBB  ",
+    "   BMB   ",
+    "   BBB   ",
+    "         "
+  ],
+  "key": {
+    "B": "superbia:artificial_bedrock",
+    "D": "superbia:artificial_dark_matter",
+    "M": "#c:gems/diamond"
+  },
+  "result": {
+    "id": "superbia:advanced_undying_totem",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "         ",
+    "         ",
+    "  BBBBB  ",
+    " BSSSSSB ",
+    " BJUSUJB ",
+    " BSSSSSB ",
+    " BSSSSSB ",
+    "         ",
+    "         "
+  ],
+  "key": {
+    "B": "superbia:artificial_bedrock",
+    "S": "superbia:superbia_ingot",
+    "J": "superbia:galaxy_in_jar",
+    "U": "superbia:virtual_universe"
+  },
+  "result": {
+    "id": "superbia:superbia_helmet",
+    "count": 1
+  }
+}

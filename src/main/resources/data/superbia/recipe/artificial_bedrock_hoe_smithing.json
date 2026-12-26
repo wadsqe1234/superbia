@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "superbia:artificial_bedrock_smithing_template",
+  "base": "minecraft:diamond_hoe",
+  "addition": "superbia:artificial_bedrock",
+  "result": {
+    "id": "superbia:artificial_bedrock_hoe",
+    "count": 1
+  }
+}

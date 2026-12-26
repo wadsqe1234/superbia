@@ -1,0 +1,32 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "         ",
+    "         ",
+    "BBBBBBBBB",
+    "BGCODOFGB",
+    "BGIONORGB",
+    "BGYOEOLGB",
+    "BBBBBBBBB",
+    "         ",
+    "         "
+  ],
+  "key": {
+    "B": "superbia:artificial_bedrock",
+    "G": "superbia:galaxy_in_jar",
+    "C": "superbia:pride_copper_core",
+    "I": "superbia:pride_iron_core",
+    "Y": "superbia:pride_gold_core",
+    "D": "superbia:pride_diamond_core",
+    "N": "superbia:pride_netherite_core",
+    "E": "superbia:pride_emerald_core",
+    "F": "superbia:pride_coal_core",
+    "R": "superbia:pride_redstone_core",
+    "L": "superbia:pride_lapis_core",
+    "O": "superbia:tiny_artificial_blackhole"
+  },
+  "result": {
+    "id": "superbia:unstable_superbia_ingot",
+    "count": 1
+  }
+}

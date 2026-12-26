@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "superbia:superbia_ingot"
+  ],
+  "result": {
+    "id": "superbia:superbia_nugget",
+    "count": 9
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "         ",
+    "         ",
+    "  DOTOD  ",
+    "  DOBOD  ",
+    "  DOBOD  ",
+    "  DOOOD  ",
+    "  DDDDD  ",
+    "         ",
+    "         "
+  ],
+  "key": {
+    "D": "minecraft:deepslate",
+    "O": "minecraft:obsidian",
+    "T": "superbia:artificial_bedrock_smithing_template",
+    "B": "superbia:artificial_bedrock"
+  },
+  "result": {
+    "id": "superbia:artificial_bedrock_smithing_template",
+    "count": 2
+  }
+}

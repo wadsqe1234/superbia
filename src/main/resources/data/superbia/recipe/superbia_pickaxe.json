@@ -1,0 +1,23 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "   SSSSSS",
+    "      SGS",
+    "      BSS",
+    "     B  S",
+    "    B   S",
+    "   B    S",
+    "  B      ",
+    " B       ",
+    "B        "
+  ],
+  "key": {
+    "B": "superbia:artificial_bedrock",
+    "S": "superbia:superbia_ingot",
+    "G": "superbia:galaxy_in_jar"
+  },
+  "result": {
+    "id": "superbia:superbia_pickaxe",
+    "count": 1
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "BBBBDBBBB",
+    "BN DND NB",
+    "B NDNDN B",
+    "BDDDODDDB",
+    "DNNOJONND",
+    "BDDDODDDB",
+    "B NDNDN B",
+    "BN DND NB",
+    "BBBBDBBBB"
+  ],
+  "key": {
+    "B": "superbia:artificial_bedrock",
+    "D": "superbia:artificial_dark_matter",
+    "O": "superbia:tiny_artificial_blackhole",
+    "J": "superbia:galaxy_in_jar",
+    "N": "minecraft:nether_star"
+  },
+  "result": {
+    "id": "superbia:pride_origin_analyst",
+    "count": 1
+  }
+}

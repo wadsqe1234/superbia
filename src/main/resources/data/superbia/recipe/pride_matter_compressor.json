@@ -1,0 +1,24 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "BBBGGGBBB",
+    "BD     DB",
+    "B D   D B",
+    "G  D D  G",
+    "G   N   G",
+    "G  D D  G",
+    "B D   D B",
+    "BD     DB",
+    "BBBGGGBBB"
+  ],
+  "key": {
+    "B": "minecraft:obsidian",
+    "D": "minecraft:diamond_block",
+    "G": "#c:glass_blocks",
+    "N": "minecraft:nether_star"
+  },
+  "result": {
+    "id": "superbia:pride_matter_compressor",
+    "count": 1
+  }
+}

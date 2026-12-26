@@ -1,0 +1,24 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "         ",
+    "         ",
+    "  NDDDN  ",
+    "  NOBON  ",
+    "  NOBON  ",
+    "  NOOON  ",
+    "  NNNNN  ",
+    "         ",
+    "         "
+  ],
+  "key": {
+    "N": "minecraft:diamond",
+    "D": "minecraft:deepslate",
+    "O": "minecraft:obsidian",
+    "B": "superbia:artificial_bedrock"
+  },
+  "result": {
+    "id": "superbia:artificial_bedrock_smithing_template",
+    "count": 1
+  }
+}

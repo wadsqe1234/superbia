@@ -56,7 +56,8 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
 
     private final int matchWidth;
     private final int matchHeight;
-    private final PlacementInfo placementInfo;
+    /** Computed lazily: tag-based ingredients cannot be inspected during codec decoding. */
+    private PlacementInfo placementInfo;
 
     public PrideCraftingTableRecipe(List<String> pattern, Map<String, Ingredient> key, ItemStackTemplate result) {
         this.pattern = pattern;
@@ -65,7 +66,6 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
         this.matchPattern = PridePattern.trimBlankBorder(pattern);
         this.matchHeight = matchPattern.size();
         this.matchWidth = matchPattern.stream().mapToInt(String::length).max().orElse(0);
-        this.placementInfo = createPlacementInfo();
     }
 
     private PlacementInfo createPlacementInfo() {
@@ -257,6 +257,9 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
 
     @Override
     public PlacementInfo placementInfo() {
+        if (this.placementInfo == null) {
+            this.placementInfo = createPlacementInfo();
+        }
         return placementInfo;
     }
 

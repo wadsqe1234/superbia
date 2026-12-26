@@ -1,0 +1,23 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "BBBBBBBBB",
+    "BSSSSSSSB",
+    "BSBBBBBSB",
+    "BSB   BSB",
+    "BJB   BJB",
+    "BSB   BSB",
+    "BSB   BSB",
+    "BSB   BSB",
+    "BBB   BBB"
+  ],
+  "key": {
+    "B": "superbia:artificial_bedrock",
+    "S": "superbia:superbia_ingot",
+    "J": "superbia:galaxy_in_jar"
+  },
+  "result": {
+    "id": "superbia:superbia_leggings",
+    "count": 1
+  }
+}

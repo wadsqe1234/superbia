@@ -1,0 +1,25 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    " WWWWWWW ",
+    " WWWWWWW ",
+    "  GG GG  ",
+    " GXXXXXG ",
+    " GXSSSSG ",
+    " GXXOXXG ",
+    " GSSSSXG ",
+    " GXXXXXG ",
+    " GGGGGGG "
+  ],
+  "key": {
+    "W": "#minecraft:planks",
+    "G": "#c:glass_blocks",
+    "X": "superbia:artificial_dark_matter",
+    "S": "minecraft:nether_star",
+    "O": "superbia:tiny_artificial_blackhole"
+  },
+  "result": {
+    "id": "superbia:galaxy_in_jar",
+    "count": 1
+  }
+}
