@@ -66,7 +66,8 @@ public final class NetherPressureCoreBlockEntity extends CookerCoreBlockEntity {
         for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
             if (dx == 0 && dy == 0 && dz == 0) continue;
             BlockPos pos = core.offset(dx, dy, dz);
-            if (level.getBlockState(pos).is(com.superbia.ModBlocks.NETHER_PRESSURE_SHELL.get())) {
+            if (level.getBlockState(pos).is(com.superbia.ModBlocks.NETHER_PRESSURE_SHELL.get())
+                    || level.getBlockState(pos).is(com.superbia.ModBlocks.NETHER_PRESSURE_PORT.get())) {
                 BlockState original = CookerStructure.blockFor(CookerStructure.charAt(dx, dy, dz));
                 if (original != null) level.setBlock(pos, original, 3);
             }
@@ -79,7 +80,8 @@ public final class NetherPressureCoreBlockEntity extends CookerCoreBlockEntity {
             if (c == 'C') continue;
             BlockPos pos = core.offset(dx, dy, dz);
             BlockState actual = level.getBlockState(pos);
-            if (actual.is(com.superbia.ModBlocks.NETHER_PRESSURE_SHELL.get())) continue;
+            if (actual.is(com.superbia.ModBlocks.NETHER_PRESSURE_SHELL.get())
+                    || actual.is(com.superbia.ModBlocks.NETHER_PRESSURE_PORT.get())) continue;
             BlockState expected = CookerStructure.blockFor(c);
             if (expected == null || !actual.is(expected.getBlock())) return false;
         }

@@ -155,4 +155,14 @@ public final class ModBlocks {
             NETHER_PRESSURE_SHELL_BE = BLOCK_ENTITIES.register("nether_pressure_shell",
                     () -> new BlockEntityType<>(com.superbia.block.NetherPressureShellBlock.NetherPressureShellBlockEntity::create,
                             NETHER_PRESSURE_SHELL.get()));
+
+    /** Legacy visible ports, retained without item form for old structures. */
+    public static final DeferredBlock<com.superbia.block.NetherPressurePortBlock> NETHER_PRESSURE_PORT =
+            BLOCKS.registerBlock("nether_pressure_port", com.superbia.block.NetherPressurePortBlock::new,
+                    properties -> com.superbia.block.NetherPressurePortBlock.defaultProperties());
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.superbia.block.NetherPressurePortBlock.NetherPressurePortBlockEntity>>
+            NETHER_PRESSURE_PORT_BE = BLOCK_ENTITIES.register("nether_pressure_port",
+                    () -> new BlockEntityType<>(com.superbia.block.NetherPressurePortBlock.NetherPressurePortBlockEntity::create,
+                            NETHER_PRESSURE_PORT.get()));
 }
