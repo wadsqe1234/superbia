@@ -17,7 +17,8 @@
     "AbstractArrowAccessor",
     "MixinAnvilMenuDarkCrossbow",
     "MixinEnchantmentHelperDarkCrossbow",
-    "MixinLivingEntityTotem"
+    "MixinLivingEntityTotem",
+    "LivingEntityAccessors"
   ],
   "client": [
     "MixinGameRenderer"
