@@ -41,4 +41,10 @@ public final class ModMenus {
             MENUS.register("pride_origin_analyst", () -> new MenuType<com.superbia.menu.OriginAnalystMenu>(
                     com.superbia.menu.OriginAnalystMenu::new,
                     FeatureFlags.VANILLA_SET));
+
+    /** Nether pressure cooker: catalyst/input/output slots and four synced data lanes. */
+    public static final DeferredHolder<MenuType<?>, MenuType<com.superbia.menu.NetherPressureCoreMenu>> NETHER_PRESSURE_CORE =
+            MENUS.register("nether_pressure_core", () -> new MenuType<com.superbia.menu.NetherPressureCoreMenu>(
+                    com.superbia.menu.NetherPressureCoreMenu::new,
+                    FeatureFlags.VANILLA_SET));
 }

@@ -56,7 +56,7 @@ public abstract class CookerCoreBlockEntity extends BaseContainerBlockEntity imp
     }
 
     public boolean hasCatalyst() {
-        return this.items.get(SLOT_CATALYST).is(Items.ANCIENT_DEBRIS);
+        return this.items.get(SLOT_CATALYST).is(com.superbia.ModItems.PRIDE_NETHERITE_CORE.get());
     }
 
     @Override public int getContainerSize() { return SIZE; }
@@ -67,7 +67,7 @@ public abstract class CookerCoreBlockEntity extends BaseContainerBlockEntity imp
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return switch (slot) {
-            case SLOT_CATALYST -> stack.is(Items.ANCIENT_DEBRIS);
+            case SLOT_CATALYST -> stack.is(com.superbia.ModItems.PRIDE_NETHERITE_CORE.get());
             case SLOT_INPUT -> pointsOf(stack) > 0;
             default -> false;
         };
