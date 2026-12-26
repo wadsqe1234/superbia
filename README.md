@@ -23,6 +23,7 @@ gradlew.bat build
 
 - 暗物质强化三叉戟（第44个物品）：目标`TridentItem`流程已适配为`InteractionResult`/boolean `releaseUsing`/`ServerLevel`，近战+26、投掷与激流×3、移除激流水中/雨中限制；配套`MixinThrownTridentDamage`按目标`projectile.arrow.ThrownTrident`重定向 `EnchantmentHelper.modifyDamage`，Mixin总数10。目标物品定义改用旧有`artificial_dark_matter_trident_flat`生成模型，旧自定义三叉戟渲染器/同步标记Mixin未迁；实际投掷、激流、浴雨限制与3倍伤害未受控实测。
 - 暗物质强化重锤（第45个物品）：按目标重构适配——`hurtEnemy`改void并在super后结算记录的下落AoE、`ItemUseAnimation.SPEAR`/`InteractionResult`/按堆冷却、目标风弹新包与带`WeightedList`爆炸重载；保留+17近战、-3.4攻速、下落分段加成×2、主目标周围4格敌对生物原始伤害AoE、持主手摔落免疫、地面右键10tick蓄力触发双倍击退(2.44)风爆并进入20tick冷却。注册显式加入目标`WEAPON`组件使`ItemStack.hurtEnemy`承认武器命中；旧自定义即时风爆仅瞬时触发不进世界，未受控验证实际伤害、AoE、风爆击退/粒子/音效与摔落免疫。
+- 伤害来源基础层：`combat/ModDamageTypes`与`SwordDamageSource`已按目标Identifier、`RegistryAccess.lookupOrThrow`、`Registry.getOrThrow`适配并编译，提供bow/crossbow/superbia_sword/annihilation的ResourceKey与构造工厂；当前尚无已迁武器/炸弹调用这些新工厂（伤害数据文件此前已加载），不视为对应玩法已恢复。
 
 ## Layout
 
