@@ -6,7 +6,8 @@ plugins {
 }
 
 dependencies {
-    // [mc:dependencies]
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
 }
 
 version = "0.1.0"
@@ -30,4 +31,8 @@ neoForge {
 // TODO: generateModMetadata 把 ${mod_id} 等展开进 META-INF/neoforge.mods.toml。
 processResources {
     expand project.properties
+}
+
+test {
+    useJUnitPlatform()
 }

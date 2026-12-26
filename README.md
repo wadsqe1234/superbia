@@ -1,6 +1,6 @@
 # Superbia — Minecraft 26.1.2 / NeoForge
 
-分立的 26 线开发工程。当前是 P0/P1 空壳：Minecraft 26.1.2、NeoForge 26.1.2.130、Java 25、ModDevGradle 2.0.147、Gradle 9.2.1。业务源码、资源与测试尚未迁入；`mod_version=0.1.0` 是脚手架占位，不是 26 线发行决定。
+分立的 26 线开发工程。当前完成 P0–P2：Minecraft 26.1.2、NeoForge 26.1.2.130、Java 25、ModDevGradle 2.0.147、Gradle 9.2.1。已迁入纯 JDK 的存储核心、账本写入/搜索扩展点、配方图案裁剪和 10 个测试类（88 项）。玩法、注册、资源、客户端渲染等尚未迁移；`mod_version=0.1.0` 是脚手架占位，不是 26 线发行决定。
 
 ## Build
 
@@ -22,5 +22,7 @@ gradlew.bat build
 ## Layout
 
 - `src/main/java/com/superbia/Superbia.java` — `@Mod` 主类 + mod bus / game bus 注册点
+- `src/main/java/com/superbia/storage/core/` — 无 Minecraft 依赖的账本、规则、编解码与限额
+- `src/test/java/` — 当前 10 个纯 JVM 测试类；构建不通过不等于玩法通过
 - `src/main/resources/META-INF/neoforge.mods.toml` — 26.x 形态（无 modLoader/loaderVersion，license 必填）
 - `build.gradle` — moddev 2.0.147 + Java 25 toolchain，无映射配置块（官方 MDK 现状）
