@@ -38,6 +38,17 @@ for %%i in ("%APP_HOME%") do set APP_HOME=%%~fi
 @rem Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
 set DEFAULT_JVM_OPTS=-Dfile.encoding=UTF-8 "-Xmx64m" "-Xms64m"
 
+@rem Superbia 26: this Windows host provides no JAVA_HOME and PATH's Java is too old
+@rem to launch Gradle. Use the workspace JDK 25 when present; an explicit JAVA_HOME wins.
+if not defined JAVA_HOME if exist "C:\SD\DSH\.jdk25\corretto25\jdk25.0.0_36\bin\java.exe" set "JAVA_HOME=C:\SD\DSH\.jdk25\corretto25\jdk25.0.0_36"
+@rem Keep the 26 line's Gradle caches/toolchain state in a writable workspace home.
+if not defined GRADLE_USER_HOME if exist "C:\SD\DSH\.gradle26" set "GRADLE_USER_HOME=C:\SD\DSH\.gradle26"
+@rem Java child tools cannot create files in this host's default TEMP; stay in the workspace.
+if exist "C:\SD\DSH\.gradle26\temp" set "TEMP=C:\SD\DSH\.gradle26\temp"
+if exist "C:\SD\DSH\.gradle26\temp" set "TMP=C:\SD\DSH\.gradle26\temp"
+@rem JDK 25 ZipFS consults Files.isWritable, which is unreliable under this host's restricted
+@rem token. Apply a workspace-local ZipFS patch only to JVM processes started by this wrapper.
+if exist "C:\SD\DSH\.jdk25\zipfs-patch\jdk\nio\zipfs\ZipFileSystem.class" set "JAVA_TOOL_OPTIONS=--patch-module=jdk.zipfs=C:/SD/DSH/.jdk25/zipfs-patch %JAVA_TOOL_OPTIONS%"
 @rem Find java.exe
 if defined JAVA_HOME goto findJavaFromJavaHome
 
