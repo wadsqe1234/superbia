@@ -4,7 +4,9 @@
   "package": "com.superbia.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "MixinFluidSlowdown"
+    "MixinFluidSlowdown",
+    "MixinInventoryAntiDisarm",
+    "MixinSlotActionGuard"
   ],
   "injectors": {
     "defaultRequire": 1
