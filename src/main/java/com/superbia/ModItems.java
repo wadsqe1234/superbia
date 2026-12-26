@@ -2,12 +2,16 @@ package com.superbia;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Unit;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -21,6 +25,10 @@ public final class ModItems {
     private ModItems() {}
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Superbia.MODID);
+
+    /** 创造模式页签；当前只列出已完成迁移且已注册的物品，后续随迁移补齐其余条目。 */
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Superbia.MODID);
 
     public static final DeferredItem<Item> SUPERBIA_INGOT = ITEMS.registerSimpleItem(
             "superbia_ingot", props -> props.rarity(Rarity.EPIC).fireResistant()
@@ -113,4 +121,37 @@ public final class ModItems {
                             .component(DataComponents.TOOLTIP_DISPLAY,
                                     TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true))
                             .component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY));
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_TABS.register(
+            "main",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.superbia"))
+                    .icon(() -> new ItemStack(SUPERBIA_INGOT.get()))
+                    .displayItems((params, output) -> {
+                        // Functional items migrated so far.
+                        output.accept(ARTIFICIAL_BLACKHOLE_DRIVE.get());
+                        // Raw materials and the nine charge cores.
+                        output.accept(ModBlocks.ARTIFICIAL_BEDROCK_ITEM.get());
+                        output.accept(ARTIFICIAL_DARK_MATTER.get());
+                        output.accept(PRIDE_COPPER_CORE.get());
+                        output.accept(PRIDE_IRON_CORE.get());
+                        output.accept(PRIDE_GOLD_CORE.get());
+                        output.accept(PRIDE_DIAMOND_CORE.get());
+                        output.accept(PRIDE_EMERALD_CORE.get());
+                        output.accept(PRIDE_NETHERITE_CORE.get());
+                        output.accept(PRIDE_COAL_CORE.get());
+                        output.accept(PRIDE_REDSTONE_CORE.get());
+                        output.accept(PRIDE_LAPIS_CORE.get());
+                        output.accept(GALAXY_IN_JAR.get());
+                        output.accept(VIRTUAL_UNIVERSE.get());
+                        output.accept(UNSTABLE_SUPERBIA_INGOT.get());
+                        output.accept(SUPERBIA_INGOT.get());
+                        output.accept(SUPERBIA_NUGGET.get());
+                        output.accept(ModBlocks.SUPERBIA_BLOCK_ITEM.get());
+                        output.accept(ADVANCED_UNDYING_TOTEM.get());
+                        // Migrated smithing template and dark-matter shield.
+                        output.accept(ARTIFICIAL_BEDROCK_SMITHING_TEMPLATE.get());
+                        output.accept(ARTIFICIAL_DARK_MATTER_SHIELD.get());
+                    })
+                    .build());
 }

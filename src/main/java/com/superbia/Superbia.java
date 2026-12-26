@@ -21,6 +21,7 @@ public class Superbia {
         // P3 foundational slice. Gameplay/content registries are added here only after
         // their owning classes and target-version codecs are migrated and verified.
         ModItems.ITEMS.register(modEventBus);
+        ModItems.CREATIVE_TABS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModBlocks.BLOCK_ENTITIES.register(modEventBus);
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);

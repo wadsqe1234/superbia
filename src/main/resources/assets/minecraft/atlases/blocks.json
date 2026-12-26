@@ -12,10 +12,6 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "superbia:item/superbia_sword_base"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "superbia:mask/superbia_armor_mask"
     },
     {
