@@ -235,6 +235,31 @@ public final class ModItems {
                         Component.translatable("item.superbia." + toolName).withStyle(ChatFormatting.RED));
     }
 
+    // ── Artificial bedrock equipment: durability 4683, speed 9.5, attack bonus +3, enchantability 20 ──
+    /** Target swords are component-built items (the old SwordItem class is gone). */
+    public static final DeferredItem<Item> ARTIFICIAL_BEDROCK_SWORD = ITEMS.registerSimpleItem(
+            "artificial_bedrock_sword", props -> props.rarity(Rarity.RARE).fireResistant()
+                    .sword(ModTiers.ARTIFICIAL_BEDROCK, 9.0F, -2.4F));
+
+    public static final DeferredItem<Item> ARTIFICIAL_BEDROCK_PICKAXE = ITEMS.registerSimpleItem(
+            "artificial_bedrock_pickaxe", props -> props.rarity(Rarity.RARE).fireResistant()
+                    .pickaxe(ModTiers.ARTIFICIAL_BEDROCK, 5.0F, -2.8F));
+
+    public static final DeferredItem<net.minecraft.world.item.AxeItem> ARTIFICIAL_BEDROCK_AXE =
+            ITEMS.registerItem("artificial_bedrock_axe",
+                    props -> new net.minecraft.world.item.AxeItem(ModTiers.ARTIFICIAL_BEDROCK, 13.0F, -3.0F, props),
+                    props -> props.rarity(Rarity.RARE).fireResistant());
+
+    public static final DeferredItem<net.minecraft.world.item.ShovelItem> ARTIFICIAL_BEDROCK_SHOVEL =
+            ITEMS.registerItem("artificial_bedrock_shovel",
+                    props -> new net.minecraft.world.item.ShovelItem(ModTiers.ARTIFICIAL_BEDROCK, 6.0F, -3.0F, props),
+                    props -> props.rarity(Rarity.RARE).fireResistant());
+
+    public static final DeferredItem<net.minecraft.world.item.HoeItem> ARTIFICIAL_BEDROCK_HOE =
+            ITEMS.registerItem("artificial_bedrock_hoe",
+                    props -> new net.minecraft.world.item.HoeItem(ModTiers.ARTIFICIAL_BEDROCK, -1.0F, 0.0F, props),
+                    props -> props.rarity(Rarity.RARE).fireResistant());
+
     /** 大地重塑之铲：组件工具，保留瞬间挖掘、无视等级、13×13平面与默认 flatten/douse。 */
     public static final DeferredItem<com.superbia.item.SuperbiaShovelItem> SUPERBIA_SHOVEL =
             ITEMS.registerItem("superbia_shovel", com.superbia.item.SuperbiaShovelItem::new,
@@ -285,6 +310,11 @@ public final class ModItems {
                         output.accept(ADVANCED_UNDYING_TOTEM.get());
                         // Migrated smithing template and dark-matter shield.
                         output.accept(ARTIFICIAL_BEDROCK_SMITHING_TEMPLATE.get());
+                        output.accept(ARTIFICIAL_BEDROCK_SWORD.get());
+                        output.accept(ARTIFICIAL_BEDROCK_PICKAXE.get());
+                        output.accept(ARTIFICIAL_BEDROCK_AXE.get());
+                        output.accept(ARTIFICIAL_BEDROCK_SHOVEL.get());
+                        output.accept(ARTIFICIAL_BEDROCK_HOE.get());
                         output.accept(ARTIFICIAL_BEDROCK_HELMET.get());
                         output.accept(ARTIFICIAL_BEDROCK_CHESTPLATE.get());
                         output.accept(ARTIFICIAL_BEDROCK_LEGGINGS.get());
