@@ -120,4 +120,17 @@ public final class ModItems {
                                     .component(DataComponents.ITEM_NAME,
                                             Component.translatable("item.superbia.artificial_blackhole_drive")
                                                     .withStyle(ChatFormatting.RED))));
+
+    /** 暗物质能量护盾：EPIC、耐久336、无限耐久且隐藏该组件提示、空旗帜纹样。 */
+    public static final DeferredHolder<Item, com.superbia.item.DarkMatterShieldItem> ARTIFICIAL_DARK_MATTER_SHIELD =
+            ITEMS.register("artificial_dark_matter_shield",
+                    () -> new com.superbia.item.DarkMatterShieldItem(new Item.Properties()
+                            .rarity(Rarity.EPIC)
+                            .durability(336)
+                            .component(DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE)
+                            .component(DataComponents.TOOLTIP_DISPLAY,
+                                    net.minecraft.world.item.component.TooltipDisplay.DEFAULT
+                                            .withHidden(DataComponents.UNBREAKABLE, true))
+                            .component(DataComponents.BANNER_PATTERNS,
+                                    net.minecraft.world.level.block.entity.BannerPatternLayers.EMPTY)));
 }
