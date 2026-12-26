@@ -283,6 +283,7 @@
   "item.superbia.artificial_blackhole_mobile_reader": "Portable Black Hole Information Reader",
   "guide.superbia.app.storage": "Storage",
   "key.categories.superbia": "Superbia",
+  "key.category.superbia.superbia": "Superbia",
   "key.superbia.access_storage": "Access storage system",
   "key.superbia.toggle_fixed_mode": "Toggle Fixed Mode",
   "message.superbia.fixed_mode.on": "Fixed Mode ON: Superbia equipment in your hotbar, offhand and armour slots is locked",

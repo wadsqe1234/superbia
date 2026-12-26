@@ -6,7 +6,13 @@
   "mixins": [
     "MixinFluidSlowdown",
     "MixinInventoryAntiDisarm",
-    "MixinSlotActionGuard"
+    "MixinSlotActionGuard",
+    "MixinInventoryFixedMode",
+    "MixinNonNullListFixedMode",
+    "MixinLivingEntityFixedMode",
+    "MixinPlayerFixedMode",
+    "MixinEquippableFixedMode",
+    "MixinSlotFixedMode"
   ],
   "injectors": {
     "defaultRequire": 1

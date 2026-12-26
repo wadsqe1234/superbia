@@ -34,12 +34,15 @@ public class Superbia {
         com.superbia.progress.ModCriteria.TRIGGERS.register(modEventBus);
         modEventBus.addListener(com.superbia.guide.GuideNetworking::onRegisterPayloads);
         modEventBus.addListener(com.superbia.ChestFlightNetworking::onRegisterPayloads);
+        modEventBus.addListener(com.superbia.FixedModeNetworking::onRegisterPayloads);
         NeoForge.EVENT_BUS.addListener(com.superbia.guide.GuideNetworking::onAddReloadListener);
         NeoForge.EVENT_BUS.addListener(com.superbia.guide.GuideNetworking::onDatapackSync);
         // Protected drops (ImmortalItems marks them invulnerable) must not be carried away by explosions.
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate.class,
                 event -> event.getAffectedEntities().removeIf(entity ->
                         entity instanceof net.minecraft.world.entity.item.ItemEntity item && item.isInvulnerable()));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent event) ->
+                com.superbia.command.FixedModeCommand.register(event.getDispatcher()));
     }
 
     @SubscribeEvent

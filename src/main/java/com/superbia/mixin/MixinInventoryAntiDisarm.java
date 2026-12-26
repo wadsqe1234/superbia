@@ -1,6 +1,7 @@
 package com.superbia.mixin;
 
 import com.superbia.event.AntiDisarm;
+import com.superbia.event.FixedMode;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -12,10 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Upstream MixinInventorySetItem's anti-disarm half. The fixed-mode guard is intentionally not
- * included until FixedMode and its remaining inventory mixins are migrated.
- */
+/** Inventory.setItem guard shared by fixed mode and anti-disarm. */
 @Mixin(Inventory.class)
 public abstract class MixinInventoryAntiDisarm {
     @Shadow
@@ -29,6 +27,10 @@ public abstract class MixinInventoryAntiDisarm {
         }
         Inventory inventory = (Inventory) (Object) this;
         ItemStack old = inventory.getItem(slot);
+        if (FixedMode.blocksReplace(serverPlayer, slot, stack)) {
+            ci.cancel();
+            return;
+        }
         if (AntiDisarm.shouldBlockClear(serverPlayer, old, stack)) {
             ci.cancel();
         }
