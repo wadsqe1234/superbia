@@ -15,5 +15,6 @@ public final class ClientEntityRenderers {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.DARK_MATTER_ARROW.get(), DarkMatterArrowRenderer::new);
+        event.registerEntityRenderer(ModEntities.SUPERBIA_ARROW.get(), SuperbiaArrowRenderer::new);
     }
 }

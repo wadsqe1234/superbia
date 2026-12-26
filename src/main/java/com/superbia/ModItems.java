@@ -162,6 +162,15 @@ public final class ModItems {
                             // Vanilla crossbow enchantability; target requires ENCHANTABLE for table rolls.
                             .enchantable(1));
 
+    /** Pride bow: 500 max base damage scaled by draw, no ammo required, automatic full-draw fire. */
+    public static final DeferredItem<com.superbia.item.SuperbiaBowItem> SUPERBIA_BOW =
+            ITEMS.registerItem("superbia_bow", com.superbia.item.SuperbiaBowItem::new,
+                    props -> props.fireResistant().durability(2031)
+                            .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                            .component(DataComponents.ITEM_NAME,
+                                    Component.translatable("item.superbia.superbia_bow").withStyle(ChatFormatting.RED))
+                            .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false));
+
     /** Artificial bedrock bow: vanilla draw/enchant pipeline with doubled arrow base damage. */
     public static final DeferredItem<com.superbia.item.ArtificialBedrockBowItem> ARTIFICIAL_BEDROCK_BOW =
             ITEMS.registerItem("artificial_bedrock_bow", com.superbia.item.ArtificialBedrockBowItem::new,
@@ -369,8 +378,9 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_BEDROCK_BOOTS.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_SHIELD.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_TRIDENT.get());
-                        output.accept(ARTIFICIAL_DARK_MATTER_MACE.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_CROSSBOW.get());
+                        output.accept(ARTIFICIAL_DARK_MATTER_MACE.get());
+                        output.accept(SUPERBIA_BOW.get());
                         output.accept(SUPERBIA_PICKAXE.get());
                         output.accept(SUPERBIA_AXE.get());
                         output.accept(SUPERBIA_SHOVEL.get());

@@ -75,7 +75,7 @@ class MigratedDataResourcesTest {
     void migratedRecipesUseTypedTargetIngredients() throws IOException {
         Path root = resourceDirectory("/data/superbia/recipe");
         List<Path> recipes = jsonFiles(root);
-        assertEquals(39, recipes.size());
+        assertEquals(40, recipes.size());
         int itemStrings = 0;
         int tagStrings = 0;
         for (Path recipe : recipes) {
@@ -96,16 +96,16 @@ class MigratedDataResourcesTest {
             }
         }
         // Only shaped/9x9 recipe key entries; smithing recipe fields are outside "key".
-        assertEquals(101, itemStrings);
-        assertEquals(6, tagStrings);
+        assertEquals(104, itemStrings);
+        assertEquals(7, tagStrings);
     }
 
     @Test
     void packagedDataHasExpectedMigratedCounts() throws IOException {
         Path data = resourceDirectory("/data");
         List<Path> all = jsonFiles(data);
-        assertEquals(115, all.size());
-        assertEquals(39, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
+        assertEquals(116, all.size());
+        assertEquals(40, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/superbia/tags")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/c/tags")).size());
         assertEquals(26, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
@@ -118,7 +118,7 @@ class MigratedDataResourcesTest {
     @Test
     void everyRegisteredItemHasTargetInfoDefinition() throws IOException {
         List<Path> definitions = jsonFiles(resourceDirectory("/assets/superbia/items"));
-        assertEquals(47, definitions.size());
+        assertEquals(48, definitions.size());
         int shieldSpecial = 0;
         for (Path definition : definitions) {
             JsonObject model = readObject(definition).getAsJsonObject("model");
@@ -129,7 +129,8 @@ class MigratedDataResourcesTest {
                 assertEquals("minecraft:select", type);
                 assertEquals("minecraft:charge_type", model.get("property").getAsString());
                 assertEquals(2, model.getAsJsonArray("cases").size());
-            } else if (definition.getFileName().toString().equals("artificial_bedrock_bow.json")) {
+            } else if (definition.getFileName().toString().equals("artificial_bedrock_bow.json")
+                    || definition.getFileName().toString().equals("superbia_bow.json")) {
                 assertEquals("minecraft:condition", type);
                 assertEquals("minecraft:using_item", model.get("property").getAsString());
                 JsonObject pulling = model.getAsJsonObject("on_true");

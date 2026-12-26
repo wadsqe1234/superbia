@@ -2,6 +2,7 @@ package com.superbia;
 
 import com.superbia.entity.BlackHole;
 import com.superbia.entity.DarkMatterArrow;
+import com.superbia.entity.SuperbiaArrow;
 import com.superbia.entity.ThrownBlackhole;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -31,5 +32,10 @@ public final class ModEntities {
     /** Dark-matter crossbow projectile: custom damage source, piercing and purple crit particle. */
     public static final DeferredHolder<EntityType<?>, EntityType<DarkMatterArrow>> DARK_MATTER_ARROW =
             ENTITIES.registerEntityType("dark_matter_arrow", DarkMatterArrow::new, MobCategory.MISC,
+                    builder -> builder.sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20));
+
+    /** Pride bow projectile: charged base damage, enemy-only smash area, cold-steel crit particle. */
+    public static final DeferredHolder<EntityType<?>, EntityType<SuperbiaArrow>> SUPERBIA_ARROW =
+            ENTITIES.registerEntityType("superbia_arrow", SuperbiaArrow::new, MobCategory.MISC,
                     builder -> builder.sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20));
 }
