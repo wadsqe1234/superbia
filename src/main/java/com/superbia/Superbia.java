@@ -60,6 +60,24 @@ public class Superbia {
             NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent event) ->
                     com.superbia.command.KillTestCommand.register(event.getDispatcher()));
         }
+        // Target 26 resource capabilities: core and shells expose the same transactional handlers.
+        modEventBus.addListener(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent.class, event -> {
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK,
+                    ModBlocks.NETHER_PRESSURE_CORE_BE.get(),
+                    (be, side) -> net.neoforged.neoforge.transfer.item.VanillaContainerWrapper.of(be));
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.Fluid.BLOCK,
+                    ModBlocks.NETHER_PRESSURE_CORE_BE.get(), (be, side) -> be.fluidCapability());
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK,
+                    ModBlocks.NETHER_PRESSURE_SHELL_BE.get(), (be, side) -> {
+                        var controller = com.superbia.block.NetherPressureCoreBlockEntity.findController(be.getLevel(), be.getBlockPos());
+                        return controller == null ? null : net.neoforged.neoforge.transfer.item.VanillaContainerWrapper.of(controller);
+                    });
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.Fluid.BLOCK,
+                    ModBlocks.NETHER_PRESSURE_SHELL_BE.get(), (be, side) -> {
+                        var controller = com.superbia.block.NetherPressureCoreBlockEntity.findController(be.getLevel(), be.getBlockPos());
+                        return controller == null ? null : controller.fluidCapability();
+                    });
+        });
     }
 
     @SubscribeEvent
