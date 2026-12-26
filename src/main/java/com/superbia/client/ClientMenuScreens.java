@@ -18,5 +18,6 @@ public final class ClientMenuScreens {
         event.register(ModMenus.PRIDE_COMPRESSOR.get(), PrideCompressorScreen::new);
         event.register(ModMenus.DARK_MATTER_LAB.get(), DarkMatterLabScreen::new);
         event.register(ModMenus.PRIDE_ORIGIN_ANALYST.get(), OriginAnalystScreen::new);
+        event.register(ModMenus.NETHER_PRESSURE_CORE.get(), NetherPressureCoreScreen::new);
     }
 }
