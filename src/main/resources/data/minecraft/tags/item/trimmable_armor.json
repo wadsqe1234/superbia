@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [],
+  "remove": [
+    "superbia:superbia_helmet",
+    "superbia:superbia_chestplate",
+    "superbia:superbia_leggings",
+    "superbia:superbia_boots",
+    "superbia:artificial_bedrock_helmet",
+    "superbia:artificial_bedrock_chestplate",
+    "superbia:artificial_bedrock_leggings",
+    "superbia:artificial_bedrock_boots"
+  ]
+}
