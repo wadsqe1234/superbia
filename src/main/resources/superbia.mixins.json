@@ -12,7 +12,8 @@
     "MixinLivingEntityFixedMode",
     "MixinPlayerFixedMode",
     "MixinEquippableFixedMode",
-    "MixinSlotFixedMode"
+    "MixinSlotFixedMode",
+    "MixinThrownTridentDamage"
   ],
   "injectors": {
     "defaultRequire": 1

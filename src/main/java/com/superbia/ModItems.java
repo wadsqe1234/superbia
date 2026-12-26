@@ -133,6 +133,14 @@ public final class ModItems {
                                     TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true))
                             .component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY));
 
+    /** Artificial dark-matter trident: +26 melee, 3x thrown/riptide damage, unrestricted riptide start. */
+    public static final DeferredItem<com.superbia.item.DarkMatterTridentItem> ARTIFICIAL_DARK_MATTER_TRIDENT =
+            ITEMS.registerItem("artificial_dark_matter_trident", com.superbia.item.DarkMatterTridentItem::new,
+                    props -> props.rarity(Rarity.EPIC).durability(250)
+                            .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                            .attributes(com.superbia.item.DarkMatterTridentItem.createAttributes())
+                            .component(DataComponents.TOOL, net.minecraft.world.item.TridentItem.createToolProperties()));
+
     // ── Artificial bedrock armor (4/7/10/4 defense, multiplier 99, toughness 3, +20% knockback each) ──
     public static final DeferredItem<com.superbia.item.ArtificialBedrockArmorItem> ARTIFICIAL_BEDROCK_HELMET =
             ITEMS.registerItem("artificial_bedrock_helmet",
@@ -330,6 +338,7 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_BEDROCK_LEGGINGS.get());
                         output.accept(ARTIFICIAL_BEDROCK_BOOTS.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_SHIELD.get());
+                        output.accept(ARTIFICIAL_DARK_MATTER_TRIDENT.get());
                         output.accept(SUPERBIA_PICKAXE.get());
                         output.accept(SUPERBIA_AXE.get());
                         output.accept(SUPERBIA_SHOVEL.get());

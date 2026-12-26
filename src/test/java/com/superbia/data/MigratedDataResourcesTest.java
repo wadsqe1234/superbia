@@ -75,7 +75,7 @@ class MigratedDataResourcesTest {
     void migratedRecipesUseTypedTargetIngredients() throws IOException {
         Path root = resourceDirectory("/data/superbia/recipe");
         List<Path> recipes = jsonFiles(root);
-        assertEquals(35, recipes.size());
+        assertEquals(36, recipes.size());
         int itemStrings = 0;
         int tagStrings = 0;
         for (Path recipe : recipes) {
@@ -96,7 +96,7 @@ class MigratedDataResourcesTest {
             }
         }
         // Only shaped/9x9 recipe key entries; smithing recipe fields are outside "key".
-        assertEquals(87, itemStrings);
+        assertEquals(91, itemStrings);
         assertEquals(5, tagStrings);
     }
 
@@ -104,11 +104,11 @@ class MigratedDataResourcesTest {
     void packagedDataHasExpectedMigratedCounts() throws IOException {
         Path data = resourceDirectory("/data");
         List<Path> all = jsonFiles(data);
-        assertEquals(103, all.size());
-        assertEquals(35, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
+        assertEquals(105, all.size());
+        assertEquals(36, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/superbia/tags")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/c/tags")).size());
-        assertEquals(20, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
+        assertEquals(21, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
         assertEquals(6, jsonFiles(resourceDirectory("/data/superbia/loot_table")).size());
         assertEquals(4, jsonFiles(resourceDirectory("/data/superbia/damage_type")).size());
         assertEquals(15, jsonFiles(resourceDirectory("/data/superbia/advancement")).size());
@@ -118,7 +118,7 @@ class MigratedDataResourcesTest {
     @Test
     void everyRegisteredItemHasTargetInfoDefinition() throws IOException {
         List<Path> definitions = jsonFiles(resourceDirectory("/assets/superbia/items"));
-        assertEquals(43, definitions.size());
+        assertEquals(44, definitions.size());
         int shieldSpecial = 0;
         for (Path definition : definitions) {
             JsonObject model = readObject(definition).getAsJsonObject("model");

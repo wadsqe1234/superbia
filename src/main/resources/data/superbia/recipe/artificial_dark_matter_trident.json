@@ -1,0 +1,24 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "     D  D",
+    "    D  D ",
+    "   TB D  ",
+    "    BG  D",
+    "    BBBD ",
+    "   B  T  ",
+    "  B      ",
+    " B       ",
+    "B        "
+  ],
+  "key": {
+    "B": "superbia:artificial_bedrock",
+    "D": "superbia:artificial_dark_matter",
+    "T": "superbia:tiny_artificial_blackhole",
+    "G": "superbia:galaxy_in_jar"
+  },
+  "result": {
+    "id": "superbia:artificial_dark_matter_trident",
+    "count": 1
+  }
+}
