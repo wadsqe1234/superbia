@@ -10,6 +10,10 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
 }
 
+// Codec/NBT regression tests use the target NeoForge classes on the same Java 25 toolchain.
+sourceSets.test.compileClasspath += configurations.compileClasspath
+sourceSets.test.runtimeClasspath += configurations.runtimeClasspath
+
 version = "0.1.0"
 group = "com.superbia"
 
