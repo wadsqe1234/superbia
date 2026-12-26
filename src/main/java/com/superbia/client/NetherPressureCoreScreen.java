@@ -40,7 +40,7 @@ public class NetherPressureCoreScreen extends AbstractContainerScreen<NetherPres
             graphics.fill(x1, topPos + BAR_Y + 1, x1 + filled, topPos + BAR_Y + BAR_H - 1, BAR_FILL);
         }
         int lava = menu.getLava();
-        int capacity = Math.max(1, com.superbia.block.CookerLavaTank.CAPACITY);
+        int capacity = Math.max(1, com.superbia.block.CookerLavaStorage.CAPACITY);
         int inner = LAVA_H - 2;
         int lavaFill = (int) ((long) inner * lava / capacity);
         if (lavaFill > 0) {
@@ -86,7 +86,7 @@ public class NetherPressureCoreScreen extends AbstractContainerScreen<NetherPres
         super.extractTooltip(graphics, mouseX, mouseY);
         if (isOverLava(mouseX, mouseY)) {
             graphics.setTooltipForNextFrame(Component.translatable("gui.superbia.cooker.lava",
-                    menu.getLava() + " / " + com.superbia.block.CookerLavaTank.CAPACITY + " mB"), mouseX, mouseY);
+                    menu.getLava() + " / " + com.superbia.block.CookerLavaStorage.CAPACITY + " mB"), mouseX, mouseY);
         }
     }
 

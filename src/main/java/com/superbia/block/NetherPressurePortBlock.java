@@ -48,9 +48,8 @@ public class NetherPressurePortBlock extends BaseEntityBlock {
         if (!(level instanceof ServerLevel serverLevel)) return InteractionResult.PASS;
         var controller = NetherPressureCoreBlockEntity.findController(serverLevel, pos);
         if (controller == null) return InteractionResult.PASS;
-        int accepted = controller.lavaTank().fill(new net.neoforged.neoforge.fluids.FluidStack(
-                        net.minecraft.world.level.material.Fluids.LAVA, 1000),
-                net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+        int accepted = controller.lavaStorage().fill(1000, true);
+        if (accepted > 0) controller.setChanged();
         if (accepted <= 0) return InteractionResult.SUCCESS;
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);

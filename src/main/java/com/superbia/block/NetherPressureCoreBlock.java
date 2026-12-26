@@ -79,9 +79,8 @@ public class NetherPressureCoreBlock extends BaseEntityBlock {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!(level instanceof ServerLevel serverLevel)) return InteractionResult.PASS;
         if (!(level.getBlockEntity(pos) instanceof CookerCoreBlockEntity be)) return InteractionResult.PASS;
-        int accepted = be.lavaTank().fill(new net.neoforged.neoforge.fluids.FluidStack(
-                net.minecraft.world.level.material.Fluids.LAVA, 1000),
-                net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+        int accepted = be.lavaStorage().fill(1000, true);
+        if (accepted > 0) be.setChanged();
         if (accepted <= 0) return InteractionResult.SUCCESS;
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);

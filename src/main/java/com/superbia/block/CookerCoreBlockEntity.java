@@ -32,7 +32,6 @@ public abstract class CookerCoreBlockEntity extends BaseContainerBlockEntity imp
     private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
     private final CookerLavaStorage lavaStorage = new CookerLavaStorage();
     private final CookerProcessingState processing = new CookerProcessingState(this.lavaStorage);
-    private final CookerLavaTank lavaTank = new CookerLavaTank(this.lavaStorage, this::setChanged);
     private final CookerFluidResourceHandler fluidCapability = new CookerFluidResourceHandler(this.lavaStorage, this::setChanged);
     private boolean formed;
 
@@ -45,7 +44,6 @@ public abstract class CookerCoreBlockEntity extends BaseContainerBlockEntity imp
     public void setFormed(boolean value) { if (this.formed != value) { this.formed = value; this.setChanged(); } }
     public int getLava() { return this.processing.getLava(); }
     public CookerLavaStorage lavaStorage() { return this.lavaStorage; }
-    public CookerLavaTank lavaTank() { return this.lavaTank; }
     public CookerFluidResourceHandler fluidCapability() { return this.fluidCapability; }
     public int getProgress() { return this.processing.getProgress(); }
     public void setProgress(int value) { this.processing.setProgress(value); this.setChanged(); }
