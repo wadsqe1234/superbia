@@ -1,0 +1,24 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    " BBBBBBB ",
+    "  BBBBB  ",
+    "  BDHDB  ",
+    " BDUUUDB ",
+    " BHUUUHB ",
+    " BHUUUHB ",
+    " BDUUUDB ",
+    "  BDHDB  ",
+    "   BBB   "
+  ],
+  "key": {
+    "B": "superbia:artificial_bedrock",
+    "D": "superbia:artificial_dark_matter",
+    "U": "superbia:unstable_superbia_ingot",
+    "H": "superbia:tiny_artificial_blackhole"
+  },
+  "result": {
+    "id": "superbia:unstable_superbia_bomb",
+    "count": 1
+  }
+}

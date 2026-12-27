@@ -39,6 +39,6 @@ public record NukeDetonatePayload(double x, double y, double z, long seed) imple
     }
 
     public static void handle(NukeDetonatePayload payload, IPayloadContext context) {
-        // Staged protocol only until NukeClientEffects and BombNetworking are enabled.
+        context.enqueueWork(() -> com.superbia.client.NukeClientEffects.onDetonate(payload));
     }
 }

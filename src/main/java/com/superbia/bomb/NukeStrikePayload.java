@@ -40,6 +40,6 @@ public record NukeStrikePayload(Identifier dimension, double x, double y, double
     }
 
     public static void handle(NukeStrikePayload payload, IPayloadContext context) {
-        // Staged protocol only until NukeClientEffects and BombNetworking are enabled.
+        context.enqueueWork(() -> com.superbia.client.NukeClientEffects.onStrike(payload));
     }
 }

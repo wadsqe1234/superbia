@@ -52,6 +52,7 @@ public class Superbia {
         modEventBus.addListener(com.superbia.storage.DriveArrayNetworking::onRegisterPayloads);
         modEventBus.addListener(com.superbia.storage.InterfaceNetworking::onRegisterPayloads);
         modEventBus.addListener(com.superbia.storage.StorageNetworking::onRegisterPayloads);
+        modEventBus.addListener(com.superbia.bomb.BombNetworking::onRegisterPayloads);
         NeoForge.EVENT_BUS.addListener(com.superbia.guide.GuideNetworking::onAddReloadListener);
         NeoForge.EVENT_BUS.addListener(com.superbia.guide.GuideNetworking::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(com.superbia.compat.PrideCraftingRecipeSync::onDatapackSync);

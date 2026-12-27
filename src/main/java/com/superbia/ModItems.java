@@ -175,6 +175,14 @@ public final class ModItems {
                             // Target ItemStack.hurtEnemy only reports weapon hits when WEAPON is present.
                             .component(DataComponents.WEAPON, new net.minecraft.world.item.component.Weapon(1)));
 
+    /** Unstable annihilation bomb: EPIC, red display name; right-click opens the launch screen. */
+    public static final DeferredItem<com.superbia.item.UnstableSuperbiaBombItem> UNSTABLE_SUPERBIA_BOMB =
+            ITEMS.registerItem("unstable_superbia_bomb", com.superbia.item.UnstableSuperbiaBombItem::new,
+                    props -> props.rarity(Rarity.EPIC)
+                            .component(DataComponents.ITEM_NAME,
+                                    Component.translatable("item.superbia.unstable_superbia_bomb")
+                                            .withStyle(ChatFormatting.RED)));
+
     /** Artificial dark-matter crossbow: no ammo required, always fires its own DarkMatterArrow. */
     public static final DeferredItem<com.superbia.item.DarkMatterCrossbowItem> ARTIFICIAL_DARK_MATTER_CROSSBOW =
             ITEMS.registerItem("artificial_dark_matter_crossbow", com.superbia.item.DarkMatterCrossbowItem::new,
@@ -425,6 +433,7 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_DARK_MATTER_TRIDENT.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_CROSSBOW.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_MACE.get());
+                        output.accept(UNSTABLE_SUPERBIA_BOMB.get());
                         output.accept(SUPERBIA_SWORD.get());
                         output.accept(SUPERBIA_BOW.get());
                         output.accept(SUPERBIA_PICKAXE.get());

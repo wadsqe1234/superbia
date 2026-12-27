@@ -38,6 +38,6 @@ public record NukeDamageEndPayload(double x, double y, double z) implements Cust
     }
 
     public static void handle(NukeDamageEndPayload payload, IPayloadContext context) {
-        // Staged protocol only until NukeClientEffects and BombNetworking are enabled.
+        context.enqueueWork(() -> com.superbia.client.NukeClientEffects.onDamageEnd(payload));
     }
 }
