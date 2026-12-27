@@ -2,9 +2,11 @@ package com.superbia.api.storage;
 
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Method;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** Target-side contract checks for the public storage snapshots used by external integrations. */
@@ -43,5 +45,30 @@ class StorageApiContractsTest {
         StorageStoredType type = new StorageStoredType(null, -42L);
         assertEquals(0L, type.count());
         assertEquals(123L, new StorageStoredType(null, 123L).count());
+    }
+
+    @Test
+    void storageFacadeKeepsUpstreamVersionAndPublicMethodSignatures() throws ReflectiveOperationException {
+        assertEquals(1, StorageApi.API_VERSION);
+        assertEquals(1024, StorageApi.MAX_CONTENT_PAGE);
+        Method channel = StorageApi.class.getMethod("channel", net.minecraft.server.MinecraftServer.class, UUID.class);
+        assertEquals(java.util.Optional.class, channel.getReturnType());
+        assertNotNull(StorageApi.class.getMethod("accessibleChannels",
+                net.minecraft.server.MinecraftServer.class, UUID.class));
+        assertNotNull(StorageApi.class.getMethod("canAccess",
+                net.minecraft.server.MinecraftServer.class, UUID.class, UUID.class));
+        assertNotNull(StorageApi.class.getMethod("contents",
+                net.minecraft.server.MinecraftServer.class, UUID.class, UUID.class, int.class, int.class));
+        assertNotNull(StorageApi.class.getMethod("count",
+                net.minecraft.server.MinecraftServer.class, UUID.class, UUID.class,
+                net.minecraft.world.item.ItemStack.class));
+        assertNotNull(StorageApi.class.getMethod("interfaceBinding",
+                net.minecraft.server.level.ServerLevel.class, net.minecraft.core.BlockPos.class));
+        assertNotNull(StorageApi.class.getMethod("insert",
+                net.minecraft.server.MinecraftServer.class, UUID.class, UUID.class,
+                net.minecraft.world.item.ItemStack.class, long.class, boolean.class));
+        assertNotNull(StorageApi.class.getMethod("extract",
+                net.minecraft.server.MinecraftServer.class, UUID.class, UUID.class,
+                net.minecraft.world.item.ItemStack.class, long.class, boolean.class));
     }
 }
