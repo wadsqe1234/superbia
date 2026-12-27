@@ -87,6 +87,9 @@ public class Superbia {
                         var controller = com.superbia.block.NetherPressureCoreBlockEntity.findController(be.getLevel(), be.getBlockPos());
                         return controller == null ? null : controller.fluidCapability();
                     });
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK,
+                    com.superbia.block.InterfaceRegistrations.BLOCK_ENTITY.get(),
+                    (be, side) -> be.getResourceHandler());
         });
     }
 

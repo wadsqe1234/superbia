@@ -96,6 +96,7 @@ public class BlackholeInterfaceBlockEntity extends BlockEntity implements MenuPr
     public transient boolean lastBindingActive;
 
     private final InterfaceItemHandler externalHandler = new InterfaceItemHandler();
+    private final InterfaceItemResourceHandler resourceHandler = new InterfaceItemResourceHandler(this);
     private long infoVersion;
 
     public BlackholeInterfaceBlockEntity(BlockPos pos, BlockState state) {
@@ -128,6 +129,11 @@ public class BlackholeInterfaceBlockEntity extends BlockEntity implements MenuPr
 
     public InterfaceItemHandler getExternalHandler() {
         return this.externalHandler;
+    }
+
+    /** Target-26 transactional item capability view; shares the same slots and rules as the external handler. */
+    public InterfaceItemResourceHandler getResourceHandler() {
+        return this.resourceHandler;
     }
 
     // ------------------------------------------------------------------ ticking
