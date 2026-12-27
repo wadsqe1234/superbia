@@ -39,7 +39,8 @@
     "MixinGameRenderer",
     "MixinClientPacketListener",
     "MixinLocalPlayerFixedMode",
-    "MixinHealthPacketScope"
+    "MixinHealthPacketScope",
+    "MixinArmRenderer"
   ],
   "injectors": {
     "defaultRequire": 1
