@@ -12,7 +12,7 @@
 4. **编译通过 ≠ 完成；但非长任务不做图形客户端测试（用户 2026-12-27 决定）。** 不是长任务时，只需构建/单元测试/必要的服务端探针，**无需自动启动图形客户端**——由用户自己实机测试并把结果反馈回来；无法验证的部分必须明说未验证。长任务（大型实机验收、复杂 GUI/渲染改造等）再按需安排图形客户端验证。
 5. **每轮记录。** 更新交接文档和状态文档；重大决定、遗留问题、被否决的方案写清楚。
 
-## 当前状态（2026-12-28，第 70 轮后）
+## 当前状态（2026-12-28，第 72 轮后）
 - 物品星空 `cosmic_shell.fsh` 已回到旧 1.21.1 基线：星场/星形/出星率 7/100/local 偏移 6.0 仅 GUI/半透明 `alpha=clamp(max(col)*1.6,0,1)*mask` 全部照旧线，只保留 26.1.2 必需的 `#version 330` + `SuperbiaParams` UBO 适配（见交接 §218）。此前 `6eb5bbf`（不透明 + 盔甲密度/boost）与 `2e32ec0`（局部旋转 + 不透明）方案**已被用户否决**，不要沿用其参数或思路。
 - 基线实机已确认（launch-1065）：手持剑星场铺满整刃、底图棋盘明暗可见；创造/快捷栏图标底图色清晰、星点极细碎。**GUI 图标星点稀疏/细碎（旧参数 6.0 倍频=72 格/图标）与物品栏约 1.8 s 亮度周期（实测为底图 12 帧动画透过半透明覆层显现）尚未修改**——任何偏离旧参数的改法须先向用户说明并获确认。
 - `update()` 每帧调用、`time` 每帧刷新（launch-1066 探针实测，探针已删）；不要再把“GUI 不重算”当原因。
@@ -23,6 +23,8 @@
 - 已实机验证通过、继续沿用的部分：物品覆层 z 顺序修复（`CosmicOverlayRenderer.flushBaseLayers` 刷四种物品 sheet 固定批次，对齐 Re-Avaritia 26.1.2 参考实现）；红名（`event/ItemNames.java`）；完整 55 条描述（`event/ItemDescriptions.java`）；语言键补齐；不可破坏提示隐藏；暗物质护盾 `DarkMatterShieldSpecialRenderer`。
 
 - 第 71 轮（2026-12-28，仅注释清理）：清理 27 个 Java 文件中迁移中期遗留的“staged/unregistered/尚未迁移/后续批次”等失实注释，改为当前真实接线（存储三组注册与终端菜单已由 `Superbia` 接入 mod 事件总线、界面与网络已接线，JEI/图鉴/炸弹/客户端守护均已启用）。经 `git diff` 校验全部增删行均为注释，无代码、资源、API、行为或版本变更。`mc_gradle build --no-daemon` 实际重编译并执行测试成功：28 suites / 138 tests / 0 failures / 0 errors / 0 skipped；jar `superbia-3.0.0.jar` 1,547,216 字节，SHA-256 `ABD377AE098F15D4F8FC18BE8828AEBADA195571D249495FE5E22A0A2061BBA4`，1016 条目、0 个 Probe 类。未启动图形客户端；交接 §225、状态文档 §22。
+
+- 第 72 轮（2026-12-28，R1 9×9 无序合成能力同步；commit `5bf0f82` 本地未推送）：按共享计划 §1.1 定稿契约从 1.21.1 正向移植 `PrideShapelessRecipe`（目标 `Recipe`/`ItemStackTemplate`/`StreamCodec`/`PlacementInfo`/`RecipeBookCategory` 适配）、`ShapelessMatching`、`ShapelessMatchingTest`（8 tests）、JEI `PrideShapelessCraftingCategory`；`ModRecipes` 注册 `superbia:pride_crafting_table_shapeless` 独立 type/serializer；`PrideCraftingTableBlockEntity.refreshResult()` 先 shaped 后 shapeless；定向同步增加 shapeless 类型，客户端缓存两类型；JEI 第二分类/催化剂/传输处理器；`TerminalScreen` 紧凑无序原料网格；`SuperbiaRecipes.prideCraftingTableShapelessType()`；中英 lang 与 CHANGELOG/extension-contract/KubeJS 指南同步（`[Unreleased]`，版本仍 3.0.0）。最终 clean build：**29 suites / 146 tests 全过**；jar `superbia-3.0.0.jar` **1,555,883 字节**，SHA-256 `2083EFBC05853BE184CD22575DA38569E37FB4FDD811960EDCE5F10367C43D6B`，1019 条目、0 个 Probe 类。隔离专用服探针 launch-1087 以 4 条临时探针配方经真实 BE 走完整取配方路径 **21/21 PASS**（shaped 优先、散落槽位/顺序无关、多余/错误/缺料拒绝、重复原料、标签成员/非成员）；探针与临时数据包已删除并重新 clean build。未启动图形客户端：JEI 真实页面/配方转移、图鉴紧凑网格视觉、客户端接收定向同步待用户实机确认。交接 §227、状态文档 §24；共享计划 R1 状态两线已实现，R2–R4 未开始。
 
 ## 版本与维护（用户 2026-12-27 拍板）
 - 首发版本号 **3.0.0**，与 1.21.1 旧项目统一；`gradle.properties` 的 `mod_version=3.0.0` 是唯一来源（`build.gradle` 用 `project.mod_version`，jar 为 `superbia-3.0.0.jar`）。
