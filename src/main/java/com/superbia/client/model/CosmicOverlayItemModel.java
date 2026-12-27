@@ -1,11 +1,13 @@
 package com.superbia.client.model;
 
 import com.google.common.collect.ImmutableMap;
+import com.mojang.math.Quadrant;
 import com.superbia.client.SuperbiaRenderTypes;
 import com.superbia.client.SuperbiaShaderUniforms;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.item.CuboidItemModelWrapper;
 import net.minecraft.client.renderer.item.ItemModel;
@@ -14,9 +16,14 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.cuboid.CuboidFace;
+import net.minecraft.client.resources.model.cuboid.FaceBakery;
+import net.minecraft.client.resources.model.cuboid.ItemModelGenerator;
 import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.client.resources.model.cuboid.ItemTransforms;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.Direction;
@@ -25,6 +32,7 @@ import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.model.ExtraFaceData;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
@@ -52,8 +60,11 @@ import java.util.Map;
  *   <li>覆层图层使用与底图模型相同的 {@link ItemTransforms}（按物品模型的 JSON 继承关系在构造时给出：generated / handheld / bow）；
  *       {@code ItemStackRenderState.LayerRenderState.applyTransform} 对每个图层都先应用 {@code itemTransform}（含左手镜像）
  *       再乘 {@code localTransform}（本类为恒等矩阵，与 {@code minecraft:model} 物品一致），因此覆层与底图逐像素重合。</li>
- *   <li>覆层几何用两张平面四边形覆盖物品 16×16 平面（内缩 0.25、z=8.5+0.02 与 z=7.5-0.02，模型单位 ×0.0625），
- *       UV 取物品 sprite 在 items 图集中的完整矩形（与 Re-Avaritia 26.1.2 的 ItemQuadBakery.bakeItemOverlay 同构）。
+ *   <li>覆层几何与目标 26.1.2 原版物品模型生成器逐顶点相同：复刻 {@code ItemModelGenerator.bakeExtrudedSprite}
+ *       （from 0,0,7.5 → to 16,16,8.5；SOUTH 面 UV 0,0,16,16；NORTH 面 UV 16,0,0,16；外加
+ *       {@code ItemModelGenerator.bakeSideFaces} 的像素边缘挤出侧面），与旧线 1.21.1
+ *       {@code CosmicBakedModel} 用旧 {@code ItemModelGenerator.processFrames + FaceBakery.bakeQuad}
+ *       生成底图同款网格的做法一致（2026-12-27 修正：此前手搓 0.25..15.75 内缩两片平面导致覆层相对底图微小偏移）。
  *       着色器用 {@code local = (UV0 - spriteRect.xy) / spriteRect.zw} 还原 0..1 的物品局部坐标，再按 maskRect
  *       采样方块图集里的遮罩 alpha 决定哪些像素出星。</li>
  *   <li>物品 sprite 在 items 图集、遮罩 sprite 在方块图集（目标把物品图集独立为 {@code textures/atlas/items.png}），
@@ -226,10 +237,33 @@ public final class CosmicOverlayItemModel implements ItemModel {
         return new float[]{sprite.getU0(), sprite.getV0(), sprite.getU1() - sprite.getU0(), sprite.getV1() - sprite.getV0()};
     }
 
+    /** 与目标原版物品模型烘焙相同的恒等 ModelState（BlockModelRotation.IDENTITY，与 CuboidItemModelWrapper.bake 传入者一致）。 */
+    private static final ModelState OVERLAY_MODEL_STATE = BlockModelRotation.IDENTITY;
+
     /**
-     * 烘出覆层几何：正面（z=8.5+0.02）与背面（z=7.5-0.02）两张平面四边形，内缩 0.25 模型单位，UV 覆盖 sprite 全矩形。
-     * 平面大小 15.5×15.5 模型单位（0.25..15.75），z 以 8/7.5 为中心与 generated 物品模型（MIN_Z=7.5、MAX_Z=8.5）贴合。
-     * 结构与 Re-Avaritia 26.1.2 {@code ItemQuadBakery.bakeItemOverlay} 相同，改用目标 {@link BakedQuad} 构造。
+     * 目标原版烘焙器的 interner 只是一个相等性/去重缓存；覆层几何在运行时逐 sprite 烘焙并缓存，
+     * 这里用恒等实现即可产出与底图完全相同的顶点位置/UV。
+     */
+    private static final ModelBaker.Interner OVERLAY_INTERNER = new ModelBaker.Interner() {
+        @Override
+        public Vector3fc vector(Vector3fc vector) {
+            return vector;
+        }
+
+        @Override
+        public BakedQuad.MaterialInfo materialInfo(BakedQuad.MaterialInfo materialInfo) {
+            return materialInfo;
+        }
+    };
+
+    /**
+     * 烘出覆层几何：与目标 26.1.2 原版 {@code ItemModelGenerator.bakeExtrudedSprite} 完全同法、同参数——
+     * from=(0,0,7.5F)、to=(16,16,8.5F)，SOUTH 面 {@code CuboidFace.UVs(0,0,16,16)}、NORTH 面
+     * {@code CuboidFace.UVs(16,0,0,16)}，再由 {@link ItemModelGenerator#bakeSideFaces} 生成非透明像素边缘的挤出侧面。
+     * 这样覆层与底图逐顶点重合、UV 映射一致（旧线 1.21.1 CosmicBakedModel 用旧
+     * {@code ItemModelGenerator.processFrames + FaceBakery.bakeQuad} 得到的也正是这套「16×16 平面 + 侧面」网格）。
+     * 此前手搓的两张 0.25..15.75 内缩平面会让遮罩/星场相对物品贴图缩进最多 0.25 模型单位并约 3% 压缩，
+     * 即用户看到的微小偏移；现在统一回到生成器原样。
      */
     private static List<BakedQuad> bakeOverlayQuads(TextureAtlasSprite sprite) {
         BakedQuad.MaterialInfo material = new BakedQuad.MaterialInfo(
@@ -240,42 +274,17 @@ public final class CosmicOverlayItemModel implements ItemModel {
                 true,
                 0,
                 true);
-        float front = 8.5F + 0.02F;
-        float back = 7.5F - 0.02F;
-
-        BakedQuad frontQuad = new BakedQuad(
-                pos(0.25F, 0.25F, front),
-                pos(15.75F, 0.25F, front),
-                pos(15.75F, 15.75F, front),
-                pos(0.25F, 15.75F, front),
-                uv(sprite, 0.0F, 16.0F),
-                uv(sprite, 16.0F, 16.0F),
-                uv(sprite, 16.0F, 0.0F),
-                uv(sprite, 0.0F, 0.0F),
-                Direction.SOUTH,
-                material);
-        BakedQuad backQuad = new BakedQuad(
-                pos(15.75F, 0.25F, back),
-                pos(0.25F, 0.25F, back),
-                pos(0.25F, 15.75F, back),
-                pos(15.75F, 15.75F, back),
-                uv(sprite, 16.0F, 16.0F),
-                uv(sprite, 0.0F, 16.0F),
-                uv(sprite, 0.0F, 0.0F),
-                uv(sprite, 16.0F, 0.0F),
-                Direction.NORTH,
-                material);
-        return List.of(frontQuad, backQuad);
-    }
-
-    /** 模型单位 → 方块单位（×0.0625）。 */
-    private static Vector3fc pos(float x, float y, float z) {
-        return new Vector3f(x, y, z).mul(0.0625F);
-    }
-
-    /** 模型单位 UV（0..16）→ sprite 在图集中的归一化打包 UV。 */
-    private static long uv(TextureAtlasSprite sprite, float u, float v) {
-        return UVPair.pack(sprite.getU(u * 0.0625F), sprite.getV(v * 0.0625F));
+        Vector3f from = new Vector3f(0.0F, 0.0F, 7.5F);
+        Vector3f to = new Vector3f(16.0F, 16.0F, 8.5F);
+        QuadCollection.Builder builder = new QuadCollection.Builder();
+        builder.addUnculledFace(FaceBakery.bakeQuad(
+                OVERLAY_INTERNER, from, to, new CuboidFace.UVs(0.0F, 0.0F, 16.0F, 16.0F),
+                Quadrant.R0, material, Direction.SOUTH, OVERLAY_MODEL_STATE, null, ExtraFaceData.DEFAULT));
+        builder.addUnculledFace(FaceBakery.bakeQuad(
+                OVERLAY_INTERNER, from, to, new CuboidFace.UVs(16.0F, 0.0F, 0.0F, 16.0F),
+                Quadrant.R0, material, Direction.NORTH, OVERLAY_MODEL_STATE, null, ExtraFaceData.DEFAULT));
+        ItemModelGenerator.bakeSideFaces(builder, OVERLAY_INTERNER, OVERLAY_MODEL_STATE, material, ExtraFaceData.DEFAULT);
+        return builder.build().getAll();
     }
 
     // ------------------------------------------------------------------ 物品显示变换（与模型 JSON 的继承结果一致）

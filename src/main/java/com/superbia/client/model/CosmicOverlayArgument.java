@@ -11,7 +11,7 @@ import java.util.List;
  * 交给 {@link CosmicOverlayRenderer} 在帧提交阶段使用）。
  *
  * @param renderType 该遮罩对应的 cosmic_shell RenderType（{@code SuperbiaRenderTypes.cosmicShell(mask, spriteRect)}）
- * @param quads      覆层几何：两张平面四边形（正面 z=8.5+0.02、背面 z=7.5-0.02，模型单位），UV 覆盖物品 sprite 整个矩形
+ * @param quads      覆层几何：与原版 {@code ItemModelGenerator.bakeExtrudedSprite} 同法的物品网格（0..16 平面、z 7.5..8.5、正/背面与像素边缘挤出侧面），与底图逐顶点重合
  * @param spriteRect 物品 sprite 在 items 图集中的矩形 (u0, v0, du, dv)
  * @param maskRect   遮罩 sprite 在方块图集中的矩形 (u0, v0, du, dv)
  * @param time       墙钟秒（与旧 {@code CosmicUniforms} 的 time 表达式一致）
