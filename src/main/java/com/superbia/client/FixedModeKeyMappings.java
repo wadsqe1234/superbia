@@ -5,7 +5,6 @@ import com.superbia.FixedModeTogglePayload;
 import com.superbia.Superbia;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -18,9 +17,12 @@ import org.lwjgl.glfw.GLFW;
 /** Rebindable in-game shortcut that asks the server to toggle fixed mode (default H). */
 @EventBusSubscriber(modid = Superbia.MODID, value = Dist.CLIENT)
 public final class FixedModeKeyMappings {
-    /** Target categories are identified by Identifier and localize via key.category.<namespace>.<path>. */
-    public static final KeyMapping.Category CATEGORY =
-            new KeyMapping.Category(Identifier.fromNamespaceAndPath(Superbia.MODID, "superbia"));
+    /**
+     * Shared with {@link StorageKeyMappings}: {@code RegisterKeyMappingsEvent.registerCategory}
+     * rejects a second category with the same id, so the single category instance is registered
+     * there and merely reused here.
+     */
+    public static final KeyMapping.Category CATEGORY = StorageKeyMappings.CATEGORY;
     public static final KeyMapping TOGGLE_FIXED_MODE = new KeyMapping(
             "key.superbia.toggle_fixed_mode",
             KeyConflictContext.IN_GAME,
@@ -32,7 +34,6 @@ public final class FixedModeKeyMappings {
 
     @SubscribeEvent
     public static void register(RegisterKeyMappingsEvent event) {
-        event.registerCategory(CATEGORY);
         event.register(TOGGLE_FIXED_MODE);
     }
 
