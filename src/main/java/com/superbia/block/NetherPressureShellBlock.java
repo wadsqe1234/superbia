@@ -112,5 +112,12 @@ public class NetherPressureShellBlock extends BaseEntityBlock {
         @Override public void clearContent() { var be = controller(); if (be != null) be.clearContent(); }
         @Override public boolean canPlaceItem(int slot, ItemStack stack) { var be = controller(); return be != null && be.canPlaceItem(slot, stack); }
         @Override public void setChanged() { var be = controller(); if (be != null) be.setChanged(); }
+
+        /**
+         * This Container is only a proxy onto the core. Target's default preRemoveSideEffects drops
+         * every Container BE's contents; doing that here would erase the shared core inventory when
+         * a shell is broken. The shell block's own removal hook drops its original block and unforms.
+         */
+        @Override public void preRemoveSideEffects(BlockPos pos, BlockState state) {}
     }
 }

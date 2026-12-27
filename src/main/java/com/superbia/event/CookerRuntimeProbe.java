@@ -113,6 +113,16 @@ public final class CookerRuntimeProbe {
             passed = check(!be.isFormed(), passed, "breaking shell unforms core");
             passed = check(level.getBlockState(core.below()).is(ModBlocks.ARTIFICIAL_BEDROCK.get())
                     && level.getBlockState(core.offset(1, 0, 1)).is(net.minecraft.world.level.block.Blocks.NETHER_BRICKS), passed, "remaining shells restored to N/B pattern");
+            var freshBe = level.getBlockEntity(core);
+            for (int slot = 0; slot < CookerCoreBlockEntity.SIZE; slot++) {
+                LOG.info("[probe] after unform slot={} item={} count={}", slot, be.getItem(slot), be.getItem(slot).getCount());
+            }
+            if (freshBe instanceof CookerCoreBlockEntity fresh) {
+                LOG.info("[probe] after unform sameBe={} freshFormed={} heldFormed={} freshItems={}/{}/{}",
+                        fresh == be, fresh.isFormed(), be.isFormed(), fresh.getItem(0).getCount(), fresh.getItem(1).getCount(), fresh.getItem(2).getCount());
+            } else {
+                LOG.info("[probe] after unform fresh lookup is {}", freshBe);
+            }
             passed = check(be.getItem(CookerCoreBlockEntity.SLOT_CATALYST).getCount() == 1
                     && be.getItem(CookerCoreBlockEntity.SLOT_OUTPUT).getCount() == 1, passed, "items retained after unform");
             LOG.info("[probe] cooker runtime smoke PASS assertions={}", passed);

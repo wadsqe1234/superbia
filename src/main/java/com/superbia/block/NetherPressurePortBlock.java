@@ -84,5 +84,8 @@ public class NetherPressurePortBlock extends BaseEntityBlock {
         @Override public void clearContent() { var be = controller(); if (be != null) be.clearContent(); }
         @Override public boolean canPlaceItem(int slot, ItemStack stack) { var be = controller(); return be != null && be.canPlaceItem(slot, stack); }
         @Override public void setChanged() { var be = controller(); if (be != null) be.setChanged(); }
+
+        /** A port proxy must never make vanilla's container removal hook clear the shared core. */
+        @Override public void preRemoveSideEffects(BlockPos pos, BlockState state) {}
     }
 }
