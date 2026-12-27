@@ -33,6 +33,10 @@ public class Superbia {
         com.superbia.block.InterfaceRegistrations.ITEMS.register(modEventBus);
         com.superbia.block.InterfaceRegistrations.BLOCK_ENTITIES.register(modEventBus);
         com.superbia.block.InterfaceRegistrations.MENUS.register(modEventBus);
+        com.superbia.block.ReaderRegistrations.BLOCKS.register(modEventBus);
+        com.superbia.block.ReaderRegistrations.ITEMS.register(modEventBus);
+        com.superbia.block.ReaderRegistrations.BLOCK_ENTITIES.register(modEventBus);
+        com.superbia.menu.StorageTerminalRegistrations.MENUS.register(modEventBus);
         ModEntities.ENTITIES.register(modEventBus);
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);
@@ -47,6 +51,7 @@ public class Superbia {
         modEventBus.addListener(com.superbia.AdvancedTotemNetworking::onRegisterPayloads);
         modEventBus.addListener(com.superbia.storage.DriveArrayNetworking::onRegisterPayloads);
         modEventBus.addListener(com.superbia.storage.InterfaceNetworking::onRegisterPayloads);
+        modEventBus.addListener(com.superbia.storage.StorageNetworking::onRegisterPayloads);
         NeoForge.EVENT_BUS.addListener(com.superbia.guide.GuideNetworking::onAddReloadListener);
         NeoForge.EVENT_BUS.addListener(com.superbia.guide.GuideNetworking::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(com.superbia.compat.PrideCraftingRecipeSync::onDatapackSync);
