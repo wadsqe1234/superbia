@@ -57,9 +57,9 @@ import java.util.UUID;
  *       {@code GuideNetworking.onDatapackSync} writes exactly one {@code GuideSyncPayload} outbound
  *       packet whose JSON equals the server data and decodes to the same 22 guide entries;</li>
  *   <li>{@code PrideCraftingRecipeSync.onDatapackSync} requests exactly the pride crafting recipe type
- *       (never vanilla crafting/smelting) on the same event, is idempotent when called twice, and
- *       does the same on the all-players (reload-style) event whose relevant players are the player
- *       list's players.</li>
+ *       plus vanilla {@code minecraft:crafting} and {@code minecraft:smithing} (never smelting) on the
+ *       same event, is idempotent when called twice, and does the same on the all-players
+ *       (reload-style) event whose relevant players are the player list's players.</li>
  * </ul>
  * The fake player receives only the outbound guide payload through an EmbeddedChannel; the recipe
  * sync request itself is inspected as the set of recipe types the event would send, without firing
@@ -167,21 +167,23 @@ public final class GuideSyncDispatchRuntimeProbe {
 
             PrideCraftingRecipeSync.onDatapackSync(playerEvent);
             Set<RecipeType<?>> requested = playerEvent.getRecipeTypesToSend();
-            Set<RecipeType<?>> expectedTypes = Set.of(prideType);
-            boolean firstRequest = requested.size() == 1 && requested.contains(prideType)
-                    && !requested.contains(RecipeType.CRAFTING) && !requested.contains(RecipeType.SMELTING);
+            Set<RecipeType<?>> expectedTypes = Set.of(prideType, RecipeType.CRAFTING, RecipeType.SMITHING);
+            boolean firstRequest = requested.size() == 3 && requested.contains(prideType)
+                    && requested.contains(RecipeType.CRAFTING) && requested.contains(RecipeType.SMITHING)
+                    && !requested.contains(RecipeType.SMELTING);
             PrideCraftingRecipeSync.onDatapackSync(playerEvent);
-            boolean idempotent = requested.size() == 1 && requested.contains(prideType);
+            boolean idempotent = requested.size() == 3 && requested.contains(prideType)
+                    && requested.contains(RecipeType.CRAFTING) && requested.contains(RecipeType.SMITHING);
             boolean unmodifiable;
             try {
-                requested.add(RecipeType.CRAFTING);
+                requested.add(RecipeType.SMELTING);
                 unmodifiable = false;
             } catch (UnsupportedOperationException expected) {
                 unmodifiable = true;
             }
             passed = check(firstRequest && idempotent && unmodifiable && requested.equals(expectedTypes)
                             && drain(embedded).isEmpty(),
-                    passed, "PrideCraftingRecipeSync.onDatapackSync requests exactly the pride crafting recipe type (not vanilla crafting or smelting), is idempotent on a second call, exposes an unmodifiable type set and writes no further packet");
+                    passed, "PrideCraftingRecipeSync.onDatapackSync requests exactly the pride crafting type plus vanilla crafting and smithing (not smelting), is idempotent on a second call, exposes an unmodifiable type set and writes no further packet");
 
             // ---------- all-players reload-style event ----------
             OnDatapackSyncEvent allPlayersEvent = new OnDatapackSyncEvent(server.getPlayerList(), null);
@@ -196,9 +198,8 @@ public final class GuideSyncDispatchRuntimeProbe {
             passed = check(allPlayersEvent.getPlayer() == null
                             && allRelevant.size() == server.getPlayerList().getPlayers().size()
                             && fakePlayerExcluded
-                            && allPlayersEvent.getRecipeTypesToSend().size() == 1
-                            && allPlayersEvent.getRecipeTypesToSend().contains(prideType),
-                    passed, "an all-players OnDatapackSyncEvent (player null) exposes the player list's players and also requests exactly the pride crafting recipe type");
+                            && allPlayersEvent.getRecipeTypesToSend().equals(expectedTypes),
+                    passed, "an all-players OnDatapackSyncEvent (player null) exposes the player list's players and also requests exactly the pride crafting type plus vanilla crafting and smithing");
 
             LOG.info("[guide-dispatch-probe] guide sync dispatch smoke PASS assertions={} prideRecipes={} guidePrideRefs={} guideVanillaRefs={}",
                     passed, prideRecipes.size(), guidePrideRefs.size(), guideVanillaRefs.size());

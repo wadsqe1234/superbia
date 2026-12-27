@@ -3,7 +3,7 @@ package com.superbia.client.terminal;
 import com.superbia.api.GuideCategory;
 import com.superbia.api.GuideEntry;
 import com.superbia.client.AstralUi;
-import com.superbia.compat.jei.PrideCraftingRecipeClientCache;
+import com.superbia.compat.GuideRecipeClientCache;
 import com.superbia.guide.GuideData;
 import com.superbia.recipe.PrideCraftingTableRecipe;
 import net.minecraft.client.Minecraft;
@@ -15,6 +15,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,7 +23,13 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SmithingTransformRecipe;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import org.lwjgl.glfw.GLFW;
@@ -461,10 +468,7 @@ public class TerminalScreen extends Screen {
         }
         // 在“配方”右侧显示合成站（图标 + 名称）
         if (!this.current.recipes().isEmpty()) {
-            var level0 = Minecraft.getInstance().level;
-            Optional<RecipeHolder<PrideCraftingTableRecipe>> holder0 = level0 == null
-                    ? Optional.empty()
-                    : findClientRecipe(this.current.recipes().get(0));
+            Optional<RecipeHolder<?>> holder0 = findClientRecipe(this.current.recipes().get(0));
             if (holder0.isPresent()) {
                 drawStation(graphics, rx, y, stationStack(holder0.get().value()));
             }
@@ -476,21 +480,45 @@ public class TerminalScreen extends Screen {
     /**
      * Target-26 recipe source: the client has no recipe-manager lookup by id any more.
      * {@code ClientLevel.recipeAccess()} returns a {@code RecipeAccess}/{@code ClientRecipeContainer}
-     * that only exposes recipe property sets and stonecutter recipes. The only raw recipes the
-     * client receives are the mod's own 9x9 recipes, synchronised by
-     * {@code PrideCraftingRecipeSync} through NeoForge's targeted recipe sync and cached by
-     * {@code PrideCraftingRecipeClientCache}. Look the guide recipe id up in that real cache.
+     * that only exposes recipe property sets and stonecutter recipes. The raw recipes the client
+     * receives are the ones synchronised by {@code PrideCraftingRecipeSync} through NeoForge's
+     * targeted recipe sync: the mod's own 9x9 type plus vanilla crafting and smithing.
+     * {@code GuideRecipeClientCache} indexes every received holder by id (and clears on disconnect).
      */
-    private static Optional<RecipeHolder<PrideCraftingTableRecipe>> findClientRecipe(Identifier recipeId) {
-        if (recipeId == null) {
-            return Optional.empty();
+    private static Optional<RecipeHolder<?>> findClientRecipe(Identifier recipeId) {
+        return GuideRecipeClientCache.find(recipeId);
+    }
+
+    /**
+     * 配方产物。9×9 走既有 {@link PrideCraftingTableRecipe#getResultItem} helper；原版 crafting / smithing
+     * 的产物取自目标 {@link Recipe#display()} 的 {@code result()} 槽位（{@code SlotDisplay} 用世界上下文
+     * 取第一个物品栈，与配方书/提示气泡同一条目标原生解析路径），不手写配方内容。
+     */
+    private static ItemStack recipeResult(Recipe<?> recipe, Level level) {
+        if (recipe instanceof PrideCraftingTableRecipe forge) {
+            return forge.getResultItem(level.registryAccess());
         }
-        for (RecipeHolder<PrideCraftingTableRecipe> holder : PrideCraftingRecipeClientCache.recipes()) {
-            if (holder.id().identifier().equals(recipeId)) {
-                return Optional.of(holder);
-            }
+        List<RecipeDisplay> displays = recipe.display();
+        if (displays.isEmpty()) {
+            return ItemStack.EMPTY;
         }
-        return Optional.empty();
+        ContextMap context = SlotDisplayContext.fromLevel(level);
+        return displays.get(0).result().resolveForFirstStack(context);
+    }
+
+    /**
+     * 原版类型配方（有序/无序）的原料序列。空占位保留为 {@code Optional.empty()}：旧线
+     * {@code recipe.getIngredients()} 的有序配方把空格也作为空 {@code Ingredient} 放进列表（占一个格位），
+     * 无序配方即全部原料；保持同样的列表长度才能复刻旧卡片 “cols = size<=4 ? 2 : 3、最多前 9 格” 的布局。
+     */
+    private static List<Optional<Ingredient>> craftIngredients(Recipe<?> recipe) {
+        if (recipe instanceof ShapedRecipe shaped) {
+            return shaped.getIngredients();
+        }
+        if (recipe instanceof ShapelessRecipe shapeless) {
+            return shapeless.placementInfo().ingredients().stream().map(Optional::of).toList();
+        }
+        return recipe.placementInfo().ingredients().stream().map(Optional::of).toList();
     }
 
     /**
@@ -515,9 +543,9 @@ public class TerminalScreen extends Screen {
     }
 
     /**
-     * 配方卡片。目标客户端只能取到通过定向同步下发的本模组 9×9 配方，因此按旧线同样的
-     * 9×9 图案网格绘制；取不到原始数据的旧原版类型（锻造台变换、工作台有序/无序）沿用旧线
-     * 已有的“配方缺失”提示，不伪造配方内容。
+     * 配方卡片（与旧线 1.21.1 同一分支顺序与同一绘制脚本）：锻造台升级 → 9×9 图案网格 → 其它
+     * 原版配方（有序/无序）的原料网格。数据来自定向同步下发的原始配方（见 {@link #findClientRecipe}）。
+     * 仍取不到数据时沿用旧线已有的“配方缺失”提示，不伪造配方内容。
      */
     private void drawRecipeCard(GuiGraphicsExtractor graphics, int x, int y, int width) {
         if (this.current == null || this.current.recipes().isEmpty()) {
@@ -532,27 +560,34 @@ public class TerminalScreen extends Screen {
         int recipeCount = this.current.recipes().size();
         this.recipePage = Math.max(0, Math.min(this.recipePage, recipeCount - 1));
         Identifier recipeId = this.current.recipes().get(this.recipePage);
-        Optional<RecipeHolder<PrideCraftingTableRecipe>> holder = findClientRecipe(recipeId);
+        Optional<RecipeHolder<?>> holder = findClientRecipe(recipeId);
         if (holder.isEmpty()) {
             drawFitted(graphics, Component.translatable("guide.superbia.recipe.missing"),
                     x, y, width, 0xFFA9B8D0, false);
-            // 目标客户端仅有部分原始配方：多配方条目中可能夹着未同步的原版类型配方。
-            // 当前页缺数据时仍把 ‹ n/m › 画在缺失提示下方，否则旧逻辑会让翻页点击失效，
-            // 使后面本可显示的 9×9 配方页无法到达（例如存储条目第 3/4 页缺失、第 5 页存在）。
+            // 当前页缺数据时仍把 ‹ n/m › 画在缺失提示下方，保证翻页点击可用、后面的配方页仍可到达。
             if (recipeCount > 1) {
                 drawRecipeArrows(graphics, x, y + 12);
             }
             return;
         }
-        PrideCraftingTableRecipe forge = holder.get().value();
-        ItemStack result = forge.getResultItem(level.registryAccess());
-        int gridSize = 9 * 12;
-        drawPatternGrid(graphics, forge, x, y);
-        graphics.text(this.font, "→", x + gridSize + 4, y + gridSize / 2 - 4,
-                0xFFD2DDF0, false);
-        graphics.item(result, x + gridSize + 14, y + gridSize / 2 - 8);
-        graphics.itemDecorations(this.font, result, x + gridSize + 14, y + gridSize / 2 - 8);
-        drawRecipeArrows(graphics, x, y + gridSize + 4);
+        Recipe<?> recipe = holder.get().value();
+        ItemStack result = recipeResult(recipe, level);
+        if (recipe instanceof SmithingTransformRecipe) {
+            drawSmithingRow(graphics, result, x, y);
+            drawRecipeArrows(graphics, x, y + 24);
+            return;
+        }
+        if (recipe instanceof PrideCraftingTableRecipe forge) {
+            int gridSize = 9 * 12;
+            drawPatternGrid(graphics, forge, x, y);
+            graphics.text(this.font, "→", x + gridSize + 4, y + gridSize / 2 - 4,
+                    0xFFD2DDF0, false);
+            graphics.item(result, x + gridSize + 14, y + gridSize / 2 - 8);
+            graphics.itemDecorations(this.font, result, x + gridSize + 14, y + gridSize / 2 - 8);
+            drawRecipeArrows(graphics, x, y + gridSize + 4);
+            return;
+        }
+        drawCraftingIngredients(graphics, craftIngredients(recipe), result, x, y);
     }
 
     /** 多配方：卡片下方画 ‹ n/m ›。 */
@@ -571,9 +606,9 @@ public class TerminalScreen extends Screen {
     }
 
     /**
-     * 锻造台升级：模板 + 钻石装备 + 人造基岩 → 产物。旧渲染逻辑按目标提取式 API 保留。
-     * 目标客户端目前拿不到 {@code SmithingTransformRecipe} 的原始数据（见 {@link #drawRecipeCard}），
-     * 因此此方法暂无调用点；待后续在原版配方同步上补齐数据源后可接回，不在本屏里自造配方。
+     * 锻造台升级：模板 + 钻石装备 + 人造基岩 → 产物（旧线 1.21.1 同一绘制脚本）。
+     * 原始配方由定向同步到达且为 {@link SmithingTransformRecipe} 时由 {@link #drawRecipeCard} 调用；
+     * 产物取自该配方的 {@code display()}，不在此处拼装配方内容。
      */
     private void drawSmithingRow(GuiGraphicsExtractor graphics, ItemStack result, int x, int y) {
         ItemStack template = new ItemStack(
@@ -590,15 +625,15 @@ public class TerminalScreen extends Screen {
 
     /**
      * 旧线通用配方卡片：原料网格（前 9 个，每格 16px）+ → + 产物 + 翻页箭头，按目标提取式 API 原样保留。
-     * 与 {@link #drawSmithingRow} 一样，目标客户端当前取不到工作台有序/无序配方的原始
-     * {@code Ingredient} 列表，故暂无调用点；不在这里用猜测的数据拼装卡片。
+     * 用于 9×9 与锻造配方以外的原版类型配方（private terminal 无序合成、crafting table 有序合成等）；
+     * 原料序列来自同步到的原始配方的 {@code ShapedRecipe#getIngredients()} / {@code placementInfo()}。
      */
-    private void drawCraftingIngredients(GuiGraphicsExtractor graphics, List<Ingredient> ingredients,
+    private void drawCraftingIngredients(GuiGraphicsExtractor graphics, List<Optional<Ingredient>> ingredients,
                                          ItemStack result, int x, int y) {
         int cols = ingredients.size() <= 4 ? 2 : 3;
         int cell = 16;
         for (int i = 0; i < ingredients.size() && i < 9; i++) {
-            ItemStack option = firstOption(ingredients.get(i));
+            ItemStack option = ingredients.get(i).map(TerminalScreen::firstOption).orElse(ItemStack.EMPTY);
             if (option.isEmpty()) {
                 continue;
             }
