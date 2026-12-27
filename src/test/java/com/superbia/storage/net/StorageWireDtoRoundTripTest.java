@@ -96,4 +96,13 @@ class StorageWireDtoRoundTripTest {
         assertEquals(new StorageDeltaPayload(9, 76L, 77L, List.of(new DeltaEntry(5, 0L, null))),
                 roundTrip(StorageDeltaPayload.CODEC, new StorageDeltaPayload(9, 76L, 77L, List.of(new DeltaEntry(5, 0L, null)))));
     }
+
+    @Test
+    void emptyDescriptorCollectionsRoundTripWithoutTouchingItemRegistry() {
+        var info = new InterfaceInfoPayload(77L, true, false, ID, "主仓库", 1, 0, true, 5,
+                List.of(), List.of(), List.of(), List.of(), true);
+        assertEquals(info, roundTrip(InterfaceInfoPayload.CODEC, info));
+        var emptyChunk = new StorageSnapshotChunkPayload(9, 0, List.of());
+        assertEquals(emptyChunk, roundTrip(StorageSnapshotChunkPayload.CODEC, emptyChunk));
+    }
 }
