@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Client -> server launch request. Target codec migrated; handler stays staged until launch service is active. */
+/** Client -> server launch request; handled by {@link BombLaunchService} through {@link BombNetworking}. */
 public record BombLaunchPayload(int x, int z, boolean destroyBlocks) implements CustomPacketPayload {
     public static final int MAX_COORD = 30_000_000;
     public static final Type<BombLaunchPayload> TYPE = new Type<>(

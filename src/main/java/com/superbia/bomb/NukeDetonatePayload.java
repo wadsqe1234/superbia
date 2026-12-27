@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Server -> client detonation notice. Target Identifier/codec migrated; client effects staged. */
+/** Server -> client detonation notice; handled by {@code NukeClientEffects.onDetonate} on the client thread. */
 public record NukeDetonatePayload(double x, double y, double z, long seed) implements CustomPacketPayload {
     public static final Type<NukeDetonatePayload> TYPE = new Type<>(
             Identifier.fromNamespaceAndPath(Superbia.MODID, "nuke_detonate"));

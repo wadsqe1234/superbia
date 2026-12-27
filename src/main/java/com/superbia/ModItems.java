@@ -27,10 +27,10 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Superbia 26-line item registry, migrated incrementally from the 1.21.1 definitions.
- * Uses the target's specialized {@link DeferredRegister.Items}: it assigns the required registry id
- * to Item.Properties before construction. The remaining tools, armor, ranged weapons, machine
- * items and creative tab are added once their owning classes are migrated.
+ * Superbia 26-line item registry. Uses the target's specialized {@link DeferredRegister.Items}:
+ * it assigns the required registry id to Item.Properties before construction. Materials, cores,
+ * tools, armor, ranged weapons, machine items and the creative tab are registered here; storage
+ * block and reader items are registered by the split registration classes wired in {@link Superbia}.
  */
 public final class ModItems {
     private ModItems() {}

@@ -11,8 +11,8 @@ import net.minecraft.world.item.enchantment.Enchantment;
 
 /**
  * Pride sword, rebuilt as a component-built target Item (target removed SwordItem and
- * Item.onLeftClickEntity). Player attacks are arbitrated before vanilla damage by the staged
- * VetoOverride AttackEntityEvent handler; this hook covers other player-sourced hurtEnemy paths.
+ * Item.onLeftClickEntity). Player attacks are arbitrated before vanilla damage by the active
+ * VetoOverride AttackEntityEvent handlers; this hook covers other player-sourced hurtEnemy paths.
  */
 public class SuperbiaSwordItem extends Item {
     public SuperbiaSwordItem(Properties properties) {

@@ -36,7 +36,8 @@ import java.util.UUID;
 
 /**
  * Target-26 storage runtime core: persisted data, player naming, sync ownership and the full
- * drive-array lifecycle. Networking is not registered here.
+ * drive-array lifecycle. Networking lives in DriveArrayNetworking, InterfaceNetworking and
+ * StorageNetworking, which are registered by the mod bootstrap.
  *
  * <p>Per-server storage runtime singleton (server main thread only). Owns the world data access, the
  * sync service and the runtime map of loaded drive arrays ({@code arrayId -> block entity}). All

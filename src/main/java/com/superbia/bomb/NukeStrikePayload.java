@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Server -> client falling-strike warning. Target Identifier codec migrated; client effects staged. */
+/** Server -> client falling-strike warning; handled by {@code NukeClientEffects.onStrike} on the client thread. */
 public record NukeStrikePayload(Identifier dimension, double x, double y, double z, int fuseTicks)
         implements CustomPacketPayload {
     public static final Type<NukeStrikePayload> TYPE = new Type<>(

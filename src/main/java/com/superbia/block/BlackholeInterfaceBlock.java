@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
  * Black Hole Interface: a barrel-shaped cold-steel block with a 27-slot buffer. Right-click opens the
  * configuration screen; breaking it drops the buffered items and (through the loot table) itself.
  *
- * <p>Target-26 adaptation: the block is constructed from the staged registration's
+ * <p>Target-26 adaptation: the block is constructed from the registration's
  * {@link BlockBehaviour.Properties} (metal colour, hardness 2.5, metal sound); {@code useWithoutItem}
  * returns the target {@link InteractionResult#SUCCESS}/{@link InteractionResult#CONSUME} pair. The
  * old {@code Block#onRemove} drop now lives in

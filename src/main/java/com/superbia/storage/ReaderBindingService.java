@@ -29,7 +29,7 @@ import java.util.UUID;
  *
  * <p>Target-26 adaptation: {@code player.level()} (covariant {@code ServerLevel}) replaces
  * {@code player.serverLevel()}; the portable reader item, wall reader block entity and terminal
- * menu are the target migrated/staged classes. Open, bind, commit, unbind and permission logic is
+ * menu are the target-line classes. Open, bind, commit, unbind and permission logic is
  * unchanged.</p>
  */
 public final class ReaderBindingService {

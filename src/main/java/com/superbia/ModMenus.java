@@ -9,8 +9,11 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Superbia 26-line menu registry, migrated incrementally. The client placeholder uses the
- * target SimpleContainer; only the block-entity-backed menu instance computes recipes.
+ * Superbia 26-line menu registry for the machine menus. The client-side menu instance uses the
+ * target SimpleContainer; only the block-entity-backed instance computes recipes. Storage menus
+ * are registered by {@link com.superbia.block.DriveArrayRegistrations},
+ * {@link com.superbia.block.InterfaceRegistrations} and
+ * {@link com.superbia.menu.StorageTerminalRegistrations}.
  */
 public final class ModMenus {
     private ModMenus() {}

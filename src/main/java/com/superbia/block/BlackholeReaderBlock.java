@@ -42,7 +42,7 @@ import org.jetbrains.annotations.Nullable;
  * ({@code state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random});
  * {@code useWithoutItem} returns the target {@link InteractionResult#SUCCESS}/{@link InteractionResult#CONSUME}
  * pair and reads the side through {@code level.isClientSide()}. The block properties come from the
- * staged {@link ReaderRegistrations} and map the old {@code noCollission()} to the target
+ * registered {@link ReaderRegistrations} and map the old {@code noCollission()} to the target
  * {@code noCollision()}. Shapes, support-face placement, survival update and use behaviour are
  * unchanged. The old block had no {@code onRemove} drop or cleanup (its only drop is the normal
  * loot-table block item), so no removal hook is needed here.</p>

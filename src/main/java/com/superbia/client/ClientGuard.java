@@ -21,7 +21,6 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 /** 客户端观感层：沉默受击音效、清理死亡状态与死亡界面。 */
-// Staged until the sword, server guard events and full death-screen chain are enabled together.
 @EventBusSubscriber(modid = Superbia.MODID, value = Dist.CLIENT)
 public final class ClientGuard {
     private ClientGuard() {}

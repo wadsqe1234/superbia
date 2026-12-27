@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Target nether-pressure-core controller. Single-block form is registered first; shell/port formation is staged. */
+/** Target nether-pressure-core controller; the shell and port blocks registered in {@link com.superbia.ModBlocks} form the multiblock. */
 public class NetherPressureCoreBlock extends BaseEntityBlock {
     public static final MapCodec<NetherPressureCoreBlock> CODEC = simpleCodec(NetherPressureCoreBlock::new);
     public static final BooleanProperty FORMED = BooleanProperty.create("formed");

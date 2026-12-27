@@ -51,6 +51,6 @@ public final class NukeConstants {
         return NEXT_TICKET.incrementAndGet();
     }
 
-    /** Legacy owner/chunk identity retained for staged upper-layer APIs; target ledger keys by ChunkPos. */
+    /** Legacy owner/chunk identity kept for upstream API compatibility; the target ticket ledgers key by ChunkPos. */
     public record ChunkTicketKey(long owner, long chunk) {}
 }

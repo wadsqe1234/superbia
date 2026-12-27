@@ -24,9 +24,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Staged JEI 29.54 plugin for machines/content already migrated on the 26 line.
- * Hand-drawn machine pages do not depend on missing items. The 9x9 crafting category and
- * cooker categories return when their target recipe display/machine content is available.
+ * JEI 29.54 plugin for the 26 line. Registers the 9x9 Pride crafting category and the hand-drawn
+ * compressor, dark-matter lab, origin analyst, nether pressure cooker and cooker structure pages,
+ * with their catalysts and the 9x9 recipe transfer handler.
  */
 @JeiPlugin
 public class SuperbiaJeiPlugin implements IModPlugin {
@@ -81,8 +81,8 @@ public class SuperbiaJeiPlugin implements IModPlugin {
         List<RecipeHolder<PrideCraftingTableRecipe>> prideRecipes = PrideCraftingRecipeClientCache.recipes();
         registration.addRecipes(PRIDE_CRAFTING_TABLE_JEI_TYPE, prideRecipes);
 
-        // Placeholder machine entries; the category lays out the real products and times.
-        // The upstream plugin registered only "lab_fast" here, so preserve that actual payload.
+        // Machine summary entries consumed by the hand-drawn categories. The upstream plugin
+        // registered only "lab_fast" for the lab, so preserve that actual payload.
         registration.addRecipes(PRIDE_COMPRESSOR_JEI_TYPE, List.of(new MachineInfo("compressor")));
         registration.addRecipes(DARK_MATTER_LAB_JEI_TYPE, List.of(new MachineInfo("lab_fast")));
 

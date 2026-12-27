@@ -16,8 +16,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Fires the full_superbia_set advancement criterion when a server player first completes the
- * armor set. Extracted from the upstream SuperbiaSetGuard tick while its combat guard system is
- * not yet migrated; only the strict four-piece check and deduplicated progression trigger live here.
+ * armor set. Extracted from the upstream SuperbiaSetGuard tick; this listener holds the strict
+ * four-piece check and its own deduplicated progression trigger.
  */
 @EventBusSubscriber(modid = Superbia.MODID)
 public final class SuperbiaSetProgress {

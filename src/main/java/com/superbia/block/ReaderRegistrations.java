@@ -15,13 +15,12 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Staged (compile-only) registrations for the two Black Hole Information Reader forms: the wall
- * reader block, its block item and block entity type, plus the portable reader item.
+ * Registrations for the two Black Hole Information Reader forms: the wall reader block, its block
+ * item and block entity type, plus the portable reader item. {@link Superbia} passes the three
+ * registers to the mod event bus; both items are listed on the creative tab and their tooltips,
+ * binding flow and terminal wiring use these holders.
  *
- * <p>These three registries are intentionally NOT passed to the mod event bus anywhere:
- * {@code Superbia} does not reference this class, so no reader block/item/block entity exists at
- * runtime yet. The reader payload handlers, screens and the terminal wiring are a later slice. The
- * registry names, block properties and item display properties mirror the old line
+ * <p>The registry names, block properties and item display properties mirror the old line
  * ({@code ModBlocks.ARTIFICIAL_BLACKHOLE_READER*}/{@code ModItems.ARTIFICIAL_BLACKHOLE_MOBILE_READER}).</p>
  */
 public final class ReaderRegistrations {

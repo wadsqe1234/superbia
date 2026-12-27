@@ -17,16 +17,16 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Superbia 26-line block registry, migrated incrementally from the 1.21.1 definitions.
- * This batch contains the two blocks without block entities; block-item registrations still
- * use the shared {@link ModItems#ITEMS} register exactly as on the upstream line.
+ * Superbia 26-line block registry. All upstream blocks and their block entities are registered
+ * here; the storage blocks live in the split registration classes wired by {@link Superbia}.
+ * Block-item registrations use the shared {@link ModItems#ITEMS} register as on the 1.21.1 line.
  */
 public final class ModBlocks {
     private ModBlocks() {}
 
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Superbia.MODID);
 
-    /** Kept registered for later block-entity batches; empty until those classes migrate. */
+    /** Block entity types for the machine blocks registered in this class. */
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Superbia.MODID);
 
@@ -132,7 +132,7 @@ public final class ModBlocks {
                     () -> new BlockEntityType<>(com.superbia.block.OriginAnalystBlockEntity::new,
                             ORIGIN_ANALYST.get()));
 
-    /** Nether pressure cooker core. Shell/port formation blocks are staged for a later batch. */
+    /** Nether pressure cooker core; shell and port blocks complete the multiblock. */
     public static final DeferredBlock<com.superbia.block.NetherPressureCoreBlock> NETHER_PRESSURE_CORE =
             BLOCKS.registerBlock("nether_pressure_core", com.superbia.block.NetherPressureCoreBlock::new,
                     properties -> com.superbia.block.NetherPressureCoreBlock.defaultProperties());

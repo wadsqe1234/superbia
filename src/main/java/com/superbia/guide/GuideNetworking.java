@@ -8,9 +8,9 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
- * Server-side guidebook loading and synchronization, migrated incrementally.
- * GuideSyncPayload is complete on the target. OpenTerminalPayload is intentionally absent until
- * its client TerminalScreen is migrated.
+ * Server-side guidebook loading and synchronization. Registers both {@link GuideSyncPayload} and
+ * {@link OpenTerminalPayload} (the latter opens the client {@code TerminalScreen}), adds the
+ * datapack reload listener and pushes the visible guide entries on join and reload.
  */
 public final class GuideNetworking {
     private GuideNetworking() {}

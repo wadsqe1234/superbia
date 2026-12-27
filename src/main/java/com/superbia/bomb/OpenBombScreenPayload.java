@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Server -> client open-screen/config notice. Staged: client screen is not yet enabled. */
+/** Server -> client open-screen/config notice; handled by {@link com.superbia.client.BombLaunchScreen#open(boolean)}. */
 public record OpenBombScreenPayload(boolean blockDestructionAllowed) implements CustomPacketPayload {
     public static final Type<OpenBombScreenPayload> TYPE = new Type<>(
             Identifier.fromNamespaceAndPath(Superbia.MODID, "open_bomb_screen"));

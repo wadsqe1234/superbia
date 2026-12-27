@@ -19,10 +19,10 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Staged (compile-only) registrations for the Black Hole Interface: block, block item, block entity
- * type and menu type. These registries are intentionally NOT passed to the mod event bus anywhere:
- * {@code Superbia} does not reference this class, so no interface block/item/block entity/menu exists
- * at runtime yet. The interface screen and its payload handlers are a later slice.
+ * Black Hole Interface registrations: block, block item, block entity type and menu type.
+ * {@link Superbia} passes all four registers to the mod event bus and registers the block entity's
+ * item capability; {@code ClientMenuScreens} binds the menu to {@code BlackholeInterfaceScreen}
+ * and {@code InterfaceNetworking} registers the interface payloads.
  *
  * <p>The four registry names and the block item's display properties mirror the old line
  * ({@code ModBlocks.ARTIFICIAL_BLACKHOLE_INTERFACE*}/{@code ModMenus.ARTIFICIAL_BLACKHOLE_INTERFACE}).</p>

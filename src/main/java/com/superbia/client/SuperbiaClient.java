@@ -59,7 +59,7 @@ import java.util.Map;
  *       throwing、blocking 等谓词；目标由 {@code assets/superbia/items/<id>.json} 的 select/condition/range_dispatch 数据驱动，
  *       且目标无旧 {@code ItemProperties} 注册路径，不迁移。</li>
  *   <li>{@code registerAdditionalModels}：旧线为人造暗物质三叉戟注册 {@code DarkMatterVanillaRenderer} 的扁平 2D 模型；
- *       目标未迁 {@code DarkMatterVanillaRenderer}，三叉戟改为数据驱动的平面物品模型，无需额外烘焙模型。</li>
+ *       目标线不保留该类，三叉戟改由数据驱动的平面物品模型渲染，无需额外烘焙模型。</li>
  *   <li>{@code registerDarkMatterRenderers}：旧线用 {@code RegisterClientExtensionsEvent} +
  *       {@code IClientItemExtensions.getCustomRenderer()} 挂护盾/三叉戟的旧 BEWLR 外观；目标接口已移除该方法且物品模型数据驱动，不迁移。</li>
  *   <li>配方书分类 {@code registerRecipeBookCategories}：目标已删除 {@code RegisterRecipeBookCategoriesEvent.registerRecipeCategoryFinder}，

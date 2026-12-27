@@ -14,7 +14,7 @@ import java.util.UUID;
  * Block entity of the Black Hole Information Reader. Only the server uses the binding; the client
  * receives the reader mode through {@code StorageReaderStatePayload}.
  *
- * <p>Target-26 adaptation: the block entity type comes from the staged, unregistered
+ * <p>Target-26 adaptation: the block entity type comes from the registered
  * {@link ReaderRegistrations#BLOCK_ENTITY} holder; persistence uses {@link ValueOutput} /
  * {@link ValueInput} with the same {@code BoundChannelMsb} / {@code BoundChannelLsb} /
  * {@code BoundChannelName} keys and null semantics as the old {@code CompoundTag} code.</p>

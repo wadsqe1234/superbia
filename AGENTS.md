@@ -22,6 +22,8 @@
 - 第 70 轮（项目自检，commits 18e573b / 808a536）：全部 36 个 dev-only `*RuntimeProbe.java` 已删除（专用服启动日志不再有 `[sync-probe] FAIL`）；保留 `DevFlags.DEBUG_TOOLS` 守卫的 dev 假实体与 `KillTestCommand`（与旧线 1:1、生产不生效）。清理 89 个未使用 import、14 个未使用 private 字段与 2 处过期注释。`README.md` / `CHANGELOG.md` 采用旧 1.21.1 项目的文件仅更新版本号（Minecraft 26.1.2、NeoForge 26.1.2.130、Java 25）；新增 `LICENSE`、`LICENSE-ASSETS`、`docs/extension-contract.md`、`docs/fixed-mode.md`、`docs/store-description.md`、英文目标版 `docs/kubejs-datapack-guide.md`。未发现产品 bug；clean build 28 suites / 138 tests 全过，jar `superbia-3.0.0.jar` 1,547,224 B（SHA-256 `4BD6C2BE...1E474D89`），0 个 Probe 类。交接 §223。
 - 已实机验证通过、继续沿用的部分：物品覆层 z 顺序修复（`CosmicOverlayRenderer.flushBaseLayers` 刷四种物品 sheet 固定批次，对齐 Re-Avaritia 26.1.2 参考实现）；红名（`event/ItemNames.java`）；完整 55 条描述（`event/ItemDescriptions.java`）；语言键补齐；不可破坏提示隐藏；暗物质护盾 `DarkMatterShieldSpecialRenderer`。
 
+- 第 71 轮（2026-12-28，仅注释清理）：清理 27 个 Java 文件中迁移中期遗留的“staged/unregistered/尚未迁移/后续批次”等失实注释，改为当前真实接线（存储三组注册与终端菜单已由 `Superbia` 接入 mod 事件总线、界面与网络已接线，JEI/图鉴/炸弹/客户端守护均已启用）。经 `git diff` 校验全部增删行均为注释，无代码、资源、API、行为或版本变更。`mc_gradle build --no-daemon` 实际重编译并执行测试成功：28 suites / 138 tests / 0 failures / 0 errors / 0 skipped；jar `superbia-3.0.0.jar` 1,547,216 字节，SHA-256 `ABD377AE098F15D4F8FC18BE8828AEBADA195571D249495FE5E22A0A2061BBA4`，1016 条目、0 个 Probe 类。未启动图形客户端；交接 §225、状态文档 §22。
+
 ## 版本与维护（用户 2026-12-27 拍板）
 - 首发版本号 **3.0.0**，与 1.21.1 旧项目统一；`gradle.properties` 的 `mod_version=3.0.0` 是唯一来源（`build.gradle` 用 `project.mod_version`，jar 为 `superbia-3.0.0.jar`）。
 - 后续维护**多版本同步**（1.21.1 线与 26.x 线同一版本号、同步更新），除非是高版本独占的物品——例如 1.21.1 没有的矛（spear）、挽具（harness）、鹦鹉螺铠（nautilus armor）之类，高版本独占内容不要求同步回 1.21.1。

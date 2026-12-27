@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Server -> client damage-pulses-finished notice. Target Identifier/codec migrated; effects staged. */
+/** Server -> client damage-pulses-finished notice; handled by {@code NukeClientEffects.onDamageEnd} on the client thread. */
 public record NukeDamageEndPayload(double x, double y, double z) implements CustomPacketPayload {
     public static final Type<NukeDamageEndPayload> TYPE = new Type<>(
             Identifier.fromNamespaceAndPath(Superbia.MODID, "nuke_damage_end"));

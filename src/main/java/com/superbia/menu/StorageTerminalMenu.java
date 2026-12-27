@@ -19,7 +19,7 @@ import java.util.UUID;
  * carried-item ("cursor") mechanics stay authoritative. The storage rows themselves are drawn and
  * clicked by {@code StorageTerminalScreen}; deposits/extractions arrive as C2S payloads.
  *
- * <p>Target-26 adaptation: the menu type is the staged, unregistered
+ * <p>Target-26 adaptation: the menu type is the registered
  * {@link StorageTerminalRegistrations#STORAGE_TERMINAL} holder and {@link ServerPlayer#level()}
  * (covariant {@code ServerLevel}) replaces the old {@code serverLevel()}. Layout constants,
  * reader context, slot layout, quick-move, validity and removal cleanup are unchanged.</p>

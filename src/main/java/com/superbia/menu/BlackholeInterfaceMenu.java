@@ -22,9 +22,9 @@ import java.util.UUID;
  * 27..53 = player main inventory, 54..62 = hotbar. Slot coordinates match
  * {@code BlackholeInterfaceScreen} (480 x 300 logical panel).
  *
- * <p>Target-26 adaptation: the old menu was copied unchanged; only the {@code MenuType} reference
- * points at the staged (unregistered) {@link InterfaceRegistrations#MENU} holder. No screen factory
- * or network handler is registered for it.</p>
+ * <p>Target-26 adaptation: the old menu layout is unchanged; the {@code MenuType} reference
+ * points at the registered {@link InterfaceRegistrations#MENU} holder. The screen is bound in
+ * {@code ClientMenuScreens} and the interface payloads are registered by {@code InterfaceNetworking}.</p>
  */
 public class BlackholeInterfaceMenu extends AbstractContainerMenu {
     public static final int INTERFACE_SLOTS = BlackholeInterfaceBlockEntity.SLOT_COUNT;

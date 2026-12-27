@@ -13,9 +13,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Superbia 26-line entity registry, migrated incrementally.
- * The target Entities register assigns the required registry ResourceKey to each builder.
- * Arrows, bomb entity and debug dummies remain on the upstream line until migrated.
+ * Superbia 26-line entity registry. The target Entities register assigns the required registry
+ * key to each builder; arrows, the black hole pair, the falling bomb and the development-only
+ * dummies are all registered here.
  */
 public final class ModEntities {
     private ModEntities() {}
@@ -42,7 +42,7 @@ public final class ModEntities {
             ENTITIES.registerEntityType("superbia_arrow", SuperbiaArrow::new, MobCategory.MISC,
                     builder -> builder.sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20));
 
-    /** Falling annihilation bomb: registered type only until launch/client rendering are enabled. */
+    /** Falling annihilation bomb: descends toward the target column and detonates after its fuse. */
     public static final DeferredHolder<EntityType<?>, EntityType<FallingAnnihilationBomb>> ANNIHILATION_BOMB =
             ENTITIES.registerEntityType("annihilation_bomb", FallingAnnihilationBomb::new, MobCategory.MISC,
                     builder -> builder.sized(4.8F, 5.8F).clientTrackingRange(16).updateInterval(1).fireImmune());
