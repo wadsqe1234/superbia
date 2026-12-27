@@ -1,7 +1,10 @@
 package com.superbia.storage;
 
 import com.superbia.storage.core.StorageFeedback;
+import com.superbia.storage.core.IntLongMap;
+import com.superbia.storage.data.ChannelRecord;
 import com.superbia.storage.data.SuperbiaStorageData;
+import com.superbia.storage.net.ClosedReason;
 import com.superbia.storage.net.StorageFeedbackPayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
@@ -91,4 +94,30 @@ public final class StorageManager {
     }
 
     public void onLogout(ServerPlayer player) { this.sync.unsubscribe(player); }
+
+    /**
+     * Persist logical ledger mutations and stream deltas. Physical drive-stack materialisation is
+     * added with the drive-array migration, so this core slice deliberately does not touch BE slots.
+     */
+    public void afterContentMutation(ChannelRecord channel, IntLongMap changedFinalCounts) {
+        this.data.markDirty();
+        this.sync.onContentChanged(channel, changedFinalCounts);
+    }
+
+    public void onChannelMetaChanged(ChannelRecord channel) {
+        this.data.markDirty();
+        this.sync.onMetaChanged(channel);
+    }
+
+    public void onChannelDeleted(@Nullable ChannelRecord channel) {
+        if (channel == null) return;
+        this.sync.onClosed(channel.id, ClosedReason.DELETED);
+        channel.boundArray = null;
+        this.data.markDirty();
+    }
+
+    public void onAccessRulesChanged(ChannelRecord channel) {
+        this.data.markDirty();
+        this.sync.onAccessRulesChanged(channel);
+    }
 }
