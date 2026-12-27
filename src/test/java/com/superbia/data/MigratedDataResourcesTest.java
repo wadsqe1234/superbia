@@ -75,7 +75,7 @@ class MigratedDataResourcesTest {
     void migratedRecipesUseTypedTargetIngredients() throws IOException {
         Path root = resourceDirectory("/data/superbia/recipe");
         List<Path> recipes = jsonFiles(root);
-        assertEquals(42, recipes.size());
+        assertEquals(43, recipes.size());
         int itemStrings = 0;
         int tagStrings = 0;
         for (Path recipe : recipes) {
@@ -96,7 +96,7 @@ class MigratedDataResourcesTest {
             }
         }
         // Only shaped/9x9 recipe key entries; smithing recipe fields are outside "key".
-        assertEquals(111, itemStrings);
+        assertEquals(116, itemStrings);
         assertEquals(7, tagStrings);
     }
 
@@ -104,21 +104,21 @@ class MigratedDataResourcesTest {
     void packagedDataHasExpectedMigratedCounts() throws IOException {
         Path data = resourceDirectory("/data");
         List<Path> all = jsonFiles(data);
-        assertEquals(123, all.size());
-        assertEquals(42, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
+        assertEquals(126, all.size());
+        assertEquals(43, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/superbia/tags")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/c/tags")).size());
         assertEquals(27, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
-        assertEquals(7, jsonFiles(resourceDirectory("/data/superbia/loot_table")).size());
+        assertEquals(8, jsonFiles(resourceDirectory("/data/superbia/loot_table")).size());
         assertEquals(4, jsonFiles(resourceDirectory("/data/superbia/damage_type")).size());
-        assertEquals(20, jsonFiles(resourceDirectory("/data/superbia/advancement")).size());
+        assertEquals(21, jsonFiles(resourceDirectory("/data/superbia/advancement")).size());
         assertEquals(5, jsonFiles(resourceDirectory("/data/superbia/guidebook")).size());
     }
 
     @Test
     void everyRegisteredItemHasTargetInfoDefinition() throws IOException {
         List<Path> definitions = jsonFiles(resourceDirectory("/assets/superbia/items"));
-        assertEquals(49, definitions.size());
+        assertEquals(50, definitions.size());
         int shieldSpecial = 0;
         for (Path definition : definitions) {
             JsonObject model = readObject(definition).getAsJsonObject("model");
@@ -176,7 +176,7 @@ class MigratedDataResourcesTest {
                 prideTables++;
             }
         }
-        // Legacy set: 25 before the sword restoration; the restored sword recipe makes 26 built-in entries.
-        assertEquals(27, prideTables);
+        // Legacy set: 25 before the sword restoration; restored sword + drive array make 28 built-in entries.
+        assertEquals(28, prideTables);
     }
 }

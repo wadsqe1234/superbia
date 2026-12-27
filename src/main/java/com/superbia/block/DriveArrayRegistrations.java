@@ -20,14 +20,12 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Target-adapted drive-array registrations kept in isolated, <b>unregistered</b> deferred registers
- * until the client screen and storage networking are migrated. The registers are intentionally not
- * passed to the mod event bus yet, so neither the block/item/menu types nor their IDs become live and
- * the half-wired server path is unreachable in normal play. When the UI/network slice lands, either
- * pass these registers to the mod bus or move the entries into ModBlocks/ModItems/ModMenus.
+ * Drive-array registrations (block, block item, block entity and menu) wired by {@code Superbia}.
+ * The bay screen and the five bay/feedback payloads are registered on the target line; the rest of
+ * the storage network and the black-hole interface/terminal screens remain separate slices.
  */
-public final class StagedDriveArray {
-    private StagedDriveArray() {}
+public final class DriveArrayRegistrations {
+    private DriveArrayRegistrations() {}
 
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Superbia.MODID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Superbia.MODID);

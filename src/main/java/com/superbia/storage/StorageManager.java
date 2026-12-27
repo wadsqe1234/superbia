@@ -1,6 +1,6 @@
 package com.superbia.storage;
 
-import com.superbia.block.StagedDriveArray;
+import com.superbia.block.DriveArrayRegistrations;
 import com.superbia.ModDataComponents;
 import com.superbia.ModItems;
 import com.superbia.block.DriveArrayBlockEntity;
@@ -533,7 +533,7 @@ public final class StorageManager {
         refreshDriveStacksFor(be);
 
         // The dropped item carries the installed drives and, while validly bound, the channel binding.
-        ItemStack drop = new ItemStack(StagedDriveArray.ITEM.get());
+        ItemStack drop = new ItemStack(DriveArrayRegistrations.ITEM.get());
         drop.applyComponents(be.collectComponents());
         if (channel != null) {
             drop.set(ModDataComponents.ARRAY_CHANNEL_NAME.get(), channel.name);

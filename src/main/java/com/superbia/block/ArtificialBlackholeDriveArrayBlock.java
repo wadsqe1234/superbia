@@ -79,7 +79,7 @@ public class ArtificialBlackholeDriveArrayBlock extends BaseEntityBlock {
         if (level.isClientSide()) {
             return null;
         }
-        return createTickerHelper(type, StagedDriveArray.BLOCK_ENTITY.get(),
+        return createTickerHelper(type, DriveArrayRegistrations.BLOCK_ENTITY.get(),
                 DriveArrayBlockEntity::serverTick);
     }
 

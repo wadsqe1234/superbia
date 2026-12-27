@@ -75,7 +75,7 @@ public class DriveArrayMenu extends AbstractContainerMenu {
 
     private DriveArrayMenu(int windowId, Inventory inventory, @Nullable DriveArrayBlockEntity be,
                            Container bayContainer, BlockPos pos, @Nullable UUID viewerId) {
-        super(com.superbia.block.StagedDriveArray.MENU.get(), windowId);
+        super(com.superbia.block.DriveArrayRegistrations.MENU.get(), windowId);
         this.be = be;
         this.bayContainer = bayContainer;
         this.pos = pos;

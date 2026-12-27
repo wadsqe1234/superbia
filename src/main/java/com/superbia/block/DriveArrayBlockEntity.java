@@ -69,7 +69,7 @@ public class DriveArrayBlockEntity extends BlockEntity implements MenuProvider {
     private long infoVersion;
 
     public DriveArrayBlockEntity(BlockPos pos, BlockState state) {
-        this(StagedDriveArray.BLOCK_ENTITY.get(), pos, state);
+        this(DriveArrayRegistrations.BLOCK_ENTITY.get(), pos, state);
     }
 
     protected DriveArrayBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
