@@ -266,6 +266,9 @@ public final class InterfaceRuntimeProbe {
             be.setChanged();
             ChunkPos ifaceChunk = ChunkPos.containing(ifacePos);
             nudgeChunkVisibility(level, ifaceChunk, FullChunkStatus.ENTITY_TICKING);
+            // Remove any item drops left behind by earlier interrupted probe runs before spawning ours.
+            level.getEntitiesOfClass(ItemEntity.class, new AABB(ifacePos).inflate(8), entity -> true)
+                    .forEach(ItemEntity::discard);
             boolean ticking = level.isPositionEntityTicking(ifacePos);
             boolean loadedTicking = level.areEntitiesActuallyLoadedAndTicking(ChunkPos.containing(ifacePos));
             long pack = ChunkPos.pack(ifacePos);
