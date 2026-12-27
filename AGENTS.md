@@ -18,6 +18,7 @@
 - `update()` 每帧调用、`time` 每帧刷新（launch-1066 探针实测，探针已删）；不要再把“GUI 不重算”当原因。
 - 第 66 轮已补齐终端图鉴的 12 条原版类型配方显示（定向同步增加 `RecipeType.CRAFTING`/`SMITHING`，`GuideRecipeClientCache` + `TerminalScreen` 锻造行/普通合成原料网格，launch-1069 实机逐项可见；专用服 35 探针全 PASS）。据此此前“唯一已知显示缺口”已关闭；剩余未验收项见交接 §209/§218 的验证边界与状态文档 §16。
 - 第 67 轮：`superbia_*` 系列工具/盔甲（剑/镐/斧/锹/锄/四甲）的 `REPAIRABLE` 组件已移除（它们永不可破坏；此前 `.sword/.pickaxe…(ToolMaterial.NETHERITE)` 自动写入修复材料、四甲显式写 `SUPERBIA_INGOT`，JEI 铁砧分类据此列出修复配方）。`artificial_bedrock_*` 系列保留其应有的修复材料；`EquipmentRepairProbe` 已逐件断言（36 探针全 PASS），launch-1076 实测 JEI 剑的用途页不再有“铁砧”分类。
+- 第 69 轮（待用户实机确认）：`CosmicOverlayItemModel.bakeOverlayQuads` 不再手搓 0.25..15.75 内缩平面，改为逐句复刻目标 26.1.2 `ItemModelGenerator.bakeExtrudedSprite`（0..16 平面、z 7.5..8.5、SOUTH/NORTH 标准 UV、`bakeSideFaces` 侧面）以消除覆层相对底图的微小偏移；所有 15 件覆层物品（含弓 4 变体）共用该函数已一并修复（交接 §222）。
 - 已实机验证通过、继续沿用的部分：物品覆层 z 顺序修复（`CosmicOverlayRenderer.flushBaseLayers` 刷四种物品 sheet 固定批次，对齐 Re-Avaritia 26.1.2 参考实现）；红名（`event/ItemNames.java`）；完整 55 条描述（`event/ItemDescriptions.java`）；语言键补齐；不可破坏提示隐藏；暗物质护盾 `DarkMatterShieldSpecialRenderer`。
 
 ## 版本与维护（用户 2026-12-27 拍板）
