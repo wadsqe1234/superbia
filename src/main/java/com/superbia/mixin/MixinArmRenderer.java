@@ -140,12 +140,12 @@ public abstract class MixinArmRenderer {
                 0.0F,
                 null,
                 null);
-        submitNodeCollector.submitModelPart(
-                arm,
-                poseStack,
-                veil,
-                lightCoords,
-                OverlayTexture.NO_OVERLAY,
-                null);
+        // 自定义几何 + 显式 order=1：原版皮肤手臂（renderHand 的 submitModelPart）在 order=0 的部件集合里，
+        // 本覆层放 order=1 保证永远画在皮肤之上（避免按 RenderType 哈希排序时被皮肤盖住）。
+        submitNodeCollector.order(1).submitCustomGeometry(poseStack, veil, (pose, vertexConsumer) -> {
+            PoseStack modelPose = new PoseStack();
+            modelPose.last().set(pose);
+            arm.render(modelPose, vertexConsumer, lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        });
     }
 }

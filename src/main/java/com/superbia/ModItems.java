@@ -203,6 +203,9 @@ public final class ModItems {
                     props -> props.fireResistant()
                             .sword(net.minecraft.world.item.ToolMaterial.NETHERITE, 3.0F, -2.4F)
                             .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                            // 永不可破坏是设定的一部分，不在物品面板里显示“无法破坏”标签（与工具/盔甲/护盾一致）。
+                            .component(DataComponents.TOOLTIP_DISPLAY,
+                                    TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true))
                             .component(DataComponents.ITEM_NAME,
                                     Component.translatable("item.superbia.superbia_sword").withStyle(ChatFormatting.RED))
                             // Null component entries remove the material-added ENCHANTABLE at item build.
@@ -214,6 +217,8 @@ public final class ModItems {
             ITEMS.registerItem("superbia_bow", com.superbia.item.SuperbiaBowItem::new,
                     props -> props.fireResistant().durability(2031)
                             .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                            .component(DataComponents.TOOLTIP_DISPLAY,
+                                    TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true))
                             .component(DataComponents.ITEM_NAME,
                                     Component.translatable("item.superbia.superbia_bow").withStyle(ChatFormatting.RED))
                             .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false));

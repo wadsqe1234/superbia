@@ -97,18 +97,13 @@ public class StarVeilLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 0.0F,
                 null,
                 null);
-        // 直接提交父模型本身（同一个 PlayerModel 实例、同一份玩家 RenderState），由 ModelFeatureRenderer
-        // 在绘制前 setupAnim(state) 后 renderToBuffer；顶点色仍为不透明白 0xFFFFFFFF，overlay 仍为 NO_OVERLAY。
-        submitNodeCollector.submitModel(
-                this.getParentModel(),
-                state,
-                poseStack,
-                veil,
-                lightCoords,
-                OverlayTexture.NO_OVERLAY,
-                0xFFFFFFFF,
-                null,
-                0,
-                null);
+        // 用自定义几何 + 显式 order=1 提交父模型（同一个 PlayerModel 实例，setupAnim(state) 已由渲染器在图层前调用）：
+        // 皮肤本体（entityTranslucent）在 order=0 的模型部件集合里，order=1 的集合整体后绘且其自定义几何缓冲后写入
+        // bufferSource，保证星海罩层永远画在皮肤之上（按 RenderType 哈希排序的 submitModel 不保证先后）。
+        submitNodeCollector.order(1).submitCustomGeometry(poseStack, veil, (pose, vertexConsumer) -> {
+            PoseStack modelPose = new PoseStack();
+            modelPose.last().set(pose);
+            this.getParentModel().renderToBuffer(modelPose, vertexConsumer, lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        });
     }
 }

@@ -29,14 +29,12 @@ layout(std140) uniform SuperbiaParams {
 #define yaw       Params0.y
 #define pitch     Params0.z
 #define opacity   Params0.w
-#define guiMode   guiModeProj
 #define spriteRect SpriteRect
 #define maskRect  MaskRect
 
 in vec4 vertexColor;
 in vec2 texCoord0;
 in vec3 viewPos;
-in float guiModeProj;
 
 out vec4 fragColor;
 
@@ -122,10 +120,13 @@ void main() {
         // 面上 u、v 同倍率，格子保持正方形；时间只作用于 v 做缓慢漂移
         float u = u0 * scale * 0.42;
         float v = (v0 + time * 0.02) * scale * 0.42;
-        // GUI（正交投影）下所有片元视线几乎相同，用局部坐标平移采样位置：
-        // 只改变"取哪一片星场"，不改变形状映射，所以星芒不会被拉长
-        u += (local.x - 0.5) * 6.0 * guiMode;
-        v += (local.y - 0.5) * 6.0 * guiMode;
+        // 星场必须铺满整个物品表面：按物品局部坐标(local 0..1)平移采样位置，6×12 = 72 格覆盖 16×16 图标/模型。
+        // GUI（正交投影）下所有片元视线几乎相同，本来就只能靠 local 铺开；而世界/手持里物品只占视角很小一块，
+        // 仅靠视线方向(cube 映射)时整个物品只落进 1~5 个格子 → 只有零星几颗大星、压根盖不住遮罩区域（用户实机反馈）。
+        // 因此 local 偏移不再乘 guiMode：两种上下文都保证星场覆盖整个遮罩形状；世界分支的 rawu/rawv 仍随视线方向变化，
+        // 额外提供随相机/物品移动的视差。只改变"取哪一片星场"，不改变形状映射，所以星芒不会被拉长。
+        u += (local.x - 0.5) * 6.0;
+        v += (local.y - 0.5) * 6.0;
 
         ivec2 cell = ivec2(floor(vec2(u, v) * float(GRID)));
         uint h = hash3(cell.x * 7 + face, cell.y, i);

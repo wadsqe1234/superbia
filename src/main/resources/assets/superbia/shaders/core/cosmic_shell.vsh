@@ -14,7 +14,6 @@ in vec2 UV0;
 out vec4 vertexColor;
 out vec2 texCoord0;
 out vec3 viewPos;
-out float guiModeProj;
 
 void main() {
     vec4 vp = ModelViewMat * vec4(Position + ModelOffset, 1.0);
@@ -22,7 +21,4 @@ void main() {
     gl_Position = ProjMat * vp;
     vertexColor = Color;
     texCoord0 = UV0;
-    // guiMode 在绘制时按真实投影矩阵现算（旧线 OutputStateShard 在 flush 时读 RenderSystem.getProjectionMatrix().m33() > 0.5）。
-    // 正交投影（GUI / 物品栏图集槽位）的 m33 = 1；透视投影约 -1。放入顶点插值常量，避免提交阶段猜投影类型。
-    guiModeProj = ProjMat[3][3] > 0.5 ? 1.0 : 0.0;
 }

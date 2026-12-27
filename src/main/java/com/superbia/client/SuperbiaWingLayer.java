@@ -130,6 +130,25 @@ public class SuperbiaWingLayer extends RenderLayer<AvatarRenderState, PlayerMode
     }
 
     /**
+     * 以“自定义几何 + 显式 order”提交一段模型部件：底座 order=0、星空 order=1、亮边 order=2。
+     *
+     * <p>为什么不用 {@code submitModelPart}：目标把模型部件提交按 RenderType 放进
+     * {@code HashMap<RenderType, List<...>>}（{@code ModelPartFeatureRenderer.Storage.translucentModelPartSubmits}），
+     * 不同 RenderType 的绘制先后由哈希顺序决定——底座（深海军蓝、近不透明）可能晚于星空/亮边绘制，
+     * 把它们整个盖住（用户实机截图：翅膀只有纯深蓝剪影 + 像素溶解边，没有星场与加色亮边）。
+     * {@code SubmitNodeCollector.order(n)} 的集合按 n 升序渲染（{@code Int2ObjectAVLTreeMap}），因此三层各自一个 order：
+     * 底座 collection 先完整渲染（其自定义几何缓冲先进入 bufferSource），随后星空、再亮边，绘制顺序确定。</p>
+     */
+    private static void submitPart(SubmitNodeCollector collector, int order, PoseStack poseStack, RenderType renderType,
+                                   ModelPart part, int lightCoords, int overlayCoords, int color) {
+        collector.order(order).submitCustomGeometry(poseStack, renderType, (pose, vertexConsumer) -> {
+            PoseStack modelPose = new PoseStack();
+            modelPose.last().set(pose);
+            part.render(modelPose, vertexConsumer, lightCoords, overlayCoords, color);
+        });
+    }
+
+    /**
      * 目标渲染状态只携带提取后的数据：玩家 UUID、飞行能力/同步飞行附件都不在 {@code AvatarRenderState} 内。
      * 按 {@code state.id}（{@code AvatarRenderer} 提取时写入的实体 id）取回本帧对应的客户端玩家实体。
      * 这是当前不新增事件注册/渲染状态修饰器前提下的行为保持方案；未来接线可改用
@@ -211,14 +230,13 @@ public class SuperbiaWingLayer extends RenderLayer<AvatarRenderState, PlayerMode
                 null,
                 null);
 
+        // 三层按显式 order 提交：0=底座（wing 着色器、写深度），1=星空（cosmic_armor useMask=2），2=亮边（wing 加色）。
         // 底色改为项目深海军蓝（原 0xFF000000 纯黑），使整片更偏向主题色
         int baseColor = (fadeAlpha << 24) | 0x28304C;
-        submitNodeCollector.submitModelPart(
-                wingRoot, poseStack, this.baseType, lightCoords, OverlayTexture.NO_OVERLAY, null, false, false, baseColor, null, 0);
+        submitPart(submitNodeCollector, 0, poseStack, this.baseType, wingRoot, lightCoords, OverlayTexture.NO_OVERLAY, baseColor);
 
         int cosmicColor = (fadeAlpha << 24) | 0xFFFFFF;
-        submitNodeCollector.submitModelPart(
-                wingRoot, poseStack, this.cosmicType, lightCoords, OverlayTexture.NO_OVERLAY, null, false, false, cosmicColor, null, 0);
+        submitPart(submitNodeCollector, 1, poseStack, this.cosmicType, wingRoot, lightCoords, OverlayTexture.NO_OVERLAY, cosmicColor);
 
         float pulse = (float) (Math.sin(state.ageInTicks / 8.0) * 0.5 + 0.5);
         float p2 = pulse * pulse;
@@ -228,7 +246,6 @@ public class SuperbiaWingLayer extends RenderLayer<AvatarRenderState, PlayerMode
         int glowGray = Math.min(255, (int) (glowStrength * 255.0F));
         // 顶点 alpha 只用于像素溶解；亮度放进 RGB（加色混合）
         int glowColor = (fadeAlpha << 24) | (glowGray << 16) | (glowGray << 8) | glowGray;
-        submitNodeCollector.submitModelPart(
-                wingRoot, poseStack, this.glowType, lightCoords, OverlayTexture.NO_OVERLAY, null, false, false, glowColor, null, 0);
+        submitPart(submitNodeCollector, 2, poseStack, this.glowType, wingRoot, lightCoords, OverlayTexture.NO_OVERLAY, glowColor);
     }
 }

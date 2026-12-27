@@ -5,6 +5,7 @@ import com.superbia.Superbia;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -52,6 +53,10 @@ public final class SwordTooltip {
         }
 
         // 2) 乱码与名称：两段各自的流动色（相位错开 0.45 圈）
+        //   攻击伤害属性的翻译键在目标 26.1.2 改名为 attribute.name.attack_damage（旧线为 attribute.name.generic.attack_damage；
+        //   硬编码旧键会翻译失败，拿到的就是原始键名，导致既找不到原版那行、又在末尾多出一条原始键名行）。
+        //   直接用目标 Attributes.ATTACK_DAMAGE 的描述键，随版本自动正确。
+        String attackDamageKey = Attributes.ATTACK_DAMAGE.value().getDescriptionId();
         Style cipherStyle = Style.EMPTY.withColor(TextColor.fromRgb(rainbowHue(0.0F)))
                 .withObfuscated(true).withBold(true);
         Style nameStyle = Style.EMPTY.withColor(TextColor.fromRgb(rainbowHue(0.45F)));
@@ -59,10 +64,10 @@ public final class SwordTooltip {
         Component cipher = Component.literal(" ")
                 .append(Component.literal("xx").withStyle(cipherStyle))
                 .append(Component.literal(" "))
-                .append(Component.translatable("attribute.name.generic.attack_damage").withStyle(nameStyle));
+                .append(Component.translatable(attackDamageKey).withStyle(nameStyle));
 
         // 3) 替换原版"攻击伤害"那一行
-        String damageName = Component.translatable("attribute.name.generic.attack_damage").getString();
+        String damageName = Component.translatable(attackDamageKey).getString();
         int target = -1;
         for (int i = 1; i < lines.size(); i++) {
             if (lines.get(i).getString().contains(damageName)) {
