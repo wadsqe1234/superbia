@@ -12,10 +12,10 @@
 4. **编译通过 ≠ 完成。** 每次交付前必须实机验证（客户端逐格悬停/截图/逐帧分析，素材放 `C:\SD\DSH\.tmp\verify\`）；无法实机验证时必须明说未验证。
 5. **每轮记录。** 更新交接文档和状态文档；重大决定、遗留问题、被否决的方案写清楚。
 
-## 当前警示（2026-12-27，第 64 轮后）
-- 仓库 HEAD `6eb5bbf` 的物品星空层（不透明遮罩 + 盔甲密度/boost）**已被用户否决**：黑底白星把物品材质完全盖住，与盔甲/手臂观感不符。不要在 `cosmic_shell.fsh` 的当前参数上继续调参。
-- 物品星空层必须以旧 `superbia\src\main\resources\assets\superbia\shaders\core\cosmic_shell.fsh` 的参数为基线复刻（半透明 `alpha=clamp(max(col)*1.6,0,1)*mask`、出星率 7/100、旧星形尺寸、无 boost=1.6、local 偏移 6.0 仅 GUI）；当前文件是我自创/改过的版本，不是旧版。
-- 物品栏“星空循环顿挫”的根因尚未实测确认（候选：底图 12 帧/每帧 3 tick 动画透出；格边界重哈希跳变；26.1.2 GUI 图标预渲染进 `GuiItemAtlas` 动态图集的缓存/刷新；`time` 动态 uniform 每帧更新频率）。在确认前不得再据此改 alpha 等参数。
+## 当前状态（2026-12-27，第 65 轮后）
+- 物品星空 `cosmic_shell.fsh` 已回到旧 1.21.1 基线：星场/星形/出星率 7/100/local 偏移 6.0 仅 GUI/半透明 `alpha=clamp(max(col)*1.6,0,1)*mask` 全部照旧线，只保留 26.1.2 必需的 `#version 330` + `SuperbiaParams` UBO 适配（见交接 §218）。此前 `6eb5bbf`（不透明 + 盔甲密度/boost）与 `2e32ec0`（局部旋转 + 不透明）方案**已被用户否决**，不要沿用其参数或思路。
+- 基线实机已确认（launch-1065）：手持剑星场铺满整刃、底图棋盘明暗可见；创造/快捷栏图标底图色清晰、星点极细碎。**GUI 图标星点稀疏/细碎（旧参数 6.0 倍频=72 格/图标）与物品栏约 1.8 s 亮度周期（实测为底图 12 帧动画透过半透明覆层显现）尚未修改**——任何偏离旧参数的改法须先向用户说明并获确认。
+- `update()` 每帧调用、`time` 每帧刷新（launch-1066 探针实测，探针已删）；不要再把“GUI 不重算”当原因。
 - 已实机验证通过、继续沿用的部分：物品覆层 z 顺序修复（`CosmicOverlayRenderer.flushBaseLayers` 刷四种物品 sheet 固定批次，对齐 Re-Avaritia 26.1.2 参考实现）；红名（`event/ItemNames.java`）；完整 55 条描述（`event/ItemDescriptions.java`）；语言键补齐；不可破坏提示隐藏；暗物质护盾 `DarkMatterShieldSpecialRenderer`。
 
 ## 工具与构建约定
