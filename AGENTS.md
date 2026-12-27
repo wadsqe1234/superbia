@@ -12,13 +12,14 @@
 4. **编译通过 ≠ 完成；但非长任务不做图形客户端测试（用户 2026-12-27 决定）。** 不是长任务时，只需构建/单元测试/必要的服务端探针，**无需自动启动图形客户端**——由用户自己实机测试并把结果反馈回来；无法验证的部分必须明说未验证。长任务（大型实机验收、复杂 GUI/渲染改造等）再按需安排图形客户端验证。
 5. **每轮记录。** 更新交接文档和状态文档；重大决定、遗留问题、被否决的方案写清楚。
 
-## 当前状态（2026-12-27，第 65 轮后）
+## 当前状态（2026-12-28，第 70 轮后）
 - 物品星空 `cosmic_shell.fsh` 已回到旧 1.21.1 基线：星场/星形/出星率 7/100/local 偏移 6.0 仅 GUI/半透明 `alpha=clamp(max(col)*1.6,0,1)*mask` 全部照旧线，只保留 26.1.2 必需的 `#version 330` + `SuperbiaParams` UBO 适配（见交接 §218）。此前 `6eb5bbf`（不透明 + 盔甲密度/boost）与 `2e32ec0`（局部旋转 + 不透明）方案**已被用户否决**，不要沿用其参数或思路。
 - 基线实机已确认（launch-1065）：手持剑星场铺满整刃、底图棋盘明暗可见；创造/快捷栏图标底图色清晰、星点极细碎。**GUI 图标星点稀疏/细碎（旧参数 6.0 倍频=72 格/图标）与物品栏约 1.8 s 亮度周期（实测为底图 12 帧动画透过半透明覆层显现）尚未修改**——任何偏离旧参数的改法须先向用户说明并获确认。
 - `update()` 每帧调用、`time` 每帧刷新（launch-1066 探针实测，探针已删）；不要再把“GUI 不重算”当原因。
 - 第 66 轮已补齐终端图鉴的 12 条原版类型配方显示（定向同步增加 `RecipeType.CRAFTING`/`SMITHING`，`GuideRecipeClientCache` + `TerminalScreen` 锻造行/普通合成原料网格，launch-1069 实机逐项可见；专用服 35 探针全 PASS）。据此此前“唯一已知显示缺口”已关闭；剩余未验收项见交接 §209/§218 的验证边界与状态文档 §16。
 - 第 67 轮：`superbia_*` 系列工具/盔甲（剑/镐/斧/锹/锄/四甲）的 `REPAIRABLE` 组件已移除（它们永不可破坏；此前 `.sword/.pickaxe…(ToolMaterial.NETHERITE)` 自动写入修复材料、四甲显式写 `SUPERBIA_INGOT`，JEI 铁砧分类据此列出修复配方）。`artificial_bedrock_*` 系列保留其应有的修复材料；`EquipmentRepairProbe` 已逐件断言（36 探针全 PASS），launch-1076 实测 JEI 剑的用途页不再有“铁砧”分类。
-- 第 69 轮（待用户实机确认）：`CosmicOverlayItemModel.bakeOverlayQuads` 不再手搓 0.25..15.75 内缩平面，改为逐句复刻目标 26.1.2 `ItemModelGenerator.bakeExtrudedSprite`（0..16 平面、z 7.5..8.5、SOUTH/NORTH 标准 UV、`bakeSideFaces` 侧面）以消除覆层相对底图的微小偏移；所有 15 件覆层物品（含弓 4 变体）共用该函数已一并修复（交接 §222）。
+- 第 69 轮（用户客户端实测通过，一切正常）：`CosmicOverlayItemModel.bakeOverlayQuads` 不再手搓 0.25..15.75 内缩平面，改为逐句复刻目标 26.1.2 `ItemModelGenerator.bakeExtrudedSprite`（0..16 平面、z 7.5..8.5、SOUTH/NORTH 标准 UV、`bakeSideFaces` 侧面）以消除覆层相对底图的微小偏移；所有 15 件覆层物品（含弓 4 变体）共用该函数已一并修复（交接 §222）。
+- 第 70 轮（项目自检，commits 18e573b / 808a536）：全部 36 个 dev-only `*RuntimeProbe.java` 已删除（专用服启动日志不再有 `[sync-probe] FAIL`）；保留 `DevFlags.DEBUG_TOOLS` 守卫的 dev 假实体与 `KillTestCommand`（与旧线 1:1、生产不生效）。清理 89 个未使用 import、14 个未使用 private 字段与 2 处过期注释。`README.md` / `CHANGELOG.md` 采用旧 1.21.1 项目的文件仅更新版本号（Minecraft 26.1.2、NeoForge 26.1.2.130、Java 25）；新增 `LICENSE`、`LICENSE-ASSETS`、`docs/extension-contract.md`、`docs/fixed-mode.md`、`docs/store-description.md`、英文目标版 `docs/kubejs-datapack-guide.md`。未发现产品 bug；clean build 28 suites / 138 tests 全过，jar `superbia-3.0.0.jar` 1,547,224 B（SHA-256 `4BD6C2BE...1E474D89`），0 个 Probe 类。交接 §223。
 - 已实机验证通过、继续沿用的部分：物品覆层 z 顺序修复（`CosmicOverlayRenderer.flushBaseLayers` 刷四种物品 sheet 固定批次，对齐 Re-Avaritia 26.1.2 参考实现）；红名（`event/ItemNames.java`）；完整 55 条描述（`event/ItemDescriptions.java`）；语言键补齐；不可破坏提示隐藏；暗物质护盾 `DarkMatterShieldSpecialRenderer`。
 
 ## 版本与维护（用户 2026-12-27 拍板）
