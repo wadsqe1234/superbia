@@ -43,7 +43,7 @@ dependencies {
 sourceSets.test.compileClasspath += configurations.compileClasspath
 sourceSets.test.runtimeClasspath += configurations.runtimeClasspath
 
-version = "0.1.0"
+version = project.mod_version
 group = "com.superbia"
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
