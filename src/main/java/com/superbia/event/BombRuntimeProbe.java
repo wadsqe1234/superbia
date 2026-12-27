@@ -49,6 +49,7 @@ public final class BombRuntimeProbe {
         long ownerB = NukeConstants.nextTicketKey();
         long detKey = NukeConstants.nextTicketKey();
         long earlyKey = NukeConstants.nextTicketKey();
+        int baseOwners = NukeTicketLedger.activeOwners();
         Chicken target = null;
         FallingAnnihilationBomb bomb = null;
         FallingAnnihilationBomb earlyBomb = null;
@@ -58,7 +59,7 @@ public final class BombRuntimeProbe {
             boolean acqA = NukeTicketLedger.acquireMain(level, ownerA, detChunk,
                     NukeConstants.CHUNK_TICKET_RADIUS);
             passed = check(acqA && NukeTicketLedger.hasOwner(ownerA)
-                            && NukeTicketLedger.activeOwners() == 1
+                            && NukeTicketLedger.activeOwners() == baseOwners + 1
                             && NukeTicketLedger.mainRefCount(detChunk, NukeConstants.CHUNK_TICKET_RADIUS) == 1,
                     passed, "acquireMain registers first owner and shared blast ticket");
 
@@ -70,7 +71,7 @@ public final class BombRuntimeProbe {
 
             boolean acqB = NukeTicketLedger.acquireMain(level, ownerB, detChunk,
                     NukeConstants.CHUNK_TICKET_RADIUS);
-            passed = check(acqB && NukeTicketLedger.activeOwners() == 2
+            passed = check(acqB && NukeTicketLedger.activeOwners() == baseOwners + 2
                             && NukeTicketLedger.mainRefCount(detChunk, NukeConstants.CHUNK_TICKET_RADIUS) == 2,
                     passed, "second owner shares the same main ticket key");
 
@@ -97,14 +98,14 @@ public final class BombRuntimeProbe {
 
             int ownerBReleased = NukeTicketLedger.releaseOwner(level, ownerB);
             passed = check(ownerBReleased == 2 && !NukeTicketLedger.hasOwner(ownerB)
-                            && NukeTicketLedger.activeOwners() == 1
+                            && NukeTicketLedger.activeOwners() == baseOwners + 1
                             && NukeTicketLedger.mainRefCount(detChunk, NukeConstants.CHUNK_TICKET_RADIUS) == 1
                             && NukeTicketLedger.chunkRefCount(otherChunk) == 0,
                     passed, "releaseOwner removes every claim of the second owner only");
 
             int ownerAReleased = NukeTicketLedger.releaseOwner(level, ownerA);
             passed = check(ownerAReleased == 1 && !NukeTicketLedger.hasOwner(ownerA)
-                            && NukeTicketLedger.activeOwners() == 0
+                            && NukeTicketLedger.activeOwners() == baseOwners
                             && NukeTicketLedger.mainRefCount(detChunk, NukeConstants.CHUNK_TICKET_RADIUS) == 0,
                     passed, "releaseOwner removes the last shared main ticket");
 
@@ -166,7 +167,7 @@ public final class BombRuntimeProbe {
             passed = check(finishTick >= 200 && finishTick <= 210
                             && !NukeTicketLedger.hasOwner(detKey)
                             && NukeTicketLedger.mainRefCount(detChunk, NukeConstants.CHUNK_TICKET_RADIUS) == 0
-                            && NukeTicketLedger.activeOwners() == 0,
+                            && NukeTicketLedger.activeOwners() == baseOwners,
                     passed, "no-destroy detonation finishes after its discovery window and releases tickets");
             LOG.info("[bomb-probe] detonation finishTick={}", finishTick);
 
@@ -184,7 +185,7 @@ public final class BombRuntimeProbe {
             passed = check(earlyMain && earlyAdded && aliveBeforeDiscard && earlyBomb.isRemoved()
                             && !NukeTicketLedger.hasOwner(earlyKey)
                             && NukeTicketLedger.mainRefCount(detChunk, NukeConstants.CHUNK_TICKET_RADIUS) == 0
-                            && NukeTicketLedger.activeOwners() == 0,
+                            && NukeTicketLedger.activeOwners() == baseOwners,
                     passed, "discarding a falling bomb before handoff releases its ticket");
             earlyBomb = null;
             LOG.info("[bomb-probe] bomb smoke PASS assertions={}", passed);
