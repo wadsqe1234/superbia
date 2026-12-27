@@ -1,0 +1,19 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "BHHHB",
+    "BDDDB",
+    "BDDDB",
+    "BDDDB",
+    "BHHHB"
+  ],
+  "key": {
+    "B": "superbia:artificial_bedrock",
+    "H": "minecraft:hopper",
+    "D": "superbia:artificial_dark_matter"
+  },
+  "result": {
+    "id": "superbia:artificial_blackhole_interface",
+    "count": 1
+  }
+}

@@ -20,5 +20,6 @@ public final class ClientMenuScreens {
         event.register(ModMenus.PRIDE_ORIGIN_ANALYST.get(), OriginAnalystScreen::new);
         event.register(ModMenus.NETHER_PRESSURE_CORE.get(), NetherPressureCoreScreen::new);
         event.register(com.superbia.block.DriveArrayRegistrations.MENU.get(), DriveArrayScreen::new);
+        event.register(com.superbia.block.InterfaceRegistrations.MENU.get(), com.superbia.client.storage.BlackholeInterfaceScreen::new);
     }
 }

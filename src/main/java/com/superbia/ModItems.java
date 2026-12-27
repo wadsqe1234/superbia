@@ -380,6 +380,7 @@ public final class ModItems {
             output.accept(ModBlocks.NETHER_PRESSURE_CORE_ITEM.get());
             output.accept(com.superbia.block.DriveArrayRegistrations.ITEM.get());
             output.accept(ARTIFICIAL_BLACKHOLE_DRIVE.get());
+            output.accept(com.superbia.block.InterfaceRegistrations.ITEM.get());
                         // Raw materials and the nine charge cores.
                         output.accept(ModBlocks.ARTIFICIAL_BEDROCK_ITEM.get());
                         output.accept(TINY_BLACKHOLE.get());

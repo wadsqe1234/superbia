@@ -51,9 +51,9 @@ import java.util.UUID;
  *
  * <p>Target-26 adaptation: server-bound payloads go through
  * {@link ClientPacketDistributor#sendToServer} (the legacy {@code PacketDistributor} entry is no
- * longer the client-side sender). Bay info still goes straight to {@link DriveArrayScreen}; interface
- * info goes through {@link StorageInterfaceScreenHook} because the black-hole interface screen and
- * its server side are not migrated yet. No payload handler or screen factory is registered here.</p>
+ * longer the client-side sender). Bay info goes straight to {@link DriveArrayScreen}; interface info
+ * goes straight to {@link BlackholeInterfaceScreen}. Payload handlers and screen factories are
+ * registered in their protocol / client-menu slices, not here.</p>
  */
 public final class StorageClient {
     private StorageClient() {}
@@ -116,9 +116,7 @@ public final class StorageClient {
     }
 
     public static void onInterfaceInfo(InterfaceInfoPayload payload) {
-        // The black-hole interface block, its server side and its screen are not migrated or
-        // registered on this line yet; the hook is a no-op until that screen installs a sink.
-        StorageInterfaceScreenHook.onInfo(payload);
+        BlackholeInterfaceScreen.onInfo(payload);
     }
 
     /** Reader mode switch: a bound channel enables bound mode; a null channel returns to channel choice. */
