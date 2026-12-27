@@ -57,6 +57,45 @@ Type: `superbia:pride_crafting_table`. The target codec consists of `pattern`, `
 - The old 1.21.1 tutorial syntax `{ "item": "..." }` / `{ "tag": "..." }` is not used by
   examples for this target line; mixing the old syntax may make recipe parsing fail.
 
+### 3.1 Shapeless variant (`superbia:pride_crafting_table_shapeless`)
+
+A 9×9 recipe that ignores positions and order. `ingredients` lists 1–81 target Ingredient
+strings (item `"namespace:id"`, tag `"#namespace:path"`, or any target ingredient JSON); the grid
+may hold them in any slots, but the number of non-empty slots must equal the number of
+ingredients. Extra non-empty slots reject the recipe; a single occupied slot is consumed once per
+craft even if its stack has count > 1. Overlapping tag/alternative ingredients are matched
+one-to-one. `result` uses the same `ItemStackTemplate` format as shaped recipes:
+
+```json
+{
+  "type": "superbia:pride_crafting_table_shapeless",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:gold_ingot",
+    "#c:glass_panes"
+  ],
+  "result": { "id": "minecraft:clock", "count": 1 }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `ingredients` | ordered list only for display; 1–81 required target ingredients, matched as an unordered multiset to the non-empty slots |
+| `result` | `{ "id": "...", "count": 1 }` (same format as shaped recipes) |
+
+If a shaped recipe and a shapeless recipe both match the same grid, the shaped recipe wins. Use a
+separate recipe type rather than mixing `pattern`/`key` with `ingredients`.
+
+The same recipe submitted through KubeJS:
+
+```js
+event.custom({
+    type: 'superbia:pride_crafting_table_shapeless',
+    ingredients: ['minecraft:iron_ingot', 'minecraft:gold_ingot', '#c:glass_panes'],
+    result: { id: 'minecraft:clock', count: 1 }
+}).id('kubejs:my_shapeless_clock')
+```
+
 ## 4. KubeJS tested support
 
 The development runtime uses KubeJS `26.1.2-8.0.9+neoforge` beta, Rhino

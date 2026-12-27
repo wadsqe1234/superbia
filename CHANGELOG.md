@@ -3,6 +3,19 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
+## [Unreleased]
+
+### Added
+
+- The 9×9 Precision Matter Crafting Table now supports **shapeless recipes** through the new
+  `superbia:pride_crafting_table_shapeless` recipe type. Its JSON takes `ingredients` (1–81 item,
+  tag or alternative ingredients) and `result`; positions and order do not matter. The grid must
+  contain exactly one occupied slot per ingredient, extra occupied slots reject the recipe,
+  overlapping tag candidates are matched one-to-one, and each occupied slot is consumed once per
+  craft. Shaped recipes still take precedence when both match. JEI shows a separate shapeless
+  category with recipe transfer, the guide book renders unordered ingredient grids, and the
+  add-on API exposes `SuperbiaRecipes.prideCraftingTableShapelessType()`.
+
 ## [3.0.0] - 2026-12-24
 
 ### Removed

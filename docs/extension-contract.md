@@ -91,11 +91,14 @@ EMC mappings) follow the player's config.
 
 | Member | Meaning |
 |---|---|
-| `static RecipeType<?> prideCraftingTableType()` | The recipe type of the 9×9 Precision Matter Crafting Table. |
+| `static RecipeType<?> prideCraftingTableType()` | The shaped recipe type of the 9×9 Precision Matter Crafting Table (`superbia:pride_crafting_table`). |
+| `static RecipeType<?> prideCraftingTableShapelessType()` | The shapeless recipe type of the same table (`superbia:pride_crafting_table_shapeless`). |
 
-Recipes of that type can be read through vanilla `Recipe` methods such as `getIngredients()`,
+Recipes of either type can be read through vanilla `Recipe` methods such as `getIngredients()`,
 `getResultItem(HolderLookup.Provider)` and `getType()`. The internal recipe class, pattern matching and
-serialization are not part of the API.
+serialization are not part of the API. For shapeless recipes `getIngredients()` lists one required
+ingredient per occupied grid slot, in no particular order; the grid must contain exactly that many
+non-empty slots and each one is consumed once per craft.
 
 ### `GuideApi` and guide types
 

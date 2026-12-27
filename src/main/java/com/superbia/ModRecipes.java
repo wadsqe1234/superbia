@@ -1,6 +1,7 @@
 package com.superbia;
 
 import com.superbia.recipe.PrideCraftingTableRecipe;
+import com.superbia.recipe.PrideShapelessRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -34,8 +35,22 @@ public final class ModRecipes {
             RECIPE_SERIALIZERS.register("pride_crafting_table", () -> new RecipeSerializer<>(
                     PrideCraftingTableRecipe.CODEC, PrideCraftingTableRecipe.STREAM_CODEC));
 
+    /** 9x9 table shapeless recipe type: ingredient multiset matching, position-independent. */
+    public static final DeferredHolder<RecipeType<?>, RecipeType<PrideShapelessRecipe>> PRIDE_CRAFTING_TABLE_SHAPELESS_TYPE =
+            RECIPE_TYPES.register("pride_crafting_table_shapeless", () -> RecipeType.simple(
+                    Identifier.fromNamespaceAndPath(Superbia.MODID, "pride_crafting_table_shapeless")));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PrideShapelessRecipe>> PRIDE_CRAFTING_TABLE_SHAPELESS_SERIALIZER =
+            RECIPE_SERIALIZERS.register("pride_crafting_table_shapeless", () -> new RecipeSerializer<>(
+                    PrideShapelessRecipe.CODEC, PrideShapelessRecipe.STREAM_CODEC));
+
     /** 方便泛型推断：{@code getRecipeFor} 需要具体的 {@code RecipeType<T>}。 */
     public static RecipeType<PrideCraftingTableRecipe> prideForgeType() {
         return PRIDE_CRAFTING_TABLE_TYPE.get();
+    }
+
+    /** Convenience for generic inference: concrete 9x9 shapeless recipe type. */
+    public static RecipeType<PrideShapelessRecipe> prideForgeShapelessType() {
+        return PRIDE_CRAFTING_TABLE_SHAPELESS_TYPE.get();
     }
 }

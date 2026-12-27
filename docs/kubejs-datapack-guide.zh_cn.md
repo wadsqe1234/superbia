@@ -43,6 +43,42 @@
 - `result`：目标 `ItemStackTemplate` 格式 `{ "id": "...", "count": n }`。
 - 旧 1.21.1 教程中的 `{ "item": "..." }` / `{ "tag": "..." }` 对象写法不用于本目标线示例；混合旧写法可能在配方解析时失败。
 
+### 3.1 无序变体（`superbia:pride_crafting_table_shapeless`）
+
+9×9 的无序配方，不看槽位坐标和原料顺序。`ingredients` 列出 1–81 个目标 Ingredient 字符串（物品
+`"namespace:id"`、标签 `"#namespace:path"` 或任意目标 ingredient JSON）；材料可以放在网格任意槽位，但非空槽数量必须正好等于原料数量。
+多出的非空槽会导致不匹配；同一槽位堆叠多个物品时只要至少 1 个即可，每次合成该槽消耗 1 个。带重叠候选的标签/多选一原料按一一对应匹配。
+`result` 与有序配方使用相同的 `ItemStackTemplate` 格式：
+
+```json
+{
+  "type": "superbia:pride_crafting_table_shapeless",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:gold_ingot",
+    "#c:glass_panes"
+  ],
+  "result": { "id": "minecraft:clock", "count": 1 }
+}
+```
+
+| 字段 | 含义 |
+|---|---|
+| `ingredients` | 列表顺序只用于展示；1–81 个必需目标原料，按无序多重集合与所有非空槽做一一匹配 |
+| `result` | `{ "id": "...", "count": 1 }`（与有序配方相同的物品栈格式） |
+
+如果同一盘材料同时满足有序配方与无序配方，优先采用有序配方。无序配方必须使用独立类型，不要把 `pattern`/`key` 与 `ingredients` 混写。
+
+同样的配方经 KubeJS 提交：
+
+```js
+event.custom({
+    type: 'superbia:pride_crafting_table_shapeless',
+    ingredients: ['minecraft:iron_ingot', 'minecraft:gold_ingot', '#c:glass_panes'],
+    result: { id: 'minecraft:clock', count: 1 }
+}).id('kubejs:my_shapeless_clock')
+```
+
 ## 4. KubeJS 实测支持
 
 开发 runtime 使用 KubeJS `26.1.2-8.0.9+neoforge` beta、Rhino `2101.2.8-build.91+Rhino-1.21` beta 与 `better-advanced-tooltips 2601.1.0-build.11`。开发依赖不进入 Superbia 发布 jar。

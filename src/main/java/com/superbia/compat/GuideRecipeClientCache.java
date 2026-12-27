@@ -15,12 +15,12 @@ import java.util.Optional;
 
 /**
  * Client-side index of every raw recipe received through NeoForge's targeted recipe sync
- * ({@link PrideCraftingRecipeSync} requests the mod's 9x9 type plus vanilla crafting and smithing).
+ * ({@link PrideCraftingRecipeSync} requests the mod's 9x9 shaped/shapeless types plus vanilla crafting and smithing).
  *
  * <p>The terminal guide screen looks guide recipe ids up here by id. Target 26.1.2's client has no
  * recipe-manager lookup by id any more ({@code ClientLevel.recipeAccess()} only exposes property sets and
  * stonecutter recipes), so this cache is the single raw-recipe source for the guide's recipe cards:
- * 32 {@code superbia:pride_crafting_table} entries, 10 {@code minecraft:smithing} entries and 2
+ * {@code superbia:pride_crafting_table} / {@code superbia:pride_crafting_table_shapeless} entries, 10 {@code minecraft:smithing} entries and 2
  * {@code minecraft:crafting} entries (the terminal and the crafting table).</p>
  *
  * <p>The JEI plugin keeps its own typed {@code PrideCraftingRecipeClientCache} for the 9x9 category; both

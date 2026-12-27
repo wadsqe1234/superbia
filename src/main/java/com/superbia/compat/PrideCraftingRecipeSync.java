@@ -7,7 +7,7 @@ import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 /**
  * Requests NeoForge's targeted raw-recipe sync.
  *
- * <p>Besides the mod's own 9x9 {@code superbia:pride_crafting_table} type (JEI category + guide cards), the
+ * <p>Besides the mod's own 9x9 shaped and shapeless recipe types (JEI categories + guide cards), the
  * vanilla {@code minecraft:crafting} and {@code minecraft:smithing} types are requested as well, so the
  * terminal guide screen can draw the non-pride recipes it references (10 artificial-bedrock smithing
  * upgrades, the shapeless private terminal and the shaped 9x9 crafting table). Without this the client has
@@ -17,6 +17,7 @@ public final class PrideCraftingRecipeSync {
     private PrideCraftingRecipeSync() {}
 
     public static void onDatapackSync(OnDatapackSyncEvent event) {
-        event.sendRecipes(ModRecipes.prideForgeType(), RecipeType.CRAFTING, RecipeType.SMITHING);
+        event.sendRecipes(ModRecipes.prideForgeType(), ModRecipes.prideForgeShapelessType(),
+                RecipeType.CRAFTING, RecipeType.SMITHING);
     }
 }

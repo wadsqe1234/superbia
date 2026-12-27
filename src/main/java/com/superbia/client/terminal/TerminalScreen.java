@@ -6,6 +6,7 @@ import com.superbia.client.AstralUi;
 import com.superbia.compat.GuideRecipeClientCache;
 import com.superbia.guide.GuideData;
 import com.superbia.recipe.PrideCraftingTableRecipe;
+import com.superbia.recipe.PrideShapelessRecipe;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -498,6 +499,9 @@ public class TerminalScreen extends Screen {
         if (recipe instanceof PrideCraftingTableRecipe forge) {
             return forge.getResultItem(level.registryAccess());
         }
+        if (recipe instanceof PrideShapelessRecipe shapeless) {
+            return shapeless.resultStack();
+        }
         List<RecipeDisplay> displays = recipe.display();
         if (displays.isEmpty()) {
             return ItemStack.EMPTY;
@@ -543,8 +547,8 @@ public class TerminalScreen extends Screen {
     }
 
     /**
-     * 配方卡片（与旧线 1.21.1 同一分支顺序与同一绘制脚本）：锻造台升级 → 9×9 图案网格 → 其它
-     * 原版配方（有序/无序）的原料网格。数据来自定向同步下发的原始配方（见 {@link #findClientRecipe}）。
+     * 配方卡片（与旧线 1.21.1 同一分支顺序与同一绘制脚本）：锻造台升级 → 9×9 图案网格 → 9×9 无序
+     * 原料网格 → 其它原版配方（有序/无序）的原料网格。数据来自定向同步下发的原始配方（见 {@link #findClientRecipe}）。
      * 仍取不到数据时沿用旧线已有的“配方缺失”提示，不伪造配方内容。
      */
     private void drawRecipeCard(GuiGraphicsExtractor graphics, int x, int y, int width) {
@@ -585,6 +589,33 @@ public class TerminalScreen extends Screen {
             graphics.item(result, x + gridSize + 14, y + gridSize / 2 - 8);
             graphics.itemDecorations(this.font, result, x + gridSize + 14, y + gridSize / 2 - 8);
             drawRecipeArrows(graphics, x, y + gridSize + 4);
+            return;
+        }
+        if (recipe instanceof PrideShapelessRecipe shapeless) {
+            // Shapeless: order/position is irrelevant, so show the required ingredients as a compact
+            // grid (up to 9 columns, all 81 slots supported) instead of a 9x9 pattern.
+            List<Ingredient> unordered = shapeless.ingredients();
+            int count = unordered.size();
+            int cols = Math.min(9, Math.max(1, (int) Math.ceil(Math.sqrt(count))));
+            int rows = Math.max(1, (count + cols - 1) / cols);
+            int cell = 12;
+            for (int i = 0; i < count; i++) {
+                ItemStack option = firstOption(unordered.get(i));
+                if (option.isEmpty()) {
+                    continue;
+                }
+                graphics.item(option, x + (i % cols) * cell, y + (i / cols) * cell);
+            }
+            int blockW = cols * cell;
+            int blockH = rows * cell;
+            int arrowX = x + blockW + 4;
+            int resultX = x + blockW + 14;
+            int resultY = y + Math.max(0, (blockH - 16) / 2);
+            graphics.text(this.font, "→", arrowX, y + Math.max(0, blockH / 2 - 4),
+                    0xFFD2DDF0, false);
+            graphics.item(result, resultX, resultY);
+            graphics.itemDecorations(this.font, result, resultX, resultY);
+            drawRecipeArrows(graphics, x, y + blockH + 4);
             return;
         }
         drawCraftingIngredients(graphics, craftIngredients(recipe), result, x, y);
@@ -733,7 +764,7 @@ public class TerminalScreen extends Screen {
 
     /** 该配方在哪个方块上合成（用于标题右侧提示）。 */
     private ItemStack stationStack(Recipe<?> recipe) {
-        if (recipe instanceof PrideCraftingTableRecipe) {
+        if (recipe instanceof PrideCraftingTableRecipe || recipe instanceof PrideShapelessRecipe) {
             return new ItemStack(com.superbia.ModBlocks.PRIDE_CRAFTING_TABLE_ITEM.get());
         }
         if (recipe instanceof SmithingRecipe) {

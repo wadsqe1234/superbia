@@ -91,11 +91,18 @@ public class PrideCraftingTableBlockEntity extends BaseContainerBlockEntity {
                 grid[i] = this.items.get(i);
             }
             PrideCraftingTableRecipeInput input = new PrideCraftingTableRecipeInput(grid);
-            var holderOpt = serverLevel.recipeAccess()
-                    .getRecipeFor(ModRecipes.prideForgeType(), input, serverLevel);
-            ItemStack computed = holderOpt
-                    .map(holder -> holder.value().assemble(input))
-                    .orElse(ItemStack.EMPTY);
+            // Shaped recipes keep precedence for backwards compatibility; shapeless is queried only
+            // when no shaped recipe matches. Both consume one item from every non-empty slot.
+            var shaped = serverLevel.recipeAccess().getRecipeFor(ModRecipes.prideForgeType(), input, serverLevel);
+            ItemStack computed;
+            if (shaped.isPresent()) {
+                computed = shaped.get().value().assemble(input);
+            } else {
+                computed = serverLevel.recipeAccess()
+                        .getRecipeFor(ModRecipes.prideForgeShapelessType(), input, serverLevel)
+                        .map(holder -> holder.value().assemble(input))
+                        .orElse(ItemStack.EMPTY);
+            }
 
             ItemStack current = this.items.get(PrideCraftingTableMenu.RESULT_SLOT);
             if (!ItemStack.matches(current, computed)) {
