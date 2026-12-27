@@ -15,6 +15,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
 import java.util.Map;
@@ -132,6 +133,17 @@ public final class SuperbiaClient {
     @SubscribeEvent
     public static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event) {
         SuperbiaShaders.onRegisterRenderPipelines(event);
+    }
+
+    /**
+     * 注册自定义特殊模型渲染器编解码器（mod 总线，仅客户端）：{@code superbia:dark_matter_shield}
+     * 用于暗物质能量护盾的 3D 护盾渲染（原版 {@code ShieldModel} 几何 + 模组贴图
+     * {@code superbia:entity/artificial_dark_matter_shield}），见 {@link DarkMatterShieldSpecialRenderer}。
+     */
+    @SubscribeEvent
+    public static void onRegisterSpecialModelRenderers(RegisterSpecialModelRendererEvent event) {
+        event.register(Identifier.fromNamespaceAndPath(Superbia.MODID, "dark_matter_shield"),
+                DarkMatterShieldSpecialRenderer.Unbaked.MAP_CODEC);
     }
 
     /** 暗物质能量护盾薄膜：客户端每 tick 推进 20 tick 的形成 / 消散动画（game 总线）。 */

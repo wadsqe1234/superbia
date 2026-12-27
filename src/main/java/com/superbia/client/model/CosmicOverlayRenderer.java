@@ -55,7 +55,7 @@ public final class CosmicOverlayRenderer implements SpecialModelRenderer<CosmicO
         argument.applyUniforms();
         // 2) 延迟提交自定义几何：RenderType 固定为 cosmic_shell 管线（TRANSLUCENT → 进入半透明自定义几何批次）。
         submitNodeCollector.order(OVERLAY_SUBMIT_ORDER).submitCustomGeometry(poseStack, argument.renderType(), (pose, buffer) -> {
-            // 3) 先刷出物品底图（items 图集半透明项批次），再写覆层；与旧的 endBatch 后再画覆层效果一致。
+            // 3) 先刷出物品底图（四种物品 sheet 固定批次），再写覆层；与旧的 endBatch 后再画覆层效果一致。
             flushBaseLayers(hasFoil);
             QuadInstance instance = new QuadInstance();
             instance.setColor(-1);
@@ -68,8 +68,18 @@ public final class CosmicOverlayRenderer implements SpecialModelRenderer<CosmicO
     }
 
     /**
-     * 把物品底图所在的批次刷出。15 件覆层物品都是 items 图集上的 generated/handheld 模型，
-     * 其烘焙四边形的 itemRenderType 是 {@link Sheets#translucentItemSheet()}（items 图集）。
+     * 把物品底图所在的批次刷出，保证“底图先画、星空覆层后叠”。
+     *
+     * <p><b>为什么必须刷全部四种物品 sheet（且这是覆层此前不可见的根因）：</b>{@code MultiBufferSource.BufferSource}
+     * 只有 {@code fixedBuffers}（{@link net.minecraft.client.renderer.RenderBuffers} 预注册的固定批次）和**一块**
+     * 共享 {@code sharedBuffer} 之分。物品底图的 RenderType 由烘焙四边形决定
+     * （{@code BakedQuad.MaterialInfo.of}: 贴图含半透明像素 → {@code translucentItemSheet}，否则 {@code cutoutItemSheet}；
+     * 方块物品用 {@code *BlockItemSheet}），它们都在 {@code fixedBuffers} 里、要等到 {@code BufferSource.endBatch()}
+     * 的最后才按固定顺序刷出；而本覆层的 {@code cosmic_shell} RenderType 不在固定批次里，走共享缓冲，在
+     * {@code endLastBatch()} 阶段就先被刷出。旧实现只 {@code endBatch(translucentItemSheet())}：本模组的物品贴图
+     * （剑/镐/盔甲等）多为硬边 alpha（cutout），底图在 {@code cutoutItemSheet} 里根本没被刷出，于是覆层先画、底图后画
+     * 把覆层完全盖住（实机只看到底图，边缘偶见一线覆层）。这里按 Re-Avaritia 26.1.2
+     * {@code EffectSpecialRenderer.flushBaseLayers(baseRenderTypes)} 的做法，把四种物品 sheet（含附魔光泽变体）全部提前刷出。</p>
      */
     private static void flushBaseLayers(boolean hasFoil) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -77,10 +87,17 @@ public final class CosmicOverlayRenderer implements SpecialModelRenderer<CosmicO
             return;
         }
         MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
-        RenderType base = Sheets.translucentItemSheet();
-        bufferSource.endBatch(base);
-        if (hasFoil) {
-            bufferSource.endBatch(ItemFeatureRenderer.getFoilRenderType(base, true));
+        RenderType[] baseTypes = {
+                Sheets.cutoutItemSheet(),
+                Sheets.translucentItemSheet(),
+                Sheets.cutoutBlockItemSheet(),
+                Sheets.translucentBlockItemSheet()
+        };
+        for (RenderType base : baseTypes) {
+            bufferSource.endBatch(base);
+            if (hasFoil) {
+                bufferSource.endBatch(ItemFeatureRenderer.getFoilRenderType(base, true));
+            }
         }
     }
 

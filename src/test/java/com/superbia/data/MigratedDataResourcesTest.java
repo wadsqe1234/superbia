@@ -118,7 +118,8 @@ class MigratedDataResourcesTest {
     @Test
     void everyRegisteredItemHasTargetInfoDefinition() throws IOException {
         List<Path> definitions = jsonFiles(resourceDirectory("/assets/superbia/items"));
-        assertEquals(55, definitions.size());
+        // 56 = 55 件既有物品 + 补齐的 nether_pressure_core（此前缺失物品模型定义，游戏内显示缺失贴图）。
+        assertEquals(56, definitions.size());
         int shieldSpecial = 0;
         for (Path definition : definitions) {
             JsonObject model = readObject(definition).getAsJsonObject("model");
@@ -141,7 +142,9 @@ class MigratedDataResourcesTest {
                 assertEquals("minecraft:condition", type);
                 JsonObject special = model.getAsJsonObject("on_false");
                 assertEquals("minecraft:special", special.get("type").getAsString());
-                assertEquals("minecraft:shield", special.getAsJsonObject("model").get("type").getAsString());
+                // 暗物质护盾使用模组自定义特殊模型渲染器（ShieldModel 几何 + superbia:entity/artificial_dark_matter_shield 贴图），
+                // 不再套用原版 minecraft:shield（那会渲染成原版木盾贴图）。
+                assertEquals("superbia:dark_matter_shield", special.getAsJsonObject("model").get("type").getAsString());
                 shieldSpecial++;
             } else {
                 assertEquals("minecraft:model", type, definition.getFileName().toString());

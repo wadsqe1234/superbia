@@ -7,7 +7,7 @@
 //   按方向选立方体的面再投影，六个面上的格子面积近似相等，不存在极点畸变。
 //
 // 目标 26.1.2：参数改从 std140 UBO `SuperbiaParams` 读取（由 SuperbiaShaderUniforms 每帧写入切片），
-// 不再使用 #version 150 的裸 uniform。星场数学与原 1.21.1 版本逐行一致。
+// 不再使用 #version 150 的裸 uniform。星场数学与原 1.21.1 版本逐行一致（仅按实机观感调过星芒尺寸/底色浓度）。
 
 #moj_import <minecraft:dynamictransforms.glsl>
 
@@ -64,10 +64,12 @@ float starShape(vec2 p, float seed) {
     if (r > 0.5) {
         return 0.0;
     }
-    float core = smoothstep(0.13, 0.0, r);
-    float armX = pow(max(0.0, 1.0 - abs(p.y) * 14.0), 2.0) * smoothstep(0.5, 0.0, abs(p.x));
-    float armY = pow(max(0.0, 1.0 - abs(p.x) * 14.0), 2.0) * smoothstep(0.5, 0.0, abs(p.y));
-    float halo = smoothstep(0.42, 0.0, r) * 0.30;
+    // 旧线核半径 0.13 格、臂宽 1/14 格：在 16px 物品图标上星核不到 0.3px，被采样稀释成不可见的噪点。
+    // 放宽到核 0.20 格、臂宽 1/9 格、光晕 0.46 格，使 GUI 图标与手持/展示两种尺度下都看得到完整四角星。
+    float core = smoothstep(0.20, 0.0, r);
+    float armX = pow(max(0.0, 1.0 - abs(p.y) * 9.0), 2.0) * smoothstep(0.5, 0.0, abs(p.x));
+    float armY = pow(max(0.0, 1.0 - abs(p.x) * 9.0), 2.0) * smoothstep(0.5, 0.0, abs(p.y));
+    float halo = smoothstep(0.46, 0.0, r) * 0.35;
     float twinkle = 0.75 + 0.25 * sin(seed * 6.2831 + 3.0);
     return clamp((core + (armX + armY) * 0.55 + halo) * twinkle, 0.0, 1.0);
 }
@@ -120,13 +122,16 @@ void main() {
         // 面上 u、v 同倍率，格子保持正方形；时间只作用于 v 做缓慢漂移
         float u = u0 * scale * 0.42;
         float v = (v0 + time * 0.02) * scale * 0.42;
-        // 星场必须铺满整个物品表面：按物品局部坐标(local 0..1)平移采样位置，6×12 = 72 格覆盖 16×16 图标/模型。
-        // GUI（正交投影）下所有片元视线几乎相同，本来就只能靠 local 铺开；而世界/手持里物品只占视角很小一块，
-        // 仅靠视线方向(cube 映射)时整个物品只落进 1~5 个格子 → 只有零星几颗大星、压根盖不住遮罩区域（用户实机反馈）。
-        // 因此 local 偏移不再乘 guiMode：两种上下文都保证星场覆盖整个遮罩形状；世界分支的 rawu/rawv 仍随视线方向变化，
-        // 额外提供随相机/物品移动的视差。只改变"取哪一片星场"，不改变形状映射，所以星芒不会被拉长。
-        u += (local.x - 0.5) * 6.0;
-        v += (local.y - 0.5) * 6.0;
+        // 星场必须铺满整个物品表面：按物品局部坐标(local 0..1)平移采样位置，固定 1.25×12 = 15 格横跨整个物品。
+        //  · 只靠视线方向(cube 映射)时，手持/掉落/展示框里的物品在视角里只占很小一块 → 整个物品每层只落进 1~5 格，
+        //    多数遮罩区域没有星（用户实机：物品上只有零星效果、没覆盖到该有的位置）。
+        //  · 旧的 GUI 专用 6.0 倍率把 72 格塞进一个 16px 图标（每格 0.2~0.7 屏幕像素）→ 星形全部小于一个像素，
+        //    只剩一层灰白噪点，看上去像"没有星空"。
+        // 取 1.25：16px 图标在 2~3 倍 GUI 缩放下每格 2~4 px、手持/展示时每格 ~15~25 px，星芒在两种尺度下都可辨认；
+        // 密度 7% × 26 层足以让星点铺满遮罩形状（与盔甲 cosmic_armor 的星场密度同档）。
+        // 世界分支的 u0/v0 仍随视线方向变化，提供随相机/物品移动的视差；local 偏移不再乘 guiMode。
+        u += (local.x - 0.5) * 1.25;
+        v += (local.y - 0.5) * 1.25;
 
         ivec2 cell = ivec2(floor(vec2(u, v) * float(GRID)));
         uint h = hash3(cell.x * 7 + face, cell.y, i);
@@ -140,7 +145,7 @@ void main() {
         float seed = float(h % 1000u) / 1000.0;
         float star = starShape(f, seed);
 
-        float alpha = star * (0.40 + 1.0 / depth) * 0.85;
+        float alpha = star * (0.45 + 1.0 / depth) * 0.95;
 
         float warm = step(0.86, seed);
         vec3 tint = mix(vec3(0.62, 0.78, 1.0), vec3(1.0, 0.95, 0.85), warm);
@@ -150,7 +155,9 @@ void main() {
     vec3 shade = vertexColor.rgb * 0.2 + 0.8;
     acc *= shade * 1.5;
 
-    vec3 col = vec3(0.030, 0.036, 0.090) + acc;
-    float alpha = clamp(max(max(col.r, col.g), col.b) * 1.6, 0.0, 1.0) * mask;
+    // 深空底色（旧线 0.030/0.036/0.090）略提亮、不透明度 1.6→2.0：让遮罩区域整体被暗蓝星空"盖住"，
+    // 而不是只在原贴图上叠一层几乎看不见的灰。星点峰值仍会推到 1。
+    vec3 col = vec3(0.045, 0.055, 0.140) + acc;
+    float alpha = clamp(max(max(col.r, col.g), col.b) * 2.0, 0.0, 1.0) * mask;
     fragColor = vec4(clamp(col, 0.0, 1.0), alpha) * ColorModulator;
 }

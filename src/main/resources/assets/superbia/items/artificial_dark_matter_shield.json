@@ -3,16 +3,16 @@
     "type": "minecraft:condition",
     "on_false": {
       "type": "minecraft:special",
-      "base": "minecraft:item/shield",
+      "base": "superbia:item/artificial_dark_matter_shield",
       "model": {
-        "type": "minecraft:shield"
+        "type": "superbia:dark_matter_shield"
       }
     },
     "on_true": {
       "type": "minecraft:special",
-      "base": "minecraft:item/shield_blocking",
+      "base": "superbia:item/artificial_dark_matter_shield_blocking",
       "model": {
-        "type": "minecraft:shield"
+        "type": "superbia:dark_matter_shield"
       }
     },
     "property": "minecraft:using_item",

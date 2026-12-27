@@ -424,5 +424,15 @@
   "gui.superbia.interface.msg.already_bound": "该接口已绑定频道",
   "gui.superbia.interface.msg.not_bound": "该接口尚未绑定频道",
   "subtitles.superbia.unstable_bomb.warn": "湮灭弹预警",
-  "subtitles.superbia.unstable_bomb.detonate": "湮灭弹爆炸"
+  "subtitles.superbia.unstable_bomb.detonate": "湮灭弹爆炸",
+  "item.superbia.artificial_bedrock": "人造基岩",
+  "item.superbia.artificial_blackhole_drive_array": "人造黑洞驱动器阵列",
+  "item.superbia.artificial_blackhole_interface": "黑洞交互接口",
+  "item.superbia.artificial_blackhole_reader": "黑洞信息读取器",
+  "item.superbia.dark_matter_lab": "暗物质实验室",
+  "item.superbia.nether_pressure_core": "下界高压锅核心",
+  "item.superbia.pride_crafting_table": "精密物质工作台",
+  "item.superbia.pride_matter_compressor": "物质凝聚器",
+  "item.superbia.pride_origin_analyst": "本源解析器",
+  "item.superbia.superbia_block": "太虚本源之块"
 }

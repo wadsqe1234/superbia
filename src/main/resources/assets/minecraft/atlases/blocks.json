@@ -21,6 +21,10 @@
     {
       "type": "minecraft:single",
       "resource": "superbia:mask/superbia_layer_2_mask"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "superbia:entity/artificial_dark_matter_shield"
     }
   ]
 }

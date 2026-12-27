@@ -161,6 +161,8 @@ public final class ModItems {
             ITEMS.registerItem("artificial_dark_matter_trident", com.superbia.item.DarkMatterTridentItem::new,
                     props -> props.rarity(Rarity.EPIC).durability(250)
                             .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                            .component(DataComponents.TOOLTIP_DISPLAY,
+                                    TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true))
                             .attributes(com.superbia.item.DarkMatterTridentItem.createAttributes())
                             .component(DataComponents.TOOL, net.minecraft.world.item.TridentItem.createToolProperties()));
 
@@ -169,6 +171,8 @@ public final class ModItems {
             ITEMS.registerItem("artificial_dark_matter_mace", com.superbia.item.DarkMatterMaceItem::new,
                     props -> props.rarity(Rarity.EPIC).durability(500)
                             .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                            .component(DataComponents.TOOLTIP_DISPLAY,
+                                    TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true))
                             .component(DataComponents.TOOL,
                                     net.minecraft.world.item.MaceItem.createToolProperties())
                             .attributes(com.superbia.item.DarkMatterMaceItem.createAttributes())
@@ -188,6 +192,8 @@ public final class ModItems {
             ITEMS.registerItem("artificial_dark_matter_crossbow", com.superbia.item.DarkMatterCrossbowItem::new,
                     props -> props.rarity(Rarity.EPIC).stacksTo(1).durability(465)
                             .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                            .component(DataComponents.TOOLTIP_DISPLAY,
+                                    TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true))
                             .component(DataComponents.CHARGED_PROJECTILES,
                                     net.minecraft.world.item.component.ChargedProjectiles.EMPTY)
                             // Vanilla crossbow enchantability; target requires ENCHANTABLE for table rolls.

@@ -424,5 +424,15 @@
   "gui.superbia.interface.msg.already_bound": "This interface is already bound to a channel",
   "gui.superbia.interface.msg.not_bound": "This interface is not bound to a channel",
   "subtitles.superbia.unstable_bomb.warn": "Annihilation bomb warning",
-  "subtitles.superbia.unstable_bomb.detonate": "Annihilation blast"
+  "subtitles.superbia.unstable_bomb.detonate": "Annihilation blast",
+  "item.superbia.artificial_bedrock": "Artificial Bedrock",
+  "item.superbia.artificial_blackhole_drive_array": "Artificial Black Hole Drive Array",
+  "item.superbia.artificial_blackhole_interface": "Black Hole Interface",
+  "item.superbia.artificial_blackhole_reader": "Black Hole Information Reader",
+  "item.superbia.dark_matter_lab": "Dark Matter Laboratory",
+  "item.superbia.nether_pressure_core": "Nether Pressure Core",
+  "item.superbia.pride_crafting_table": "Precision Matter Crafting Table",
+  "item.superbia.pride_matter_compressor": "Matter Compressor",
+  "item.superbia.pride_origin_analyst": "Origin Analyst",
+  "item.superbia.superbia_block": "Superbia Block"
 }
