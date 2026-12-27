@@ -4,6 +4,7 @@ import com.superbia.block.DriveArrayRegistrations;
 import com.superbia.ModDataComponents;
 import com.superbia.ModItems;
 import com.superbia.block.DriveArrayBlockEntity;
+import com.superbia.menu.StorageTerminalMenu;
 import com.superbia.storage.core.ChannelLedger;
 import com.superbia.storage.core.DriveLedger;
 import com.superbia.storage.core.IntLongMap;
@@ -45,10 +46,10 @@ import java.util.UUID;
  * for which drives are physically installed. {@link #onArrayLoaded(DriveArrayBlockEntity)} reconciles
  * the two on the first server tick of a loaded array and only touches state that actually differs.</p>
  *
- * <p>Target-26 adaptation: persistence uses {@code SuperbiaStorageData.TYPE}; the upstream
- * {@code onTerminalMenuClosed} hook is intentionally not included yet because it depends on the
- * unmigrated {@code StorageTerminalMenu} and {@code StorageTerminalService}. Everything else on the
- * drive-array path is carried over unchanged.</p>
+ * <p>Target-26 adaptation: persistence uses {@code SuperbiaStorageData.TYPE}; the terminal
+ * lifecycle hook {@link #onTerminalMenuClosed(ServerPlayer, StorageTerminalMenu)} now delegates to
+ * the migrated {@link StorageTerminalService}. Everything else on the drive-array path is carried
+ * over unchanged.</p>
  */
 public final class StorageManager {
     private static final Logger LOGGER = LoggerFactory.getLogger("superbia-storage");
@@ -142,7 +143,11 @@ public final class StorageManager {
 
     public void onLogout(ServerPlayer player) { this.sync.unsubscribe(player); }
 
-    // onTerminalMenuClosed is not migrated yet: it depends on StorageTerminalMenu/StorageTerminalService.
+    /** Drops the closing player's sync subscription and runs the terminal service cleanup. */
+    public void onTerminalMenuClosed(ServerPlayer player, StorageTerminalMenu menu) {
+        this.sync.unsubscribe(player);
+        StorageTerminalService.onMenuClosed(player);
+    }
 
     // ------------------------------------------------------------------ array lifecycle
 
