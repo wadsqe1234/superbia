@@ -131,8 +131,13 @@ public final class ModItems {
             ITEMS.registerItem("artificial_blackhole_drive", com.superbia.item.ArtificialBlackholeDriveItem::new,
                     props -> props.rarity(Rarity.EPIC).stacksTo(1).fireResistant()
                             .component(DataComponents.ITEM_NAME,
-                                    Component.translatable("item.superbia.artificial_blackhole_drive")
+                                            Component.translatable("item.superbia.artificial_blackhole_drive")
                                             .withStyle(ChatFormatting.RED)));
+
+    /** Private intelligence terminal: guide screen entry item. */
+    public static final DeferredItem<com.superbia.item.PrideTerminalItem> PRIDE_TERMINAL =
+            ITEMS.registerItem("pride_terminal", com.superbia.item.PrideTerminalItem::new,
+                    props -> props.rarity(Rarity.EPIC).stacksTo(1));
 
     /** 暗物质能量护盾：EPIC、耐久336、无限耐久且隐藏该组件提示、空旗帜纹样。 */
     public static final DeferredItem<com.superbia.item.DarkMatterShieldItem> ARTIFICIAL_DARK_MATTER_SHIELD =
@@ -373,6 +378,7 @@ public final class ModItems {
                     .icon(() -> new ItemStack(SUPERBIA_INGOT.get()))
                     .displayItems((params, output) -> {
                         // Functional items migrated so far.
+                        output.accept(PRIDE_TERMINAL.get());
                         output.accept(ModBlocks.PRIDE_CRAFTING_TABLE_ITEM.get());
                         output.accept(ModBlocks.PRIDE_COMPRESSOR_ITEM.get());
                         output.accept(ModBlocks.DARK_MATTER_LAB_ITEM.get());

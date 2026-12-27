@@ -75,7 +75,7 @@ class MigratedDataResourcesTest {
     void migratedRecipesUseTypedTargetIngredients() throws IOException {
         Path root = resourceDirectory("/data/superbia/recipe");
         List<Path> recipes = jsonFiles(root);
-        assertEquals(44, recipes.size());
+        assertEquals(45, recipes.size());
         int itemStrings = 0;
         int tagStrings = 0;
         for (Path recipe : recipes) {
@@ -104,8 +104,8 @@ class MigratedDataResourcesTest {
     void packagedDataHasExpectedMigratedCounts() throws IOException {
         Path data = resourceDirectory("/data");
         List<Path> all = jsonFiles(data);
-        assertEquals(128, all.size());
-        assertEquals(44, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
+        assertEquals(129, all.size());
+        assertEquals(45, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/superbia/tags")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/c/tags")).size());
         assertEquals(27, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
@@ -118,7 +118,7 @@ class MigratedDataResourcesTest {
     @Test
     void everyRegisteredItemHasTargetInfoDefinition() throws IOException {
         List<Path> definitions = jsonFiles(resourceDirectory("/assets/superbia/items"));
-        assertEquals(51, definitions.size());
+        assertEquals(52, definitions.size());
         int shieldSpecial = 0;
         for (Path definition : definitions) {
             JsonObject model = readObject(definition).getAsJsonObject("model");

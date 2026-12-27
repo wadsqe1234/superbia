@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:redstone",
+    "#c:glass_panes",
+    "minecraft:book"
+  ],
+  "result": {
+    "id": "superbia:pride_terminal",
+    "count": 1
+  }
+}

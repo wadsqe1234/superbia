@@ -19,6 +19,7 @@ public final class GuideNetworking {
     public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToClient(GuideSyncPayload.TYPE, GuideSyncPayload.CODEC, GuideSyncPayload::handle);
+        registrar.playToClient(OpenTerminalPayload.TYPE, OpenTerminalPayload.CODEC, OpenTerminalPayload::handle);
     }
 
     /** Server reload: parse data/superbia/guidebook/*.json through the target Identifier codec. */
