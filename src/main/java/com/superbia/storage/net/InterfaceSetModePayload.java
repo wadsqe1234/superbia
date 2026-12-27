@@ -5,8 +5,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** C2S: set the transfer mode of the interface at {@code pos} (0 = insert, 1 = extract). */
 public record InterfaceSetModePayload(long pos, int mode) implements CustomPacketPayload {

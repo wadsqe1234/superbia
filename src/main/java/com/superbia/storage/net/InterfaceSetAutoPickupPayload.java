@@ -5,8 +5,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** C2S: enable/disable automatic item-entity pickup for the interface at {@code pos}. */
 public record InterfaceSetAutoPickupPayload(long pos, boolean enabled) implements CustomPacketPayload {

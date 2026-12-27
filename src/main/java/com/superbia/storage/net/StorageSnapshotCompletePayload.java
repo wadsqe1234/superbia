@@ -6,7 +6,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** S2C: the snapshot is complete; after this packet deltas with consecutive revisions follow. */
 public record StorageSnapshotCompletePayload(int subscriptionId, int totalEntries, long revision)

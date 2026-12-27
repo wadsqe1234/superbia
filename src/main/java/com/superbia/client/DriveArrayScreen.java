@@ -35,10 +35,8 @@ import java.util.List;
  * are kept from the old screen.</p>
  */
 public class DriveArrayScreen extends AbstractContainerScreen<DriveArrayMenu> {
-    private static final int BG = 0xFF3F4E6C;
     private static final int TOP_BG = 0xFF62749A;
     private static final int BORDER = 0xFFB6C6E4;
-    private static final int SLOT_BG = 0xFF6A7996;
     private static final int SLOT_BORDER = 0xFF2C3C58;
     private static final int TEXT = 0xFFF2F6FF;
     private static final int DIM = 0xFFD6E0F2;

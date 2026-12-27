@@ -5,8 +5,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** C2S: set the filter mode of the interface at {@code pos} (0 = blacklist, 1 = whitelist). */
 public record InterfaceSetFilterModePayload(long pos, int filterMode) implements CustomPacketPayload {

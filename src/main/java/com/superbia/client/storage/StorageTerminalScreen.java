@@ -51,11 +51,9 @@ public class StorageTerminalScreen extends AbstractContainerScreen<StorageTermin
     private static final int BG = 0xFF3F4E6C;
     private static final int TOP_BG = 0xFF62749A;
     private static final int BORDER = 0xFFB6C6E4;
-    private static final int SLOT_BG = 0xFF6A7996;
     private static final int SLOT_BORDER = 0xFF2C3C58;
     private static final int LIST_BG = 0xFF34435F;
     private static final int ROW_HOVER = 0xFF4E6086;
-    private static final int CELL_HOVER = 0xFF8294B6;
     private static final int TEXT = 0xFFF2F6FF;
     private static final int DIM = 0xFFB4C4DE;
     private static final int ACCENT = 0xFF9AD4FF;
@@ -91,10 +89,6 @@ public class StorageTerminalScreen extends AbstractContainerScreen<StorageTermin
     private static final int UNBIND_H = 16;
     private static final int UNBIND_Y = 4;
     private static final int UNBIND_GAP = 6;
-    private static final int UNBIND_FILL = 0xFF5A2226;
-    private static final int UNBIND_FILL_HOVER = 0xFF7A2E33;
-    private static final int UNBIND_OUTLINE = 0xFFB05050;
-    private static final int UNBIND_OUTLINE_HOVER = 0xFFFFA0A0;
     private static final int UNBIND_TEXT = 0xFFFFDDDD;
 
     // Toolbar row (widgets).

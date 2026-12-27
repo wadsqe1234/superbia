@@ -83,9 +83,6 @@ public final class SuperbiaSetGuard {
         return com.superbia.SuperbiaConfig.voidRescueTicks();
     }
 
-    private static final EquipmentSlot[] SLOTS = {
-            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
-    };
 
     /** 玩家此刻是否真的持有傲慢之剑（主手或副手）。 */
     private static boolean holdsSword(Player player) {

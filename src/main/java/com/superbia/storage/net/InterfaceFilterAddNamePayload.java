@@ -5,8 +5,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** C2S: add an item to the interface filter by its registry name, e.g. {@code minecraft:diamond}. */
 public record InterfaceFilterAddNamePayload(long pos, String registryName) implements CustomPacketPayload {

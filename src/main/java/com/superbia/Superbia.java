@@ -18,8 +18,7 @@ public class Superbia {
         modContainer.registerConfig(ModConfig.Type.COMMON, SuperbiaConfig.SPEC);
         NeoForge.EVENT_BUS.register(this);
 
-        // P3 foundational slice. Gameplay/content registries are added here only after
-        // their owning classes and target-version codecs are migrated and verified.
+        // Content registries (mod bus); registration order matches the 1.21.1 line.
         ModItems.ITEMS.register(modEventBus);
         ModItems.CREATIVE_TABS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);

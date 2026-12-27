@@ -1,6 +1,5 @@
 package com.superbia.combat;
 
-import com.superbia.ModItems;
 import com.superbia.Superbia;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.bus.api.EventPriority;

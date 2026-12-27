@@ -54,9 +54,9 @@ import java.util.List;
  * <p>目标 26 适配：GUI 覆层改用提取式 {@link GuiGraphicsExtractor}（经 {@link RegisterGuiLayersEvent} 注册的
  * {@code GuiLayer}）；世界云/辉光不再有 {@code RenderLevelStageEvent.AFTER_PARTICLES} 的即时缓冲源，改为在
  * {@link SubmitCustomGeometryEvent} 中向 {@link SubmitNodeCollector} 提交顶点，由目标的提取/提交管线绘制。
- * 旧 {@code SuperbiaRenderTypes.NUKE_SMOKE/NUKE_GLOW} 与 {@code SuperbiaShaders.NUKE} 未迁：本类自建两条私有管线
- * （原版 {@code core/position_tex_color} 着色器 + 目标 {@code BlendFunction}），继续采样随包的 4×4 烟雾/辉光图集。
- * 自定 {@code nuke_fx} 流动噪声着色器不随迁，辉光层为静态图集×顶点色的加色近似，不是视觉等价。</p>
+ * 烟雾层由本类自建一条私有管线（原版 {@code core/position_tex_color} 着色器 + 目标 {@code BlendFunction}），
+ * 继续采样随包的 4×4 烟雾图集；辉光层走 {@link SuperbiaRenderTypes#nukeGlow()}（{@link SuperbiaShaders} 登记的
+ * 真实 {@code nuke_fx} 着色器，与旧线一致）。</p>
  */
 @EventBusSubscriber(modid = Superbia.MODID, value = Dist.CLIENT)
 public final class NukeClientEffects {
@@ -68,7 +68,6 @@ public final class NukeClientEffects {
     private static final int FLASH_TICKS = 12;
     private static final int SHAKE_TICKS = 60;
     private static final float SHAKE_MAX_DEGREES = 6.2F;
-    private static final int HEAT_OVERLAY_ALPHA = 90;
     /** 收到服务端 damage-end 后橙色滤镜淡出的 tick 数。 */
     private static final int DAMAGE_FADE_TICKS = 18;
     /** 客户端兜底：即使未收到结束包也不会无限保留橙色滤镜（大于服务端发现上限 1200 + 最后一段 127 tick）。 */
@@ -78,9 +77,6 @@ public final class NukeClientEffects {
     /** 烟雾/星云图集：256×256，4×4 张 64×64 柔和噪声烟团（旧线既有资源，目标资源树已随包）。 */
     private static final Identifier NUKE_SMOKE_TEX =
             Identifier.fromNamespaceAndPath(Superbia.MODID, "textures/entity/nuke_smoke.png");
-    /** 等离子辉光图集：白炽核心 + 日冕环 + 丝状射线。 */
-    private static final Identifier NUKE_GLOW_TEX =
-            Identifier.fromNamespaceAndPath(Superbia.MODID, "textures/entity/nuke_glow.png");
 
     /**
      * 烟雾层管线：原版 {@code core/position_tex_color}（贴图 × 顶点色 × ColorModulator），POSITION_TEX_COLOR 四边形。
