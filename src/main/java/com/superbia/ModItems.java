@@ -208,6 +208,9 @@ public final class ModItems {
             ITEMS.registerItem("superbia_sword", com.superbia.item.SuperbiaSwordItem::new,
                     props -> props.fireResistant()
                             .sword(net.minecraft.world.item.ToolMaterial.NETHERITE, 3.0F, -2.4F)
+                            // 永不可破坏 → 不需要铁砧修复：移除 .sword() 从 NETHERITE 工具材质写入的 REPAIRABLE
+                            // （否则 JEI 的“铁砧”分类会按该组件列出 剑 + 下界合金锭 → 剑 的修复配方）。
+                            .component(DataComponents.REPAIRABLE, (Repairable) null)
                             .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
                             // 永不可破坏是设定的一部分，不在物品面板里显示“无法破坏”标签（与工具/盔甲/护盾一致）。
                             .component(DataComponents.TOOLTIP_DISPLAY,
@@ -309,7 +312,8 @@ public final class ModItems {
                 .durability(type.getDurability(material.durability()))
                 .component(DataComponents.EQUIPPABLE, Equippable.builder(type.getSlot())
                         .setEquipSound(material.equipSound()).setAsset(material.assetId()).build())
-                .component(DataComponents.REPAIRABLE, new Repairable(HolderSet.direct(SUPERBIA_INGOT)))
+                // 永不可破坏 → 不写 REPAIRABLE 修复材料（旧迁移值 SUPERBIA_INGOT 会让 JEI“铁砧”分类列出修复配方）。
+                .component(DataComponents.REPAIRABLE, (Repairable) null)
                 .component(DataComponents.ITEM_NAME,
                         Component.translatable("item.superbia.superbia_" + type.getName()).withStyle(ChatFormatting.RED))
                 .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
@@ -328,6 +332,8 @@ public final class ModItems {
             ITEMS.registerItem("superbia_pickaxe", com.superbia.item.SuperbiaPickaxeItem::new,
                     props -> superbiaToolProps(props, "superbia_pickaxe")
                             .pickaxe(ToolMaterial.NETHERITE, 21.0F, -2.8F)
+                            // 永不可破坏 → 移除工具材质写入的 REPAIRABLE（同上，避免 JEI 铁砧分类列出修复配方）。
+                            .component(DataComponents.REPAIRABLE, (Repairable) null)
                             .component(DataComponents.ENCHANTABLE, null));
 
     private static Item.Properties superbiaToolProps(Item.Properties props, String toolName) {
@@ -369,6 +375,7 @@ public final class ModItems {
             ITEMS.registerItem("superbia_shovel", com.superbia.item.SuperbiaShovelItem::new,
                     props -> superbiaToolProps(props, "superbia_shovel")
                             .shovel(ToolMaterial.NETHERITE, 22.0F, -3.0F)
+                            .component(DataComponents.REPAIRABLE, (Repairable) null)
                             .component(DataComponents.ENCHANTABLE, null));
 
     /** 绿洲再临之锄：瞬间挖掘 + Shift/右键催生，普通右键保留目标默认耕地动作。 */
@@ -376,6 +383,7 @@ public final class ModItems {
             ITEMS.registerItem("superbia_hoe", com.superbia.item.SuperbiaHoeItem::new,
                     props -> superbiaToolProps(props, "superbia_hoe")
                             .hoe(ToolMaterial.NETHERITE, 16.0F, 0.0F)
+                            .component(DataComponents.REPAIRABLE, (Repairable) null)
                             .component(DataComponents.ENCHANTABLE, null));
 
     /** 生命凋落之斧：瞬间挖掘/无视等级、一键砍树、Shift切换；非Shift右键保留目标默认斧动作。 */
@@ -383,6 +391,7 @@ public final class ModItems {
             ITEMS.registerItem("superbia_axe", com.superbia.item.SuperbiaAxeItem::new,
                     props -> superbiaToolProps(props, "superbia_axe")
                             .axe(ToolMaterial.NETHERITE, 25.0F, -3.0F)
+                            .component(DataComponents.REPAIRABLE, (Repairable) null)
                             .component(DataComponents.ENCHANTABLE, null));
 
     /** 微型人造黑洞：雪球式投掷物，命中后展开黑洞牵引生物与掉落物5秒。 */
