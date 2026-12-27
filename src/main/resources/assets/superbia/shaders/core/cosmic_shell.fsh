@@ -1,20 +1,28 @@
 #version 330
 
-// 26 层球面采样的程序化星空（立方体贴图采样）——物品星空覆层。
+// 物品星空覆层（cosmic_shell）——纯物品局部空间的旋转星场（第 64 轮，用户实机反馈后重写）。
 //
-// 为什么用 cube 映射而不是经纬等距投影：
-//   经纬投影在两级附近 du/dθ 发散，格子会被压成横条，星芒看起来像被拉长；
-//   按方向选立方体的面再投影，六个面上的格子面积近似相等，不存在极点畸变。
+// 旧实现把「视线方向球面采样」（u0/v0）与「物品局部坐标偏移」(local*1.25) 混在一起：
+//  · GUI 内视线恒定 → 只剩局部偏移，星点是各向同性的；
+//  · 手持/掉落/展示框里物品相对相机有张角，逐片元视线方向变化经 scale*0.42*GRID（最高约 72 格/单位）
+//    放大后，各壳层的星场沿不同方向被剪切/拉伸 → 星芒被拉成沿物品的斜向长条（实机反馈“星星都被拉长了”）。
+// 现在彻底去掉逐片元视线项：每层星场都在物品 UV 平面内用局部坐标采样，
+//    格点在各层自己的坐标系里作刚性旋转（R(θ_i(t))·p）和微小圆周平移，不改变格子形状 →
+//    星芒永远是正方形格子里的各向同性四角星，物品被斜着拿/展示时只会随贴图一起透视，不再出现条纹。
 //
-// 目标 26.1.2：参数改从 std140 UBO `SuperbiaParams` 读取（由 SuperbiaShaderUniforms 每帧写入切片），
-// 不再使用 #version 150 的裸 uniform。星场数学与原 1.21.1 版本逐行一致（仅按实机观感调过星芒尺寸/底色浓度）。
+// 连续性（实机反馈“物品栏内星星特效循环极其不流畅、播完一遍从头开始”）：
+//  1. 每颗星严格位于自己的格子内（星心抖动 ≤0.10 格、臂长 ≤0.40 格，格边界上星形恒为 0）；
+//     时间只驱动「整层刚性旋转 + 整层刚性平移 + 单颗星亮度呼吸」，不驱动格子索引重哈希、不驱动缩放 →
+//     星点沿圆弧连续流动，没有任何跳变，也不需要“循环重播”。
+//  2. 遮罩区域输出不透明度 = mask（完全不透明）：旧贴图是 12 帧、每帧 3 tick（约 6.7fps、1.8 秒一轮）的
+//     循环动画，此前透过 28% 左右不透明的星光底色显出明暗脉冲，被看成“星空播完一遍又从头开始”；
+//     现在遮罩区域只显示程序化星空，底图动画只在未被遮罩的剑柄/柄部保留。
 
 #moj_import <minecraft:dynamictransforms.glsl>
 
-#define PI_ 3.14159265358979
-const int   SHELLS  = 26;   // 层数越高，角度间密度越均匀
-const int   GRID    = 12;
-const int   DENSITY = 100;
+const int   SHELLS  = 26;   // 壳层数（每层一套独立星场，叠出纵深）
+const float CELLS   = 15.0;  // 横跨物品 16×16 平面（local 0..1）的星格数：每格约 1.07 贴图像素
+const float DENSITY = 100.0;
 
 uniform sampler2D Sampler0;
 
@@ -26,8 +34,6 @@ layout(std140) uniform SuperbiaParams {
 };
 
 #define time      Params0.x
-#define yaw       Params0.y
-#define pitch     Params0.z
 #define opacity   Params0.w
 #define spriteRect SpriteRect
 #define maskRect  MaskRect
@@ -49,29 +55,18 @@ uint hash3(int a, int b, int c) {
     return mix32(uint(a) * 0x9e3779b1u ^ uint(b) * 0x85ebca6bu ^ uint(c) * 0xc2b2ae35u);
 }
 
-mat3 rotAxis(vec3 axis, float ang) {
-    float s = sin(ang), c = cos(ang), t = 1.0 - c;
-    axis = normalize(axis);
-    return mat3(
-        t*axis.x*axis.x + c,          t*axis.x*axis.y - axis.z*s, t*axis.x*axis.z + axis.y*s,
-        t*axis.x*axis.y + axis.z*s,   t*axis.y*axis.y + c,        t*axis.y*axis.z - axis.x*s,
-        t*axis.x*axis.z - axis.y*s,   t*axis.y*axis.z + axis.x*s, t*axis.z*axis.z + c);
-}
-
-// 四角星芒：亮核 + 两条交叉光臂 + 光晕
-float starShape(vec2 p, float seed) {
+// 四角星芒：亮核 + 两条交叉光臂 + 光晕。星体完全位于以格子中心为原点、半径 0.5 格的圆内，
+// 格边界（|p| = 0.5）上函数值为 0 → 相邻格子的随机星场在边界处连续衔接（刚性旋转时不会突兀跳变）。
+float starShape(vec2 p) {
     float r = length(p);
-    if (r > 0.5) {
+    if (r >= 0.5) {
         return 0.0;
     }
-    // 旧线核半径 0.13 格、臂宽 1/14 格：在 16px 物品图标上星核不到 0.3px，被采样稀释成不可见的噪点。
-    // 放宽到核 0.20 格、臂宽 1/9 格、光晕 0.46 格，使 GUI 图标与手持/展示两种尺度下都看得到完整四角星。
     float core = smoothstep(0.20, 0.0, r);
-    float armX = pow(max(0.0, 1.0 - abs(p.y) * 9.0), 2.0) * smoothstep(0.5, 0.0, abs(p.x));
-    float armY = pow(max(0.0, 1.0 - abs(p.x) * 9.0), 2.0) * smoothstep(0.5, 0.0, abs(p.y));
-    float halo = smoothstep(0.46, 0.0, r) * 0.35;
-    float twinkle = 0.75 + 0.25 * sin(seed * 6.2831 + 3.0);
-    return clamp((core + (armX + armY) * 0.55 + halo) * twinkle, 0.0, 1.0);
+    float armX = pow(max(0.0, 1.0 - abs(p.y) * 11.0), 2.0) * smoothstep(0.40, 0.0, abs(p.x));
+    float armY = pow(max(0.0, 1.0 - abs(p.x) * 11.0), 2.0) * smoothstep(0.40, 0.0, abs(p.y));
+    float halo = smoothstep(0.34, 0.0, r) * 0.35;
+    return clamp(core + (armX + armY) * 0.55 + halo, 0.0, 1.0);
 }
 
 void main() {
@@ -83,69 +78,50 @@ void main() {
     float mask  = gate * opacity;
     if (mask <= 0.004) { discard; }
 
-    vec3 dir = normalize(-viewPos);
-    float sp = sin(radians(pitch)), cp = cos(radians(pitch));
-    dir = vec3(dir.x, dir.y * cp - dir.z * sp, dir.y * sp + dir.z * cp);
-    float sy = sin(radians(-yaw)), cy = cos(radians(-yaw));
-    dir = vec3(dir.z * sy + dir.x * cy, dir.y, dir.z * cy - dir.x * sy);
-    dir = normalize(dir);
-
+    vec2 p = local - 0.5;
     vec3 acc = vec3(0.0);
 
     for (int i = 0; i < SHELLS; i++) {
         uint hs = hash3(i, 17, 41);
         float a1 = float(hs & 0xffffu) / 65535.0;
         float a2 = float((hs >> 16) & 0xffffu) / 65535.0;
-
-        vec3 axis = normalize(vec3(sin(a1 * 6.2831), cos(a2 * 6.2831), sin((a1 + a2) * 6.2831)));
-        vec3 ray  = rotAxis(axis, a1 * 6.2831) * dir;
-
-        // ---- 立方体贴图映射：按最大轴选面，投到该面 ----
-        vec3 ad = abs(ray);
-        vec2 cuv;
-        int face;
-        if (ad.x >= ad.y && ad.x >= ad.z) {
-            cuv = ray.zy / max(ad.x, 1e-6);
-            face = ray.x > 0.0 ? 0 : 1;
-        } else if (ad.y >= ad.z) {
-            cuv = ray.xz / max(ad.y, 1e-6);
-            face = ray.y > 0.0 ? 2 : 3;
-        } else {
-            cuv = ray.xy / max(ad.z, 1e-6);
-            face = ray.z > 0.0 ? 4 : 5;
-        }
-        float u0 = cuv.x * 0.5 + 0.5;
-        float v0 = cuv.y * 0.5 + 0.5;
-
         float depth = float(SHELLS - i);
-        float scale = depth * 0.45 + 2.5;
-        // 面上 u、v 同倍率，格子保持正方形；时间只作用于 v 做缓慢漂移
-        float u = u0 * scale * 0.42;
-        float v = (v0 + time * 0.02) * scale * 0.42;
-        // 星场必须铺满整个物品表面：按物品局部坐标(local 0..1)平移采样位置，固定 1.25×12 = 15 格横跨整个物品。
-        //  · 只靠视线方向(cube 映射)时，手持/掉落/展示框里的物品在视角里只占很小一块 → 整个物品每层只落进 1~5 格，
-        //    多数遮罩区域没有星（用户实机：物品上只有零星效果、没覆盖到该有的位置）。
-        //  · 旧的 GUI 专用 6.0 倍率把 72 格塞进一个 16px 图标（每格 0.2~0.7 屏幕像素）→ 星形全部小于一个像素，
-        //    只剩一层灰白噪点，看上去像"没有星空"。
-        // 取 1.25：16px 图标在 2~3 倍 GUI 缩放下每格 2~4 px、手持/展示时每格 ~15~25 px，星芒在两种尺度下都可辨认；
-        // 密度 7% × 26 层足以让星点铺满遮罩形状（与盔甲 cosmic_armor 的星场密度同档）。
-        // 世界分支的 u0/v0 仍随视线方向变化，提供随相机/物品移动的视差；local 偏移不再乘 guiMode。
-        u += (local.x - 0.5) * 1.25;
-        v += (local.y - 0.5) * 1.25;
+        float near = 1.0 - depth / float(SHELLS);   // 0 = 最远层 → 1 = 最近层
 
-        ivec2 cell = ivec2(floor(vec2(u, v) * float(GRID)));
-        uint h = hash3(cell.x * 7 + face, cell.y, i);
+        // 每层绕物品中心刚性旋转：相邻层方向交替，越靠近观察者的层转得略快。
+        // 角速度约 0.03~0.34 rad/s（最慢一层约 3 分钟转一圈，最快约 18 秒一圈）。
+        float dirSign = ((i & 1) == 0) ? 1.0 : -1.0;
+        float spin = dirSign * (0.05 + 0.20 * near) * (0.55 + 0.90 * a2);
+        float ang = a1 * 6.2831 + time * spin;
+        float cs = cos(ang), sn = sin(ang);
+        vec2 q = vec2(cs * p.x - sn * p.y, sn * p.x + cs * p.y);
+
+        // 整层星点图案的格点：各层独立相位 + 小半径圆周漂移（只是刚性平移，不重哈希）。
+        vec2 phase = vec2(a1, a2) * 37.0 + float(i) * vec2(5.3, 9.1);
+        float orbitSpeed = 0.10 + 0.25 * a1;
+        float orbitPhase = a2 * 6.2831;
+        vec2 orbit = vec2(cos(time * orbitSpeed + orbitPhase), sin(time * orbitSpeed + orbitPhase)) * 0.22;
+        vec2 g = q * CELLS + phase + orbit;
+
+        ivec2 cell = ivec2(floor(g));
+        uint h = hash3(cell.x, cell.y, i);
         if (int(h % uint(DENSITY)) >= 7) continue;
 
-        vec2 f = fract(vec2(u, v) * float(GRID)) - 0.5;
+        vec2 f = fract(g) - 0.5;
         float ox = float((h >> 5) & 0xffu) / 255.0 - 0.5;
         float oy = float((h >> 13) & 0xffu) / 255.0 - 0.5;
-        f += vec2(ox, oy) * 0.45;
+        f += vec2(ox, oy) * 0.20;   // 星心偏移 ≤0.10 格 → 最远 0.10+0.40=0.50 格，严格留在本格内
 
         float seed = float(h % 1000u) / 1000.0;
-        float star = starShape(f, seed);
-
-        float alpha = star * (0.45 + 1.0 / depth) * 0.95;
+        // 每颗星的大小/亮度各不相同（都由哈希导出）：大部分是细碎小星，少数是更大的亮星，层次更接近真实星野。
+        // size ≤ 1 → 星体最远 0.10 + 0.40*1 = 0.50 格，仍然严格留在本格内（旋转时不跨越边界）。
+        float size = 0.55 + 0.45 * fract(seed * 7.31);
+        float bright = 0.45 + 0.55 * fract(seed * 13.7);
+        float star = starShape(f / size) * bright;
+        // 单颗星的亮度呼吸：相位取自哈希、速度各不相同 → 各自平滑闪烁，不是整幅图同步循环。
+        float speed = 0.8 + 2.2 * (float((h >> 21) & 0x3fu) / 63.0);
+        float twinkle = 0.70 + 0.30 * sin(time * speed + seed * 6.2831);
+        float alpha = star * twinkle * (0.45 + 1.0 / depth) * 0.95;
 
         float warm = step(0.86, seed);
         vec3 tint = mix(vec3(0.62, 0.78, 1.0), vec3(1.0, 0.95, 0.85), warm);
@@ -155,9 +131,7 @@ void main() {
     vec3 shade = vertexColor.rgb * 0.2 + 0.8;
     acc *= shade * 1.5;
 
-    // 深空底色（旧线 0.030/0.036/0.090）略提亮、不透明度 1.6→2.0：让遮罩区域整体被暗蓝星空"盖住"，
-    // 而不是只在原贴图上叠一层几乎看不见的灰。星点峰值仍会推到 1。
+    // 深空底色 + 星点；遮罩区域完全不透明（alpha = mask），盖住底图的旧 12 帧循环动画。
     vec3 col = vec3(0.045, 0.055, 0.140) + acc;
-    float alpha = clamp(max(max(col.r, col.g), col.b) * 2.0, 0.0, 1.0) * mask;
-    fragColor = vec4(clamp(col, 0.0, 1.0), alpha) * ColorModulator;
+    fragColor = vec4(clamp(col, 0.0, 1.0), 1.0) * mask * ColorModulator;
 }
