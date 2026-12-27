@@ -17,6 +17,7 @@
 - 基线实机已确认（launch-1065）：手持剑星场铺满整刃、底图棋盘明暗可见；创造/快捷栏图标底图色清晰、星点极细碎。**GUI 图标星点稀疏/细碎（旧参数 6.0 倍频=72 格/图标）与物品栏约 1.8 s 亮度周期（实测为底图 12 帧动画透过半透明覆层显现）尚未修改**——任何偏离旧参数的改法须先向用户说明并获确认。
 - `update()` 每帧调用、`time` 每帧刷新（launch-1066 探针实测，探针已删）；不要再把“GUI 不重算”当原因。
 - 第 66 轮已补齐终端图鉴的 12 条原版类型配方显示（定向同步增加 `RecipeType.CRAFTING`/`SMITHING`，`GuideRecipeClientCache` + `TerminalScreen` 锻造行/普通合成原料网格，launch-1069 实机逐项可见；专用服 35 探针全 PASS）。据此此前“唯一已知显示缺口”已关闭；剩余未验收项见交接 §209/§218 的验证边界与状态文档 §16。
+- 第 67 轮：`superbia_*` 系列工具/盔甲（剑/镐/斧/锹/锄/四甲）的 `REPAIRABLE` 组件已移除（它们永不可破坏；此前 `.sword/.pickaxe…(ToolMaterial.NETHERITE)` 自动写入修复材料、四甲显式写 `SUPERBIA_INGOT`，JEI 铁砧分类据此列出修复配方）。`artificial_bedrock_*` 系列保留其应有的修复材料；`EquipmentRepairProbe` 已逐件断言（36 探针全 PASS），launch-1076 实测 JEI 剑的用途页不再有“铁砧”分类。
 - 已实机验证通过、继续沿用的部分：物品覆层 z 顺序修复（`CosmicOverlayRenderer.flushBaseLayers` 刷四种物品 sheet 固定批次，对齐 Re-Avaritia 26.1.2 参考实现）；红名（`event/ItemNames.java`）；完整 55 条描述（`event/ItemDescriptions.java`）；语言键补齐；不可破坏提示隐藏；暗物质护盾 `DarkMatterShieldSpecialRenderer`。
 
 ## 工具与构建约定
