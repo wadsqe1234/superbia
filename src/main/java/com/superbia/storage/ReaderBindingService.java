@@ -101,6 +101,7 @@ public final class ReaderBindingService {
     private static void openMobileHandle(ServerPlayer player, PortableReaderHandle handle, ItemStack working) {
         StorageManager manager = StorageManager.get(player.level().getServer());
         manager.onLogin(player);
+        closeOpenTerminal(player);
         UUID bound = working.get(ModDataComponents.READER_CHANNEL.get());
         if (bound == null) {
             openExternalMenu(player, handle, null, true);
@@ -127,6 +128,7 @@ public final class ReaderBindingService {
                                          ItemStack stack) {
         StorageManager manager = StorageManager.get(player.level().getServer());
         manager.onLogin(player);
+        closeOpenTerminal(player);
         UUID bound = stack.get(ModDataComponents.READER_CHANNEL.get());
         if (bound == null) {
             openMobileMenu(player, hand, inventorySlot, null, true);
@@ -158,6 +160,7 @@ public final class ReaderBindingService {
         }
         StorageManager manager = StorageManager.get(player.level().getServer());
         manager.onLogin(player);
+        closeOpenTerminal(player);
         BlockPos pos = reader.getBlockPos();
         UUID bound = reader.boundChannel;
         if (bound == null) {
@@ -213,6 +216,18 @@ public final class ReaderBindingService {
             menu.readerBoundChannel = boundChannel;
             return menu;
         }, Component.translatable("gui.superbia.storage.title")));
+    }
+
+    /**
+     * Closes a still-open terminal/reader menu before a new reader menu primes its subscription.
+     * Otherwise {@code ServerPlayer.openMenu} would invoke the old menu's {@code removed} hook
+     * after the fresh subscription was created, and the unconditional terminal-close cleanup would
+     * immediately unsubscribe the newly opened bound reader.
+     */
+    private static void closeOpenTerminal(ServerPlayer player) {
+        if (player.containerMenu instanceof StorageTerminalMenu) {
+            player.doCloseContainer();
+        }
     }
 
     // ------------------------------------------------------------------ bind while pending
