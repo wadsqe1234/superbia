@@ -17,6 +17,7 @@ public final class ClientEntityRenderers {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.DARK_MATTER_ARROW.get(), DarkMatterArrowRenderer::new);
         event.registerEntityRenderer(ModEntities.SUPERBIA_ARROW.get(), SuperbiaArrowRenderer::new);
+        event.registerEntityRenderer(ModEntities.BLACK_HOLE.get(), BlackHoleRenderer::new);
         event.registerEntityRenderer(ModEntities.ANNIHILATION_BOMB.get(), AnnihilationBombRenderer::new);
         // Target-native replacement for the legacy ThrownTridentRenderer getTextureLocation mixin.
         event.registerEntityRenderer(EntityType.TRIDENT, DarkMatterThrownTridentRenderer::new);
