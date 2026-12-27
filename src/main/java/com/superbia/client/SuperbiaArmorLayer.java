@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -86,8 +87,7 @@ public class SuperbiaArmorLayer extends RenderLayer<AvatarRenderState, PlayerMod
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords,
                        AvatarRenderState state, float yRot, float xRot) {
-        // §12 的教训：着色器没装载时直接不画，让"没效果"退化成"没有星空"而不是崩游戏。
-        // 目标 26：字段是 final RenderPipeline，恒非 null，这里保留旧门控形状但不再会提前返回。
+        // 管线未注册（客户端启动期 RegisterRenderPipelinesEvent 之前）时直接不画，让"没效果"退化成"没有星空"而不是崩游戏。
         if (SuperbiaShaders.COSMIC_ARMOR == null) {
             return;
         }
@@ -98,6 +98,9 @@ public class SuperbiaArmorLayer extends RenderLayer<AvatarRenderState, PlayerMod
         // 物品栏等 GUI 用单独的遮罩（旧线默认与世界上相同，SuperbiaRenderTypes 里 GUI 只是别名）。
         // 旧线在渲染时读投影类型；目标提交发生在帧装配阶段，仍在制表/绘制期间调用，按当前投影类型现算。
         boolean inGui = SuperbiaRenderTypes.isOrthographic();
+        float time = SuperbiaShaderUniforms.wallTimeSeconds();
+        float yaw = SuperbiaShaderUniforms.cameraYaw();
+        float pitch = SuperbiaShaderUniforms.cameraPitch();
 
         for (EquipmentSlot slot : ARMOR_SLOTS) {
             boolean inner = slot == EquipmentSlot.LEGS;
@@ -112,14 +115,28 @@ public class SuperbiaArmorLayer extends RenderLayer<AvatarRenderState, PlayerMod
             Identifier cells = inGui
                     ? (inner ? SuperbiaRenderTypes.STAR_CELLS_GUI_INNER : SuperbiaRenderTypes.STAR_CELLS_GUI_OUTER)
                     : (inner ? SuperbiaRenderTypes.STAR_CELLS_INNER : SuperbiaRenderTypes.STAR_CELLS_OUTER);
-            // 旧线：buffers.getBuffer(cosmicArmor(cells)) + model.renderToBuffer(poseStack, consumer, packedLight,
-            //       OverlayTexture.NO_OVERLAY, 0xFFFFFFFF)。目标改为提交模型：姿态在绘制前由模型 setupAnim(state)
-            //       重算，可见部件由逐槽实例固定；lightCoords 即旧 packedLight，overlay 仍为 NO_OVERLAY，顶点色全白。
+            // 真实 cosmic_armor 着色器（useMask=2：只有绑定贴图 alpha 不为 0 的像素格出星点）。
+            // 逐 RenderType 写入 UBO 切片：time/yaw/pitch 与旧 OutputStateShard 同源，opacity=1，guiMode 按投影类型。
+            RenderType renderType = SuperbiaRenderTypes.cosmicArmor(cells);
+            SuperbiaShaderUniforms.set(
+                    renderType,
+                    SuperbiaShaderUniforms.Effect.COSMIC_ARMOR,
+                    time,
+                    yaw,
+                    pitch,
+                    1.0F,
+                    inGui ? 1.0F : 0.0F,
+                    2.0F,
+                    0.0F,
+                    null,
+                    null);
+            // 提交模型：姿态在绘制前由模型 setupAnim(state) 重算，可见部件由逐槽实例固定；
+            // lightCoords 即旧 packedLight，overlay 仍为 NO_OVERLAY，顶点色全白。
             submitNodeCollector.submitModel(
                     model,
                     state,
                     poseStack,
-                    SuperbiaRenderTypes.cosmicArmor(cells),
+                    renderType,
                     lightCoords,
                     OverlayTexture.NO_OVERLAY,
                     0xFFFFFFFF,

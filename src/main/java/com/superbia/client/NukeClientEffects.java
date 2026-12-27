@@ -97,31 +97,9 @@ public final class NukeClientEffects {
             .withCull(false)
             .build();
 
-    /**
-     * 辉光层管线：同一贴图着色器，混合改为加色（SRC_ALPHA, ONE，对应旧 LIGHTNING_TRANSPARENCY），不写深度、无剔除。
-     * 旧自定 nuke_fx 的流动 fbm/丝状噪声无法在原版着色器中复现，仅保留图集自身的柔光纹理。
-     */
-    private static final RenderPipeline NUKE_GLOW_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
-            .withLocation(Identifier.fromNamespaceAndPath(Superbia.MODID, "pipeline/nuke_glow"))
-            .withVertexShader("core/position_tex_color")
-            .withFragmentShader("core/position_tex_color")
-            .withSampler("Sampler0")
-            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
-            .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
-            .withCull(false)
-            .build();
-
     private static final RenderType NUKE_SMOKE = RenderType.create("superbia_nuke_smoke",
             RenderSetup.builder(NUKE_SMOKE_PIPELINE)
                     .withTexture("Sampler0", NUKE_SMOKE_TEX)
-                    .setOutputTarget(OutputTarget.MAIN_TARGET)
-                    .bufferSize(16384)
-                    .createRenderSetup());
-
-    private static final RenderType NUKE_GLOW = RenderType.create("superbia_nuke_glow",
-            RenderSetup.builder(NUKE_GLOW_PIPELINE)
-                    .withTexture("Sampler0", NUKE_GLOW_TEX)
                     .setOutputTarget(OutputTarget.MAIN_TARGET)
                     .bufferSize(16384)
                     .createRenderSetup());
@@ -425,11 +403,13 @@ public final class NukeClientEffects {
         }
     }
 
-    /** 模组总线事件：把两条私有管线登记进目标的着色器预编译集合，否则自建 RenderType 无法取到已编译管线。 */
+    /**
+     * 模组总线事件：把烟雾层的私有管线登记进目标的着色器预编译集合。
+     * 辉光层的管线（{@code SuperbiaShaders.NUKE_GLOW}，真实 nuke_fx 着色器）由 {@link SuperbiaShaders} 自己登记。
+     */
     @SubscribeEvent
     public static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(NUKE_SMOKE_PIPELINE);
-        event.registerPipeline(NUKE_GLOW_PIPELINE);
     }
 
     /**
@@ -494,6 +474,21 @@ public final class NukeClientEffects {
         }
 
         OrderedSubmitNodeCollector glow = collector.order(1);
+        RenderType glowType = SuperbiaRenderTypes.nukeGlow();
+        // 真实 nuke_fx 着色器（glow=1）：time 与旧 OutputStateShard 同源（墙钟秒），glow 固定 1。
+        // 逐 RenderType 写入 UBO 切片；绘制时由 SuperbiaShaderUniforms 绑定。
+        SuperbiaShaderUniforms.set(
+                glowType,
+                SuperbiaShaderUniforms.Effect.NUKE,
+                SuperbiaShaderUniforms.wallTimeSeconds(),
+                0.0F,
+                0.0F,
+                1.0F,
+                0.0F,
+                0.0F,
+                1.0F,
+                null,
+                null);
         for (Blast b : BLASTS) {
             if (!b.dimension.equals(dim)) {
                 continue;
@@ -505,7 +500,7 @@ public final class NukeClientEffects {
             }
             pose.pushPose();
             pose.translate((float) (b.x - cam.x), (float) (b.y - cam.y), (float) (b.z - cam.z));
-            glow.submitCustomGeometry(pose, NUKE_GLOW, (vertexPose, vc) -> renderCloud(vertexPose, vc, right, up, b, t, true));
+            glow.submitCustomGeometry(pose, glowType, (vertexPose, vc) -> renderCloud(vertexPose, vc, right, up, b, t, true));
             pose.popPose();
         }
     }
@@ -725,7 +720,9 @@ public final class NukeClientEffects {
             float ox = right.x * rx + up.x * ry;
             float oy = right.y * rx + up.y * ry;
             float oz = right.z * rx + up.z * ry;
-            vc.addVertex(pose, dx + ox, dy + oy, dz + oz).setColor(r, g, b, a).setUv(uu[i], vv[i]);
+            // setLight：辉光管线顶点格式 POSITION_COLOR_TEX_LIGHTMAP 需要 UV2（fsh 不采样 lightmap，全亮即可）；
+            // 烟雾管线 POSITION_TEX_COLOR 没有 UV2 元素，该调用为无害的空操作。
+            vc.addVertex(pose, dx + ox, dy + oy, dz + oz).setColor(r, g, b, a).setUv(uu[i], vv[i]).setLight(15728880);
         }
     }
 

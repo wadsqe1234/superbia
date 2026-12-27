@@ -3,6 +3,7 @@ package com.superbia.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.superbia.client.StarVeilLayer;
 import com.superbia.client.SuperbiaRenderTypes;
+import com.superbia.client.SuperbiaShaderUniforms;
 import com.superbia.client.SuperbiaShaders;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -11,6 +12,7 @@ import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
@@ -67,20 +69,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *       右手取 {@code model.rightArm}、左手取 {@code model.leftArm}；模型经 {@code AvatarRenderer.getModel()} 取得（目标返回 {@code PlayerModel}）。</li>
  * </ul>
  *
- * <h2>视觉降级与未验证风险（不得宣称等价）</h2>
+ * <h2>着色器与绘制顺序（§211 起）</h2>
  * <ul>
- *   <li>按交接 §169，{@code COSMIC_ARMOR} 是原版核心 {@code core/position_tex_color} 静态回退：
- *       {@code texture(Sampler0, UV0) * vertexColor}，{@code Sampler0} 绑方块图集、无光照雾。旧线第一人称手臂走
- *       {@code cosmic_armor} 程序化星空（时间漂移、按视线采样）；目标回退只是在手臂 UV 处把方块图集像素以半透明方式
- *       叠在皮肤上，<b>不产生星空</b>，观感与旧线不等价。</li>
+ *   <li>真实 {@code cosmic_armor} 着色器（useMask=0 整片星空）已恢复：{@code SuperbiaRenderTypes.cosmicArmorVeil()}
+ *       = {@code superbia_cosmic_armor_arm} RenderType；提交前把当前时间/相机 yaw,pitch/guiMode 写进该 RenderType 的
+ *       UBO 切片（{@code SuperbiaShaderUniforms.set}），绘制时由 Mixin 链绑定。</li>
  *   <li>目标 {@code ItemInHandRenderer.renderHandsWithItems} 在两只手都提交完后才调用
  *       {@code FeatureRenderDispatcher.renderAllFeatures()}：先实心后半透明。vanilla 皮肤手臂（{@code entityTranslucent}）
- *       与本覆层（{@code COSMIC_ARMOR} 的 TRANSLUCENT 混合）都进入半透明 {@code ModelPartFeatureRenderer} 桶，
+ *       与本覆层（TRANSLUCENT 混合）都进入半透明 {@code ModelPartFeatureRenderer} 桶，
  *       但该桶按 {@code HashMap<RenderType, List<...>>} 的键遍历，不同 RenderType 之间的绘制先后不由提交顺序保证；
  *       同一 RenderType 内才保持提交顺序。旧线"先 endBatch 刷底再画覆层"的保证在目标不存在：若覆层先画、
- *       皮肤手臂后画，覆盖效果会被皮肤混合削弱。此排序、深度（回退管线 LEQUAL 且不写深度）与实际像素均未实机验证。</li>
- *   <li>本类已按目标源与编译产物确认签名，但尚未启动客户端验证 Mixin 实际应用、缩放手/地图渲染路径、双持/副手袖套
- *       开关共享状态（vanilla {@code renderHand} 把左右袖套可见性都设为当前手的 {@code hasSleeve}，覆层沿用同一状态）。</li>
+ *       皮肤手臂后画，覆盖效果会被皮肤混合削弱；该排序与深度的实际像素观感尚待第一人称专项复核。</li>
  * </ul>
  */
 @Mixin(AvatarRenderer.class)
@@ -127,10 +126,24 @@ public abstract class MixinArmRenderer {
         // 外层袖套是该手臂的子部件：ModelPart.render 递归子部件，袖套可见性已由 renderHand 设为 hasSleeve，
         // 所以这一次提交即同时覆盖 base arm 与 outer sleeve（不再单独提交 sleeve，避免可见时重复叠加）。
         ModelPart arm = left ? model.leftArm : model.rightArm;
+        // 真实 cosmic_armor 着色器（useMask=0：皮肤 UV 不适用盔甲遮罩，整片出星空）。提交阶段写入该 RenderType 的 UBO 切片。
+        RenderType veil = SuperbiaRenderTypes.cosmicArmorVeil();
+        SuperbiaShaderUniforms.set(
+                veil,
+                SuperbiaShaderUniforms.Effect.COSMIC_ARMOR,
+                SuperbiaShaderUniforms.wallTimeSeconds(),
+                SuperbiaShaderUniforms.cameraYaw(),
+                SuperbiaShaderUniforms.cameraPitch(),
+                1.0F,
+                SuperbiaShaderUniforms.guiMode(),
+                0.0F,
+                0.0F,
+                null,
+                null);
         submitNodeCollector.submitModelPart(
                 arm,
                 poseStack,
-                SuperbiaRenderTypes.COSMIC_ARMOR,
+                veil,
                 lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 null);

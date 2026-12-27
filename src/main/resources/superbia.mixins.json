@@ -40,7 +40,10 @@
     "MixinClientPacketListener",
     "MixinLocalPlayerFixedMode",
     "MixinHealthPacketScope",
-    "MixinArmRenderer"
+    "MixinArmRenderer",
+    "SuperbiaRenderPassMixin",
+    "SuperbiaRenderSystemMixin",
+    "SuperbiaRenderTypeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

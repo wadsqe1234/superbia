@@ -59,10 +59,11 @@ import java.util.UUID;
  *       隐形条件改读 {@code state.isInvisible}。取不到实体（尚未提取/已卸载/无世界）时不提交、不改淡入淡出状态。</li>
  *   <li>旧 {@code SuperbiaShaders.COSMIC_ARMOR == null || WING == null} 门控保留源码形状；目标两字段是
  *       {@code public static final RenderPipeline}，恒非空，不再屏蔽绘制。</li>
- *   <li><b>已知视觉降级与顺序差异（不得宣称等价）</b>：回退版 {@code wingBase/wingGlow/cosmicArmor} 用原版核心着色器
- *       静态贴图回退，"顶点 alpha 作像素格溶解阈值"变为贴图 alpha × 顶点 alpha 的连续淡入淡出，星月程序化星空与
- *       加色脉冲里的时间 fbm 消失（见 {@link SuperbiaRenderTypes}）。旧线每个玩家按 底→星空→亮边 顺序各自 endBatch，
- *       目标按渲染类型分桶（同一类型的提交按插入顺序，不同类型由半透明批次排序决定），跨玩家/跨图层的相对顺序可能不同。</li>
+ *   <li><b>真实着色器已恢复（§211）</b>：{@code wingBase/wingGlow} 走 {@code wing} 着色器（贴图 × 顶点色 + 64×64 像素格
+ *       溶解阈值；底面 TRANSLUCENT 写深度、亮边 LIGHTNING 加色）；{@code cosmicArmor(WING_MASK)} 走 {@code cosmic_armor}
+ *       着色器（useMask=2 按背翼遮罩 alpha 出星点，顶点 alpha 同时驱动像素格溶解），提交前经
+ *       {@link SuperbiaShaderUniforms#set} 写入该 RenderType 的 UBO 切片（时间/相机/opacity/guiMode/useMask）。
+ *       三层的几何、顶点色与淡入淡出状态机与旧线逐位一致。</li>
  * </ul>
  */
 public class SuperbiaWingLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
@@ -74,9 +75,10 @@ public class SuperbiaWingLayer extends RenderLayer<AvatarRenderState, PlayerMode
     /** 未烘焙的模型模板：每次提交用 {@code bakeRoot()} 烘一份独立部件树（原因见类文档）。 */
     private static final LayerDefinition WING_MODEL = buildModel();
 
-    private static final RenderType BASE_TYPE = SuperbiaRenderTypes.wingBase(WING_MASK);
-    private static final RenderType COSMIC_TYPE = SuperbiaRenderTypes.cosmicArmor(WING_MASK);
-    private static final RenderType GLOW_TYPE = SuperbiaRenderTypes.wingGlow(WING_GLOW);
+    /** 三个 RenderType 在构造期（资源重载后的 AddLayers）解析：此时 RegisterRenderPipelinesEvent 已经跑完。 */
+    private final RenderType baseType;
+    private final RenderType cosmicType;
+    private final RenderType glowType;
 
     /** 淡入/淡出各持续 20 tick。 */
     private static final float FADE_TICKS = 20.0F;
@@ -90,6 +92,9 @@ public class SuperbiaWingLayer extends RenderLayer<AvatarRenderState, PlayerMode
 
     public SuperbiaWingLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
         super(parent);
+        this.baseType = SuperbiaRenderTypes.wingBase(WING_MASK);
+        this.cosmicType = SuperbiaRenderTypes.cosmicArmor(WING_MASK);
+        this.glowType = SuperbiaRenderTypes.wingGlow(WING_GLOW);
     }
 
     private static LayerDefinition buildModel() {
@@ -142,7 +147,7 @@ public class SuperbiaWingLayer extends RenderLayer<AvatarRenderState, PlayerMode
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords,
                        AvatarRenderState state, float yRot, float xRot) {
-        if (SuperbiaShaders.COSMIC_ARMOR == null || SuperbiaShaders.WING == null) {
+        if (SuperbiaShaders.COSMIC_ARMOR == null || SuperbiaShaders.WING_BASE == null) {
             return;
         }
         AbstractClientPlayer player = resolvePlayer(state);
@@ -191,15 +196,29 @@ public class SuperbiaWingLayer extends RenderLayer<AvatarRenderState, PlayerMode
         // 顶点 alpha = 像素溶解进度（0..1），旧线由着色器按贴图像素格阈值决定显隐；目标回退版见 SuperbiaRenderTypes。
         int fadeAlpha = Math.min(255, (int) (fade * 255.0F));
 
+        // 背翼星空层走真实 cosmic_armor 着色器（useMask=2：绑定的是背翼遮罩 superbia_wings_mask，按它的 alpha 出星点；
+        // 顶点 alpha = 淡入淡出，在 fsh 里同时驱动像素格溶解阈值）。逐 RenderType 写入 UBO 切片。
+        SuperbiaShaderUniforms.set(
+                this.cosmicType,
+                SuperbiaShaderUniforms.Effect.COSMIC_ARMOR,
+                SuperbiaShaderUniforms.wallTimeSeconds(),
+                SuperbiaShaderUniforms.cameraYaw(),
+                SuperbiaShaderUniforms.cameraPitch(),
+                1.0F,
+                SuperbiaShaderUniforms.guiMode(),
+                2.0F,
+                0.0F,
+                null,
+                null);
+
         // 底色改为项目深海军蓝（原 0xFF000000 纯黑），使整片更偏向主题色
         int baseColor = (fadeAlpha << 24) | 0x28304C;
         submitNodeCollector.submitModelPart(
-                wingRoot, poseStack, BASE_TYPE, lightCoords, OverlayTexture.NO_OVERLAY, null, false, false, baseColor, null, 0);
+                wingRoot, poseStack, this.baseType, lightCoords, OverlayTexture.NO_OVERLAY, null, false, false, baseColor, null, 0);
 
-        // 旧线：buffers.getBuffer(COSMIC_TYPE) + WING_ROOT.render(..., (fadeAlpha<<24)|0xFFFFFF) + endBatch(COSMIC_TYPE)
         int cosmicColor = (fadeAlpha << 24) | 0xFFFFFF;
         submitNodeCollector.submitModelPart(
-                wingRoot, poseStack, COSMIC_TYPE, lightCoords, OverlayTexture.NO_OVERLAY, null, false, false, cosmicColor, null, 0);
+                wingRoot, poseStack, this.cosmicType, lightCoords, OverlayTexture.NO_OVERLAY, null, false, false, cosmicColor, null, 0);
 
         float pulse = (float) (Math.sin(state.ageInTicks / 8.0) * 0.5 + 0.5);
         float p2 = pulse * pulse;
@@ -210,6 +229,6 @@ public class SuperbiaWingLayer extends RenderLayer<AvatarRenderState, PlayerMode
         // 顶点 alpha 只用于像素溶解；亮度放进 RGB（加色混合）
         int glowColor = (fadeAlpha << 24) | (glowGray << 16) | (glowGray << 8) | glowGray;
         submitNodeCollector.submitModelPart(
-                wingRoot, poseStack, GLOW_TYPE, lightCoords, OverlayTexture.NO_OVERLAY, null, false, false, glowColor, null, 0);
+                wingRoot, poseStack, this.glowType, lightCoords, OverlayTexture.NO_OVERLAY, null, false, false, glowColor, null, 0);
     }
 }

@@ -1,10 +1,15 @@
-#version 150
+#version 330
 
-// 16 层球面采样的程序化星空（立方体贴图采样）。
+// 26 层球面采样的程序化星空（立方体贴图采样）——物品星空覆层。
 //
 // 为什么用 cube 映射而不是经纬等距投影：
 //   经纬投影在两级附近 du/dθ 发散，格子会被压成横条，星芒看起来像被拉长；
 //   按方向选立方体的面再投影，六个面上的格子面积近似相等，不存在极点畸变。
+//
+// 目标 26.1.2：参数改从 std140 UBO `SuperbiaParams` 读取（由 SuperbiaShaderUniforms 每帧写入切片），
+// 不再使用 #version 150 的裸 uniform。星场数学与原 1.21.1 版本逐行一致。
+
+#moj_import <minecraft:dynamictransforms.glsl>
 
 #define PI_ 3.14159265358979
 const int   SHELLS  = 26;   // 层数越高，角度间密度越均匀
@@ -13,17 +18,25 @@ const int   DENSITY = 100;
 
 uniform sampler2D Sampler0;
 
-uniform float time;
-uniform float yaw;
-uniform float pitch;
-uniform float opacity;
-uniform float guiMode;   // 1 = 物品栏（正交投影），0 = 世界/手持
-uniform vec4  spriteRect;
-uniform vec4  maskRect;   // 该物品的遮罩（= 泛白区域）在图集里的矩形
+layout(std140) uniform SuperbiaParams {
+    vec4 Params0;    // x=time y=yaw z=pitch w=opacity
+    vec4 Params1;    // x=guiMode y=useMask z=glow w=reserved
+    vec4 SpriteRect; // 物品 sprite 在 items 图集里的矩形（u0, v0, du, dv）
+    vec4 MaskRect;   // 该物品遮罩在方块图集里的矩形
+};
+
+#define time      Params0.x
+#define yaw       Params0.y
+#define pitch     Params0.z
+#define opacity   Params0.w
+#define guiMode   guiModeProj
+#define spriteRect SpriteRect
+#define maskRect  MaskRect
 
 in vec4 vertexColor;
 in vec2 texCoord0;
 in vec3 viewPos;
+in float guiModeProj;
 
 out vec4 fragColor;
 
@@ -76,8 +89,6 @@ void main() {
     float sy = sin(radians(-yaw)), cy = cos(radians(-yaw));
     dir = vec3(dir.z * sy + dir.x * cy, dir.y, dir.z * cy - dir.x * sy);
     dir = normalize(dir);
-
-    // GUI（正交投影）下所有片元视线几乎一致，用局部坐标扰动出星场分布
 
     vec3 acc = vec3(0.0);
 
@@ -140,5 +151,5 @@ void main() {
 
     vec3 col = vec3(0.030, 0.036, 0.090) + acc;
     float alpha = clamp(max(max(col.r, col.g), col.b) * 1.6, 0.0, 1.0) * mask;
-    fragColor = vec4(clamp(col, 0.0, 1.0), alpha);
+    fragColor = vec4(clamp(col, 0.0, 1.0), alpha) * ColorModulator;
 }

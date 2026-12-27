@@ -1,8 +1,19 @@
-#version 150
+#version 330
 
 // 暗物质能量护盾：椭球薄膜 + 菲涅尔边缘辉光 + 实时六边形晶格 + 上行能量扫波 + 晶格闪烁/星点火花。
 // 顶点色 alpha = 当前显形强度（0..1，由举盾/收盾渐变驱动）。
-uniform float time;
+// 目标 26.1.2：time 改从 std140 UBO `SuperbiaParams` 读取。
+
+#moj_import <minecraft:dynamictransforms.glsl>
+
+layout(std140) uniform SuperbiaParams {
+    vec4 Params0;    // x=time y=yaw z=pitch w=opacity
+    vec4 Params1;
+    vec4 SpriteRect;
+    vec4 MaskRect;
+};
+
+#define time Params0.x
 
 in vec4 vertexColor;
 in vec2 uv0;

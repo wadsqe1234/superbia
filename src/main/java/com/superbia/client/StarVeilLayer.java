@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 
 /**
@@ -34,17 +35,17 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
  *       SuperbiaRenderTypes.COSMIC_ARMOR, lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null, 0, null)}：
  *       目标在帧装配时由 {@code ModelFeatureRenderer} 调用父模型 {@code setupAnim(state)} 后再
  *       {@code renderToBuffer}，提交时捕获的 poseStack 位姿（玩家根变换/缩放/翻转）与旧线完全同源。</li>
- *   <li>旧门控 {@code SuperbiaShaders.COSMIC_ARMOR == null} 保留源码形状；目标字段是 {@code public static final
- *       RenderPipeline}，永远非空，因此不再会屏蔽绘制（旧线是"未加载就不画"，目标核心回退管线由游戏保证存在）。</li>
+ *   <li>旧门控 {@code SuperbiaShaders.COSMIC_ARMOR == null} 保留为就绪检查：目标字段在客户端启动期
+ *       {@code RegisterRenderPipelinesEvent} 才赋值，未注册前为 {@code null} 时会提前返回（不画而不是崩）。</li>
  *   <li>全四件 + 非隐形门控保留：新增按 {@link HumanoidRenderState} 装备栈判断的重载供目标状态路径使用；
  *       旧的 {@link #wearsFullSet(AbstractClientPlayer)} 原样保留（未来第一人称 Mixin 手臂仍可调用）。</li>
  *   <li>旧"先 endBatch 刷出原版盔甲，保证罩层画在其后"的保证在目标由渲染类型分桶承担：{@code COSMIC_ARMOR} 是
  *       TSRC_ALPHA/1-SRC_ALPHA 带混合的模型提交 → 目标半透明模型批次；原版皮肤/盔甲先于它绘制。</li>
  * </ul>
  *
- * <p><b>视觉降级（不得宣称等价）</b>：目标回退版 {@link SuperbiaRenderTypes#COSMIC_ARMOR} 用原版
- * {@code core/position_tex_color} 静态贴图回退并绑定方块图集，不再有程序化星空/时间漂移/相机旋转采样；
- * 本类只保留绘制对象（父模型几何）、门控与混合/深度状态。</p>
+ * <p><b>真实着色器已恢复</b>：{@link SuperbiaRenderTypes#cosmicArmorVeil()} 使用目标 26 管线化的
+ * {@code cosmic_armor} 着色器（useMask=0 整片程序化星空：26 层立方体面采样 + 时间漂移 + 相机 yaw/pitch 旋转）；
+ * 每次提交前经 {@link SuperbiaShaderUniforms#set} 把 time/yaw/pitch/opacity/guiMode 写进该 RenderType 的 UBO 切片。</p>
  */
 public class StarVeilLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     public StarVeilLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
@@ -74,22 +75,35 @@ public class StarVeilLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords,
                        AvatarRenderState state, float yRot, float xRot) {
-        // 着色器没装载时直接不画：旧线 RenderType 若绑定 null shader，批次提交时会在 VertexBuffer 里 NPE
-        //（曾导致切第三人称直接崩游戏）。目标字段为 final RenderPipeline，恒非 null，门控保留但不再触发。
+        // 管线未注册（客户端启动期 RegisterRenderPipelinesEvent 之前）时直接不画。
         if (SuperbiaShaders.COSMIC_ARMOR == null) {
             return;
         }
         if (!wearsFullSet(state) || state.isInvisible) {
             return;
         }
-        // 旧线：buffers.getBuffer(COSMIC_ARMOR) 交给父 PlayerModel.renderToBuffer，并在前后各 endBatch。
-        // 目标：直接提交父模型本身（同一个 PlayerModel 实例、同一份玩家 RenderState），由 ModelFeatureRenderer
+        // 真实 cosmic_armor 着色器（useMask=0 整片星空）：提交阶段写入该 RenderType 的 UBO 切片，
+        // 批次真正 draw 时由 SuperbiaShaderUniforms.bindIfSuperbia 绑定到管线的 SuperbiaParams 块。
+        RenderType veil = SuperbiaRenderTypes.cosmicArmorVeil();
+        SuperbiaShaderUniforms.set(
+                veil,
+                SuperbiaShaderUniforms.Effect.COSMIC_ARMOR,
+                SuperbiaShaderUniforms.wallTimeSeconds(),
+                SuperbiaShaderUniforms.cameraYaw(),
+                SuperbiaShaderUniforms.cameraPitch(),
+                1.0F,
+                SuperbiaShaderUniforms.guiMode(),
+                0.0F,
+                0.0F,
+                null,
+                null);
+        // 直接提交父模型本身（同一个 PlayerModel 实例、同一份玩家 RenderState），由 ModelFeatureRenderer
         // 在绘制前 setupAnim(state) 后 renderToBuffer；顶点色仍为不透明白 0xFFFFFFFF，overlay 仍为 NO_OVERLAY。
         submitNodeCollector.submitModel(
                 this.getParentModel(),
                 state,
                 poseStack,
-                SuperbiaRenderTypes.COSMIC_ARMOR,
+                veil,
                 lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 0xFFFFFFFF,

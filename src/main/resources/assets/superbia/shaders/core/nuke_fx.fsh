@@ -1,9 +1,21 @@
-#version 150
+#version 330
 
-// 湮灭弹特效（方案B · 性能优化版）：贴图公告板 + 单次 3 八度 fbm；第二层细节直接来自图集自身明暗/alpha。
+// 湮灭弹特效（方案B · 性能优化版）：贴图公告板 + 单次 2 层值噪声 fbm；第二层细节直接来自图集自身明暗/alpha。
+// 目标 26.1.2：time / glow 改从 std140 UBO `SuperbiaParams` 读取。
+
+#moj_import <minecraft:dynamictransforms.glsl>
+
 uniform sampler2D Sampler0;
-uniform float time;
-uniform float glow;
+
+layout(std140) uniform SuperbiaParams {
+    vec4 Params0;    // x=time y=yaw z=pitch w=opacity
+    vec4 Params1;    // x=guiMode y=useMask z=glow w=reserved
+    vec4 SpriteRect;
+    vec4 MaskRect;
+};
+
+#define time Params0.x
+#define glow Params1.z
 
 in vec4 vertexColor;
 in vec2 texCoord0;

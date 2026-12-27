@@ -1,7 +1,11 @@
-#version 150
+#version 330
+
+// 背翼底面（半透明、写深度）/ 亮边（加色、不写深度）共用的片元着色器。
+// 顶点 alpha = 像素格溶解进度（0 全隐藏 / 1 全显示）；与 cosmic_armor.fsh 的翼面溶解公式必须一致。
+
+#moj_import <minecraft:dynamictransforms.glsl>
 
 uniform sampler2D Sampler0;
-uniform vec4 ColorModulator;
 
 in vec4 vertexColor;
 in vec2 texCoord0;
@@ -27,7 +31,6 @@ void main() {
     if (tex.a < 0.01) {
         discard;
     }
-    // 顶点 alpha = 像素溶解进度（0 全隐藏 / 1 全显示）
     if (vertexColor.a < 1.0 && wingDissolveThreshold(texCoord0) >= vertexColor.a) {
         discard;
     }

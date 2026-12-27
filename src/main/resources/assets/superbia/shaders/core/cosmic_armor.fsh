@@ -1,45 +1,46 @@
-#version 150
+#version 330
 
-// 16 层球面采样的程序化星空（立方体贴图采样）。
+// 26 层球面采样的程序化星空（立方体贴图采样）——盔甲/皮肤罩/背翼/第一人称手臂版。
 //
-// 为什么用 cube 映射而不是经纬等距投影：
-//   经纬投影在两级附近 du/dθ 发散，格子会被压成横条，星芒看起来像被拉长；
-//   按方向选立方体的面再投影，六个面上的格子面积近似相等，不存在极点畸变。
+// 目标 26.1.2：参数改从 std140 UBO `SuperbiaParams` 读取（由 SuperbiaShaderUniforms 每帧写入切片）。
+// 星场、GUI 分支、像素格遮罩与背翼像素溶解的数学与原 1.21.1 cosmic_armor.fsh 逐行一致。
+
+#moj_import <minecraft:dynamictransforms.glsl>
 
 #define PI_ 3.14159265358979
 const int   SHELLS  = 26;   // 层数越高，角度间密度越均匀
 const int   GRID    = 12;
 const int   DENSITY = 100;
 
-// 物品栏（正交投影）专用的两个换算常数：运动模型与世界相同，只把"空间频率"与"时间尺度"
-// 换算到物品栏的显示尺寸。标定：1 texel ≈ 4 px 时，格宽 3.4/1.5/1.0/0.7 px、漂移约 15 px/s。
+// 物品栏（正交投影）专用换算常数（与原版一致）
 const float GUI_K    = 5.0;    // 空间频率（世界 = 1）
-const float GUI_TIME = 3.0;    // 时间尺度（世界 = 1），使 px/s 与第三人称观感接近
-// 每层的圆周轨迹半径（UV 单位；0.055 UV = 3.5 texel ≈ 14 px）。这是给静态预览
-// "合成"的视角运动，用来复现世界里由相机移动造成的多向视差。
+const float GUI_TIME = 3.0;    // 时间尺度（世界 = 1）
 const float GUI_ORBIT = 0.055;
-// 物品栏运动的**总速度倍率**：同时缩放圆周角速度与线性漂移。
-//   1.0  = 之前的观感（约 8~12 px/s）
-//   0.20 = 当前值（约 3.5~4 px/s，对齐物品图标的观感档位）
-//   参考：物品图标在 GUI 里的星场是"亚像素级"（72 格铺满 16x16 图标，每格 0.2~0.7 px），
-//        漂移只有 0.2~0.9 px/s —— 即 GUI_SPEED ≈ 0.05 才与图标严格同速（那基本等于不动）。
 const float GUI_SPEED = 0.20;
 
 uniform sampler2D Sampler0;
 
-uniform float time;
-uniform float yaw;
-uniform float pitch;
-uniform float opacity;
-uniform float guiMode;   // 1 = 物品栏（正交投影），0 = 世界/手持
-uniform vec4  spriteRect;
-uniform vec4  maskRect;   // 本层遮罩在图集里的矩形
-uniform float useMask;   // 1 = 采样遮罩，0 = 整片覆盖（第一人称手臂用）
+layout(std140) uniform SuperbiaParams {
+    vec4 Params0;    // x=time y=yaw z=pitch w=opacity
+    vec4 Params1;    // x=guiMode y=useMask z=glow w=reserved
+    vec4 SpriteRect;
+    vec4 MaskRect;   // 本层遮罩在图集里的矩形
+};
+
+#define time      Params0.x
+#define yaw       Params0.y
+#define pitch     Params0.z
+#define opacity   Params0.w
+#define guiMode   guiModeProj
+#define useMask   Params1.y
+#define spriteRect SpriteRect
+#define maskRect  MaskRect
 
 in vec4 vertexColor;
 in vec2 texCoord0;
 in vec3 viewPos;
 in vec3 modelPos;
+in float guiModeProj;
 
 out vec4 fragColor;
 
@@ -103,14 +104,11 @@ void main() {
     // 顶点 alpha = 像素溶解进度（其它调用方都传 1.0，不触发）
     if (vertexColor.a < 1.0 && wingDissolveThreshold(texCoord0) >= vertexColor.a) { discard; }
 
-
-
     if (mask <= 0.004) { discard; }
 
     vec3 dir;
     if (guiMode > 0.5) {
-        // GUI：方向照常取视线（不用 modelPos 伪造 —— 它 /16 后的量级会让方向几乎恒定），
-        // 只跳过下面那段相机 yaw/pitch 旋转（GUI 里相机的朝向与娃娃无关）。
+        // GUI：方向照常取视线（不用 modelPos 伪造），只跳过下面那段相机 yaw/pitch 旋转
         dir = normalize(-viewPos);
     } else {
         dir = normalize(-viewPos);
@@ -120,8 +118,6 @@ void main() {
         dir = vec3(dir.z * sy + dir.x * cy, dir.y, dir.z * cy - dir.x * sy);
         dir = normalize(dir);
     }
-
-
 
     vec3 acc = vec3(0.0);
 
@@ -139,9 +135,6 @@ void main() {
         vec3 ray  = rotAxis(axis, a1 * 6.2831) * dir;
 
         // ---- 坐标来源 ----
-        // 世界：立方体贴图（按最大轴选面，投到该面）。
-        // GUI：直接用 UV —— 各向同性、正交下不会退化、也不会在面上翻转；
-        //      运动模型与世界完全一致（见下面 u/v 的 time 漂移）。
         vec2 cuv;
         int face;
         vec3 ad = abs(ray);
@@ -162,19 +155,13 @@ void main() {
         float v0 = (guiMode > 0.5) ? texCoord0.y : cuv.y * 0.5 + 0.5;
 
         float depth = float(SHELLS - i);
-        // 每层的尺度：世界用 depth*0.45+2.5（2.95~14.2）；GUI 只有 4 层，
-        // 把 ds 在全量程上拉开，层间速度差才够（层与层相对错动）
         float ds = (guiMode > 0.5) ? (2.95 + float(i) * 3.8) : (depth * 0.45 + 2.5);
         float freq = (guiMode > 0.5) ? GUI_K : 1.0;
         float dt   = (guiMode > 0.5) ? GUI_TIME : 1.0;
-        // 世界里"星场彼此相对移动"来自**相机/实体在动**产生的视差，不是时间项本身
-        // （世界的时间项只做竖直单向漂移）。物品栏是静态预览，没有相机运动，
-        // 所以这里给每层合成一条自己的圆周轨迹：瞬时方向逐层不同、并随时间转向，
-        // 不会出现"整体朝一个方向"的观感。
         float orbR = (guiMode > 0.5) ? GUI_ORBIT : 0.0;
         float gs   = (guiMode > 0.5) ? GUI_SPEED : 1.0;
-        float orbS = (0.55 + 0.35 * a1) * gs;   // 角速度乘以总倍率 → 线速度同比
-        float orbP = a2 * 6.2831;               // 初相：逐层不同
+        float orbS = (0.55 + 0.35 * a1) * gs;
+        float orbP = a2 * 6.2831;
         vec2  orb  = vec2(cos(time * orbS + orbP), sin(time * orbS + orbP)) * orbR;
         float u = (u0 + orb.x) * ds * 0.42 * freq;
         float v = (v0 + time * 0.02 * dt * gs + orb.y) * ds * 0.42 * freq;
@@ -208,10 +195,7 @@ void main() {
     vec3 col = vec3(0.030, 0.036, 0.090) * boost + acc;
     float alpha = clamp(max(max(col.r, col.g), col.b) * 1.6, 0.0, 1.0) * mask;
     // 盔甲层半透明：只叠一层光，不遮住底下材质。
-    // 物品栏预览里遮罩只覆盖 1~3 个 texel，给满亮度就是一个白块（"光斑"），所以同样压暗。
     if (useMask > 0.5) {
-        // 世界上覆盖面大、必须压暗才不糊住甲板；物品栏是小尺寸预览，
-        // 参考实现的 opacity 是 1.25（不压暗），这里取 0.85 折中。
         alpha *= (guiMode > 0.5 ? 0.85 : 0.45);
     }
     fragColor = vec4(clamp(col, 0.0, 1.0), alpha);

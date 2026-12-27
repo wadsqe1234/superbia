@@ -1,82 +1,138 @@
 package com.superbia.client;
 
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.superbia.Superbia;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 /**
- * 物品星空/盔甲/背翼/核爆/护盾着色器槽位（目标 26.1.2 适配版）。
+ * Superbia 自定义着色器管线（目标 26.1.2 / NeoForge 26.1.2.130）。
  *
- * <h2>旧 API → 目标 API 映射</h2>
+ * <h2>旧 API → 目标 API</h2>
  * <ul>
- *   <li>旧线在本类持有 5 个 {@code net.minecraft.client.renderer.ShaderInstance}，由
- *       {@code onRegisterShaders(RegisterShadersEvent)} 调 {@code event.registerShader(new ShaderInstance(...), setter)}
- *       在着色器资源重载时编译并回填。目标已删除 {@code ShaderInstance}、{@code RegisterShadersEvent} 与
- *       {@code RenderStateShard.ShaderStateShard}；可注册的对象改为不可变的 {@link RenderPipeline}
- *       （{@code RenderPipeline.builder(...).withVertexShader(...).withFragmentShader(...)...build()}）。</li>
- *   <li>因此公开字段 {@code COSMIC_SHELL/COSMIC_ARMOR/WING/NUKE/SHIELD} 保留原字段名与 {@code public static} 修饰，
- *       类型由已移除的 {@code ShaderInstance} 变为 {@link RenderPipeline}。它们是静态构建的不可变管线定义，
- *       类初始化后即非 {@code null}；旧调用方常见的 {@code SuperbiaShaders.XXX == null} 就绪门控在新的生命周期下
- *       恒为"已就绪"（旧线用于防资源加载失败时 NPE；目标原版核心着色器由游戏自身保证存在，惰性编译失败只影响该管线绘制）。</li>
- *   <li>入口方法 {@code onRegisterShaders(RegisterShadersEvent)} 改为
- *       {@link #onRegisterRenderPipelines(RegisterRenderPipelinesEvent)}：目标 NeoForge 在 mod 总线、客户端启动时触发
- *       {@code RegisterRenderPipelinesEvent}，用 {@code event.registerPipeline(...)} 把自定义管线加入
- *       {@code RenderPipelines} 的预编译集合（{@code ShaderManager.apply} 会对静态管线逐一 {@code precompilePipeline}）。
- *       不调用该方法时管线仍会在首次绘制时由 {@code GlDevice.getOrCompilePipeline} 惰性编译。</li>
+ *   <li>旧线在 {@code RegisterShadersEvent} 里用 {@code new ShaderInstance(resourceProvider, "superbia:cosmic_shell", ...)}
+ *       注册 5 个 GLSL 程序（{@code cosmic_shell / cosmic_armor / wing / nuke_fx / energy_shield}），由
+ *       {@code RenderType.CompositeState.setShaderState(ShaderStateShard)} 引用。目标已删除 {@code ShaderInstance} /
+ *       {@code RegisterShadersEvent} / {@code ShaderStateShard}；改为在 mod 总线的 {@link RegisterRenderPipelinesEvent}
+ *       里用 {@link RenderPipeline.Builder} 注册不可变管线，{@code RenderSetup.builder(pipeline)} 构造 RenderType。</li>
+ *   <li>着色器源码从裸 uniform（{@code uniform mat4 ModelViewMat} 等）改为 {@code #version 330} + {@code #moj_import}
+ *       引入原版 UBO（{@code minecraft:dynamictransforms.glsl} / {@code minecraft:projection.glsl}），
+ *       自定义参数走本模组自己的 std140 UBO {@code SuperbiaParams}（见 {@link SuperbiaShaderUniforms}）。</li>
  * </ul>
  *
- * <h2>为什么字段指向的是"回退管线"而不是随包的旧 GLSL</h2>
- * {@code assets/superbia/shaders/core/{cosmic_shell,cosmic_armor,cosmic,wing,nuke_fx,energy_shield}.{vsh,fsh,json}}
- * 原样保留在工程中，但它们是 {@code #version 150} + 裸矩阵/裸 float/vec4 uniform 的旧格式；目标着色器为
- * {@code #version 330} 并从 {@code layout(std140)} UBO 读取 {@code ModelViewMat/ProjMat/Fog/...}，
- * {@code GlProgram.setupUniforms} 只绑定 UBO 与 sampler，不给裸 float/vec4 任何赋值路径，旧 JSON 也不再被读取。
- * 本次交付不改资源、不新增 {@code #version 330} 着色器文件，所以 5 个字段指向 {@link SuperbiaRenderTypes} 内用原版
- * {@code core/position_tex_color}/{@code core/position_color} 搭出的静态回退管线：名字/入口/预编译流程保留，
- * 旧程序化星空、像素溶解、fbm 等离子、菲涅尔晶格效果<b>没有</b>被等价实现（差异清单见 {@link SuperbiaRenderTypes}）。</p>
+ * <h2>管线清单（均基于 DynamicTransforms/Projection/Fog/Lighting 原版 UBO 片段，只声明着色器真正采样的 sampler）</h2>
+ * <table>
+ *   <tr><th>字段</th><th>着色器</th><th>顶点格式</th><th>混合 / 深度</th><th>用途</th></tr>
+ *   <tr><td>{@link #COSMIC_SHELL}</td><td>core/cosmic_shell</td><td>ENTITY</td><td>TRANSLUCENT / LEQUAL 不写深度</td><td>物品星空覆层</td></tr>
+ *   <tr><td>{@link #COSMIC_ARMOR}</td><td>core/cosmic_armor</td><td>ENTITY</td><td>TRANSLUCENT / LEQUAL 不写深度</td><td>皮肤罩层、盔甲表面星空、背翼星空、第一人称手臂</td></tr>
+ *   <tr><td>{@link #WING_BASE}</td><td>core/wing</td><td>ENTITY</td><td>TRANSLUCENT / LEQUAL 写深度</td><td>背翼底面（旧 COLOR_DEPTH_WRITE）</td></tr>
+ *   <tr><td>{@link #WING_GLOW}</td><td>core/wing</td><td>ENTITY</td><td>LIGHTNING(加色) / LEQUAL 不写深度</td><td>背翼亮边（旧 LIGHTNING_TRANSPARENCY）</td></tr>
+ *   <tr><td>{@link #NUKE_GLOW}</td><td>core/nuke_fx</td><td>POSITION_COLOR_TEX_LIGHTMAP</td><td>LIGHTNING(加色) / LEQUAL 不写深度</td><td>湮灭弹辉光（glow=1 的 fbm 等离子丝）</td></tr>
+ *   <tr><td>{@link #SHIELD}</td><td>core/energy_shield</td><td>POSITION_COLOR_TEX_LIGHTMAP</td><td>TRANSLUCENT / LEQUAL 不写深度</td><td>暗物质能量护盾薄膜</td></tr>
+ * </table>
+ *
+ * <p>字段在 {@link #onRegisterRenderPipelines(RegisterRenderPipelinesEvent)} 里赋值（仅客户端启动期一次），
+ * 之前为 {@code null}；所有引用方（{@link SuperbiaRenderTypes} 的惰性 RenderType 工厂）都在首次绘制时读取，不缓存跨注册期的空值。</p>
  */
 public final class SuperbiaShaders {
-    /** 旧 {@code cosmic_shell}（球面采样星空）→ 原版无光贴图回退管线，供 {@code cosmicShell(...)} 使用。 */
-    public static final RenderPipeline COSMIC_SHELL = SuperbiaRenderTypes.COSMIC_SHELL_PIPELINE;
+    /** 渲染管线 location 与着色器资源路径的命名空间。 */
+    public static final String NS = Superbia.MODID;
 
-    /** 旧 {@code cosmic_armor}（盔甲/皮肤/背翼星空与像素格遮罩）→ 原版无光贴图回退管线，供 {@code COSMIC_ARMOR} 与 {@code cosmicArmor(...)} 使用。 */
-    public static final RenderPipeline COSMIC_ARMOR = SuperbiaRenderTypes.COSMIC_ARMOR_PIPELINE;
+    /** 物品星空覆层（cosmic_shell 着色器）。 */
+    public static RenderPipeline COSMIC_SHELL;
 
-    /**
-     * 旧 {@code wing}（背翼底面透光/亮边，带像素溶解）→ 背翼底面主变体的原版无光贴图回退管线。
-     * 旧线 {@code wingGlow(...)} 与 {@code wingBase(...)} 共用同一个 GLSL、只换混合/深度写状态；目标一条管线只能带一组
-     * 状态，亮边另用 {@link SuperbiaRenderTypes} 内的加色变体 {@code WING_GLOW_PIPELINE}，本字段只指向底面变体。
-     */
-    public static final RenderPipeline WING = SuperbiaRenderTypes.WING_BASE_PIPELINE;
+    /** 盔甲 / 皮肤罩 / 背翼星空 / 第一人称手臂（cosmic_armor 着色器）。 */
+    public static RenderPipeline COSMIC_ARMOR;
 
-    /** 旧 {@code nuke_fx}（glow=1 的 fbm 等离子丝/丝状侵蚀，核爆辉光层）→ 原版无光贴图 + LIGHTNING 加色回退管线，供 {@code NUKE_GLOW} 使用。 */
-    public static final RenderPipeline NUKE = SuperbiaRenderTypes.NUKE_GLOW_PIPELINE;
+    /** 背翼底面：wing 着色器 + TRANSLUCENT、写深度。 */
+    public static RenderPipeline WING_BASE;
 
-    /** 旧 {@code energy_shield}（菲涅尔边缘 + 六边形晶格 + 上行扫波）→ 原版 {@code core/position_color} 顶点色回退管线，供 {@code DARK_SHIELD_FILM} 使用。 */
-    public static final RenderPipeline SHIELD = SuperbiaRenderTypes.SHIELD_PIPELINE;
+    /** 背翼亮边：wing 着色器 + LIGHTNING 加色、不写深度。 */
+    public static RenderPipeline WING_GLOW;
 
-    /** 防止未来接线方把同一个 {@code RegisterRenderPipelinesEvent} 处理重复挂两次时触发目标"重复管线 location"异常。 */
+    /** 湮灭弹辉光：nuke_fx 着色器 + LIGHTNING 加色、不写深度。 */
+    public static RenderPipeline NUKE_GLOW;
+
+    /** 暗物质能量护盾薄膜：energy_shield 着色器 + TRANSLUCENT、不写深度。 */
+    public static RenderPipeline SHIELD;
+
+    /** 旧线“LEQUAL 深度测试、不写深度”（COLOR_WRITE + LEQUAL_DEPTH_TEST）。 */
+    private static final DepthStencilState LEQUAL_NO_DEPTH_WRITE = new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false);
+
+    /** 旧线“LEQUAL 深度测试、写深度”（COLOR_DEPTH_WRITE + LEQUAL_DEPTH_TEST）。 */
+    private static final DepthStencilState LEQUAL_DEPTH_WRITE = new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true);
+
     private static boolean registered;
 
     private SuperbiaShaders() {
     }
 
     /**
-     * 目标 26 的着色器槽位入口：替代旧 {@code onRegisterShaders(RegisterShadersEvent)}。应在客户端 mod 事件总线
-     * （{@code @EventBusSubscriber(value = Dist.CLIENT, modid = Superbia.MODID)} 的静态 {@code @SubscribeEvent} 方法或
-     * {@code modEventBus.addListener(...)}）收到 {@link RegisterRenderPipelinesEvent} 时调用一次。
-     *
-     * <p>只把本类公开的 5 条槽位管线（星空壳、盔甲、背翼底面、核爆辉光、护盾回退）交给目标预编译；
-     * 背翼加色变体、核爆烟雾回退、黑洞两条纯顶点色管线未在此登记，由目标在首次使用时惰性编译（它们只用原版核心着色器，
-     * 与已迁 {@code NukeClientEffects}/{@code DarkMatterShieldEffect} 的惰性路径相同）。重复调用会被忽略。</p>
+     * 客户端 mod 总线入口（由 {@link SuperbiaClient#onRegisterRenderPipelines} 调用）。
+     * 只执行一次；重复调用（例如其它接线方也挂了同一事件）会被忽略，避免目标 “duplicate pipeline location” 异常。
      */
     public static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event) {
         if (registered) {
             return;
         }
         registered = true;
-        event.registerPipeline(COSMIC_SHELL);
-        event.registerPipeline(COSMIC_ARMOR);
-        event.registerPipeline(WING);
-        event.registerPipeline(NUKE);
-        event.registerPipeline(SHIELD);
+        COSMIC_SHELL = register(event, effectPipeline("cosmic_shell", "cosmic_shell",
+                DefaultVertexFormat.ENTITY, BlendFunction.TRANSLUCENT, LEQUAL_NO_DEPTH_WRITE, true, true));
+        COSMIC_ARMOR = register(event, effectPipeline("cosmic_armor", "cosmic_armor",
+                DefaultVertexFormat.ENTITY, BlendFunction.TRANSLUCENT, LEQUAL_NO_DEPTH_WRITE, true, true));
+        WING_BASE = register(event, effectPipeline("wing_base", "wing",
+                DefaultVertexFormat.ENTITY, BlendFunction.TRANSLUCENT, LEQUAL_DEPTH_WRITE, false, true));
+        WING_GLOW = register(event, effectPipeline("wing_glow", "wing",
+                DefaultVertexFormat.ENTITY, BlendFunction.LIGHTNING, LEQUAL_NO_DEPTH_WRITE, false, true));
+        NUKE_GLOW = register(event, effectPipeline("nuke_glow", "nuke_fx",
+                DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, BlendFunction.LIGHTNING, LEQUAL_NO_DEPTH_WRITE, true, true));
+        SHIELD = register(event, effectPipeline("energy_shield", "energy_shield",
+                DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, BlendFunction.TRANSLUCENT, LEQUAL_NO_DEPTH_WRITE, true, false));
+    }
+
+    private static RenderPipeline register(RegisterRenderPipelinesEvent event, RenderPipeline pipeline) {
+        event.registerPipeline(pipeline);
+        return pipeline;
+    }
+
+    /**
+     * 构造一条自定义着色器管线：原版 UBO 片段（DynamicTransforms / Projection / Fog / Lighting）+ 本模组 .vsh/.fsh，
+     * 再指定顶点格式、混合与深度状态；不剔除背面。
+     *
+     * @param name         管线 location 的 path（{@code superbia:pipeline/<name>}），也用于 RenderType 名称
+     * @param shader       {@code superbia:core/<shader>} 的 .vsh/.fsh 基名
+     * @param formats      顶点格式（ENTITY 或 POSITION_COLOR_TEX_LIGHTMAP）
+     * @param blend        混合函数（TRANSLUCENT = SRC_ALPHA/1-SRC_ALPHA，LIGHTNING = SRC_ALPHA/ONE）
+     * @param depth        深度状态（LEQUAL 测试，写或不写深度）
+     * @param useUniforms  是否声明并绑定 {@code SuperbiaParams} UBO（用自定义参数的着色器为 true；wing 为 false）
+     * @param sampler0     着色器是否采样 {@code Sampler0}（cosmic_shell/cosmic_armor/wing/nuke_fx 为 true；energy_shield 为 false）。
+     *                     只声明着色器真正使用的 sampler，避免目标 {@code GlProgram} 的 “does not use sampler” 告警。
+     */
+    private static RenderPipeline effectPipeline(String name, String shader, VertexFormat formats,
+                                                 BlendFunction blend, DepthStencilState depth,
+                                                 boolean useUniforms, boolean sampler0) {
+        RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_LIGHT_DIR_SNIPPET)
+                .withLocation(Identifier.fromNamespaceAndPath(NS, "pipeline/" + name))
+                .withVertexShader(Identifier.fromNamespaceAndPath(NS, "core/" + shader))
+                .withFragmentShader(Identifier.fromNamespaceAndPath(NS, "core/" + shader))
+                .withVertexFormat(formats, VertexFormat.Mode.QUADS)
+                .withColorTargetState(new ColorTargetState(blend))
+                .withDepthStencilState(depth)
+                .withCull(false);
+        if (sampler0) {
+            builder.withSampler("Sampler0");
+        }
+        if (useUniforms) {
+            builder.withUniform(SuperbiaShaderUniforms.UNIFORM_NAME, UniformType.UNIFORM_BUFFER);
+        }
+        return builder.build();
     }
 }

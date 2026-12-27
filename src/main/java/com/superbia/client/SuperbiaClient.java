@@ -1,28 +1,36 @@
 package com.superbia.client;
 
 import com.superbia.Superbia;
+import com.superbia.client.model.CosmicOverlayItemModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+
+import java.util.Map;
 
 /**
  * 目标 26.1.2（NeoForge 26.1.2.130 / Java 25）客户端接线入口。
  *
  * <p>旧 1.21.1 线的 {@code SuperbiaClient} 是一个"大而全"的注册类。目标线已经把大部分职责拆到各自带
- * {@code @EventBusSubscriber} 的独立类里，所以本类<b>只做尚未有人接线的三件事</b>，其余旧注册刻意不再重复：</p>
+ * {@code @EventBusSubscriber} 的独立类里，所以本类<b>只做客户端外观/管线接线</b>，其余旧注册刻意不再重复：</p>
  * <ol>
  *   <li><b>mod 总线 {@link RegisterRenderPipelinesEvent}</b>（{@code IModBusEvent}）：
- *       {@link SuperbiaShaders#onRegisterRenderPipelines(RegisterRenderPipelinesEvent)} 登记 5 条回退槽位管线；
- *       {@link DarkMatterShieldEffect#onRegisterRenderPipelines(RegisterRenderPipelinesEvent)} 预编译暗物质护盾的私有管线。
+ *       {@link SuperbiaShaders#onRegisterRenderPipelines(RegisterRenderPipelinesEvent)} 登记 6 条自定义着色器管线
+ *       （cosmic_shell / cosmic_armor / wing_base / wing_glow / nuke_glow / energy_shield）。
  *       目标已无 {@code ShaderInstance}/{@code RegisterShadersEvent}，旧 {@code registerShaders} 由本方法取代。</li>
+ *   <li><b>mod 总线 {@link ModelEvent.ModifyBakingResult}</b>：{@link #addCosmicOverlay} 把 15 件带星空覆层的物品模型
+ *       替换为 {@link CosmicOverlayItemModel}（星空覆层经 {@code SpecialModelRenderer} 提交，见 {@code CosmicOverlayRenderer}）。</li>
  *   <li><b>game 总线</b>：{@link ClientTickEvent.Post} → {@link DarkMatterShieldEffect#tick()}；
  *       {@link SubmitCustomGeometryEvent} → {@link DarkMatterShieldEffect#render(SubmitCustomGeometryEvent)}。
  *       {@code DarkMatterShieldEffect} 是刻意不带 {@code @EventBusSubscriber} 的普通类，只由本类驱动，不能重复订阅或重复调用。
@@ -53,32 +61,77 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
  *       目标未迁 {@code DarkMatterVanillaRenderer}，三叉戟改为数据驱动的平面物品模型，无需额外烘焙模型。</li>
  *   <li>{@code registerDarkMatterRenderers}：旧线用 {@code RegisterClientExtensionsEvent} +
  *       {@code IClientItemExtensions.getCustomRenderer()} 挂护盾/三叉戟的旧 BEWLR 外观；目标接口已移除该方法且物品模型数据驱动，不迁移。</li>
- *   <li>{@code addCosmicOverlay}：旧线用 {@code ModelEvent.ModifyBakingResult} 把带遮罩的物品包成 {@code CosmicBakedModel}，
- *       再由 {@code MixinItemRenderer}/{@code MixinArmRenderer} 叠画星空。目标未迁该模型包装与 Mixin，物品模型数据驱动，不迁移。</li>
  *   <li>配方书分类 {@code registerRecipeBookCategories}：目标已删除 {@code RegisterRecipeBookCategoriesEvent.registerRecipeCategoryFinder}，
  *       {@code ClientRecipeBook} 也不再有 "Unknown recipe category" 警告路径；配方分类由 {@code Recipe.recipeBookCategory()} 决定
  *       （目标 {@code PrideCraftingTableRecipe} 已返回 {@code RecipeBookCategories.CRAFTING_MISC}）。NeoForge 仅剩的
  *       {@code RegisterRecipeBookSearchCategoriesEvent} 用于 mod 搜索页签，不是旧 finder 的替代品，故整段省略。</li>
- *   <li>旧类 Javadoc 里的「物品星空叠加」说明（{@code CosmicBakedModel}/{@code MixinItemRenderer}/{@code MixinArmRenderer}）描述的是
- *       尚未迁入目标的旧架构，不是本入口的当前行为。{@link SuperbiaRenderTypes}/{@link SuperbiaShaders} 的回退管线是核心着色器静态近似，
- *       星海/背翼/护盾外观不等价于旧线（见交接 §169-§170）。</li>
  * </ul>
+ *
+ * <p><b>外观实现（§211 起）：</b>{@link SuperbiaShaders} 的 6 条管线加载随包的 {@code #version 330} 着色器
+ * （{@code assets/superbia/shaders/core/cosmic_shell|cosmic_armor|wing|nuke_fx|energy_shield}），
+ * {@link SuperbiaRenderTypes} 用这些管线构造 RenderType；自定义参数经 {@link SuperbiaShaderUniforms}（std140 UBO
+ * {@code SuperbiaParams}）与三条客户端 Mixin（{@code SuperbiaRenderPassMixin}/{@code SuperbiaRenderTypeMixin}/
+ * {@code SuperbiaRenderSystemMixin}）在真实 draw 时绑定。旧线“静态贴图回退”已全部替换。</p>
  */
 @EventBusSubscriber(modid = Superbia.MODID, value = Dist.CLIENT)
 public final class SuperbiaClient {
     private SuperbiaClient() {}
 
     /**
+     * 旧线 {@code addCosmicOverlay} 的 15 件带星空覆层物品：物品 path 名 → 遮罩文件名（{@code textures/mask/<name>.png}）。
+     * 弓（pulling_0/1/2 三个拉弓帧）不在此表，由 {@link CosmicOverlayItemModel#bowOverlay} 按 using_item/use_duration 条件选择。
+     */
+    private static final Map<String, String> COSMIC_OVERLAYS = Map.ofEntries(
+            Map.entry("superbia_sword", "superbia_sword_blade_mask"),
+            Map.entry("superbia_pickaxe", "superbia_pickaxe_head_mask"),
+            Map.entry("superbia_axe", "superbia_axe_head_mask"),
+            Map.entry("superbia_shovel", "superbia_shovel_head_mask"),
+            Map.entry("superbia_hoe", "superbia_hoe_head_mask"),
+            Map.entry("superbia_ingot", "superbia_ingot_mask"),
+            Map.entry("superbia_nugget", "superbia_nugget_mask"),
+            Map.entry("superbia_helmet", "superbia_helmet_mask"),
+            Map.entry("superbia_chestplate", "superbia_chestplate_mask"),
+            Map.entry("superbia_leggings", "superbia_leggings_mask"),
+            Map.entry("superbia_boots", "superbia_boots_mask"));
+
+    /**
+     * 给带星空覆层的物品套一层 {@link CosmicOverlayItemModel}（mod 总线，仅客户端）。
+     *
+     * <p>旧线把 {@code BakedModel} 包成 {@code CosmicBakedModel} 并由 {@code MixinItemRenderer} 在 ItemRenderer HEAD
+     * 接管；目标物品模型改为数据驱动的 {@code ItemModel}，扩展点是本事件给出的
+     * {@code ModelEvent.ModifyBakingResult#getBakingResult().itemStackModels()}：键是物品 id（{@code assets/superbia/items/<path>.json}），
+     * 值是已烘焙的 {@link ItemModel}。这里把 11 件固定遮罩物品与弓替换为包装模型，原模型保留为 delegate 继续画底图。</p>
+     *
+     * <p>本事件在模型烘焙工作线程触发：只做映射表替换与常量构造，不访问 {@code Minecraft} 或图集；sprite 解析推迟到
+     * {@link CosmicOverlayItemModel#update}（渲染线程）里进行。</p>
+     */
+    @SubscribeEvent
+    public static void addCosmicOverlay(ModelEvent.ModifyBakingResult event) {
+        Map<Identifier, ItemModel> models = event.getBakingResult().itemStackModels();
+        for (Map.Entry<String, String> entry : COSMIC_OVERLAYS.entrySet()) {
+            Identifier id = Identifier.fromNamespaceAndPath(Superbia.MODID, entry.getKey());
+            ItemModel baked = models.get(id);
+            if (baked != null && !(baked instanceof CosmicOverlayItemModel)) {
+                models.put(id, CosmicOverlayItemModel.staticOverlay(
+                        baked, CosmicOverlayItemModel.Kind.STATIC, entry.getKey(), entry.getValue()));
+            }
+        }
+        Identifier bowId = Identifier.fromNamespaceAndPath(Superbia.MODID, "superbia_bow");
+        ItemModel bow = models.get(bowId);
+        if (bow != null && !(bow instanceof CosmicOverlayItemModel)) {
+            models.put(bowId, CosmicOverlayItemModel.bowOverlay(bow));
+        }
+    }
+
+    /**
      * 目标 26 的着色器/管线槽位入口（mod 总线，仅客户端；取代旧 {@code RegisterShadersEvent}）。
      *
-     * <p>两处登记都必须发生在客户端启动期：{@link SuperbiaShaders} 登记自己的 5 条槽位管线（内部有重复调用保护，忽略第二次）；
-     * {@link DarkMatterShieldEffect} 把自己的私有薄膜管线加入预编译集合（不登记也会在首次绘制时惰性编译，登记只是提前到启动期）。
+     * <p>{@link SuperbiaShaders} 登记 6 条自定义着色器管线（内部有重复调用保护，忽略第二次）。
      * 本方法只挂一次，所以不会触发目标 "duplicate pipeline location" 异常。</p>
      */
     @SubscribeEvent
     public static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event) {
         SuperbiaShaders.onRegisterRenderPipelines(event);
-        DarkMatterShieldEffect.onRegisterRenderPipelines(event);
     }
 
     /** 暗物质能量护盾薄膜：客户端每 tick 推进 20 tick 的形成 / 消散动画（game 总线）。 */
