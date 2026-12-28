@@ -98,6 +98,18 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
+- The **Artificial Black Hole Drive** and **Artificial Black Hole Reader** recipes were rebalanced:
+  - Drive (`superbia:artificial_blackhole_drive`): 7×5 shaped pattern
+    `BBBBB / BDPDB / BDCDB / BCHCB / BDCDB / BDDDB / BBBBB`, using `B` = Artificial Bedrock (20),
+    `D` = Artificial Dark Matter (9), `H` = Tiny Artificial Black Hole (1), `C` = Redstone Pride
+    Core (4) and `P` = Copper Pride Core (1), yielding one drive.
+  - Reader (`superbia:artificial_blackhole_reader`): 5×5 shaped pattern
+    `BBBBB / BDHDB / BDCDB / BDDDB / BBBBB`, using `B` = Artificial Bedrock (16),
+    `D` = Artificial Dark Matter (7), `H` = Tiny Artificial Black Hole (1) and `C` = Redstone
+    Pride Core (1), yielding one reader. The old `P` = Copper Pride Core key was removed and the
+    `D` = Artificial Dark Matter key was added.
+  - Both recipes keep the Pride Crafting Table type, result counts and the existing 9×9 centered
+    JEI/terminal preview behavior.
 - Virtual Universe has been replaced by the Origin Core in the Superbia equipment recipes that
   used it: `superbia:superbia_helmet`, `superbia:superbia_chestplate` and `superbia:superbia_sword`
   now use `superbia:pride_origin_core` for their `U` ingredient. The Origin Core's own 9×9
