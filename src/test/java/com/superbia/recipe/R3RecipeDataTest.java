@@ -79,8 +79,7 @@ class R3RecipeDataTest {
                 "superbia:pride_coal_core",
                 "superbia:pride_redstone_core",
                 "superbia:pride_lapis_core",
-                "superbia:galaxy_in_jar",
-                "superbia:virtual_universe"),
+                "superbia:galaxy_in_jar"),
                 strings(recipe.getAsJsonArray("ingredients")));
         assertFalse(recipe.has("pattern"));
         assertFalse(recipe.has("key"));

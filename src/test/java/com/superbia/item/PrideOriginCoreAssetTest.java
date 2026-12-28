@@ -286,7 +286,7 @@ class PrideOriginCoreAssetTest {
     }
 
     @Test
-    void creativeTabOrdersUnstableVirtualOriginAndIngotInTheFinalSequence() throws IOException {
+    void creativeTabOrdersGalaxyUnstableOriginAndIngotInTheFinalSequence() throws IOException {
         String source = read(Path.of("src/main/java/com/superbia/ModItems.java"));
         String display = source.substring(source.indexOf(".displayItems("));
         List<String> accepted = new ArrayList<>();
@@ -299,7 +299,6 @@ class PrideOriginCoreAssetTest {
         List<String> expected = List.of(
                 "GALAXY_IN_JAR",
                 "UNSTABLE_SUPERBIA_INGOT",
-                "VIRTUAL_UNIVERSE",
                 "PRIDE_ORIGIN_CORE",
                 "SUPERBIA_INGOT",
                 "SUPERBIA_NUGGET",

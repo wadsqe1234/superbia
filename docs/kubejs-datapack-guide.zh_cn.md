@@ -116,7 +116,7 @@ ServerEvents.recipes(event => {
 
 ### 4.2 删除与替换
 
-- 按配方 id 删除在目标开发 runtime 验证过 `event.remove({ id: 'superbia:virtual_universe' })` 可移除自带配方且 failed 0。
+- 按配方 id 删除在目标开发 runtime 验证过 `event.remove({ id: 'superbia:artificial_bedrock' })` 可移除自带配方且 failed 0。
 - 旧线还验证过 `event.shaped` 加入带 `superbia:` 命名空间的原版类型配方。
 - 示例注释给出按 `output` + `type` 删除的写法；目标线未对每种过滤组合逐项验收。
 - 自动重载/替换后 GUI/JEI 刷新、移除客户端旧缓存等未完整实测。正式整合包建议改脚本后重启验证。

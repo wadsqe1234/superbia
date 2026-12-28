@@ -10,6 +10,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Pure-JVM checks for the Origin Core red name, creative order and dedicated guide entry. */
@@ -42,16 +43,14 @@ class PrideOriginCoreGuideTest {
         assertTrue(originEntry.contains("\"recipes\":[\"superbia:pride_origin_core\"]"));
         assertTrue(originEntry.contains("\"category\":\"materials\""));
         assertTrue(originEntry.contains("\"benyuanhexin\""), "pinyin alias is present after whitespace compaction");
-        assertEquals("8", origin.group(1));
+        assertEquals("7", origin.group(1));
 
         Matcher superbia = Pattern.compile("\\{\"id\":\"superbia_material\".*?\"order\":(\\d+)\\}").matcher(materials);
         assertTrue(superbia.find());
-        assertEquals("9", superbia.group(1), "Superbia Ingot must move down one slot to make room above it");
-        Matcher virtual = Pattern.compile("\\{\"id\":\"virtual_world\".*?\"order\":(\\d+)\\}").matcher(materials);
-        assertTrue(virtual.find());
-        assertEquals("7", virtual.group(1));
-        assertTrue(Integer.parseInt(virtual.group(1)) < Integer.parseInt(origin.group(1))
-                && Integer.parseInt(origin.group(1)) < Integer.parseInt(superbia.group(1)));
+        assertEquals("8", superbia.group(1), "Superbia Ingot must stay one slot below Origin Core");
+        assertFalse(materials.contains("\"id\":\"virtual_world\""),
+                "the Virtual Universe guide entry must be removed");
+        assertTrue(Integer.parseInt(origin.group(1)) < Integer.parseInt(superbia.group(1)));
         assertTrue(Files.isRegularFile(Path.of("src/main/resources/data/superbia/recipe/pride_origin_core.json")),
                 "the guide recipe reference must point at the real Origin Core recipe");
     }

@@ -95,23 +95,6 @@
       "order": 6
     },
     {
-      "id": "virtual_world",
-      "icon": "superbia:virtual_universe",
-      "items": [
-        "superbia:virtual_universe"
-      ],
-      "recipes": [
-        "superbia:virtual_universe"
-      ],
-      "aliases": [
-        "xuni yuzhou",
-        "xnyz",
-        "virtual"
-      ],
-      "category": "materials",
-      "order": 7
-    },
-    {
       "id": "origin_core",
       "icon": "superbia:pride_origin_core",
       "items": [
@@ -127,7 +110,7 @@
         "origin_core"
       ],
       "category": "materials",
-      "order": 8
+      "order": 7
     },
     {
       "id": "superbia_material",
@@ -146,7 +129,7 @@
         "superbia ingot"
       ],
       "category": "materials",
-      "order": 9
+      "order": 8
     }
   ]
 }

@@ -145,7 +145,7 @@ itself is not installed automatically; modpack authors must copy it into
 ### 4.2 Removing and replacing
 
 - Removing by recipe id was verified in the target development runtime:
-  `event.remove({ id: 'superbia:virtual_universe' })` removes the built-in recipe with 0 failed.
+  `event.remove({ id: 'superbia:artificial_bedrock' })` removes the built-in recipe with 0 failed.
 - The old line also verified adding vanilla-type recipes with the `superbia:` namespace via
   `event.shaped`.
 - The example comments show removal by `output` + `type`; the target line has not been

@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Pure-JVM data checks for the Origin Core advancement and its reparented Superbia Ingot child. */
@@ -25,10 +26,10 @@ class PrideOriginCoreAdvancementTest {
     }
 
     @Test
-    void originCoreUnlocksOnObtainingTheItemUnderVirtualUniverse() throws IOException {
+    void originCoreUnlocksOnObtainingTheItemUnderGalaxyInJar() throws IOException {
         String advancement = compact(ADVANCEMENTS.resolve("origincore.json"));
-        assertTrue(advancement.contains("\"parent\":\"superbia:progress/virtualuniverse\""),
-                "Origin Core must be a child of Virtual Universe");
+        assertTrue(advancement.contains("\"parent\":\"superbia:progress/galaxyinjar\""),
+                "Origin Core must be reparented to Galaxy in a Jar after Virtual Universe's removal");
         assertTrue(advancement.contains("\"icon\":{\"id\":\"superbia:pride_origin_core\"}"),
                 "the advancement icon is the Origin Core itself");
         assertTrue(advancement.contains(
@@ -54,13 +55,24 @@ class PrideOriginCoreAdvancementTest {
     }
 
     @Test
-    void displayOrderPlacesOriginCoreBetweenVirtualUniverseAndUnstableIngot() throws IOException {
+    void displayOrderPlacesOriginCoreBetweenGalaxyInJarAndUnstableIngot() throws IOException {
         String mixin = read(Path.of("src/main/java/com/superbia/mixin/MixinAdvancementOrder.java"));
-        int virtual = mixin.indexOf("\"superbia:progress/virtualuniverse\"");
+        int galaxy = mixin.indexOf("\"superbia:progress/galaxyinjar\"");
         int origin = mixin.indexOf("\"superbia:progress/origincore\"");
         int unstable = mixin.indexOf("\"superbia:progress/unstableingot\"");
-        assertTrue(virtual >= 0 && origin > virtual && unstable > origin,
-                "Origin Core should be ordered after Virtual Universe and before the unstable-ingot branch");
+        assertTrue(galaxy >= 0 && origin > galaxy && unstable > origin,
+                "Origin Core should be ordered after Galaxy in a Jar and before the unstable-ingot branch");
+        assertFalse(mixin.contains("superbia:progress/virtualuniverse"),
+                "the removed Virtual Universe advancement must leave the display order");
+    }
+
+    @Test
+    void virtualUniverseAdvancementIsRemovedAndSiblingBranchesReparentToGalaxy() throws IOException {
+        assertFalse(Files.exists(ADVANCEMENTS.resolve("virtualuniverse.json")));
+        String unstable = compact(ADVANCEMENTS.resolve("unstableingot.json"));
+        assertTrue(unstable.contains("\"parent\":\"superbia:progress/galaxyinjar\""));
+        assertTrue(unstable.contains("\"icon\":{\"id\":\"superbia:unstable_superbia_ingot\"}"));
+        assertTrue(unstable.contains("\"items\":[{\"items\":\"superbia:unstable_superbia_ingot\"}]"));
     }
 
     @Test

@@ -9,7 +9,7 @@ Version 1.1.1 was the **first public release**.
 
 - **Origin Core** (`superbia:pride_origin_core`, "Origin Core" / “本源核心”): an EPIC, fire-resistant
   crafting material shown in the creative tab after the nine Pride cores, with the material order
-  Galaxy in a Jar → Unstable Superbia Ingot → Virtual Universe → Origin Core → Superbia Ingot.
+  Galaxy in a Jar → Unstable Superbia Ingot → Origin Core → Superbia Ingot.
   Its tooltip description reads “它距离完美只差最后一步。” / "One final step from perfection."; it
   uses the 26.1.2 red-name registry (`ItemNames`) and is added to `superbia:immortal` and
   `superbia:compressor_blacklist` (immortal items stay out of `harden`). Its 16×16 icon is a
@@ -25,16 +25,16 @@ Version 1.1.1 was the **first public release**.
   speeds and add parallax from camera yaw/pitch, while the GUI keeps a fixed orientation and only
   plays the time animation.
 - Added the 9×9 **shapeless** Precision Matter Crafting Table recipe for the Origin Core
-  (`superbia:pride_crafting_table_shapeless`, 13 ingredients, one each): Tiny Artificial Black Hole,
+  (`superbia:pride_crafting_table_shapeless`, 12 ingredients, one each): Tiny Artificial Black Hole,
   Artificial Dark Matter, the nine Pride cores in creative-tab order (copper, iron, gold, diamond,
-  emerald, netherite, coal, redstone, lapis), Galaxy in a Jar and Virtual Universe.
+  emerald, netherite, coal, redstone, lapis) and Galaxy in a Jar.
 - **Origin Core advancement** (`superbia:progress/origincore`): a goal advancement titled
   “本源核心” / "Origin Core" with the description “迈向完美” / "Toward perfection". Its icon is the
-  Origin Core, it follows Virtual Universe, and it unlocks through `minecraft:inventory_changed`
+  Origin Core, it follows Galaxy in a Jar, and it unlocks through `minecraft:inventory_changed`
   when the player obtains `superbia:pride_origin_core`.
 - Added a dedicated guide-book entry for the **Origin Core** under materials, directly above the
-  Superbia Ingot entry, listing the item and its shapeless recipe (materials order 8; Superbia
-  Ingot moved to order 9).
+  Superbia Ingot entry, listing the item and its shapeless recipe (materials order 7; Superbia
+  Ingot moved to order 8).
 - **Artificial Bedrock Horse Armor** (`superbia:artificial_bedrock_horse_armor`): forged in a smithing
   table from diamond horse armor, Artificial Bedrock and the Artificial Bedrock smithing template.
   It grants 20 armor, 6 armor toughness and 20% knockback resistance. Its v2 icon and 64×64 horse
@@ -98,6 +98,14 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
+- Virtual Universe has been replaced by the Origin Core in the Superbia equipment recipes that
+  used it: `superbia:superbia_helmet`, `superbia:superbia_chestplate` and `superbia:superbia_sword`
+  now use `superbia:pride_origin_core` for their `U` ingredient. The Origin Core's own 9×9
+  shapeless recipe dropped its Virtual Universe entry and now requires 12 ingredients (one each
+  of Tiny Artificial Black Hole, Artificial Dark Matter, the nine Pride cores and Galaxy in a Jar).
+  The Artificial Black Hole Drive Array recipe's former central Virtual Universe (`V`) cell is now
+  Tiny Artificial Black Hole (`H`), merged into the existing `H` key. All recipes now load with no
+  reference to Virtual Universe.
 - The starfield overlay on **Starflow Horse Armor** and **Stellar Hunter Wolf Armor** is softened
   to 0.35 opacity so the v2 mount textures remain clearly readable; the player armor starfield
   (`cosmicArmor`) and all item overlays remain at full 1.0 opacity.
@@ -122,8 +130,9 @@ Version 1.1.1 was the **first public release**.
   the main hand grants fall-damage immunity; the Origin Core entry describes it as forged from
   various kinds of matter instead of listing every ingredient.
 - The **Superbia Ingot** advancement (`superbia:progress/stableingot`) now has the Origin Core
-  advancement as its parent; the advancement display ordering places Origin Core between Virtual
-  Universe and the unstable-ingot branch.
+  advancement as its parent; the advancement display ordering places Origin Core between Galaxy
+  in a Jar and the unstable-ingot branch (after Virtual Universe's removal, both Origin Core and
+  the unstable-ingot branch are reparented to Galaxy in a Jar).
 - JEI previews for 9×9 **shaped** Precision Matter Crafting Table recipes now **center** shapes
   that do not fill the whole 9×9 grid instead of pinning them to the top-left: the trimmed material
   footprint is centered (for example the new 5×5 Starflow Horse Armor / Stellar Hunter Wolf Armor
@@ -138,6 +147,19 @@ Version 1.1.1 was the **first public release**.
   square grid. Shaped and shapeless cards share the single 26-native ingredient renderer with the
   same 12 px cell pitch and 0.75 render scale; narrow panels place the arrow and result below the
   grid so the result stays inside the panel.
+
+### Removed
+
+- **Virtual Universe** (`superbia:virtual_universe`) has been removed completely: item registration,
+  creative-tab entry, item model/definition, animated texture/`.mcmeta`, its crafting recipe,
+  item/description translations, the `virtual_world` guide-book entry (materials guide renumbered
+  so Origin Core is order 7 and Superbia Ingot is order 8), and its membership in the
+  `superbia:immortal` and `superbia:compressor_blacklist` tags. This is a **breaking removal**:
+  existing saves that contain Virtual Universe stacks will lose/ignore them as an unknown item.
+- The **Virtual Universe advancement** (`superbia:progress/virtualuniverse`) has been removed
+  because its item no longer exists. `superbia:progress/origincore` and
+  `superbia:progress/unstableingot` were reparented to `superbia:progress/galaxyinjar` in both
+  advancement JSON and the advancement display order; `stableingot` remains under `origincore`.
 
 ## [3.0.0] - 2026-12-24
 

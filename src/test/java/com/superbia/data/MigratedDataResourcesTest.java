@@ -75,7 +75,7 @@ class MigratedDataResourcesTest {
     void migratedRecipesUseTypedTargetIngredients() throws IOException {
         Path root = resourceDirectory("/data/superbia/recipe");
         List<Path> recipes = jsonFiles(root);
-        assertEquals(53, recipes.size());
+        assertEquals(52, recipes.size());
         int itemStrings = 0;
         int tagStrings = 0;
         for (Path recipe : recipes) {
@@ -96,7 +96,7 @@ class MigratedDataResourcesTest {
             }
         }
         // Only shaped/9x9 recipe key entries; smithing recipe fields are outside "key".
-        assertEquals(130, itemStrings);
+        assertEquals(125, itemStrings);
         assertEquals(7, tagStrings);
     }
 
@@ -104,22 +104,22 @@ class MigratedDataResourcesTest {
     void packagedDataHasExpectedMigratedCounts() throws IOException {
         Path data = resourceDirectory("/data");
         List<Path> all = jsonFiles(data);
-        assertEquals(141, all.size());
-        assertEquals(53, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
+        assertEquals(139, all.size());
+        assertEquals(52, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
         assertEquals(10, jsonFiles(resourceDirectory("/data/superbia/tags")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/c/tags")).size());
         assertEquals(27, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
         assertEquals(10, jsonFiles(resourceDirectory("/data/superbia/loot_table")).size());
         assertEquals(4, jsonFiles(resourceDirectory("/data/superbia/damage_type")).size());
-        assertEquals(23, jsonFiles(resourceDirectory("/data/superbia/advancement")).size());
+        assertEquals(22, jsonFiles(resourceDirectory("/data/superbia/advancement")).size());
         assertEquals(5, jsonFiles(resourceDirectory("/data/superbia/guidebook")).size());
     }
 
     @Test
     void everyRegisteredItemHasTargetInfoDefinition() throws IOException {
         List<Path> definitions = jsonFiles(resourceDirectory("/assets/superbia/items"));
-        // Previous definitions + the 4 R2 animal armors + the R3 Origin Core.
-        assertEquals(61, definitions.size());
+        // Previous definitions + the 4 R2 animal armors + the R3 Origin Core - the removed Virtual Universe.
+        assertEquals(60, definitions.size());
         int shieldSpecial = 0;
         for (Path definition : definitions) {
             JsonObject model = readObject(definition).getAsJsonObject("model");
@@ -179,7 +179,7 @@ class MigratedDataResourcesTest {
                 prideTables++;
             }
         }
-        // Previous 32 entries plus the two R2 Superbia animal armor recipes.
-        assertEquals(34, prideTables);
+        // Previous 32 entries plus the two R2 Superbia animal armor recipes, minus the removed Virtual Universe recipe.
+        assertEquals(33, prideTables);
     }
 }

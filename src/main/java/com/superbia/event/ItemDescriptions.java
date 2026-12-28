@@ -72,7 +72,6 @@ public final class ItemDescriptions {
         put(map, ModItems.UNSTABLE_SUPERBIA_INGOT.get(), "unstable_superbia_ingot");
         put(map, ModBlocks.ARTIFICIAL_BEDROCK_ITEM.get(), "artificial_bedrock");
         put(map, ModItems.TINY_BLACKHOLE.get(), "tiny_artificial_blackhole");
-        put(map, ModItems.VIRTUAL_UNIVERSE.get(), "virtual_universe");
         put(map, ModItems.ARTIFICIAL_DARK_MATTER.get(), "artificial_dark_matter");
         put(map, ModItems.GALAXY_IN_JAR.get(), "galaxy_in_jar");
         put(map, ModItems.SUPERBIA_NUGGET.get(), "superbia_nugget");

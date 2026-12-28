@@ -45,7 +45,6 @@ public abstract class MixinAdvancementOrder {
             "superbia:progress/darkmatterlab",
             "superbia:progress/artdarkmatter",
             "superbia:progress/galaxyinjar",
-            "superbia:progress/virtualuniverse",
             "superbia:progress/origincore",
             "superbia:progress/unstableingot",
             "superbia:progress/stableingot",
