@@ -31,7 +31,8 @@
     "MixinEnchantmentHelperDarkCrossbow",
     "MixinDarkMatterShield",
     "MixinPlayerShieldDisable",
-    "MixinLivingEntityTotem"
+    "MixinLivingEntityTotem",
+    "MixinWolfArtificialBedrockArmor"
   ],
   "client": [
     "MixinItemRenderer",

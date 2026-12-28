@@ -32,7 +32,9 @@
         "superbia:artificial_bedrock_helmet",
         "superbia:artificial_bedrock_chestplate",
         "superbia:artificial_bedrock_leggings",
-        "superbia:artificial_bedrock_boots"
+        "superbia:artificial_bedrock_boots",
+        "superbia:artificial_bedrock_horse_armor",
+        "superbia:artificial_bedrock_wolf_armor"
       ],
       "recipes": [
         "superbia:artificial_bedrock_sword_smithing",
@@ -44,7 +46,9 @@
         "superbia:artificial_bedrock_helmet_smithing",
         "superbia:artificial_bedrock_chestplate_smithing",
         "superbia:artificial_bedrock_leggings_smithing",
-        "superbia:artificial_bedrock_boots_smithing"
+        "superbia:artificial_bedrock_boots_smithing",
+        "superbia:artificial_bedrock_horse_armor_smithing",
+        "superbia:artificial_bedrock_wolf_armor_smithing"
       ],
       "aliases": [
         "renzao jiyan zhuangbei",
@@ -112,13 +116,17 @@
         "superbia:superbia_helmet",
         "superbia:superbia_chestplate",
         "superbia:superbia_leggings",
-        "superbia:superbia_boots"
+        "superbia:superbia_boots",
+        "superbia:superbia_horse_armor",
+        "superbia:superbia_wolf_armor"
       ],
       "recipes": [
         "superbia:superbia_helmet",
         "superbia:superbia_chestplate",
         "superbia:superbia_leggings",
-        "superbia:superbia_boots"
+        "superbia:superbia_boots",
+        "superbia:superbia_horse_armor",
+        "superbia:superbia_wolf_armor"
       ],
       "aliases": [
         "ziyou changxing de xingzhe",

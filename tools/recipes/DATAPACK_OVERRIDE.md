@@ -15,7 +15,7 @@ saves/<世界名>/datapacks/<包名>/
     └── superbia/
         └── recipe/
             ├── galaxy_in_jar.json
-            ├── virtual_universe.json
+            ├── pride_origin_core.json
             ├── artificial_bedrock.json
             └── ...
 ```

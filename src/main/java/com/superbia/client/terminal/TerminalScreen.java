@@ -26,6 +26,10 @@ public class TerminalScreen extends Screen {
     private static final int CATEGORY_ROW_H = 24;
     /** 目录列表底部留白。 */
     private static final int CATEGORY_BOTTOM_PAD = 10;
+    /** 9×9 配方卡统一格距与物品缩放：16px 图标 × 0.75 = 12px，恰好占满一格。 */
+    private static final int RECIPE_GRID_COLS = 9;
+    private static final int RECIPE_GRID_CELL = 12;
+    private static final float RECIPE_ITEM_SCALE = 0.75F;
 
     private enum Page { HOME, CATEGORIES, LIST, ENTRY }
 
@@ -487,6 +491,43 @@ public class TerminalScreen extends Screen {
             drawRecipeArrows(graphics, x, y + gridSize + 4);
             return;
         }
+        if (recipe instanceof com.superbia.recipe.PrideShapelessRecipe shapeless) {
+            // Shapeless: order/position is irrelevant, so show the required ingredients as a grid
+            // that wraps after nine items per row, matching the 9x9 Precision Matter Crafting Table.
+            List<Ingredient> unordered = shapeless.ingredients();
+            int count = unordered.size();
+            int cols = RECIPE_GRID_COLS;
+            int rows = Math.max(1, (count + cols - 1) / cols);
+            int cell = RECIPE_GRID_CELL;
+            for (int i = 0; i < count; i++) {
+                drawRecipeIngredient(graphics, unordered.get(i),
+                        x + (i % cols) * cell, y + (i / cols) * cell);
+            }
+            int blockW = cols * cell;
+            int blockH = rows * cell;
+            int arrowX;
+            int resultX;
+            int resultY;
+            int arrowsY;
+            if (width >= blockW + 30) {
+                arrowX = x + blockW + 4;
+                resultX = x + blockW + 14;
+                resultY = y + Math.max(0, (blockH - 16) / 2);
+                arrowsY = y + blockH + 4;
+                graphics.drawString(this.font, "→", arrowX, y + Math.max(0, blockH / 2 - 4),
+                        0xFFD2DDF0, false);
+            } else {
+                // Narrow panel: keep all nine columns and put the arrow + result under the grid.
+                graphics.drawString(this.font, "→", x, y + blockH + 6, 0xFFD2DDF0, false);
+                resultX = x + 12;
+                resultY = y + blockH + 2;
+                arrowsY = y + blockH + 22;
+            }
+            graphics.renderItem(result, resultX, resultY);
+            graphics.renderItemDecorations(this.font, result, resultX, resultY);
+            drawRecipeArrows(graphics, x, arrowsY);
+            return;
+        }
 
         List<Ingredient> ingredients = recipe.getIngredients();
         int cols = ingredients.size() <= 4 ? 2 : 3;
@@ -615,7 +656,8 @@ public class TerminalScreen extends Screen {
 
     /** 该配方在哪个方块上合成（用于标题右侧提示）。 */
     private ItemStack stationStack(net.minecraft.world.item.crafting.Recipe<?> recipe) {
-        if (recipe instanceof com.superbia.recipe.PrideCraftingTableRecipe) {
+        if (recipe instanceof com.superbia.recipe.PrideCraftingTableRecipe
+                || recipe instanceof com.superbia.recipe.PrideShapelessRecipe) {
             return new ItemStack(com.superbia.ModBlocks.PRIDE_CRAFTING_TABLE_ITEM.get());
         }
         if (recipe instanceof net.minecraft.world.item.crafting.SmithingRecipe) {
@@ -627,15 +669,32 @@ public class TerminalScreen extends Screen {
         return ItemStack.EMPTY;
     }
 
-    /** 按 9×9 图案绘制（每个非空格子画对应材料，缩放到 8px）；仅展示时将有效图案居中。 */
+    /**
+     * The single canonical drawing style for one 9×9 recipe ingredient: translate to the cell,
+     * render a 16×16 item at 0.75 scale (12×12 px) inside the 12 px cell. Shaped and shapeless
+     * cards both call this method so their icon size and spacing can never diverge.
+     */
+    private void drawRecipeIngredient(GuiGraphics graphics, Ingredient ingredient, int x, int y) {
+        ItemStack[] options = ingredient.getItems();
+        if (options.length == 0) {
+            return;
+        }
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
+        graphics.pose().scale(RECIPE_ITEM_SCALE, RECIPE_ITEM_SCALE, 1.0F);
+        graphics.renderItem(options[0], 0, 0);
+        graphics.pose().popPose();
+    }
+
+    /** 按 9×9 图案绘制（每个非空格子画对应材料，统一 0.75 缩放为 12px）；仅展示时将有效图案居中。 */
     private void drawPatternGrid(GuiGraphics graphics,
                                  com.superbia.recipe.PrideCraftingTableRecipe forge, int x, int y) {
-        int cell = 12;
+        int cell = RECIPE_GRID_CELL;
         List<String> rows = forge.pattern();
-        int minRow = 9, maxRow = -1, minCol = 9, maxCol = -1;
-        for (int row = 0; row < 9 && row < rows.size(); row++) {
+        int minRow = RECIPE_GRID_COLS, maxRow = -1, minCol = RECIPE_GRID_COLS, maxCol = -1;
+        for (int row = 0; row < RECIPE_GRID_COLS && row < rows.size(); row++) {
             String line = rows.get(row);
-            for (int col = 0; col < 9 && col < line.length(); col++) {
+            for (int col = 0; col < RECIPE_GRID_COLS && col < line.length(); col++) {
                 if (line.charAt(col) != ' ') {
                     minRow = Math.min(minRow, row);
                     maxRow = Math.max(maxRow, row);
@@ -648,8 +707,8 @@ public class TerminalScreen extends Screen {
             return;
         }
         // Display-only centering: matching still uses the recipe's trimmed footprint at any offset.
-        int offRow = (9 - (maxRow - minRow + 1)) / 2;
-        int offCol = (9 - (maxCol - minCol + 1)) / 2;
+        int offRow = (RECIPE_GRID_COLS - (maxRow - minRow + 1)) / 2;
+        int offCol = (RECIPE_GRID_COLS - (maxCol - minCol + 1)) / 2;
         for (int row = minRow; row <= maxRow; row++) {
             String line = rows.get(row);
             for (int col = minCol; col <= maxCol && col < line.length(); col++) {
@@ -661,17 +720,9 @@ public class TerminalScreen extends Screen {
                 if (ing == null) {
                     continue;
                 }
-                ItemStack[] options = ing.getItems();
-                if (options.length == 0) {
-                    continue;
-                }
-                int cx = x + (offCol + col - minCol) * cell;
-                int cy = y + (offRow + row - minRow) * cell;
-                graphics.pose().pushPose();
-                graphics.pose().translate(cx, cy, 0);
-                graphics.pose().scale(0.75F, 0.75F, 1.0F);
-                graphics.renderItem(options[0], 0, 0);
-                graphics.pose().popPose();
+                drawRecipeIngredient(graphics, ing,
+                        x + (offCol + col - minCol) * cell,
+                        y + (offRow + row - minRow) * cell);
             }
         }
     }

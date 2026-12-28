@@ -18,7 +18,9 @@ import com.superbia.recipe.PrideCraftingTableRecipe;
 import java.util.List;
 
 /**
- * 傲慢工坊的 JEI 分类：把 9x9 网格按槽位画出来，再把配方 pattern 落在对应格子上。
+ * 傲慢工坊的 JEI 分类：把 9x9 网格按槽位画出来，并把配方的可见材料形状居中落在网格上。
+ * 配方 JSON 的原始 pattern 可能带排版留白或偏在角落；JEI 预览只展示裁剪后的真实形状并居中，
+ * 与终端图鉴一致。匹配仍允许该形状在 9x9 任意平移，不受居中显示影响。
  *
  * 尺寸：网格 9x18 = 162，四周各留 1px；右侧再留 20px 给产物格。
  * JEI 若觉得太大（面板放不下）会自动整体缩放，这是 JEI 的标准行为。
@@ -84,7 +86,8 @@ public class PrideCraftingTableCategory implements IRecipeCategory<RecipeHolder<
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<PrideCraftingTableRecipe> holder,
                           IFocusGroup focuses) {
         PrideCraftingTableRecipe recipe = holder.value();
-        List<String> pattern = recipe.patternRows();
+        // Display-only centring of the trimmed material footprint (e.g. 5x5 recipes start at row 2, col 2).
+        List<String> pattern = recipe.centeredPattern();
 
         for (int row = 0; row < GRID; row++) {
             for (int col = 0; col < GRID; col++) {

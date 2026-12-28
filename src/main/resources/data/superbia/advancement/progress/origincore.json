@@ -2,19 +2,19 @@
   "parent": "superbia:progress/galaxyinjar",
   "display": {
     "icon": {
-      "id": "superbia:virtual_universe"
+      "id": "superbia:pride_origin_core"
     },
     "title": {
-      "translate": "advancements.superbia.progress.virtualuniverse.title"
+      "translate": "advancements.superbia.progress.origincore.title"
     },
     "description": {
-      "translate": "advancements.superbia.progress.virtualuniverse.description"
+      "translate": "advancements.superbia.progress.origincore.description"
     },
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
     "hidden": false,
-    "x": 4,
+    "x": 5,
     "y": 15
   },
   "criteria": {
@@ -23,7 +23,7 @@
       "conditions": {
         "items": [
           {
-            "items": "superbia:virtual_universe"
+            "items": "superbia:pride_origin_core"
           }
         ]
       }

@@ -4,7 +4,7 @@
     "BBBCBBB",
     "BDDDDDB",
     "BDHHHDB",
-    "CDHVHDC",
+    "CDHHHDC",
     "BDHHHDB",
     "BDDDDDB",
     "BBBCBBB"
@@ -18,9 +18,6 @@
     },
     "H": {
       "item": "superbia:tiny_artificial_blackhole"
-    },
-    "V": {
-      "item": "superbia:virtual_universe"
     },
     "C": {
       "item": "superbia:pride_iron_core"

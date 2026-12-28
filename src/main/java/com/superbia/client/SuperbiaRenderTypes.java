@@ -163,8 +163,36 @@ public final class SuperbiaRenderTypes {
     private static final Map<ResourceLocation, RenderType> COSMIC_ARMOR_SURFACES = new HashMap<>();
 
     public static RenderType cosmicArmor(ResourceLocation armorTexture) {
-        return COSMIC_ARMOR_SURFACES.computeIfAbsent(armorTexture, tex -> RenderType.create(
-                "superbia_cosmic_armor_" + Integer.toHexString(tex.hashCode()),
+        return COSMIC_ARMOR_SURFACES.computeIfAbsent(armorTexture,
+                tex -> createCosmicArmor(tex, 1.0F, "superbia_cosmic_armor_"));
+    }
+
+    /**
+     * 坐骑护甲（马铠 / 狼铠）专用的星幕叠加层强度。
+     *
+     * <p>旧版对坐骑护甲与玩家盔甲使用同一档满强度：星空着色器自带的深蓝底幕 + 星点
+     * 以 1.0 不透明度整片盖在披挂贴图上，导致底图（基岩斑驳 / 皮革鞍具 / 墨蓝青辉 / 金饰）
+     * 在游戏里几乎看不出来。这里把坐骑护甲专用档降到 0.35：深蓝底幕只剩约 3% 的
+     * 存在感，星点也只做轻微闪烁，底图始终清晰可见。玩家盔甲的星空不受影响（仍为 1.0）。</p>
+     */
+    private static final float ANIMAL_ARMOR_STAR_OPACITY = 0.35F;
+
+    /** 坐骑护甲用的柔化星幕 RenderType 缓存（与玩家盔甲的 {@link #COSMIC_ARMOR_SURFACES} 分开）。 */
+    private static final Map<ResourceLocation, RenderType> COSMIC_ARMOR_SOFT_SURFACES = new HashMap<>();
+
+    /**
+     * 坐骑护甲柔化版星幕：与 {@link #cosmicArmor(ResourceLocation)} 同一套着色器与遮罩
+     * （绑定披挂贴图、用其 alpha 当遮罩），仅把整体不透明度降到
+     * {@link #ANIMAL_ARMOR_STAR_OPACITY}，让披挂贴图本身清晰可读，只叠一层很淡的星点。
+     */
+    public static RenderType cosmicArmorSurface(ResourceLocation armorTexture) {
+        return COSMIC_ARMOR_SOFT_SURFACES.computeIfAbsent(armorTexture,
+                tex -> createCosmicArmor(tex, ANIMAL_ARMOR_STAR_OPACITY, "superbia_cosmic_armor_surface_"));
+    }
+
+    private static RenderType createCosmicArmor(ResourceLocation tex, float opacity, String namePrefix) {
+        return RenderType.create(
+                namePrefix + Integer.toHexString(tex.hashCode()),
                 DefaultVertexFormat.NEW_ENTITY,
                 VertexFormat.Mode.QUADS,
                 256,
@@ -181,7 +209,7 @@ public final class SuperbiaRenderTypes {
                         // ★ 共面叠加的胜负手：视空间 Z 微缩（参考实现同样用这一手）
                         .setLayeringState(RenderStateShard.VIEW_OFFSET_Z_LAYERING)
                         .setOutputState(new RenderStateShard.OutputStateShard(
-                                "superbia_cosmic_armor_surface_uniforms", () -> {
+                                namePrefix + "uniforms_" + Integer.toHexString(tex.hashCode()), () -> {
                             var sh = SuperbiaShaders.COSMIC_ARMOR;
                             if (sh == null) {
                                 return;
@@ -204,7 +232,7 @@ public final class SuperbiaRenderTypes {
                             }
                             var op = sh.getUniform("opacity");
                             if (op != null) {
-                                op.set(1.0F);
+                                op.set(opacity);
                             }
                             // 2 = 只有绑定贴图（盔甲材质）有像素的地方才发光
                             setGuiMode(sh);
@@ -213,7 +241,7 @@ public final class SuperbiaRenderTypes {
                                 um.set(2.0F);
                             }
                         }, () -> {}))
-                        .createCompositeState(false)));
+                        .createCompositeState(false));
     }
 
     // ------------------------------------------------------- 背翼亮边（加色脉冲）
@@ -388,6 +416,43 @@ public final class SuperbiaRenderTypes {
                             .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
                             .setOutputState(new RenderStateShard.OutputStateShard(
                                     "superbia_cosmic_uniforms", uniforms, () -> {}))
+                            .createCompositeState(false));
+        });
+    }
+
+    // ------------------------------------------------------ 本源核心：群星万象覆层
+    /** 本源核心专用覆层 RenderType 缓存（按遮罩区分）。 */
+    private static final Map<ResourceLocation, RenderType> CELESTIAL_SHELLS = new HashMap<>();
+
+    /**
+     * 本源核心的“群星万象”覆层 RenderType。
+     *
+     * <p>与 {@link #cosmicShell(ResourceLocation, float[])} 完全同一套实现原理：同一张方块图集
+     * 同时取样遮罩、同一组 {@code spriteRect}/{@code maskRect}/{@code time}/{@code guiMode}
+     * uniform、同样的半透明叠加与 {@code outputState} 下发时机、同一批与底图完全重合的覆层四边面。
+     * 唯一区别是着色器换成 {@link SuperbiaShaders#ORIGIN_CELESTIAL}：图案从“球面采样小星点”
+     * 换成不同颜色的恒星 + 两枚带吸积盘与光子环的黑洞。</p>
+     */
+    public static RenderType celestialShell(ResourceLocation mask, float[] spriteRect) {
+        return CELESTIAL_SHELLS.computeIfAbsent(mask, m -> {
+            CosmicUniforms uniforms = new CosmicUniforms(m, spriteRect, () -> SuperbiaShaders.ORIGIN_CELESTIAL);
+            return RenderType.create(
+                    "superbia_origin_celestial_" + Integer.toHexString(m.hashCode()),
+                    DefaultVertexFormat.NEW_ENTITY,
+                    VertexFormat.Mode.QUADS,
+                    256,
+                    false,
+                    true,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(new RenderStateShard.ShaderStateShard(() -> SuperbiaShaders.ORIGIN_CELESTIAL))
+                            // 单采样器：掩膜 sprite 在方块图集里（与 cosmic_shell 相同）
+                            .setTextureState(RenderStateShard.BLOCK_SHEET)
+                            .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                            .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                            .setCullState(RenderStateShard.NO_CULL)
+                            .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                            .setOutputState(new RenderStateShard.OutputStateShard(
+                                    "superbia_origin_celestial_uniforms", uniforms, () -> {}))
                             .createCompositeState(false));
         });
     }

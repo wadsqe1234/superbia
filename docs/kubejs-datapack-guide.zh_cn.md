@@ -64,16 +64,17 @@ my_pack/
   "type": "superbia:pride_crafting_table",
   "pattern": [
     "         ",
-    " DDDDDDD ",
-    " DDDDDDD ",
-    " DDXXXDD ",
-    " DDXXXDD ",
-    " DDXXXDD ",
-    " DDDDDDD ",
-    " DDDDDDD ",
+    " SSSSSSS ",
+    " SDDDDDS ",
+    " SDXXXDS ",
+    " SDXXXDS ",
+    " SDXXXDS ",
+    " SDDDDDS ",
+    " SSSSSSS ",
     "         "
   ],
   "key": {
+    "S": { "item": "minecraft:stone" },
     "D": { "item": "minecraft:deepslate" },
     "X": { "item": "minecraft:obsidian" }
   },
@@ -88,6 +89,30 @@ my_pack/
 | `result` | `{ "id": "...", "count": 1 }`（1.21 的物品栈格式） |
 
 原料也可以用标签，例如 `"D": { "tag": "c:glass_panes" }`。
+
+**无序变体（`superbia:pride_crafting_table_shapeless`）。** 9×9 的无序配方，不看槽位坐标和原料顺序。
+`ingredients` 列出 1–81 个原料（物品、标签或任意 ingredient）；材料可以放在网格任意槽位，但非空槽数量必须正好等于原料数量。
+多出的非空槽会导致不匹配；同一槽位堆叠多个物品时只要至少 1 个即可，每次合成该槽消耗 1 个。带重叠候选的标签/多选一原料按一一对应匹配。
+`result` 与有序配方使用相同的物品栈格式：
+
+```json
+{
+  "type": "superbia:pride_crafting_table_shapeless",
+  "ingredients": [
+    { "item": "minecraft:iron_ingot" },
+    { "item": "minecraft:gold_ingot" },
+    { "tag": "c:glass_panes" }
+  ],
+  "result": { "id": "minecraft:clock", "count": 1 }
+}
+```
+
+| 字段 | 含义 |
+|---|---|
+| `ingredients` | 列表顺序只用于展示；1–81 个必需原料，按无序多重集合与所有非空槽做一一匹配 |
+| `result` | `{ "id": "...", "count": 1 }`（与有序配方相同的物品栈格式） |
+
+如果同一盘材料同时满足有序配方与无序配方，优先采用有序配方。无序配方必须使用独立类型，不要把 `pattern`/`key` 与 `ingredients` 混写。
 
 ### 3.2 原版有序 / 无序配方
 
@@ -208,16 +233,17 @@ ServerEvents.recipes(event => {
     type: 'superbia:pride_crafting_table',
     pattern: [
       '         ',
-      ' DDDDDDD ',
-      ' DDDDDDD ',
-      ' DDXXXDD ',
-      ' DDXXXDD ',
-      ' DDXXXDD ',
-      ' DDDDDDD ',
-      ' DDDDDDD ',
+      ' SSSSSSS ',
+      ' SDDDDDS ',
+      ' SDXXXDS ',
+      ' SDXXXDS ',
+      ' SDXXXDS ',
+      ' SDDDDDS ',
+      ' SSSSSSS ',
       '         '
     ],
     key: {
+      S: { item: 'minecraft:stone' },
       D: { item: 'minecraft:deepslate' },
       X: { item: 'minecraft:obsidian' }
     },
@@ -228,6 +254,20 @@ ServerEvents.recipes(event => {
 
 `pattern` 最多 9 行、每行最多 9 个字符；四周的空行空列不参与匹配，剩余形状仍可在 9×9 内任意平移。
 指导书展示时会自动把可见图案居中，不需要为了排版在 `pattern` 里手写留白。
+
+9×9 无序配方使用独立类型与 `ingredients` 列表（位置和顺序都无关）：
+
+```js
+event.custom({
+  type: 'superbia:pride_crafting_table_shapeless',
+  ingredients: [
+    { item: 'minecraft:iron_ingot' },
+    { item: 'minecraft:gold_ingot' },
+    { tag: 'c:glass_panes' }
+  ],
+  result: { id: 'minecraft:clock', count: 1 }
+}).id('kubejs:my_shapeless_clock')
+```
 
 ### 6.2 删除 / 替换配方
 

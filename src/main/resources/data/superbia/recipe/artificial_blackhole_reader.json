@@ -2,17 +2,17 @@
   "type": "superbia:pride_crafting_table",
   "pattern": [
     "BBBBB",
-    "BHPHB",
-    "BPCPB",
-    "BHPHB",
+    "BDHDB",
+    "BDCDB",
+    "BDDDB",
     "BBBBB"
   ],
   "key": {
     "B": {
       "item": "superbia:artificial_bedrock"
     },
-    "P": {
-      "item": "superbia:pride_copper_core"
+    "D": {
+      "item": "superbia:artificial_dark_matter"
     },
     "H": {
       "item": "superbia:tiny_artificial_blackhole"

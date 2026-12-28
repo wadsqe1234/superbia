@@ -86,7 +86,9 @@ public final class SuperbiaClient {
                 Map.entry("superbia_helmet", "superbia_helmet_mask"),
                 Map.entry("superbia_chestplate", "superbia_chestplate_mask"),
                 Map.entry("superbia_leggings", "superbia_leggings_mask"),
-                Map.entry("superbia_boots", "superbia_boots_mask"));
+                Map.entry("superbia_boots", "superbia_boots_mask"),
+                Map.entry("superbia_horse_armor", "superbia_horse_armor_mask"),
+                Map.entry("superbia_wolf_armor", "superbia_wolf_armor_mask"));
 
         // 拉弓三帧用的是各自形状的遮罩，需按模型登记（覆写返回的模型是直接引用）
         for (String pulling : new String[]{"superbia_bow_pulling_0", "superbia_bow_pulling_1", "superbia_bow_pulling_2"}) {
@@ -111,6 +113,20 @@ public final class SuperbiaClient {
                         net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
                                 Superbia.MODID, "mask/" + e.getValue())));
             }
+        }
+
+        // 本源核心：换成新的“群星万象”覆层（多色恒星 + 双黑洞）。仍是同一套 CosmicBakedModel：
+        // 同一批与底图重合的四边面、同一张 16x16 遮罩、同一套 uniform 下发；只换了着色器图案。
+        var originKey = new net.minecraft.client.resources.model.ModelResourceLocation(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "pride_origin_core"),
+                "inventory");
+        var originBaked = event.getModels().get(originKey);
+        if (originBaked != null) {
+            event.getModels().put(originKey, new com.superbia.client.model.CosmicBakedModel(
+                    originBaked,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                            Superbia.MODID, "mask/pride_origin_core_mask"),
+                    com.superbia.client.model.CosmicBakedModel.OverlayStyle.CELESTIAL));
         }
     }
 
@@ -141,6 +157,8 @@ public final class SuperbiaClient {
             net.neoforged.neoforge.client.event.RegisterRecipeBookCategoriesEvent event) {
         event.registerRecipeCategoryFinder(com.superbia.ModRecipes.PRIDE_CRAFTING_TABLE_TYPE.get(),
                 holder -> net.minecraft.client.RecipeBookCategories.CRAFTING_MISC);
+        event.registerRecipeCategoryFinder(com.superbia.ModRecipes.PRIDE_CRAFTING_TABLE_SHAPELESS_TYPE.get(),
+                holder -> net.minecraft.client.RecipeBookCategories.CRAFTING_MISC);
     }
 
     /** 全套傲慢盔甲 → 玩家模型上的星空覆层（跟随动作，含第一/第三人称以外的所有视角）。 */
@@ -154,6 +172,18 @@ public final class SuperbiaClient {
                 pr.addLayer(new com.superbia.client.SuperbiaArmorLayer(pr, event.getEntityModels()));
                 pr.addLayer(new com.superbia.client.SuperbiaWingLayer(pr));
             }
+        }
+        // Animal armor starfield: reuse the existing cosmicArmor render type on the vanilla
+        // HORSE_ARMOR / WOLF_ARMOR baked geometry. Added after vanilla armor layers.
+        net.minecraft.client.renderer.entity.HorseRenderer horse =
+                event.getRenderer(net.minecraft.world.entity.EntityType.HORSE);
+        if (horse != null) {
+            horse.addLayer(new com.superbia.client.SuperbiaHorseArmorLayer(horse, event.getEntityModels()));
+        }
+        net.minecraft.client.renderer.entity.WolfRenderer wolf =
+                event.getRenderer(net.minecraft.world.entity.EntityType.WOLF);
+        if (wolf != null) {
+            wolf.addLayer(new com.superbia.client.SuperbiaWolfArmorLayer(wolf, event.getEntityModels()));
         }
     }
 

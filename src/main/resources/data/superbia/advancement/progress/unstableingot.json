@@ -1,5 +1,5 @@
 {
-  "parent": "superbia:progress/virtualuniverse",
+  "parent": "superbia:progress/galaxyinjar",
   "display": {
     "icon": {
       "id": "superbia:unstable_superbia_ingot"

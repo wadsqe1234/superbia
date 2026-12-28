@@ -6,6 +6,7 @@ import com.superbia.ModRecipes;
 import com.superbia.Superbia;
 import com.superbia.menu.PrideCraftingTableMenu;
 import com.superbia.recipe.PrideCraftingTableRecipe;
+import com.superbia.recipe.PrideShapelessRecipe;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -49,6 +50,11 @@ public class SuperbiaJeiPlugin implements IModPlugin {
             RecipeType.createRecipeHolderType(
                     ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "pride_crafting_table"));
 
+    /** 9×9 工作台的无序配方：独立 JEI 分类，同一工作台可催化。 */
+    public static final RecipeType<RecipeHolder<PrideShapelessRecipe>> PRIDE_CRAFTING_TABLE_SHAPELESS_JEI_TYPE =
+            RecipeType.createRecipeHolderType(
+                    ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "pride_crafting_table_shapeless"));
+
     /** 物质凝聚器（手绘分类）。 */
     public static final RecipeType<MachineInfo> PRIDE_COMPRESSOR_JEI_TYPE =
             RecipeType.create(Superbia.MODID, "pride_matter_compressor_jei", MachineInfo.class);
@@ -83,12 +89,13 @@ public class SuperbiaJeiPlugin implements IModPlugin {
         IGuiHelper helper = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(
                 new PrideCraftingTableCategory(helper),
+                new PrideShapelessCraftingCategory(helper),
                 new PrideCompressorJeiCategory(helper),
                 new DarkMatterLabJeiCategory(helper),
                 new OriginAnalystJeiCategory(helper),
                 new NetherPressureCoreJeiCategory(helper),
                 new CookerStructureJeiCategory(helper));
-        LOGGER.info("[superbia/jei] categories registered: pride_crafting_table / compressor / dark_matter_lab / cooker");
+        LOGGER.info("[superbia/jei] categories registered: pride_crafting_table / pride_crafting_table_shapeless / compressor / dark_matter_lab / cooker");
     }
 
     @Override
@@ -102,6 +109,10 @@ public class SuperbiaJeiPlugin implements IModPlugin {
                 level.getRecipeManager().getAllRecipesFor(ModRecipes.prideForgeType());
         registration.addRecipes(PRIDE_CRAFTING_TABLE_JEI_TYPE, recipes);
         LOGGER.info("[superbia/jei] registered {} pride_crafting_table recipes", recipes.size());
+        List<RecipeHolder<PrideShapelessRecipe>> shapeless =
+                level.getRecipeManager().getAllRecipesFor(ModRecipes.prideForgeShapelessType());
+        registration.addRecipes(PRIDE_CRAFTING_TABLE_SHAPELESS_JEI_TYPE, shapeless);
+        LOGGER.info("[superbia/jei] registered {} pride_crafting_table_shapeless recipes", shapeless.size());
 
         // 机器类：每个分类只放 1 条占位配方，内容全部在 category.draw() 里手绘
         registration.addRecipes(PRIDE_COMPRESSOR_JEI_TYPE, List.of(new MachineInfo("compressor")));
@@ -141,6 +152,8 @@ public class SuperbiaJeiPlugin implements IModPlugin {
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.PRIDE_CRAFTING_TABLE_ITEM.get()),
                 PRIDE_CRAFTING_TABLE_JEI_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.PRIDE_CRAFTING_TABLE_ITEM.get()),
+                PRIDE_CRAFTING_TABLE_SHAPELESS_JEI_TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.PRIDE_COMPRESSOR_ITEM.get()),
                 PRIDE_COMPRESSOR_JEI_TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.DARK_MATTER_LAB_ITEM.get()),
@@ -160,6 +173,16 @@ public class SuperbiaJeiPlugin implements IModPlugin {
                 PrideCraftingTableMenu.class,
                 ModMenus.PRIDE_CRAFTING_TABLE.get(),
                 PRIDE_CRAFTING_TABLE_JEI_TYPE,
+                0,
+                PrideCraftingTableMenu.INPUT_SLOTS,
+                PrideCraftingTableMenu.CONTAINER_SLOTS,
+                36);
+        // Shapeless uses the same 81 recipe slots (leading slots hold the unordered ingredients),
+        // so the same menu slot mapping is valid; no position requirement exists on the server.
+        registration.addRecipeTransferHandler(
+                PrideCraftingTableMenu.class,
+                ModMenus.PRIDE_CRAFTING_TABLE.get(),
+                PRIDE_CRAFTING_TABLE_SHAPELESS_JEI_TYPE,
                 0,
                 PrideCraftingTableMenu.INPUT_SLOTS,
                 PrideCraftingTableMenu.CONTAINER_SLOTS,

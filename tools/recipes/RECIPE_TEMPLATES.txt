@@ -37,7 +37,7 @@
 ========================================
 
 --- 8< ---
-输出: superbia:virtual_universe x1
+输出: superbia:pride_origin_core x1
 
 材料（行列均 1..9，格式 行,列）:
   人造基岩  superbia:artificial_bedrock
@@ -58,7 +58,7 @@
 
 --- 8< ---
 输出: superbia:pride_ingot x1
-中心: superbia:virtual_universe
+中心: superbia:pride_origin_core
 内圈(3x3 去掉中心): minecraft:nether_star
 外圈(5x5 边框): superbia:artificial_bedrock
 再外圈(7x7 边框): minecraft:obsidian

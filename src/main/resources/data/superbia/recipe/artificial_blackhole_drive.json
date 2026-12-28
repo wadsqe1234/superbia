@@ -2,11 +2,11 @@
   "type": "superbia:pride_crafting_table",
   "pattern": [
     "BBBBB",
-    "BPDPB",
-    "BHCHB",
+    "BDPDB",
+    "BDCDB",
     "BCHCB",
-    "BHCHB",
-    "BPDPB",
+    "BDCDB",
+    "BDDDB",
     "BBBBB"
   ],
   "key": {

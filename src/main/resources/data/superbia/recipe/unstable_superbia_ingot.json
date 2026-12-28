@@ -1,52 +1,21 @@
 {
   "type": "superbia:pride_crafting_table",
   "pattern": [
-    "         ",
-    "         ",
     "BBBBBBBBB",
-    "BGCODOFGB",
-    "BGIONORGB",
-    "BGYOEOLGB",
-    "BBBBBBBBB",
-    "         ",
-    "         "
+    "BHGHGHGHB",
+    "BGGGGGGGB",
+    "BHGHGHGHB",
+    "BBBBBBBBB"
   ],
   "key": {
     "B": {
       "item": "superbia:artificial_bedrock"
     },
+    "H": {
+      "item": "superbia:tiny_artificial_blackhole"
+    },
     "G": {
       "item": "superbia:galaxy_in_jar"
-    },
-    "C": {
-      "item": "superbia:pride_copper_core"
-    },
-    "I": {
-      "item": "superbia:pride_iron_core"
-    },
-    "Y": {
-      "item": "superbia:pride_gold_core"
-    },
-    "D": {
-      "item": "superbia:pride_diamond_core"
-    },
-    "N": {
-      "item": "superbia:pride_netherite_core"
-    },
-    "E": {
-      "item": "superbia:pride_emerald_core"
-    },
-    "F": {
-      "item": "superbia:pride_coal_core"
-    },
-    "R": {
-      "item": "superbia:pride_redstone_core"
-    },
-    "L": {
-      "item": "superbia:pride_lapis_core"
-    },
-    "O": {
-      "item": "superbia:tiny_artificial_blackhole"
     }
   },
   "result": {

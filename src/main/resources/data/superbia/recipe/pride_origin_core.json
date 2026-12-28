@@ -1,0 +1,45 @@
+{
+  "type": "superbia:pride_crafting_table_shapeless",
+  "ingredients": [
+    {
+      "item": "superbia:tiny_artificial_blackhole"
+    },
+    {
+      "item": "superbia:artificial_dark_matter"
+    },
+    {
+      "item": "superbia:pride_copper_core"
+    },
+    {
+      "item": "superbia:pride_iron_core"
+    },
+    {
+      "item": "superbia:pride_gold_core"
+    },
+    {
+      "item": "superbia:pride_diamond_core"
+    },
+    {
+      "item": "superbia:pride_emerald_core"
+    },
+    {
+      "item": "superbia:pride_netherite_core"
+    },
+    {
+      "item": "superbia:pride_coal_core"
+    },
+    {
+      "item": "superbia:pride_redstone_core"
+    },
+    {
+      "item": "superbia:pride_lapis_core"
+    },
+    {
+      "item": "superbia:galaxy_in_jar"
+    }
+  ],
+  "result": {
+    "id": "superbia:pride_origin_core",
+    "count": 1
+  }
+}

@@ -71,4 +71,43 @@ public final class ModArmorMaterials {
                             ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "artificial_bedrock"), "", false)),
                     3.0F,
                     0.0F));
+
+    /**
+     * 人造基岩马铠的坐骑护甲材质：护甲值 20、韧性 6、击退抗性 0.2（20%）。
+     * {@code BODY} 是马铠实际使用的槽位；贴图由物品显式指定，不依赖此注册名。
+     */
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> ARTIFICIAL_BEDROCK_HORSE =
+            ARMOR_MATERIALS.register("artificial_bedrock_horse", () -> new ArmorMaterial(
+                    Util.make(new EnumMap<>(ArmorItem.Type.class), map -> map.put(ArmorItem.Type.BODY, 20)),
+                    20,
+                    SoundEvents.ARMOR_EQUIP_DIAMOND,
+                    () -> Ingredient.of(ModBlocks.ARTIFICIAL_BEDROCK_ITEM.get()),
+                    List.of(new ArmorMaterial.Layer(
+                            ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "artificial_bedrock"), "", false)),
+                    6.0F,
+                    0.2F));
+
+    /** 星海奔流马铠：BODY 护甲30、韧性20、击退抗性1.0（100%）；其余沿用傲慢系列材质设置。 */
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SUPERBIA_HORSE =
+            ARMOR_MATERIALS.register("superbia_horse", () -> new ArmorMaterial(
+                    Util.make(new EnumMap<>(ArmorItem.Type.class), map -> map.put(ArmorItem.Type.BODY, 30)),
+                    15,
+                    SoundEvents.ARMOR_EQUIP_NETHERITE,
+                    () -> Ingredient.of(ModItems.SUPERBIA_INGOT.get()),
+                    List.of(new ArmorMaterial.Layer(
+                            ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "superbia"), "", false)),
+                    20.0F,
+                    1.0F));
+
+    /** 恒星猎手狼铠：BODY 护甲30、韧性20、击退抗性0；其余沿用傲慢系列材质设置。 */
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SUPERBIA_WOLF =
+            ARMOR_MATERIALS.register("superbia_wolf", () -> new ArmorMaterial(
+                    Util.make(new EnumMap<>(ArmorItem.Type.class), map -> map.put(ArmorItem.Type.BODY, 30)),
+                    15,
+                    SoundEvents.ARMOR_EQUIP_NETHERITE,
+                    () -> Ingredient.of(ModItems.SUPERBIA_INGOT.get()),
+                    List.of(new ArmorMaterial.Layer(
+                            ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "superbia"), "", false)),
+                    20.0F,
+                    0.0F));
 }

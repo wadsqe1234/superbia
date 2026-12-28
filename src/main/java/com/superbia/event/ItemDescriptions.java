@@ -76,7 +76,6 @@ public final class ItemDescriptions {
         put(ModItems.UNSTABLE_SUPERBIA_INGOT.get(), "unstable_superbia_ingot");
         put(ModBlocks.ARTIFICIAL_BEDROCK_ITEM.get(), "artificial_bedrock");
         put(ModItems.TINY_BLACKHOLE.get(), "tiny_artificial_blackhole");
-        put(ModItems.VIRTUAL_UNIVERSE.get(), "virtual_universe");
         put(ModItems.ARTIFICIAL_DARK_MATTER.get(), "artificial_dark_matter");
         put(ModItems.GALAXY_IN_JAR.get(), "galaxy_in_jar");
         put(ModItems.SUPERBIA_NUGGET.get(), "superbia_nugget");
@@ -85,7 +84,8 @@ public final class ItemDescriptions {
                 "artificial_bedrock_sword", "artificial_bedrock_pickaxe", "artificial_bedrock_axe",
                 "artificial_bedrock_shovel", "artificial_bedrock_hoe", "artificial_bedrock_bow",
                 "artificial_bedrock_helmet", "artificial_bedrock_chestplate",
-                "artificial_bedrock_leggings", "artificial_bedrock_boots"}) {
+                "artificial_bedrock_leggings", "artificial_bedrock_boots",
+                "artificial_bedrock_horse_armor", "artificial_bedrock_wolf_armor"}) {
             put(byId(id), id);
         }
 
@@ -99,6 +99,7 @@ public final class ItemDescriptions {
         put(ModItems.PRIDE_COAL_CORE.get(), "pride_coal_core");
         put(ModItems.PRIDE_REDSTONE_CORE.get(), "pride_redstone_core");
         put(ModItems.PRIDE_LAPIS_CORE.get(), "pride_lapis_core");
+        put(ModItems.PRIDE_ORIGIN_CORE.get(), "pride_origin_core");
 
         // 武器与工具（工具由自身 appendHoverText 插入，排在模式提示上方）
         put(ModItems.SUPERBIA_SWORD.get(), "superbia_sword");
@@ -121,6 +122,8 @@ public final class ItemDescriptions {
         put(ModItems.SUPERBIA_CHESTPLATE.get(), "superbia_chestplate");
         put(ModItems.SUPERBIA_LEGGINGS.get(), "superbia_leggings");
         put(ModItems.SUPERBIA_BOOTS.get(), "superbia_boots");
+        put(ModItems.SUPERBIA_HORSE_ARMOR.get(), "superbia_horse_armor");
+        put(ModItems.SUPERBIA_WOLF_ARMOR.get(), "superbia_wolf_armor");
 
     }
 

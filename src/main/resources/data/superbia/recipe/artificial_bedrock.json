@@ -2,16 +2,19 @@
   "type": "superbia:pride_crafting_table",
   "pattern": [
     "         ",
-    " DDDDDDD ",
-    " DDDDDDD ",
-    " DDXXXDD ",
-    " DDXXXDD ",
-    " DDXXXDD ",
-    " DDDDDDD ",
-    " DDDDDDD ",
+    " SSSSSSS ",
+    " SDDDDDS ",
+    " SDXXXDS ",
+    " SDXXXDS ",
+    " SDXXXDS ",
+    " SDDDDDS ",
+    " SSSSSSS ",
     "         "
   ],
   "key": {
+    "S": {
+      "item": "minecraft:stone"
+    },
     "D": {
       "item": "minecraft:deepslate"
     },

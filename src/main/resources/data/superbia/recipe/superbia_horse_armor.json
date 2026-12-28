@@ -1,0 +1,28 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "G   G",
+    "GTDTG",
+    "GTBTG",
+    "GTDTG",
+    "G   G"
+  ],
+  "key": {
+    "B": {
+      "item": "superbia:artificial_bedrock_horse_armor"
+    },
+    "T": {
+      "item": "superbia:superbia_ingot"
+    },
+    "D": {
+      "item": "superbia:artificial_dark_matter"
+    },
+    "G": {
+      "item": "superbia:galaxy_in_jar"
+    }
+  },
+  "result": {
+    "id": "superbia:superbia_horse_armor",
+    "count": 1
+  }
+}

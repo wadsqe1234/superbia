@@ -47,12 +47,27 @@ public final class CosmicBakedModel extends BakedModelWrapper<BakedModel> {
     }
 
     private final ResourceLocation mask;
+    private final OverlayStyle style;
     private TextureAtlasSprite sprite;
     private List<BakedQuad> overlayQuads;
 
     public CosmicBakedModel(BakedModel original, ResourceLocation mask) {
+        this(original, mask, OverlayStyle.COSMIC_SHELL);
+    }
+
+    public CosmicBakedModel(BakedModel original, ResourceLocation mask, OverlayStyle style) {
         super(original);
         this.mask = mask;
+        this.style = style;
+    }
+
+    /**
+     * 覆层图案风格：默认的 {@link #COSMIC_SHELL} 是球面采样星海（工具 / 材料 / 盔甲等），
+     * {@link #CELESTIAL} 是本源核心专属的“群星万象”（多色恒星 + 双黑洞）。
+     */
+    public enum OverlayStyle {
+        COSMIC_SHELL,
+        CELESTIAL
     }
 
     /**
@@ -76,7 +91,7 @@ public final class CosmicBakedModel extends BakedModelWrapper<BakedModel> {
                     return resolved;
                 }
                 ResourceLocation m = OVERRIDE_MASKS.getOrDefault(resolved, CosmicBakedModel.this.mask);
-                return this.cache.computeIfAbsent(resolved, r -> new CosmicBakedModel(r, m));
+                return this.cache.computeIfAbsent(resolved, r -> new CosmicBakedModel(r, m, CosmicBakedModel.this.style));
             }
         };
     }
@@ -101,15 +116,23 @@ public final class CosmicBakedModel extends BakedModelWrapper<BakedModel> {
         bufferSource.endBatch();
 
         // 3) 覆层
-        if (com.superbia.client.SuperbiaShaders.COSMIC_SHELL == null) {
-            return;
-        }
         TextureAtlasSprite sprite = this.sprite();
         if (sprite == null) {
             return;
         }
+        RenderType cosmic;
+        if (this.style == OverlayStyle.CELESTIAL) {
+            if (com.superbia.client.SuperbiaShaders.ORIGIN_CELESTIAL == null) {
+                return;
+            }
+            cosmic = com.superbia.client.SuperbiaRenderTypes.celestialShell(this.mask, this.spriteRect(sprite));
+        } else {
+            if (com.superbia.client.SuperbiaShaders.COSMIC_SHELL == null) {
+                return;
+            }
+            cosmic = com.superbia.client.SuperbiaRenderTypes.cosmicShell(this.mask, this.spriteRect(sprite));
+        }
         // guiMode 由 CosmicUniforms 在批次 flush 时按投影矩阵现算（见那里的注释）
-        RenderType cosmic = com.superbia.client.SuperbiaRenderTypes.cosmicShell(this.mask, this.spriteRect(sprite));
         VertexConsumer consumer = buffers.getBuffer(cosmic);
         itemRenderer.renderQuadList(poseStack, consumer, this.overlayQuads(sprite), stack, packedLight, packedOverlay);
         bufferSource.endBatch(cosmic);

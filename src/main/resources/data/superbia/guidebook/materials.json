@@ -95,18 +95,19 @@
       "order": 6
     },
     {
-      "id": "virtual_world",
-      "icon": "superbia:virtual_universe",
+      "id": "origin_core",
+      "icon": "superbia:pride_origin_core",
       "items": [
-        "superbia:virtual_universe"
+        "superbia:pride_origin_core"
       ],
       "recipes": [
-        "superbia:virtual_universe"
+        "superbia:pride_origin_core"
       ],
       "aliases": [
-        "xuni yuzhou",
-        "xnyz",
-        "virtual"
+        "benyuan hexin",
+        "byhx",
+        "origin core",
+        "origin_core"
       ],
       "category": "materials",
       "order": 7

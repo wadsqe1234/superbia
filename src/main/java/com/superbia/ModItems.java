@@ -2,7 +2,9 @@ package com.superbia;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.AnimalArmorItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.AxeItem;
@@ -43,6 +45,9 @@ public final class ModItems {
     /** 创造模式物品栏页签。 */
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Superbia.MODID);
+
+    /** 下界合金的耐久倍率（与 {@code ArmorMaterials.NETHERITE} 一致）。 */
+    private static final int NETHERITE_DURABILITY_MULTIPLIER = 37;
 
     /** 地壳崩坏之镐：下界合金镐的数值基底，配色换成我们的，镐头带白色闪烁 + 星流。 */
     public static final DeferredHolder<Item, PickaxeItem> SUPERBIA_PICKAXE = ITEMS.register(
@@ -183,6 +188,58 @@ public final class ModItems {
                     new Item.Properties().rarity(Rarity.RARE).fireResistant()
                             .durability(ArmorItem.Type.BOOTS.getDurability(99))));
 
+    /** 人造基岩马铠：钻石马铠 + 人造基岩 + 人造基岩锻造模板；20 护甲 / 6 韧性 / 20% 击退抗性。 */
+    public static final DeferredHolder<Item, AnimalArmorItem> ARTIFICIAL_BEDROCK_HORSE_ARMOR = ITEMS.register(
+            "artificial_bedrock_horse_armor",
+            () -> new com.superbia.item.TexturedAnimalArmorItem(
+                    ModArmorMaterials.ARTIFICIAL_BEDROCK_HORSE, AnimalArmorItem.BodyType.EQUESTRIAN,
+                    ResourceLocation.fromNamespaceAndPath(Superbia.MODID,
+                            "textures/entity/horse/armor/horse_armor_artificial_bedrock.png"),
+                    new Item.Properties().rarity(Rarity.RARE).fireResistant().stacksTo(1)));
+
+    /**
+     * 人造基岩狼铠：狼铠 + 人造基岩 + 人造基岩锻造模板；沿用原版狼铠的 ARMADILLO 属性
+     * （BODY 护甲 11 / 韧性 0 / 击退抗性 0），仅额外赋予无限耐久（保留原版 64 上限供显示/同步）。
+     */
+    public static final DeferredHolder<Item, AnimalArmorItem> ARTIFICIAL_BEDROCK_WOLF_ARMOR = ITEMS.register(
+            "artificial_bedrock_wolf_armor",
+            () -> new com.superbia.item.TexturedAnimalArmorItem(
+                    net.minecraft.world.item.ArmorMaterials.ARMADILLO, AnimalArmorItem.BodyType.CANINE,
+                    ResourceLocation.fromNamespaceAndPath(Superbia.MODID,
+                            "textures/entity/wolf/wolf_armor_artificial_bedrock.png"),
+                    new Item.Properties().rarity(Rarity.RARE).fireResistant().stacksTo(1)
+                            .durability(ArmorItem.Type.BODY.getDurability(4))
+                            .component(net.minecraft.core.component.DataComponents.UNBREAKABLE,
+                                    new net.minecraft.world.item.component.Unbreakable(false))));
+
+    // ── 傲慢系列坐骑/伙伴护甲（配方另行决定；穿戴者由 SuperbiaAnimalArmorGuard 取消受伤害事件） ──
+    /** 星海奔流马铠：BODY 护甲30 / 韧性20 / 击退抗性100%；红名；终身不损坏沿用原版马铠通道。 */
+    public static final DeferredHolder<Item, AnimalArmorItem> SUPERBIA_HORSE_ARMOR = ITEMS.register(
+            "superbia_horse_armor",
+            () -> new com.superbia.item.TexturedAnimalArmorItem(
+                    ModArmorMaterials.SUPERBIA_HORSE, AnimalArmorItem.BodyType.EQUESTRIAN,
+                    ResourceLocation.fromNamespaceAndPath(Superbia.MODID,
+                            "textures/entity/horse/armor/horse_armor_superbia.png"),
+                    new Item.Properties().rarity(Rarity.EPIC).fireResistant().stacksTo(1)
+                            .component(net.minecraft.core.component.DataComponents.ITEM_NAME,
+                                    Component.translatable("item.superbia.superbia_horse_armor")
+                                            .withStyle(net.minecraft.ChatFormatting.RED))));
+
+    /** 恒星猎手狼铠：BODY 护甲30 / 韧性20，红名；无限耐久（保留592最大耐久供显示/读取）。 */
+    public static final DeferredHolder<Item, AnimalArmorItem> SUPERBIA_WOLF_ARMOR = ITEMS.register(
+            "superbia_wolf_armor",
+            () -> new com.superbia.item.TexturedAnimalArmorItem(
+                    ModArmorMaterials.SUPERBIA_WOLF, AnimalArmorItem.BodyType.CANINE,
+                    ResourceLocation.fromNamespaceAndPath(Superbia.MODID,
+                            "textures/entity/wolf/wolf_armor_superbia.png"),
+                    new Item.Properties().rarity(Rarity.EPIC).fireResistant().stacksTo(1)
+                            .durability(ArmorItem.Type.BODY.getDurability(NETHERITE_DURABILITY_MULTIPLIER))
+                            .component(net.minecraft.core.component.DataComponents.UNBREAKABLE,
+                                    new net.minecraft.world.item.component.Unbreakable(false))
+                            .component(net.minecraft.core.component.DataComponents.ITEM_NAME,
+                                    Component.translatable("item.superbia.superbia_wolf_armor")
+                                            .withStyle(net.minecraft.ChatFormatting.RED))));
+
     // ── 材料 ────────────────────────────────────────────────────────────────
     public static final DeferredHolder<Item, Item> SUPERBIA_INGOT = ITEMS.register(
             "superbia_ingot",
@@ -270,12 +327,6 @@ public final class ModItems {
             "artificial_dark_matter",
             () -> new Item(new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
 
-    /** 微宇宙容器：黑罐 + 彩虹盖 + 多彩星空（动画贴图），高层材料。 */
-    public static final DeferredHolder<Item, Item> VIRTUAL_UNIVERSE = ITEMS.register(
-            "virtual_universe",
-            () -> new Item(new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
-
-
     // ── 盔甲属性（护甲值 / 韧性 / 击退抗性） ────────────────────────────
 
     /**
@@ -325,9 +376,6 @@ public final class ModItems {
         }
         return builder.build();
     }
-
-    /** 下界合金的耐久倍率（与 {@code ArmorMaterials.NETHERITE} 一致）。 */
-    private static final int NETHERITE_DURABILITY_MULTIPLIER = 37;
 
     /** 盔甲通用属性 + 指定击退抗性。 */
     private static Item.Properties armorProps(ArmorItem.Type type, double kbBoost) {
@@ -401,6 +449,14 @@ public final class ModItems {
             "pride_lapis_core",
             () -> new com.superbia.item.EnchantCoreItem(
                     new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
+
+    /** 本源核心：由九种核心与最顶阶材料无序合成的终阶核心；本身只作为材料，不附加使用效果。 */
+    public static final DeferredHolder<Item, Item> PRIDE_ORIGIN_CORE = ITEMS.register(
+            "pride_origin_core",
+            () -> new Item(new Item.Properties().fireResistant().rarity(Rarity.EPIC)
+                    .component(net.minecraft.core.component.DataComponents.ITEM_NAME,
+                            Component.translatable("item.superbia.pride_origin_core")
+                                    .withStyle(net.minecraft.ChatFormatting.RED))));
 
 
 
@@ -520,10 +576,10 @@ public final class ModItems {
                         output.accept(PRIDE_COAL_CORE.get());
                         output.accept(PRIDE_REDSTONE_CORE.get());
                         output.accept(PRIDE_LAPIS_CORE.get());
-                        // ── 罐中星系 / 虚拟宇宙 / 太虚本源系列（放在附魔流转核心之后）──
+                        // ── 罐中星系 / 不稳定锭 / 本源核心 / 太虚本源系列 ──
                         output.accept(GALAXY_IN_JAR.get());
-                        output.accept(VIRTUAL_UNIVERSE.get());
                         output.accept(UNSTABLE_SUPERBIA_INGOT.get());
+                        output.accept(PRIDE_ORIGIN_CORE.get());
                         output.accept(SUPERBIA_INGOT.get());
                         output.accept(SUPERBIA_NUGGET.get());
                         output.accept(ModBlocks.SUPERBIA_BLOCK_ITEM.get());
@@ -540,6 +596,8 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_BEDROCK_CHESTPLATE.get());
                         output.accept(ARTIFICIAL_BEDROCK_LEGGINGS.get());
                         output.accept(ARTIFICIAL_BEDROCK_BOOTS.get());
+                        output.accept(ARTIFICIAL_BEDROCK_HORSE_ARMOR.get());
+                        output.accept(ARTIFICIAL_BEDROCK_WOLF_ARMOR.get());
                         // ── 人造暗物质：占位装备（暂沿用原版对应物品外观与机制）──
                         output.accept(ARTIFICIAL_DARK_MATTER_SHIELD.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_TRIDENT.get());
@@ -557,6 +615,9 @@ public final class ModItems {
                         output.accept(SUPERBIA_CHESTPLATE.get());
                         output.accept(SUPERBIA_LEGGINGS.get());
                         output.accept(SUPERBIA_BOOTS.get());
+                        // 傲慢系列动物铠：排在整套 Superbia armor 之后，保持在创造页签最末。
+                        output.accept(SUPERBIA_HORSE_ARMOR.get());
+                        output.accept(SUPERBIA_WOLF_ARMOR.get());
                     })
                     .build());
 }

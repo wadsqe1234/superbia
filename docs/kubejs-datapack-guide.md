@@ -67,16 +67,17 @@ the shape must stay empty, and no extra items are allowed outside it.
   "type": "superbia:pride_crafting_table",
   "pattern": [
     "         ",
-    " DDDDDDD ",
-    " DDDDDDD ",
-    " DDXXXDD ",
-    " DDXXXDD ",
-    " DDXXXDD ",
-    " DDDDDDD ",
-    " DDDDDDD ",
+    " SSSSSSS ",
+    " SDDDDDS ",
+    " SDXXXDS ",
+    " SDXXXDS ",
+    " SDXXXDS ",
+    " SDDDDDS ",
+    " SSSSSSS ",
     "         "
   ],
   "key": {
+    "S": { "item": "minecraft:stone" },
     "D": { "item": "minecraft:deepslate" },
     "X": { "item": "minecraft:obsidian" }
   },
@@ -91,6 +92,32 @@ the shape must stay empty, and no extra items are allowed outside it.
 | `result` | `{ "id": "...", "count": 1 }` (1.21 item-stack format) |
 
 Tags work as ingredients, e.g. `"D": { "tag": "c:glass_panes" }`.
+
+**Shapeless variant (`superbia:pride_crafting_table_shapeless`).** A 9×9 recipe that ignores positions and order.
+`ingredients` lists 1–81 ingredients (item, tag or any ingredient JSON); the grid may hold them in any slots, but the
+number of non-empty slots must equal the number of ingredients. Extra non-empty slots reject the recipe; a single
+occupied slot is consumed once per craft even if its stack has count > 1. Overlapping tag/alternative ingredients are
+matched one-to-one. `result` uses the same item-stack format as shaped recipes:
+
+```json
+{
+  "type": "superbia:pride_crafting_table_shapeless",
+  "ingredients": [
+    { "item": "minecraft:iron_ingot" },
+    { "item": "minecraft:gold_ingot" },
+    { "tag": "c:glass_panes" }
+  ],
+  "result": { "id": "minecraft:clock", "count": 1 }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `ingredients` | ordered list only for display; 1–81 required ingredients, matched as an unordered multiset to the non-empty slots |
+| `result` | `{ "id": "...", "count": 1 }` (same format as shaped recipes) |
+
+If a shaped recipe and a shapeless recipe both match the same grid, the shaped recipe wins. Use a separate recipe type
+rather than mixing `pattern`/`key` with `ingredients`.
 
 ### 3.2 Vanilla shaped / shapeless
 
@@ -211,16 +238,17 @@ ServerEvents.recipes(event => {
     type: 'superbia:pride_crafting_table',
     pattern: [
       '         ',
-      ' DDDDDDD ',
-      ' DDDDDDD ',
-      ' DDXXXDD ',
-      ' DDXXXDD ',
-      ' DDXXXDD ',
-      ' DDDDDDD ',
-      ' DDDDDDD ',
+      ' SSSSSSS ',
+      ' SDDDDDS ',
+      ' SDXXXDS ',
+      ' SDXXXDS ',
+      ' SDXXXDS ',
+      ' SDDDDDS ',
+      ' SSSSSSS ',
       '         '
     ],
     key: {
+      S: { item: 'minecraft:stone' },
       D: { item: 'minecraft:deepslate' },
       X: { item: 'minecraft:obsidian' }
     },
@@ -230,6 +258,20 @@ ServerEvents.recipes(event => {
 ```
 
 `pattern` has at most 9 rows of at most 9 characters. Fully blank outer rows/columns are ignored for matching, and the remaining shape may be placed anywhere inside the 9×9 grid. Guide recipe cards automatically center the visible pattern, so manual padding is not needed.
+
+For a 9×9 shapeless recipe, submit the raw JSON recipe type with an `ingredients` list (position/order do not matter):
+
+```js
+event.custom({
+  type: 'superbia:pride_crafting_table_shapeless',
+  ingredients: [
+    { item: 'minecraft:iron_ingot' },
+    { item: 'minecraft:gold_ingot' },
+    { tag: 'c:glass_panes' }
+  ],
+  result: { id: 'minecraft:clock', count: 1 }
+}).id('kubejs:my_shapeless_clock')
+```
 
 ### 6.2 Removing or replacing recipes
 

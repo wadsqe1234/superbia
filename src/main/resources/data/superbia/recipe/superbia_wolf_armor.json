@@ -1,0 +1,25 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "G    ",
+    "GT  G",
+    "GTBTG",
+    "GT TG",
+    "G   G"
+  ],
+  "key": {
+    "B": {
+      "item": "superbia:artificial_bedrock_wolf_armor"
+    },
+    "T": {
+      "item": "superbia:superbia_ingot"
+    },
+    "G": {
+      "item": "superbia:galaxy_in_jar"
+    }
+  },
+  "result": {
+    "id": "superbia:superbia_wolf_armor",
+    "count": 1
+  }
+}

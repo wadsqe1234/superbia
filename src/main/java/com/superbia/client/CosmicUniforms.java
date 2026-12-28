@@ -7,6 +7,8 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.function.Supplier;
+
 /**
  * 球面采样星空的 per-item uniform 下发器（挂在 RenderType 的 outputState 上）。
  *
@@ -21,16 +23,22 @@ public final class CosmicUniforms implements Runnable {
     private final ResourceLocation maskSprite;
     private final float[] spriteRect;
     private final float[] maskRect = new float[4];
+    private final Supplier<ShaderInstance> shaderSupplier;
     private boolean resolved;
 
     CosmicUniforms(ResourceLocation maskSprite, float[] spriteRect) {
+        this(maskSprite, spriteRect, () -> SuperbiaShaders.COSMIC_SHELL);
+    }
+
+    CosmicUniforms(ResourceLocation maskSprite, float[] spriteRect, Supplier<ShaderInstance> shaderSupplier) {
         this.maskSprite = maskSprite;
         this.spriteRect = spriteRect == null ? new float[]{0.0F, 0.0F, 1.0F, 1.0F} : spriteRect;
+        this.shaderSupplier = shaderSupplier;
     }
 
     @Override
     public void run() {
-        ShaderInstance shader = SuperbiaShaders.COSMIC_SHELL;
+        ShaderInstance shader = this.shaderSupplier.get();
         if (shader == null) {
             return;
         }

@@ -1,6 +1,7 @@
 package com.superbia;
 
 import com.superbia.recipe.PrideCraftingTableRecipe;
+import com.superbia.recipe.PrideShapelessRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -44,8 +45,31 @@ public final class ModRecipes {
                 }
             });
 
+    /** 9×9 工作台的无序配方类型：原料多重集合匹配，不看槽位坐标。 */
+    public static final DeferredHolder<RecipeType<?>, RecipeType<PrideShapelessRecipe>> PRIDE_CRAFTING_TABLE_SHAPELESS_TYPE =
+            RECIPE_TYPES.register("pride_crafting_table_shapeless", () -> RecipeType.simple(
+                    ResourceLocation.fromNamespaceAndPath(Superbia.MODID, "pride_crafting_table_shapeless")));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PrideShapelessRecipe>> PRIDE_CRAFTING_TABLE_SHAPELESS_SERIALIZER =
+            RECIPE_SERIALIZERS.register("pride_crafting_table_shapeless", () -> new RecipeSerializer<PrideShapelessRecipe>() {
+                @Override
+                public com.mojang.serialization.MapCodec<PrideShapelessRecipe> codec() {
+                    return PrideShapelessRecipe.CODEC;
+                }
+
+                @Override
+                public net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, PrideShapelessRecipe> streamCodec() {
+                    return PrideShapelessRecipe.STREAM_CODEC;
+                }
+            });
+
     /** 方便泛型推断：{@code getRecipeFor} 需要具体的 {@code RecipeType<T>}。 */
     public static RecipeType<PrideCraftingTableRecipe> prideForgeType() {
         return PRIDE_CRAFTING_TABLE_TYPE.get();
+    }
+
+    /** 方便泛型推断：9×9 无序配方的具体类型。 */
+    public static RecipeType<PrideShapelessRecipe> prideForgeShapelessType() {
+        return PRIDE_CRAFTING_TABLE_SHAPELESS_TYPE.get();
     }
 }
