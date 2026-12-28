@@ -13,12 +13,7 @@ Version 1.1.1 was the **first public release**.
   to the `superbia:immortal` item tag. Its 16×16 icon is a 32-frame, 2-tick seamless animation
   (vertical strip + `.png.mcmeta`) of a cold-steel chaotic mass: every frame has a distinct
   silhouette and flowing metal bands use a fixed seven-tone cold-steel palette.
-- Added the 9×9 **shapeless** Precision Matter Crafting Table recipe for the Origin Core
-  (`superbia:pride_crafting_table_shapeless`, 13 ingredients, one each): Tiny Artificial Black Hole,
-  Artificial Dark Matter, the nine Pride cores in creative-tab order (copper, iron, gold, diamond,
-  emerald, netherite, coal, redstone, lapis), Galaxy in a Jar and Virtual Universe. Because the
-  shapeless JEI preview fills from the top-left in ingredient order, the nine cores appear in the
-  same order as the creative inventory.
+
 - **Origin Core advancement** (`superbia:progress/origincore`): a goal advancement titled
   “本源核心” / "Origin Core" with the description “迈向完美” / "Toward perfection". Its icon is the
   Origin Core, it follows Virtual Universe (`superbia:progress/virtualuniverse`), and it unlocks
@@ -66,13 +61,7 @@ Version 1.1.1 was the **first public release**.
   active non-beneficial effects are removed on the server entity tick.
 - Both Superbia animal armors are added to the `superbia:immortal` item tag (protected drops) and
   moved to the end of the Superbia creative tab, directly after the Superbia armor set.
-- Added the two 9×9 Precision Matter Crafting Table recipes:
-  - Starflow Horse Armor: `GAAAG / GTDTG / GTBTG / GTDTG / GAAAG`, where `B` = Artificial Bedrock
-    Horse Armor, `T` = Superbia ingot, `D` = Artificial Dark Matter, `G` = Galaxy in a Jar, `A` = empty.
-  - Stellar Hunter Wolf Armor: `GAAAA / GTAAG / GTBTG / GTATG / GAAAG`, where `B` = Artificial
-    Bedrock Wolf Armor and `T` / `G` are the same as above. The supplied key listed `D`, but the
-    supplied grid contains no `D` cell, so this recipe intentionally uses no Artificial Dark Matter.
-  - The Superbia gear guide entry now lists both animal armors, their recipes and abilities.
+
 - The 9×9 Precision Matter Crafting Table now supports **shapeless recipes** through the new
   `superbia:pride_crafting_table_shapeless` recipe type. Its JSON takes `ingredients` (1–81 item,
   tag or alternative ingredients) and `result`; positions and order do not matter. The grid must
@@ -101,24 +90,7 @@ Version 1.1.1 was the **first public release**.
   The Artificial Black Hole Drive Array recipe's former central Virtual Universe (`V`) cell is now
   Tiny Artificial Black Hole (`H`), merged into the existing `H` key. All recipes now load with no
   reference to Virtual Universe.
-- Origin Core art redo: the icon is now a stable cold-steel pearl (16×512 strip, 32 frames, with
-  white flash peaks) with a new inner-disc `pride_origin_core_mask.png`, plus a dedicated
-  `origin_celestial` overlay shader showing six multicolored stars and two black holes. The
-  overlay follows view yaw/pitch with two-layer rotation/parallax in world/held/frame contexts,
-  keeps a fixed orientation with time animation in GUIs, and loops seamlessly every 6.4 seconds.
-  Only `pride_origin_core` uses `CosmicBakedModel.OverlayStyle.CELESTIAL`; the existing
-  `cosmic_shell`, player armor starfields, bow variants and other overlays are unchanged.
-  Shader registration is isolated per shader so one shader failure cannot stop the others.
-- Art v2 for the four mount armors: the item icons and 64×64 / 64×32 entity textures were repainted
-  from the vanilla armor UVs into two palettes — Artificial Bedrock gray armor plates with dark red-brown
-  leather saddles/straps/linings, and Superbia navy/cyan plates with gold saddles, bronze straps and
-  gold accents. Mount armor cosmic starfields are softened to 0.35 opacity so the painted textures stay
-  clearly readable while a faint star shimmer remains; player armor starfields remain at 1.0. The
-  mod version is now 3.1.0 (README and extension-contract coordinates updated to match).
-- The **Artificial Bedrock Smithing Template** “Applies to” tooltip line is now just “钻石装备” /
-  "Diamond equipment", matching the brevity of the vanilla Netherite Upgrade Smithing Template.
-  The base-slot description (which still mentions diamond horse armor and wolf armor), ingredients
-  line and upgrade name are unchanged.
+
 - The **Unstable Superbia Ingot** (`superbia:unstable_superbia_ingot`) 9×9 Precision Matter
   Crafting Table recipe is now the 5×9 shaped pattern
   `BBBBBBBBB / BHGHGHGHB / BGGGGGGGB / BHGHGHGHB / BBBBBBBBB`, where `B` = Artificial Bedrock,
@@ -141,14 +113,7 @@ Version 1.1.1 was the **first public release**.
   further processing and instead notes that its instability may have great potential in weapons of
   mass destruction; the Origin Core entry now says it is forged from various kinds of matter
   instead of listing every ingredient.
-- The **Origin Core** now has a red display name (`DataComponents.ITEM_NAME` with
-  `ChatFormatting.RED`). Creative-tab material order is now Galaxy in a Jar → Unstable Superbia
-  Ingot → Virtual Universe → Origin Core → Superbia Ingot: the Origin Core sits immediately before
-  the Superbia Ingot, and the Unstable Superbia Ingot sits immediately before the Virtual Universe.
-- The **Superbia Ingot** advancement (`superbia:progress/stableingot`) now has the **Origin Core**
-  advancement (`superbia:progress/origincore`) as its parent instead of the Unstable Superbia Ingot
-  advancement. The advancement display ordering was updated so Origin Core sits between Virtual
-  Universe and the unstable-ingot branch.
+
 - JEI previews for 9×9 **shaped** Precision Matter Crafting Table recipes now **center** shapes
   that do not fill the whole 9×9 grid instead of pinning them to the top-left: the trimmed material
   footprint is centered (for example the new 5×5 Starflow Horse Armor / Stellar Hunter Wolf Armor
@@ -158,13 +123,6 @@ Version 1.1.1 was the **first public release**.
 
 ### Fixed
 
-- Removed a leftover KubeJS demo script from the ignored local `run-dev/kubejs/server_scripts/`
-  directory. It registered the example recipe `superbia:kubejs_example_ingot` (3×3 `N/NDN/N`,
-  netherite ingots around a diamond block → one Superbia Ingot), which is why JEI showed a second
-  Superbia Ingot recipe. That script is not part of the mod jar; the tracked, non-loaded example
-  remains at `kubejs_examples/superbia.js`.
-- Polished the Unstable Superbia Ingot guide wording from “但它极不稳定” to “虽然它极不稳定”
-  (English: “Although it is extremely unstable, that instability may have great potential…”).
 - The terminal guide book's shapeless recipe card now shows **nine ingredients per row** before
   wrapping, matching the 9×9 Precision Matter Crafting Table layout, instead of using a compact
   square-ish grid (which wrapped the 13-ingredient Origin Core recipe after only four items). The
@@ -184,10 +142,6 @@ Version 1.1.1 was the **first public release**.
   order 7 and Superbia Ingot is order 8), and its membership in the `superbia:immortal` and
   `superbia:compressor_blacklist` tags. This is a **breaking removal**: existing saves that contain
   Virtual Universe stacks will lose/ignore them as an unknown item.
-- The **Virtual Universe advancement** (`superbia:progress/virtualuniverse`) has been removed
-  because its item no longer exists. `superbia:progress/origincore` and
-  `superbia:progress/unstableingot` were reparented to `superbia:progress/galaxyinjar` in both
-  advancement JSON and the advancement display order; `stableingot` remains under `origincore`.
 
 ## [3.0.0] - 2026-12-24
 
