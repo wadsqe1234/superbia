@@ -86,6 +86,11 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
+- The Artificial Bedrock smithing template now follows the 26.1.2 vanilla naming: its item name is
+  **人造基岩升级** / "Artificial Bedrock Upgrade" (instead of the generic 锻造模板 / "Smithing
+  Template"), and its “applies to” line is shortened to **钻石装备** / "Diamond equipment" like the
+  vanilla netherite upgrade template. The base-slot hint still mentions diamond horse armor and wolf
+  armor.
 - The **Unstable Superbia Ingot** recipe is now the 5×9 shaped pattern
   `BBBBBBBBB / BHGHGHGHB / BGGGGGGGB / BHGHGHGHB / BBBBBBBBB`, where `B` = Artificial Bedrock,
   `H` = Tiny Artificial Black Hole and `G` = Galaxy in a Jar (B×24, H×8, G×13), yielding one
