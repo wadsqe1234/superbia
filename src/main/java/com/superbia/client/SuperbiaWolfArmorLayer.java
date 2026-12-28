@@ -26,7 +26,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class SuperbiaWolfArmorLayer extends RenderLayer<WolfRenderState, WolfModel> {
     public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
-            Superbia.MODID, "textures/entity/equipment/wolf_body/wolf_armor_superbia.png");
+            Superbia.MODID, "textures/entity/equipment/wolf_body/superbia_wolf.png");
 
     private final AdultWolfModel armorModel;
 

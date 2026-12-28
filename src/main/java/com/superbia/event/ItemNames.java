@@ -59,6 +59,8 @@ public final class ItemNames {
         red(event, ModItems.SUPERBIA_CHESTPLATE.get(), "item.superbia.superbia_chestplate");
         red(event, ModItems.SUPERBIA_LEGGINGS.get(), "item.superbia.superbia_leggings");
         red(event, ModItems.SUPERBIA_BOOTS.get(), "item.superbia.superbia_boots");
+        red(event, ModItems.SUPERBIA_HORSE_ARMOR.get(), "item.superbia.superbia_horse_armor");
+        red(event, ModItems.SUPERBIA_WOLF_ARMOR.get(), "item.superbia.superbia_wolf_armor");
 
         // 人造黑洞系列方块物品（沿用方块名键，与旧线一致）
         red(event, DriveArrayRegistrations.ITEM.get(), "block.superbia.artificial_blackhole_drive_array");

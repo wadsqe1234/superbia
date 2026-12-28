@@ -25,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class SuperbiaHorseArmorLayer extends RenderLayer<HorseRenderState, HorseModel> {
     public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
-            Superbia.MODID, "textures/entity/equipment/horse_body/horse_armor_superbia.png");
+            Superbia.MODID, "textures/entity/equipment/horse_body/superbia_horse.png");
 
     private final HorseModel armorModel;
 

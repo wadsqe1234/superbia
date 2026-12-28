@@ -189,6 +189,33 @@ class SuperbiaMountArmorAssetTest {
         }
     }
 
+    @Test
+    void cosmicStarLayersBindExistingEquipmentTexturesAndRedNamesStayRegistered() throws IOException {
+        // The star layer samples its Sampler0 alpha as the armor mask. The identifier must point at
+        // the real equipment texture file, otherwise the missing texture covers the whole mob.
+        String horseLayer = Files.readString(Path.of("src/main/java/com/superbia/client/SuperbiaHorseArmorLayer.java"),
+                StandardCharsets.UTF_8);
+        assertTrue(horseLayer.contains("\"textures/entity/equipment/horse_body/superbia_horse.png\""));
+        assertTrue(Files.exists(ASSETS.resolve("textures/entity/equipment/horse_body/superbia_horse.png")));
+        String wolfLayer = Files.readString(Path.of("src/main/java/com/superbia/client/SuperbiaWolfArmorLayer.java"),
+                StandardCharsets.UTF_8);
+        assertTrue(wolfLayer.contains("\"textures/entity/equipment/wolf_body/superbia_wolf.png\""));
+        assertTrue(Files.exists(ASSETS.resolve("textures/entity/equipment/wolf_body/superbia_wolf.png")));
+
+        // 26.1.2's Item constructor overwrites ITEM_NAME set in Item.Properties; red names are
+        // restored by ItemNames through ModifyDefaultComponentsEvent and must list both armors.
+        String itemNames = Files.readString(Path.of("src/main/java/com/superbia/event/ItemNames.java"),
+                StandardCharsets.UTF_8);
+        assertTrue(itemNames.contains("red(event, ModItems.SUPERBIA_HORSE_ARMOR.get(), \"item.superbia.superbia_horse_armor\");"));
+        assertTrue(itemNames.contains("red(event, ModItems.SUPERBIA_WOLF_ARMOR.get(), \"item.superbia.superbia_wolf_armor\");"));
+
+        // The wolf armor material's repairIngredient is still used only as armor-material metadata;
+        // items clear REPAIRABLE so no anvil / JEI repair entry is exposed for unbreakable armor.
+        String items = Files.readString(Path.of("src/main/java/com/superbia/ModItems.java"), StandardCharsets.UTF_8);
+        int clearCount = items.split("component\\(DataComponents\\.REPAIRABLE, \\(Repairable\\) null\\)", -1).length - 1;
+        assertTrue(clearCount >= 6, "wolf/horse armors must clear REPAIRABLE like the other unbreakable gear");
+    }
+
     private static void check(String relative, int width, int height, int nonEmptyPixels) throws IOException {
         BufferedImage image = ImageIO.read(ASSETS.resolve(relative).toFile());
         assertEquals(width, image.getWidth(), relative);

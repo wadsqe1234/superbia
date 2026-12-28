@@ -281,13 +281,16 @@ public final class ModItems {
     public static final DeferredItem<Item> ARTIFICIAL_BEDROCK_HORSE_ARMOR = ITEMS.registerSimpleItem(
             "artificial_bedrock_horse_armor",
             props -> props.rarity(Rarity.RARE).fireResistant()
-                    .horseArmor(ModArmorMaterials.ARTIFICIAL_BEDROCK_HORSE));
+                    .horseArmor(ModArmorMaterials.ARTIFICIAL_BEDROCK_HORSE)
+                    .component(DataComponents.REPAIRABLE, (Repairable) null));
 
     /** Artificial Bedrock wolf armor: vanilla armadillo-scute attributes (11 armor, 64 max durability), unbreakable. */
     public static final DeferredItem<Item> ARTIFICIAL_BEDROCK_WOLF_ARMOR = ITEMS.registerSimpleItem(
             "artificial_bedrock_wolf_armor",
             props -> props.rarity(Rarity.RARE).fireResistant()
                     .wolfArmor(ModArmorMaterials.ARTIFICIAL_BEDROCK_WOLF)
+                    // 永不可破坏 → 不保留 wolfArmor() 写入的修复材料，避免铁砧/ JEI 列出修复配方。
+                    .component(DataComponents.REPAIRABLE, (Repairable) null)
                     .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
                     .component(DataComponents.TOOLTIP_DISPLAY,
                             TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true)));
@@ -297,6 +300,7 @@ public final class ModItems {
             "superbia_horse_armor",
             props -> props.rarity(Rarity.EPIC).fireResistant()
                     .horseArmor(ModArmorMaterials.SUPERBIA_HORSE)
+                    .component(DataComponents.REPAIRABLE, (Repairable) null)
                     .component(DataComponents.ITEM_NAME,
                             Component.translatable("item.superbia.superbia_horse_armor")
                                     .withStyle(ChatFormatting.RED)));
@@ -306,6 +310,8 @@ public final class ModItems {
             "superbia_wolf_armor",
             props -> props.rarity(Rarity.EPIC).fireResistant()
                     .wolfArmor(ModArmorMaterials.SUPERBIA_WOLF)
+                    // 永不可破坏 → 不保留 wolfArmor() 写入的修复材料，避免铁砧/ JEI 列出修复配方。
+                    .component(DataComponents.REPAIRABLE, (Repairable) null)
                     .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
                     .component(DataComponents.TOOLTIP_DISPLAY,
                             TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true))
