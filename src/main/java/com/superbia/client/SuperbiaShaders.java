@@ -8,10 +8,15 @@ import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.logging.LogUtils;
 import com.superbia.Superbia;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import org.slf4j.Logger;
+
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Superbia 自定义着色器管线（目标 26.1.2 / NeoForge 26.1.2.130）。
@@ -32,6 +37,7 @@ import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
  * <table>
  *   <tr><th>字段</th><th>着色器</th><th>顶点格式</th><th>混合 / 深度</th><th>用途</th></tr>
  *   <tr><td>{@link #COSMIC_SHELL}</td><td>core/cosmic_shell</td><td>ENTITY</td><td>TRANSLUCENT / LEQUAL 不写深度</td><td>物品星空覆层</td></tr>
+ *   <tr><td>{@link #ORIGIN_CELESTIAL}</td><td>core/origin_celestial</td><td>ENTITY</td><td>TRANSLUCENT / LEQUAL 不写深度</td><td>本源核心“群星万象”覆层</td></tr>
  *   <tr><td>{@link #COSMIC_ARMOR}</td><td>core/cosmic_armor</td><td>ENTITY</td><td>TRANSLUCENT / LEQUAL 不写深度</td><td>皮肤罩层、盔甲表面星空、背翼星空、第一人称手臂</td></tr>
  *   <tr><td>{@link #WING_BASE}</td><td>core/wing</td><td>ENTITY</td><td>TRANSLUCENT / LEQUAL 写深度</td><td>背翼底面（旧 COLOR_DEPTH_WRITE）</td></tr>
  *   <tr><td>{@link #WING_GLOW}</td><td>core/wing</td><td>ENTITY</td><td>LIGHTNING(加色) / LEQUAL 不写深度</td><td>背翼亮边（旧 LIGHTNING_TRANSPARENCY）</td></tr>
@@ -43,11 +49,16 @@ import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
  * 之前为 {@code null}；所有引用方（{@link SuperbiaRenderTypes} 的惰性 RenderType 工厂）都在首次绘制时读取，不缓存跨注册期的空值。</p>
  */
 public final class SuperbiaShaders {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
     /** 渲染管线 location 与着色器资源路径的命名空间。 */
     public static final String NS = Superbia.MODID;
 
     /** 物品星空覆层（cosmic_shell 着色器）。 */
     public static RenderPipeline COSMIC_SHELL;
+
+    /** 本源核心专属“群星万象”覆层（origin_celestial 着色器）。 */
+    public static RenderPipeline ORIGIN_CELESTIAL;
 
     /** 盔甲 / 皮肤罩 / 背翼星空 / 第一人称手臂（cosmic_armor 着色器）。 */
     public static RenderPipeline COSMIC_ARMOR;
@@ -84,18 +95,40 @@ public final class SuperbiaShaders {
             return;
         }
         registered = true;
-        COSMIC_SHELL = register(event, effectPipeline("cosmic_shell", "cosmic_shell",
-                DefaultVertexFormat.ENTITY, BlendFunction.TRANSLUCENT, LEQUAL_NO_DEPTH_WRITE, true, true));
-        COSMIC_ARMOR = register(event, effectPipeline("cosmic_armor", "cosmic_armor",
-                DefaultVertexFormat.ENTITY, BlendFunction.TRANSLUCENT, LEQUAL_NO_DEPTH_WRITE, true, true));
-        WING_BASE = register(event, effectPipeline("wing_base", "wing",
-                DefaultVertexFormat.ENTITY, BlendFunction.TRANSLUCENT, LEQUAL_DEPTH_WRITE, false, true));
-        WING_GLOW = register(event, effectPipeline("wing_glow", "wing",
-                DefaultVertexFormat.ENTITY, BlendFunction.LIGHTNING, LEQUAL_NO_DEPTH_WRITE, false, true));
-        NUKE_GLOW = register(event, effectPipeline("nuke_glow", "nuke_fx",
-                DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, BlendFunction.LIGHTNING, LEQUAL_NO_DEPTH_WRITE, true, true));
-        SHIELD = register(event, effectPipeline("energy_shield", "energy_shield",
-                DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, BlendFunction.TRANSLUCENT, LEQUAL_NO_DEPTH_WRITE, true, false));
+        registerIsolated(event, "cosmic_shell", () -> effectPipeline("cosmic_shell", "cosmic_shell",
+                DefaultVertexFormat.ENTITY, BlendFunction.TRANSLUCENT, LEQUAL_NO_DEPTH_WRITE, true, true),
+                pipeline -> COSMIC_SHELL = pipeline);
+        registerIsolated(event, "origin_celestial", () -> effectPipeline("origin_celestial", "origin_celestial",
+                DefaultVertexFormat.ENTITY, BlendFunction.TRANSLUCENT, LEQUAL_NO_DEPTH_WRITE, true, true),
+                pipeline -> ORIGIN_CELESTIAL = pipeline);
+        registerIsolated(event, "cosmic_armor", () -> effectPipeline("cosmic_armor", "cosmic_armor",
+                DefaultVertexFormat.ENTITY, BlendFunction.TRANSLUCENT, LEQUAL_NO_DEPTH_WRITE, true, true),
+                pipeline -> COSMIC_ARMOR = pipeline);
+        registerIsolated(event, "wing_base", () -> effectPipeline("wing_base", "wing",
+                DefaultVertexFormat.ENTITY, BlendFunction.TRANSLUCENT, LEQUAL_DEPTH_WRITE, false, true),
+                pipeline -> WING_BASE = pipeline);
+        registerIsolated(event, "wing_glow", () -> effectPipeline("wing_glow", "wing",
+                DefaultVertexFormat.ENTITY, BlendFunction.LIGHTNING, LEQUAL_NO_DEPTH_WRITE, false, true),
+                pipeline -> WING_GLOW = pipeline);
+        registerIsolated(event, "nuke_glow", () -> effectPipeline("nuke_glow", "nuke_fx",
+                DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, BlendFunction.LIGHTNING, LEQUAL_NO_DEPTH_WRITE, true, true),
+                pipeline -> NUKE_GLOW = pipeline);
+        registerIsolated(event, "energy_shield", () -> effectPipeline("energy_shield", "energy_shield",
+                DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, BlendFunction.TRANSLUCENT, LEQUAL_NO_DEPTH_WRITE, true, false),
+                pipeline -> SHIELD = pipeline);
+    }
+
+    /**
+     * 每条管线独立构造并注册：某一条着色器/管线注册失败时只记录错误，不阻断后续管线
+     * （尤其是本源核心专门着色器失败时，WING / NUKE / SHIELD 等既有特效仍须正常注册）。
+     */
+    private static void registerIsolated(RegisterRenderPipelinesEvent event, String name,
+                                         Supplier<RenderPipeline> factory, Consumer<RenderPipeline> sink) {
+        try {
+            sink.accept(register(event, factory.get()));
+        } catch (RuntimeException e) {
+            LOGGER.error("[superbia] failed to register render pipeline {}", name, e);
+        }
     }
 
     private static RenderPipeline register(RegisterRenderPipelinesEvent event, RenderPipeline pipeline) {

@@ -3,6 +3,7 @@ package com.superbia.client.model;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.math.Quadrant;
 import com.superbia.client.SuperbiaRenderTypes;
+import com.superbia.client.SuperbiaShaders;
 import com.superbia.client.SuperbiaShaderUniforms;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -91,12 +92,19 @@ public final class CosmicOverlayItemModel implements ItemModel {
         BOW
     }
 
+    /** 覆层图案风格：默认球面星海，或本源核心专属的“群星万象”。 */
+    public enum OverlayStyle {
+        COSMIC_SHELL,
+        CELESTIAL
+    }
+
     /** 一组“遮罩 sprite + 物品 sprite”（均在各自图集中的 sprite id）。 */
     private record Variant(Identifier mask, Identifier sprite) {
     }
 
     private final ItemModel delegate;
     private final Kind kind;
+    private final OverlayStyle style;
     private final ItemTransforms transforms;
     private final Variant fixedVariant;
     private final Variant bowIdle;
@@ -107,11 +115,12 @@ public final class CosmicOverlayItemModel implements ItemModel {
     private final Map<TextureAtlasSprite, List<BakedQuad>> quadsBySprite = new IdentityHashMap<>();
     private final Map<TextureAtlasSprite, Vector3fc[]> extentsBySprite = new IdentityHashMap<>();
 
-    private CosmicOverlayItemModel(ItemModel delegate, Kind kind, ItemTransforms transforms,
+    private CosmicOverlayItemModel(ItemModel delegate, Kind kind, OverlayStyle style, ItemTransforms transforms,
                                    Variant fixedVariant, Variant bowIdle, Variant bowPulling0,
                                    Variant bowPulling1, Variant bowPulling2) {
         this.delegate = delegate;
         this.kind = kind;
+        this.style = style;
         this.transforms = transforms;
         this.fixedVariant = fixedVariant;
         this.bowIdle = bowIdle;
@@ -131,14 +140,20 @@ public final class CosmicOverlayItemModel implements ItemModel {
      * @param maskName 遮罩文件名（不含路径/扩展名，如 {@code superbia_sword_blade_mask}）：遮罩 sprite 为 {@code superbia:mask/<maskName>}
      */
     public static CosmicOverlayItemModel staticOverlay(ItemModel delegate, Kind kind, String itemName, String maskName) {
+        return staticOverlay(delegate, kind, itemName, maskName, OverlayStyle.COSMIC_SHELL);
+    }
+
+    /** 固定遮罩，可指定覆层风格（本源核心使用 {@link OverlayStyle#CELESTIAL}）。 */
+    public static CosmicOverlayItemModel staticOverlay(ItemModel delegate, Kind kind, String itemName,
+                                                       String maskName, OverlayStyle style) {
         Variant v = variant("superbia:item/" + itemName, "superbia:mask/" + maskName);
         ItemTransforms transforms = kind == Kind.BOW ? BOW_TRANSFORMS : (isHandheld(itemName) ? HANDHELD_TRANSFORMS : GENERATED_TRANSFORMS);
-        return new CosmicOverlayItemModel(delegate, kind, transforms, v, null, null, null, null);
+        return new CosmicOverlayItemModel(delegate, kind, style, transforms, v, null, null, null, null);
     }
 
     /** 弓：4 段拉弓变体（idle=bow、pulling_0/1/2），模型父级带 {@code superbia_bow} 的自定义 display。 */
     public static CosmicOverlayItemModel bowOverlay(ItemModel delegate) {
-        return new CosmicOverlayItemModel(delegate, Kind.BOW, BOW_TRANSFORMS, null,
+        return new CosmicOverlayItemModel(delegate, Kind.BOW, OverlayStyle.COSMIC_SHELL, BOW_TRANSFORMS, null,
                 variant("superbia:item/superbia_bow", "superbia:mask/superbia_bow_head_mask"),
                 variant("superbia:item/superbia_bow_pulling_0", "superbia:mask/superbia_bow_pulling_0_mask"),
                 variant("superbia:item/superbia_bow_pulling_1", "superbia:mask/superbia_bow_pulling_1_mask"),
@@ -151,7 +166,8 @@ public final class CosmicOverlayItemModel implements ItemModel {
 
     private static boolean isHandheld(String itemName) {
         return switch (itemName) {
-            case "superbia_sword", "superbia_pickaxe", "superbia_axe", "superbia_shovel", "superbia_hoe" -> true;
+            case "superbia_sword", "superbia_pickaxe", "superbia_axe", "superbia_shovel", "superbia_hoe",
+                    "pride_origin_core" -> true;
             default -> false;
         };
     }
@@ -189,7 +205,22 @@ public final class CosmicOverlayItemModel implements ItemModel {
 
         float[] spriteRect = rectOf(itemSprite);
         float[] maskRect = rectOf(maskSprite);
-        RenderType renderType = SuperbiaRenderTypes.cosmicShell(variant.mask(), spriteRect);
+        RenderType renderType;
+        SuperbiaShaderUniforms.Effect effect;
+        if (this.style == OverlayStyle.CELESTIAL) {
+            // 着色器注册失败时只跳过我方覆层，底图仍由 delegate 正常绘制。
+            if (SuperbiaShaders.ORIGIN_CELESTIAL == null) {
+                return;
+            }
+            renderType = SuperbiaRenderTypes.celestialShell(variant.mask(), spriteRect);
+            effect = SuperbiaShaderUniforms.Effect.ORIGIN_CELESTIAL;
+        } else {
+            if (SuperbiaShaders.COSMIC_SHELL == null) {
+                return;
+            }
+            renderType = SuperbiaRenderTypes.cosmicShell(variant.mask(), spriteRect);
+            effect = SuperbiaShaderUniforms.Effect.COSMIC_SHELL;
+        }
 
         // 4) 追加覆层图层：与原版特殊模型（盾/三叉戟）相同的图层结构，变换与底图一致。
         ItemStackRenderState.LayerRenderState layer = output.newLayer();
@@ -208,7 +239,8 @@ public final class CosmicOverlayItemModel implements ItemModel {
                 SuperbiaShaderUniforms.wallTimeSeconds(),
                 SuperbiaShaderUniforms.cameraYaw(),
                 SuperbiaShaderUniforms.cameraPitch(),
-                guiMode));
+                guiMode,
+                effect));
         // 覆层随时间漂移/旋转，必须标记为动态，否则物品渲染状态会被缓存复用、参数不刷新。
         output.setAnimated();
     }

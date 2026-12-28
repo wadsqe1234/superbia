@@ -260,6 +260,25 @@ public final class SuperbiaRenderTypes {
                         .createRenderSetup()));
     }
 
+    /** 本源核心“群星万象”专用覆层 RenderType 缓存（按遮罩区分，与 {@link #COSMIC_SHELLS} 分开）。 */
+    private static final Map<Identifier, RenderType> CELESTIAL_SHELLS = new HashMap<>();
+
+    /**
+     * 本源核心的“群星万象”覆层 RenderType：与 {@link #cosmicShell(Identifier, float[])} 完全同一套
+     * 方块图集单采样 + 半透明 + LEQUAL 不写深度 + 不剔除的覆层机制，仅把管线换成
+     * {@link SuperbiaShaders#ORIGIN_CELESTIAL}（多色恒星 + 双黑洞 + 视角差速旋转）。
+     */
+    public static RenderType celestialShell(Identifier mask, float[] spriteRect) {
+        return CELESTIAL_SHELLS.computeIfAbsent(mask, m -> RenderType.create(
+                "superbia_origin_celestial_" + Integer.toHexString(m.hashCode()),
+                RenderSetup.builder(SuperbiaShaders.ORIGIN_CELESTIAL)
+                        .withTexture("Sampler0", BLOCK_ATLAS)
+                        .setOutputTarget(OutputTarget.MAIN_TARGET)
+                        .bufferSize(256)
+                        .sortOnUpload()
+                        .createRenderSetup()));
+    }
+
     /**
      * 当前是否在正交投影下（物品栏等 GUI）。
      *

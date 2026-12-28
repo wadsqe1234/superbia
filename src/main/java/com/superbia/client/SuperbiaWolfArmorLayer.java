@@ -22,7 +22,8 @@ import net.minecraft.world.item.ItemStack;
  * <p>The vanilla wolf equipment layer draws the blue Superbia base texture from the item's
  * {@code Equippable} asset. This layer submits the same {@code ModelLayers.WOLF_ARMOR}
  * geometry again with {@link SuperbiaRenderTypes#cosmicArmor(Identifier)}, masking stars by
- * the bound armor texture's alpha. Only drawn for {@link ModItems#SUPERBIA_WOLF_ARMOR}.</p>
+ * the bound armor texture's alpha and using a softened 0.35 opacity so the v2 base texture
+ * stays clearly readable. Only drawn for {@link ModItems#SUPERBIA_WOLF_ARMOR}.</p>
  */
 public class SuperbiaWolfArmorLayer extends RenderLayer<WolfRenderState, WolfModel> {
     public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
@@ -50,7 +51,7 @@ public class SuperbiaWolfArmorLayer extends RenderLayer<WolfRenderState, WolfMod
                 SuperbiaShaderUniforms.wallTimeSeconds(),
                 SuperbiaShaderUniforms.cameraYaw(),
                 SuperbiaShaderUniforms.cameraPitch(),
-                1.0F,
+                0.35F,
                 0.0F,
                 2.0F,
                 0.0F,

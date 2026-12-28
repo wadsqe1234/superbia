@@ -33,7 +33,7 @@ import java.util.Map;
  *       {@link SuperbiaShaders#onRegisterRenderPipelines(RegisterRenderPipelinesEvent)} 登记 6 条自定义着色器管线
  *       （cosmic_shell / cosmic_armor / wing_base / wing_glow / nuke_glow / energy_shield）。
  *       目标已无 {@code ShaderInstance}/{@code RegisterShadersEvent}，旧 {@code registerShaders} 由本方法取代。</li>
- *   <li><b>mod 总线 {@link ModelEvent.ModifyBakingResult}</b>：{@link #addCosmicOverlay} 把 17 件带星空覆层的物品模型（13 固定遮罩 + 弓 4 变体）
+ *   <li><b>mod 总线 {@link ModelEvent.ModifyBakingResult}</b>：{@link #addCosmicOverlay} 把 18 件带星空覆层的物品模型（13 件普通固定遮罩 + 本源核心专属“群星万象” + 弓 4 变体）
  *       替换为 {@link CosmicOverlayItemModel}（星空覆层经 {@code SpecialModelRenderer} 提交，见 {@code CosmicOverlayRenderer}）。</li>
  *   <li><b>game 总线</b>：{@link ClientTickEvent.Post} → {@link DarkMatterShieldEffect#tick()}；
  *       {@link SubmitCustomGeometryEvent} → {@link DarkMatterShieldEffect#render(SubmitCustomGeometryEvent)}。
@@ -82,8 +82,9 @@ public final class SuperbiaClient {
     private SuperbiaClient() {}
 
     /**
-     * 旧线 {@code addCosmicOverlay} 的 17 件带星空覆层物品（13 固定遮罩 + 弓 4 变体）：物品 path 名 → 遮罩文件名（{@code textures/mask/<name>.png}）。
-     * 弓（pulling_0/1/2 三个拉弓帧）不在此表，由 {@link CosmicOverlayItemModel#bowOverlay} 按 using_item/use_duration 条件选择。
+     * 13 件普通固定遮罩物品：物品 path 名 → 遮罩文件名（{@code textures/mask/<name>.png}）。
+     * 本源核心使用专属 {@code origin_celestial} 覆层（见 {@link #addCosmicOverlay}），不在此表；弓（pulling_0/1/2 三个拉弓帧）
+     * 也不在此表，由 {@link CosmicOverlayItemModel#bowOverlay} 按 using_item/use_duration 条件选择。
      */
     private static final Map<String, String> COSMIC_OVERLAYS = Map.ofEntries(
             Map.entry("superbia_sword", "superbia_sword_blade_mask"),
@@ -121,6 +122,14 @@ public final class SuperbiaClient {
                 models.put(id, CosmicOverlayItemModel.staticOverlay(
                         baked, CosmicOverlayItemModel.Kind.STATIC, entry.getKey(), entry.getValue()));
             }
+        }
+        // 本源核心使用专属“群星万象”着色器，不与普通 cosmic_shell 覆层混用。
+        Identifier originId = Identifier.fromNamespaceAndPath(Superbia.MODID, "pride_origin_core");
+        ItemModel origin = models.get(originId);
+        if (origin != null && !(origin instanceof CosmicOverlayItemModel)) {
+            models.put(originId, CosmicOverlayItemModel.staticOverlay(
+                    origin, CosmicOverlayItemModel.Kind.STATIC, "pride_origin_core", "pride_origin_core_mask",
+                    CosmicOverlayItemModel.OverlayStyle.CELESTIAL));
         }
         Identifier bowId = Identifier.fromNamespaceAndPath(Superbia.MODID, "superbia_bow");
         ItemModel bow = models.get(bowId);

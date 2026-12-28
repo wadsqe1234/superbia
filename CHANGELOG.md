@@ -3,7 +3,7 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
-## [Unreleased]
+## [3.1.0] - 2026-12-28
 
 ### Added
 
@@ -13,8 +13,17 @@ Version 1.1.1 was the **first public release**.
   Its tooltip description reads “它距离完美只差最后一步。” / "One final step from perfection."; it
   uses the 26.1.2 red-name registry (`ItemNames`) and is added to `superbia:immortal` and
   `superbia:compressor_blacklist` (immortal items stay out of `harden`). Its 16×16 icon is a
-  32-frame, 2-tick seamless animation (vertical strip + `.png.mcmeta`) of a cold-steel chaotic
-  mass using a fixed seven-tone cold-steel palette.
+  32-frame, 2-tick seamless animation (vertical strip + `.png.mcmeta`) of a stable, round
+  cold-steel pearl whose gloss flashes toward white (10-tone cold-steel pearl palette, unchanged
+  silhouette across all frames). A dedicated `origin_celestial` shader overlays the inner
+  120-pixel pearl disc, with a white alpha mask that leaves the steel rim visible: six differently
+  coloured stars (red giant, emerald, blue-white, cyan, purple and gold), five small
+  ice-blue/white star points and two black holes (a larger amber-gold accretion disc at upper
+  right and a smaller violet-cyan one at lower left, each with an event horizon, rotating striped
+  disc and photon ring). All time terms are integer multiples of `2π/6.4s` for a seamless
+  6.4-second loop; world, hand and item-frame views rotate the far and near layers at different
+  speeds and add parallax from camera yaw/pitch, while the GUI keeps a fixed orientation and only
+  plays the time animation.
 - Added the 9×9 **shapeless** Precision Matter Crafting Table recipe for the Origin Core
   (`superbia:pride_crafting_table_shapeless`, 13 ingredients, one each): Tiny Artificial Black Hole,
   Artificial Dark Matter, the nine Pride cores in creative-tab order (copper, iron, gold, diamond,
@@ -28,35 +37,38 @@ Version 1.1.1 was the **first public release**.
   Ingot moved to order 9).
 - **Artificial Bedrock Horse Armor** (`superbia:artificial_bedrock_horse_armor`): forged in a smithing
   table from diamond horse armor, Artificial Bedrock and the Artificial Bedrock smithing template.
-  It grants 20 armor, 6 armor toughness and 20% knockback resistance. Its icon and horse armor
-  equipment texture are recolored from the vanilla diamond-horse-armor art to the Artificial Bedrock
-  grey palette; the gold/yellow saddle region maps to the three darkest Bedrock grey steps so it
-  stays visually distinct from the lighter armor plates.
+  It grants 20 armor, 6 armor toughness and 20% knockback resistance. Its v2 icon and 64×64 horse
+  armor equipment texture keep the vanilla silhouette and repaint the armor plates in a mottled
+  multi-step Artificial Bedrock grey ramp, with a warm dark oxblood leather saddle, straps and
+  undercoat for contrast.
 - **Artificial Bedrock Wolf Armor** (`superbia:artificial_bedrock_wolf_armor`): forged in a smithing
   table from vanilla wolf armor, Artificial Bedrock and the Artificial Bedrock smithing template.
   It keeps the vanilla wolf-armor attributes (11 body armor, 0 toughness, 0 knockback resistance,
-  64 max durability for display) but is unbreakable, so durability is effectively infinite. Its icon
-  and wolf equipment texture are recolored from the vanilla wolf-armor art to the Artificial Bedrock
-  grey palette. Tamed wolves accept it from the player's hand, render it with the custom texture,
+  64 max durability for display) but is unbreakable, so durability is effectively infinite. Its v2
+  icon and 64×32 wolf equipment texture keep the vanilla silhouette and repaint the armor plates
+  in mottled multi-step Artificial Bedrock greys with a dark oxblood leather undercoat, straps and
+  claw pads. Tamed wolves accept it from the player's hand, render it with the custom texture,
   absorb damage with it and can have it removed with shears.
 - The Artificial Bedrock smithing template tooltip and the Artificial Bedrock gear guide entry now
   include horse and wolf armor; both items use the shared Artificial Bedrock item description
   ("Durable, reliable." / “耐用，可靠。”).
 - **Starflow Horse Armor** (`superbia:superbia_horse_armor`): red-named EPIC horse armor granting
   30 armor, 20 armor toughness and 100% knockback resistance. Like leather horse armor it is added
-  to `minecraft:freeze_immune_wearables`, so a horse wearing it cannot freeze. Its icon and 64×64
-  horse armor equipment texture are recolored from vanilla diamond horse armor to the four colors
-  of the Superbia ingot, with the saddle kept on the two darkest navy steps. A dedicated render
-  layer draws the existing cosmic starfield shader over the worn armor geometry. Its GUI and held
-  item icon is registered in the same cosmic overlay mechanism as the other Superbia items, using a
-  full-silhouette white star mask.
+  to `minecraft:freeze_immune_wearables`, so a horse wearing it cannot freeze. Its v2 icon and 64×64
+  horse armor equipment texture keep the vanilla silhouette and use the Superbia player-armor
+  series palette (ink navy, slate blue and cyan glow highlights) for the plates, with a gold
+  saddle, bronze harness and gold accents. A dedicated render layer draws the existing cosmic
+  starfield shader over the worn armor geometry at 0.35 opacity so the base texture stays clearly
+  readable. Its GUI and held item icon is registered in the same cosmic overlay mechanism as the
+  other Superbia items, using a full-silhouette white star mask.
 - **Stellar Hunter Wolf Armor** (`superbia:superbia_wolf_armor`): red-named EPIC wolf armor granting
   30 armor, 20 armor toughness and infinite durability (a max durability of 592 is kept for display
-  and durability readers, while UNBREAKABLE prevents any loss). Its icon and 64×32 wolf equipment
-  texture are recolored from vanilla wolf armor to the same Superbia-ingot palette, with a dedicated
-  cosmic starfield render layer over the wolf armor geometry. Its GUI and held item icon uses the
-  same cosmic overlay registration and a full-silhouette star mask. Tamed wolves accept and render
-  it through the generic animal-equipment pipeline. Like Starflow Horse Armor it is added to
+  and durability readers, while UNBREAKABLE prevents any loss). Its v2 icon and 64×32 wolf equipment
+  texture keep the vanilla silhouette and use the same ink navy/slate/cyan-glow armor plates with a
+  bronze undercoat and gold claw-tip accents, plus a dedicated cosmic starfield render layer over
+  the wolf armor geometry at 0.35 opacity. Its GUI and held item icon uses the same cosmic overlay
+  registration and a full-silhouette star mask. Tamed wolves accept and render it through the
+  generic animal-equipment pipeline. Like Starflow Horse Armor it is added to
   `minecraft:freeze_immune_wearables`, so a wolf wearing it cannot freeze.
 - Both Superbia animal armors cancel `LivingIncomingDamageEvent` for their wearer (any
   `LivingEntity` carrying either item in the BODY slot, including horses and wolves), so the
@@ -86,6 +98,9 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
+- The starfield overlay on **Starflow Horse Armor** and **Stellar Hunter Wolf Armor** is softened
+  to 0.35 opacity so the v2 mount textures remain clearly readable; the player armor starfield
+  (`cosmicArmor`) and all item overlays remain at full 1.0 opacity.
 - The Artificial Bedrock smithing template now follows the 26.1.2 vanilla naming: its item name is
   **人造基岩升级** / "Artificial Bedrock Upgrade" (instead of the generic 锻造模板 / "Smithing
   Template"), and its “applies to” line is shortened to **钻石装备** / "Diamond equipment" like the

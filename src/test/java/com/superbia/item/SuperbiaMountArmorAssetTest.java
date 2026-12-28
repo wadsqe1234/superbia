@@ -20,9 +20,29 @@ class SuperbiaMountArmorAssetTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/superbia");
     private static final Path TAGS = Path.of("src/main/resources/data/superbia/tags/item");
     private static final Set<Integer> INGOT_PALETTE = Set.of(0x1C223A, 0x3A446A, 0x6876A8, 0x94A0C4);
+    /**
+     * Palette sampled from the Superbia player-armor icons (helmet / chestplate / leggings / boots):
+     * ink navy body, slate-blue bevels and cyan glow highlights. Used by the v2 mount-armor icons.
+     */
+    private static final Set<Integer> ARMOR_SERIES_PALETTE = Set.of(
+            0x96F5FF, 0x60E2FF, 0x68769C, 0x4C5775, 0x28304C, 0x1A2034, 0x101422, 0x080A12);
+    /** Gold saddle (horse) / bronze undercoat (wolf) / golden claw tips. */
+    private static final Set<Integer> GOLD_ACCENTS = Set.of(
+            0xFFE066, 0xE9B53E, 0xBC842B, 0x86561C, 0x523211, 0x2E1B09);
+    private static final Set<Integer> ICON_PALETTE = union(ARMOR_SERIES_PALETTE, GOLD_ACCENTS);
+
+    private static Set<Integer> union(Set<Integer> a, Set<Integer> b) {
+        Set<Integer> out = new HashSet<>(a);
+        out.addAll(b);
+        return Set.copyOf(out);
+    }
+
+    private static String read(Path path) throws IOException {
+        return Files.readString(path, StandardCharsets.UTF_8);
+    }
 
     private static String compact(Path path) throws IOException {
-        return Files.readString(path, StandardCharsets.UTF_8).replaceAll("\\s+", "");
+        return read(path).replaceAll("\\s+", "");
     }
 
     private static Set<String> jsonStrings(String json) {
@@ -52,7 +72,7 @@ class SuperbiaMountArmorAssetTest {
     }
 
     @Test
-    void texturesKeepVanillaBaseSilhouetteAndUseExactlyTheSuperbiaIngotFramePalette() throws IOException {
+    void iconsAndEntityTexturesUseTheArmorSeriesPaletteWithGoldAccents() throws IOException {
         BufferedImage ingot = ImageIO.read(ASSETS.resolve("textures/item/superbia_ingot.png").toFile());
         Set<Integer> actualIngot = new HashSet<>();
         for (int y = 0; y < 16; y++) {
@@ -64,31 +84,73 @@ class SuperbiaMountArmorAssetTest {
             }
         }
         assertEquals(INGOT_PALETTE, actualIngot, "Superbia ingot frame-0 palette source");
-        check("textures/item/superbia_horse_armor.png", 16, 16, 89);
-        check("textures/item/superbia_wolf_armor.png", 16, 16, 74);
-        check("textures/entity/equipment/horse_body/superbia_horse.png", 64, 64, 1197);
-        check("textures/entity/equipment/wolf_body/superbia_wolf.png", 64, 32, 368);
+        // v2 icons: armor plates use the player-armor series palette (ink navy + slate + cyan glow),
+        // the saddle / undercoat / claw tips use the gold accent ramp.
+        check("textures/item/superbia_horse_armor.png", 16, 16, 89, ICON_PALETTE);
+        check("textures/item/superbia_wolf_armor.png", 16, 16, 74, ICON_PALETTE);
+        // Worn mount textures were repainted in the same direction: armor plates use the player-armor
+        // series palette (ink navy + slate + cyan glow) and the saddle / harness / undercoat / claws
+        // use the gold accent ramp. Alpha silhouettes still match the vanilla UV bases.
+        check("textures/entity/equipment/horse_body/superbia_horse.png", 64, 64, 1197, ICON_PALETTE);
+        check("textures/entity/equipment/wolf_body/superbia_wolf.png", 64, 32, 368, ICON_PALETTE);
     }
 
     @Test
-    void horseIconSaddleUsesTheTwoDarkestIngotSteps() throws IOException {
+    void starArmorTexturesMixInkSlateAndCyanGlowFromTheSeriesArmorPalette() throws IOException {
+        for (String relative : new String[]{
+                "textures/item/superbia_horse_armor.png",
+                "textures/item/superbia_wolf_armor.png",
+                "textures/entity/equipment/horse_body/superbia_horse.png",
+                "textures/entity/equipment/wolf_body/superbia_wolf.png"}) {
+            BufferedImage sheet = ImageIO.read(ASSETS.resolve(relative).toFile());
+            Set<Integer> seriesSteps = new HashSet<>();
+            int cyanGlow = 0;
+            int gold = 0;
+            for (int y = 0; y < sheet.getHeight(); y++) {
+                for (int x = 0; x < sheet.getWidth(); x++) {
+                    int argb = sheet.getRGB(x, y);
+                    if ((argb >>> 24) == 0) {
+                        continue;
+                    }
+                    int rgb = argb & 0xFFFFFF;
+                    if (ARMOR_SERIES_PALETTE.contains(rgb)) {
+                        seriesSteps.add(rgb);
+                        if (rgb == 0x96F5FF || rgb == 0x60E2FF) {
+                            cyanGlow++;
+                        }
+                    } else if (GOLD_ACCENTS.contains(rgb)) {
+                        gold++;
+                    } else {
+                        assertTrue(false, relative + " has off-series colour " + Integer.toHexString(rgb));
+                    }
+                }
+            }
+            assertTrue(seriesSteps.size() >= 5,
+                    relative + " should layer navy, slate and cyan series steps, found " + seriesSteps.size());
+            assertTrue(cyanGlow >= 4, relative + " should keep visible cyan glow highlights, found " + cyanGlow);
+            assertTrue(gold >= 4, relative + " should keep its gold accents, found " + gold);
+        }
+    }
+
+    @Test
+    void horseIconSaddleIsGoldAndSitsAgainstAnArmorSeriesPlate() throws IOException {
         BufferedImage icon = ImageIO.read(ASSETS.resolve("textures/item/superbia_horse_armor.png").toFile());
-        Set<Integer> dark = Set.of(0x1C223A, 0x3A446A);
         for (int y = 8; y <= 12; y++) {
             for (int x = 5; x <= 8; x++) {
-                assertTrue(dark.contains(icon.getRGB(x, y) & 0xFFFFFF),
-                        "saddle pixel " + x + "," + y + " should use the dark Superbia navy");
+                int rgb = icon.getRGB(x, y) & 0xFFFFFF;
+                assertTrue(GOLD_ACCENTS.contains(rgb),
+                        "saddle pixel " + x + "," + y + " should use the approved gold accent ramp");
             }
         }
+        // Shoulder plate beside the saddle must come from the Superbia armor-series palette, never gold.
         int plate = icon.getRGB(10, 10) & 0xFFFFFF;
-        assertTrue(INGOT_PALETTE.contains(plate) && !dark.contains(plate),
-                "adjacent armor plate should use the lighter Superbia ingot blues");
+        assertTrue(ARMOR_SERIES_PALETTE.contains(plate) && !GOLD_ACCENTS.contains(plate),
+                "adjacent armor plate should use the Superbia armor-series colours, not the saddle gold");
     }
 
     @Test
     void bothSuperbiaAnimalArmorsJoinTheVanillaFreezeImmuneWearableTag() throws IOException {
-        String tag = Files.readString(Path.of("src/main/resources/data/minecraft/tags/item/freeze_immune_wearables.json"),
-                StandardCharsets.UTF_8);
+        String tag = read(Path.of("src/main/resources/data/minecraft/tags/item/freeze_immune_wearables.json"));
         assertTrue(tag.contains("superbia:superbia_horse_armor"));
         assertTrue(tag.contains("superbia:superbia_wolf_armor"));
         // Artificial Bedrock animal armors were not requested to be freeze immune.
@@ -98,15 +160,15 @@ class SuperbiaMountArmorAssetTest {
 
     @Test
     void bothSuperbiaAnimalArmorsAreImmortalTagged() throws IOException {
-        Set<String> immortal = jsonStrings(Files.readString(TAGS.resolve("immortal.json"), StandardCharsets.UTF_8));
+        Set<String> immortal = jsonStrings(read(TAGS.resolve("immortal.json")));
         assertTrue(immortal.contains("superbia:superbia_horse_armor"));
         assertTrue(immortal.contains("superbia:superbia_wolf_armor"));
     }
 
     @Test
     void newAnimalArmorsFollowTheDefaultItemTagRules() throws IOException {
-        Set<String> compressor = jsonStrings(Files.readString(TAGS.resolve("compressor_blacklist.json"), StandardCharsets.UTF_8));
-        Set<String> harden = jsonStrings(Files.readString(TAGS.resolve("harden.json"), StandardCharsets.UTF_8));
+        Set<String> compressor = jsonStrings(read(TAGS.resolve("compressor_blacklist.json")));
+        Set<String> harden = jsonStrings(read(TAGS.resolve("harden.json")));
         for (String id : new String[]{"artificial_bedrock_horse_armor", "artificial_bedrock_wolf_armor",
                 "superbia_horse_armor", "superbia_wolf_armor"}) {
             assertTrue(compressor.contains("superbia:" + id), id + " must be in compressor_blacklist");
@@ -152,7 +214,7 @@ class SuperbiaMountArmorAssetTest {
 
     @Test
     void superbiaAnimalArmorsAreTheLastCreativeTabEntriesAfterTheSuperbiaArmorSet() throws IOException {
-        String source = Files.readString(Path.of("src/main/java/com/superbia/ModItems.java"), StandardCharsets.UTF_8);
+        String source = read(Path.of("src/main/java/com/superbia/ModItems.java"));
         int boots = source.indexOf("output.accept(SUPERBIA_BOOTS.get());");
         int horse = source.indexOf("output.accept(SUPERBIA_HORSE_ARMOR.get());");
         int wolf = source.indexOf("output.accept(SUPERBIA_WOLF_ARMOR.get());");
@@ -193,30 +255,49 @@ class SuperbiaMountArmorAssetTest {
     void cosmicStarLayersBindExistingEquipmentTexturesAndRedNamesStayRegistered() throws IOException {
         // The star layer samples its Sampler0 alpha as the armor mask. The identifier must point at
         // the real equipment texture file, otherwise the missing texture covers the whole mob.
-        String horseLayer = Files.readString(Path.of("src/main/java/com/superbia/client/SuperbiaHorseArmorLayer.java"),
-                StandardCharsets.UTF_8);
+        String horseLayer = read(Path.of("src/main/java/com/superbia/client/SuperbiaHorseArmorLayer.java"));
         assertTrue(horseLayer.contains("\"textures/entity/equipment/horse_body/superbia_horse.png\""));
         assertTrue(Files.exists(ASSETS.resolve("textures/entity/equipment/horse_body/superbia_horse.png")));
-        String wolfLayer = Files.readString(Path.of("src/main/java/com/superbia/client/SuperbiaWolfArmorLayer.java"),
-                StandardCharsets.UTF_8);
+        String wolfLayer = read(Path.of("src/main/java/com/superbia/client/SuperbiaWolfArmorLayer.java"));
         assertTrue(wolfLayer.contains("\"textures/entity/equipment/wolf_body/superbia_wolf.png\""));
         assertTrue(Files.exists(ASSETS.resolve("textures/entity/equipment/wolf_body/superbia_wolf.png")));
 
         // 26.1.2's Item constructor overwrites ITEM_NAME set in Item.Properties; red names are
         // restored by ItemNames through ModifyDefaultComponentsEvent and must list both armors.
-        String itemNames = Files.readString(Path.of("src/main/java/com/superbia/event/ItemNames.java"),
-                StandardCharsets.UTF_8);
+        String itemNames = read(Path.of("src/main/java/com/superbia/event/ItemNames.java"));
         assertTrue(itemNames.contains("red(event, ModItems.SUPERBIA_HORSE_ARMOR.get(), \"item.superbia.superbia_horse_armor\");"));
         assertTrue(itemNames.contains("red(event, ModItems.SUPERBIA_WOLF_ARMOR.get(), \"item.superbia.superbia_wolf_armor\");"));
 
         // The wolf armor material's repairIngredient is still used only as armor-material metadata;
         // items clear REPAIRABLE so no anvil / JEI repair entry is exposed for unbreakable armor.
-        String items = Files.readString(Path.of("src/main/java/com/superbia/ModItems.java"), StandardCharsets.UTF_8);
+        String items = read(Path.of("src/main/java/com/superbia/ModItems.java"));
         int clearCount = items.split("component\\(DataComponents\\.REPAIRABLE, \\(Repairable\\) null\\)", -1).length - 1;
         assertTrue(clearCount >= 6, "wolf/horse armors must clear REPAIRABLE like the other unbreakable gear");
     }
 
-    private static void check(String relative, int width, int height, int nonEmptyPixels) throws IOException {
+    @Test
+    void mountStarfieldOpacityIsSoftenedOnlyForTheAnimalArmorLayers() throws IOException {
+        String horse = read(Path.of("src/main/java/com/superbia/client/SuperbiaHorseArmorLayer.java"))
+                .replaceAll("\\s+", "");
+        String wolf = read(Path.of("src/main/java/com/superbia/client/SuperbiaWolfArmorLayer.java"))
+                .replaceAll("\\s+", "");
+        String expectedMount = "SuperbiaShaderUniforms.set(renderType,SuperbiaShaderUniforms.Effect.COSMIC_ARMOR,"
+                + "SuperbiaShaderUniforms.wallTimeSeconds(),SuperbiaShaderUniforms.cameraYaw(),"
+                + "SuperbiaShaderUniforms.cameraPitch(),0.35F,0.0F,2.0F,0.0F,null,null);";
+        assertTrue(horse.contains(expectedMount), "horse armor starfield opacity must be 0.35F");
+        assertTrue(wolf.contains(expectedMount), "wolf armor starfield opacity must be 0.35F");
+
+        // The player armor starfield (cosmicArmor) keeps full 1.0 opacity.
+        String player = read(Path.of("src/main/java/com/superbia/client/SuperbiaArmorLayer.java"))
+                .replaceAll("\\s+", "");
+        assertTrue(player.contains("SuperbiaShaderUniforms.set(renderType,SuperbiaShaderUniforms.Effect.COSMIC_ARMOR,"
+                        + "time,yaw,pitch,1.0F,inGui?1.0F:0.0F,2.0F,0.0F,null,null);"),
+                "player armor starfield must remain at 1.0 opacity");
+        assertFalse(player.contains(",0.35F,"), "player armor must not use the softened mount opacity");
+    }
+
+    private static void check(String relative, int width, int height, int nonEmptyPixels,
+                              Set<Integer> allowedPalette) throws IOException {
         BufferedImage image = ImageIO.read(ASSETS.resolve(relative).toFile());
         assertEquals(width, image.getWidth(), relative);
         assertEquals(height, image.getHeight(), relative);
@@ -229,7 +310,8 @@ class SuperbiaMountArmorAssetTest {
                 }
                 nonEmpty++;
                 int rgb = argb & 0xFFFFFF;
-                assertTrue(INGOT_PALETTE.contains(rgb), relative + " non-ingot color " + Integer.toHexString(rgb));
+                assertTrue(allowedPalette.contains(rgb),
+                        relative + " off-palette color " + Integer.toHexString(rgb));
             }
         }
         assertEquals(nonEmptyPixels, nonEmpty, relative + " alpha silhouette must match its vanilla base");

@@ -8,7 +8,7 @@ The `com.superbia.api` packages are the only surface covered by the `API_VERSION
 | Item | Value |
 |---|---|
 | Minecraft / loader | 26.1.2 / NeoForge 26.1.2.130 |
-| Superbia version | 3.0.0 |
+| Superbia version | 3.1.0 |
 | `SuperbiaApi.API_VERSION` | 1 |
 | API packages | `com.superbia.api`, `com.superbia.api.storage` |
 
@@ -25,7 +25,7 @@ Publish the core to your local Maven repository once:
 gradlew publishToMavenLocal
 ```
 
-The publication coordinates are `com.superbia:superbia:3.0.0`. An add-on compiles against it with:
+The publication coordinates are `com.superbia:superbia:3.1.0`. An add-on compiles against it with:
 
 ```groovy
 repositories {
@@ -34,7 +34,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly "com.superbia:superbia:3.0.0"
+    compileOnly "com.superbia:superbia:3.1.0"
 }
 ```
 

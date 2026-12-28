@@ -41,11 +41,11 @@ import java.util.Map;
  *   SpriteRect= (u0, v0, du, dv)   —— 物品 sprite 在 items 图集中的矩形（cosmic_shell）
  *   MaskRect  = (u0, v0, du, dv)   —— 遮罩 sprite 在方块图集中的矩形（cosmic_shell / cosmic_armor useMask=1）
  * </pre>
- * 五个着色器声明同一个块（只读取自己需要的字段），因此共用一套切片类型与 {@link Effect} 分类。
+ * 各自定义着色器（除不使用自定义参数的 wing 外）声明同一个块（只读取自己需要的字段），因此共用一套切片类型与 {@link Effect} 分类。
  * 背翼的 {@code wing} 着色器不需要任何自定义参数，不声明该 UBO，也不在本类的 {@link Effect} 里。
  */
 public final class SuperbiaShaderUniforms {
-    /** GLSL 里的 uniform block 名，必须与五个 .fsh 中的 {@code layout(std140) uniform SuperbiaParams} 一致。 */
+    /** GLSL 里的 uniform block 名，必须与各 .fsh 中的 {@code layout(std140) uniform SuperbiaParams} 一致。 */
     public static final String UNIFORM_NAME = "SuperbiaParams";
     /** 4 × vec4 = 64 字节。 */
     private static final int UBO_SIZE = 64;
@@ -66,6 +66,7 @@ public final class SuperbiaShaderUniforms {
     /** 着色器族：按管线身份区分，决定回退切片用哪一份“最近一次写入”。 */
     public enum Effect {
         COSMIC_SHELL,
+        ORIGIN_CELESTIAL,
         COSMIC_ARMOR,
         NUKE,
         SHIELD;
@@ -77,6 +78,9 @@ public final class SuperbiaShaderUniforms {
             }
             if (pipeline == SuperbiaShaders.COSMIC_SHELL) {
                 return COSMIC_SHELL;
+            }
+            if (pipeline == SuperbiaShaders.ORIGIN_CELESTIAL) {
+                return ORIGIN_CELESTIAL;
             }
             if (pipeline == SuperbiaShaders.COSMIC_ARMOR) {
                 return COSMIC_ARMOR;

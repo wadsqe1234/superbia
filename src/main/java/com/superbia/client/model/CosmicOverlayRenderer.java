@@ -53,7 +53,7 @@ public final class CosmicOverlayRenderer implements SpecialModelRenderer<CosmicO
         }
         // 1) 写入本 RenderType 的 UBO 切片（绘制时由 SuperbiaShaderUniforms 绑到管线）。
         argument.applyUniforms();
-        // 2) 延迟提交自定义几何：RenderType 固定为 cosmic_shell 管线（TRANSLUCENT → 进入半透明自定义几何批次）。
+        // 2) 延迟提交自定义几何：RenderType 为 cosmic_shell 或 origin_celestial 管线（TRANSLUCENT → 进入半透明自定义几何批次）。
         submitNodeCollector.order(OVERLAY_SUBMIT_ORDER).submitCustomGeometry(poseStack, argument.renderType(), (pose, buffer) -> {
             // 3) 先刷出物品底图（四种物品 sheet 固定批次），再写覆层；与旧的 endBatch 后再画覆层效果一致。
             flushBaseLayers(hasFoil);
