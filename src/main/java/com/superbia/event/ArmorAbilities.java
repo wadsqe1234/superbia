@@ -11,6 +11,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -99,6 +100,44 @@ public final class ArmorAbilities {
         return is(player, EquipmentSlot.CHEST, ModItems.SUPERBIA_CHESTPLATE.get());
     }
 
+    /** True when the entity carries Starflow Horse Armor or Stellar Hunter Wolf Armor in its BODY slot. */
+    public static boolean isWearingSuperbiaAnimalArmor(LivingEntity entity) {
+        if (entity == null) {
+            return false;
+        }
+        var body = entity.getItemBySlot(EquipmentSlot.BODY);
+        return body.is(ModItems.SUPERBIA_HORSE_ARMOR.get())
+                || body.is(ModItems.SUPERBIA_WOLF_ARMOR.get());
+    }
+
+    /**
+     * Effect protection shared by the Superbia chestplate (players) and the two Superbia animal
+     * armors (any LivingEntity wearing one in its BODY slot): newly applied non-beneficial effects
+     * are rejected at the source and existing ones are removed by the server tick.
+     */
+    public static boolean allowsOnlyBeneficialEffects(LivingEntity entity) {
+        return (entity instanceof Player player && isWearingSuperbiaChestplate(player))
+                || isWearingSuperbiaAnimalArmor(entity);
+    }
+
+    /** Removes HARMFUL and NEUTRAL active effects; BENEFICIAL effects are untouched. */
+    public static void removeNonBeneficialEffects(LivingEntity entity) {
+        List<Holder<MobEffect>> toRemove = null;
+        for (MobEffectInstance active : entity.getActiveEffects()) {
+            if (!active.getEffect().value().isBeneficial()) {
+                if (toRemove == null) {
+                    toRemove = new ArrayList<>();
+                }
+                toRemove.add(active.getEffect());
+            }
+        }
+        if (toRemove != null) {
+            for (Holder<MobEffect> effect : toRemove) {
+                entity.removeEffect(effect);
+            }
+        }
+    }
+
     /**
      * Target-side equivalent of the upstream addEffect mixin: reject newly applied harmful or
      * neutral effects for a Superbia chestplate wearer before they enter the active effect map.
@@ -109,7 +148,7 @@ public final class ArmorAbilities {
         if (instance == null || instance.getEffect().value().isBeneficial()) {
             return;
         }
-        if (event.getEntity() instanceof Player player && isWearingSuperbiaChestplate(player)) {
+        if (event.getEntity() instanceof LivingEntity wearer && allowsOnlyBeneficialEffects(wearer)) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
     }
@@ -200,20 +239,7 @@ public final class ArmorAbilities {
         }
 
         if (isWearingSuperbiaChestplate(player)) {
-            List<Holder<MobEffect>> toRemove = null;
-            for (MobEffectInstance active : player.getActiveEffects()) {
-                if (!active.getEffect().value().isBeneficial()) {
-                    if (toRemove == null) {
-                        toRemove = new ArrayList<>();
-                    }
-                    toRemove.add(active.getEffect());
-                }
-            }
-            if (toRemove != null) {
-                for (Holder<MobEffect> effect : toRemove) {
-                    player.removeEffect(effect);
-                }
-            }
+            removeNonBeneficialEffects(player);
         }
 
         boolean helmet = is(player, EquipmentSlot.HEAD, ModItems.SUPERBIA_HELMET.get());

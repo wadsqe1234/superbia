@@ -7,6 +7,55 @@ Version 1.1.1 was the **first public release**.
 
 ### Added
 
+- **Artificial Bedrock Horse Armor** (`superbia:artificial_bedrock_horse_armor`): forged in a smithing
+  table from diamond horse armor, Artificial Bedrock and the Artificial Bedrock smithing template.
+  It grants 20 armor, 6 armor toughness and 20% knockback resistance. Its icon and horse armor
+  equipment texture are recolored from the vanilla diamond-horse-armor art to the Artificial Bedrock
+  grey palette; the gold/yellow saddle region maps to the three darkest Bedrock grey steps so it
+  stays visually distinct from the lighter armor plates.
+- **Artificial Bedrock Wolf Armor** (`superbia:artificial_bedrock_wolf_armor`): forged in a smithing
+  table from vanilla wolf armor, Artificial Bedrock and the Artificial Bedrock smithing template.
+  It keeps the vanilla wolf-armor attributes (11 body armor, 0 toughness, 0 knockback resistance,
+  64 max durability for display) but is unbreakable, so durability is effectively infinite. Its icon
+  and wolf equipment texture are recolored from the vanilla wolf-armor art to the Artificial Bedrock
+  grey palette. Tamed wolves accept it from the player's hand, render it with the custom texture,
+  absorb damage with it and can have it removed with shears.
+- The Artificial Bedrock smithing template tooltip and the Artificial Bedrock gear guide entry now
+  include horse and wolf armor; both items use the shared Artificial Bedrock item description
+  ("Durable, reliable." / “耐用，可靠。”).
+- **Starflow Horse Armor** (`superbia:superbia_horse_armor`): red-named EPIC horse armor granting
+  30 armor, 20 armor toughness and 100% knockback resistance. Like leather horse armor it is added
+  to `minecraft:freeze_immune_wearables`, so a horse wearing it cannot freeze. Its icon and 64×64
+  horse armor equipment texture are recolored from vanilla diamond horse armor to the four colors
+  of the Superbia ingot, with the saddle kept on the two darkest navy steps. A dedicated render
+  layer draws the existing cosmic starfield shader over the worn armor geometry. Its GUI and held
+  item icon is registered in the same cosmic overlay mechanism as the other Superbia items, using a
+  full-silhouette white star mask.
+- **Stellar Hunter Wolf Armor** (`superbia:superbia_wolf_armor`): red-named EPIC wolf armor granting
+  30 armor, 20 armor toughness and infinite durability (a max durability of 592 is kept for display
+  and durability readers, while UNBREAKABLE prevents any loss). Its icon and 64×32 wolf equipment
+  texture are recolored from vanilla wolf armor to the same Superbia-ingot palette, with a dedicated
+  cosmic starfield render layer over the wolf armor geometry. Its GUI and held item icon uses the
+  same cosmic overlay registration and a full-silhouette star mask. Tamed wolves accept and render
+  it through the generic animal-equipment pipeline. Like Starflow Horse Armor it is added to
+  `minecraft:freeze_immune_wearables`, so a wolf wearing it cannot freeze.
+- Both Superbia animal armors cancel `LivingIncomingDamageEvent` for their wearer (any
+  `LivingEntity` carrying either item in the BODY slot, including horses and wolves), so the
+  wearer takes no damage from that event. The two Artificial Bedrock animal armors are unchanged
+  by this guard. Like the Superbia chestplate, both also allow only BENEFICIAL status effects on
+  their wearer: harmful and neutral effects are rejected at effect-application time and any active
+  non-beneficial effects are removed on the server entity tick.
+- Both Superbia animal armors are added to the `superbia:immortal` item tag (protected drops) and
+  placed at the end of the Superbia creative tab, directly after the Superbia armor set. All four
+  new animal armors are blacklisted from the matter compressor; the two Artificial Bedrock ones also
+  join `superbia:harden`.
+- Added the two 9×9 Precision Matter Crafting Table recipes:
+  - Starflow Horse Armor: `G   G / GTDTG / GTBTG / GTDTG / G   G`, where `B` = Artificial Bedrock
+    Horse Armor, `T` = Superbia ingot, `D` = Artificial Dark Matter, `G` = Galaxy in a Jar.
+  - Stellar Hunter Wolf Armor: `G    / GT  G / GTBTG / GT TG / G   G`, where `B` = Artificial
+    Bedrock Wolf Armor and `T` / `G` are the same as above. The supplied key listed `D`, but the
+    supplied grid contains no `D` cell, so this recipe intentionally uses no Artificial Dark Matter.
+  - The Superbia gear guide entry now lists both animal armors, their recipes and abilities.
 - The 9×9 Precision Matter Crafting Table now supports **shapeless recipes** through the new
   `superbia:pride_crafting_table_shapeless` recipe type. Its JSON takes `ingredients` (1–81 item,
   tag or alternative ingredients) and `result`; positions and order do not matter. The grid must
@@ -15,6 +64,15 @@ Version 1.1.1 was the **first public release**.
   craft. Shaped recipes still take precedence when both match. JEI shows a separate shapeless
   category with recipe transfer, the guide book renders unordered ingredient grids, and the
   add-on API exposes `SuperbiaRecipes.prideCraftingTableShapelessType()`.
+
+### Changed
+
+- JEI previews for 9×9 **shaped** Precision Matter Crafting Table recipes now **center** shapes
+  that do not fill the whole 9×9 grid instead of pinning them to the top-left: the trimmed material
+  footprint is centered (for example the new 5×5 Starflow Horse Armor / Stellar Hunter Wolf Armor
+  recipes start at row 2, column 2). This display rule applies to shaped recipes only;
+  **shapeless recipes still fill from the top-left** in row-major ingredient order. Matching and
+  the 81-slot recipe-transfer mapping are unchanged.
 
 ## [3.0.0] - 2026-12-24
 

@@ -276,6 +276,43 @@ public final class ModItems {
                     props -> new com.superbia.item.SuperbiaArmorItem(ModArmorMaterials.SUPERBIA,
                             ArmorType.BOOTS, superbiaArmorProps(props, ArmorType.BOOTS, 0.20D)));
 
+    // ── Animal armor (R2): vanilla horse/wolf armor pipeline with custom equipment assets ──
+    /** Artificial Bedrock horse armor: 20 armor, 6 toughness, 20% knockback resistance. */
+    public static final DeferredItem<Item> ARTIFICIAL_BEDROCK_HORSE_ARMOR = ITEMS.registerSimpleItem(
+            "artificial_bedrock_horse_armor",
+            props -> props.rarity(Rarity.RARE).fireResistant()
+                    .horseArmor(ModArmorMaterials.ARTIFICIAL_BEDROCK_HORSE));
+
+    /** Artificial Bedrock wolf armor: vanilla armadillo-scute attributes (11 armor, 64 max durability), unbreakable. */
+    public static final DeferredItem<Item> ARTIFICIAL_BEDROCK_WOLF_ARMOR = ITEMS.registerSimpleItem(
+            "artificial_bedrock_wolf_armor",
+            props -> props.rarity(Rarity.RARE).fireResistant()
+                    .wolfArmor(ModArmorMaterials.ARTIFICIAL_BEDROCK_WOLF)
+                    .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                    .component(DataComponents.TOOLTIP_DISPLAY,
+                            TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true)));
+
+    /** Starflow Horse Armor: 30 armor, 20 toughness, 100% knockback resistance; red display name. */
+    public static final DeferredItem<Item> SUPERBIA_HORSE_ARMOR = ITEMS.registerSimpleItem(
+            "superbia_horse_armor",
+            props -> props.rarity(Rarity.EPIC).fireResistant()
+                    .horseArmor(ModArmorMaterials.SUPERBIA_HORSE)
+                    .component(DataComponents.ITEM_NAME,
+                            Component.translatable("item.superbia.superbia_horse_armor")
+                                    .withStyle(ChatFormatting.RED)));
+
+    /** Stellar Hunter Wolf Armor: 30 armor, 20 toughness, infinite durability (592 displayed max); red display name. */
+    public static final DeferredItem<Item> SUPERBIA_WOLF_ARMOR = ITEMS.registerSimpleItem(
+            "superbia_wolf_armor",
+            props -> props.rarity(Rarity.EPIC).fireResistant()
+                    .wolfArmor(ModArmorMaterials.SUPERBIA_WOLF)
+                    .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                    .component(DataComponents.TOOLTIP_DISPLAY,
+                            TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true))
+                    .component(DataComponents.ITEM_NAME,
+                            Component.translatable("item.superbia.superbia_wolf_armor")
+                                    .withStyle(ChatFormatting.RED)));
+
     private static Item.Properties applyArmorAttributes(Item.Properties props, ArmorMaterial material,
                                                         ArmorType type, double knockbackBoost, Identifier knockbackId) {
         EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(type.getSlot());
@@ -449,6 +486,8 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_BEDROCK_CHESTPLATE.get());
                         output.accept(ARTIFICIAL_BEDROCK_LEGGINGS.get());
                         output.accept(ARTIFICIAL_BEDROCK_BOOTS.get());
+                        output.accept(ARTIFICIAL_BEDROCK_HORSE_ARMOR.get());
+                        output.accept(ARTIFICIAL_BEDROCK_WOLF_ARMOR.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_SHIELD.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_TRIDENT.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_CROSSBOW.get());
@@ -464,6 +503,9 @@ public final class ModItems {
                         output.accept(SUPERBIA_CHESTPLATE.get());
                         output.accept(SUPERBIA_LEGGINGS.get());
                         output.accept(SUPERBIA_BOOTS.get());
+                        // Superbia animal armors: after the full Superbia armor set, last in the tab.
+                        output.accept(SUPERBIA_HORSE_ARMOR.get());
+                        output.accept(SUPERBIA_WOLF_ARMOR.get());
                     })
                     .build());
 }

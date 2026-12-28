@@ -37,6 +37,8 @@
     "superbia:artificial_bedrock_bow",
     "superbia:artificial_blackhole_interface",
     "superbia:artificial_blackhole_mobile_reader",
-    "superbia:artificial_blackhole_reader"
+    "superbia:artificial_blackhole_reader",
+    "superbia:artificial_bedrock_horse_armor",
+    "superbia:artificial_bedrock_wolf_armor"
   ]
 }

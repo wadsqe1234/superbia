@@ -19,7 +19,8 @@ import java.util.List;
 
 /**
  * 9x9 Pride crafting category for JEI 29.54. All 81 input slots are added row-major
- * (including blanks) so recipe transfer maps slots 0..80 to menu slots 0..80.
+ * (including blanks) so recipe transfer maps slots 0..80 to menu slots 0..80. The shaped
+ * recipe's trimmed material footprint is shown centred in the preview; matching is unaffected.
  */
 public class PrideCraftingTableCategory implements IRecipeCategory<RecipeHolder<PrideCraftingTableRecipe>> {
     private static final int CELL = 18;
@@ -71,7 +72,8 @@ public class PrideCraftingTableCategory implements IRecipeCategory<RecipeHolder<
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<PrideCraftingTableRecipe> holder,
                           IFocusGroup focuses) {
         PrideCraftingTableRecipe recipe = holder.value();
-        List<String> pattern = recipe.patternRows();
+        // Display-only centring of the trimmed material footprint (e.g. 5x5 recipes start at row 2, col 2).
+        List<String> pattern = recipe.centeredPattern();
         for (int row = 0; row < GRID; row++) {
             for (int col = 0; col < GRID; col++) {
                 IRecipeSlotBuilder slot = builder.addInputSlot(PAD + col * CELL, PAD + row * CELL)

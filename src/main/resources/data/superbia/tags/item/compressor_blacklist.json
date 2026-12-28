@@ -55,6 +55,10 @@
     "superbia:artificial_dark_matter_crossbow",
     "superbia:artificial_bedrock_bow",
     "superbia:superbia_bow",
-    "superbia:superbia_sword"
+    "superbia:superbia_sword",
+    "superbia:artificial_bedrock_horse_armor",
+    "superbia:artificial_bedrock_wolf_armor",
+    "superbia:superbia_horse_armor",
+    "superbia:superbia_wolf_armor"
   ]
 }

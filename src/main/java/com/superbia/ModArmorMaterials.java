@@ -2,8 +2,11 @@ package com.superbia;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.TagKey;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAsset;
@@ -23,6 +26,22 @@ public final class ModArmorMaterials {
             ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Superbia.MODID, "superbia"));
     public static final ResourceKey<EquipmentAsset> ARTIFICIAL_BEDROCK_ASSET =
             ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Superbia.MODID, "artificial_bedrock"));
+    public static final ResourceKey<EquipmentAsset> ARTIFICIAL_BEDROCK_HORSE_ASSET =
+            ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Superbia.MODID, "artificial_bedrock_horse"));
+    public static final ResourceKey<EquipmentAsset> ARTIFICIAL_BEDROCK_WOLF_ASSET =
+            ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Superbia.MODID, "artificial_bedrock_wolf"));
+    public static final ResourceKey<EquipmentAsset> SUPERBIA_HORSE_ASSET =
+            ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Superbia.MODID, "superbia_horse"));
+    public static final ResourceKey<EquipmentAsset> SUPERBIA_WOLF_ASSET =
+            ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Superbia.MODID, "superbia_wolf"));
+
+    /** Existing item tag holding artificial bedrock (repair material of the artificial bedrock series). */
+    private static final TagKey<Item> ARTIFICIAL_BEDROCK_REPAIR =
+            TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Superbia.MODID, "artificial_bedrock_tool_materials"));
+
+    /** Superbia ingot repair tag for the Superbia animal armor materials. */
+    private static final TagKey<Item> SUPERBIA_REPAIR =
+            TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Superbia.MODID, "superbia_repair_materials"));
 
     /**
      * Defenses 5/8/12/5 (boots/leggings/chestplate/helmet), enchantment value 15, netherite equip
@@ -53,4 +72,58 @@ public final class ModArmorMaterials {
             0.0F,
             ItemTags.REPAIRS_DIAMOND_ARMOR,
             ARTIFICIAL_BEDROCK_ASSET);
+
+    /**
+     * Artificial Bedrock horse armor: BODY defense 20, toughness 6, knockback resistance 0.2.
+     * The horse armor template ignores the durability multiplier; the value is metadata only.
+     */
+    public static final ArmorMaterial ARTIFICIAL_BEDROCK_HORSE = new ArmorMaterial(
+            99,
+            Map.of(ArmorType.BODY, 20),
+            20,
+            SoundEvents.ARMOR_EQUIP_DIAMOND,
+            6.0F,
+            0.2F,
+            ARTIFICIAL_BEDROCK_REPAIR,
+            ARTIFICIAL_BEDROCK_HORSE_ASSET);
+
+    /**
+     * Artificial Bedrock wolf armor: same numbers as the vanilla armadillo-scute wolf armor
+     * (BODY defense 11, toughness 0, knockback resistance 0, durability multiplier 4 -> 64);
+     * only the equipment asset (texture) is replaced.
+     */
+    public static final ArmorMaterial ARTIFICIAL_BEDROCK_WOLF = new ArmorMaterial(
+            4,
+            Map.of(ArmorType.BODY, 11),
+            10,
+            SoundEvents.ARMOR_EQUIP_WOLF,
+            0.0F,
+            0.0F,
+            ItemTags.REPAIRS_WOLF_ARMOR,
+            ARTIFICIAL_BEDROCK_WOLF_ASSET);
+
+    /** Starflow Horse Armor: BODY defense 30, toughness 20, knockback resistance 1.0 (100%). */
+    public static final ArmorMaterial SUPERBIA_HORSE = new ArmorMaterial(
+            37,
+            Map.of(ArmorType.BODY, 30),
+            15,
+            SoundEvents.ARMOR_EQUIP_NETHERITE,
+            20.0F,
+            1.0F,
+            SUPERBIA_REPAIR,
+            SUPERBIA_HORSE_ASSET);
+
+    /**
+     * Stellar Hunter Wolf Armor: BODY defense 30, toughness 20, knockback resistance 0;
+     * durability multiplier 37 gives the legacy 592 maximum durability (16 * 37) for display.
+     */
+    public static final ArmorMaterial SUPERBIA_WOLF = new ArmorMaterial(
+            37,
+            Map.of(ArmorType.BODY, 30),
+            15,
+            SoundEvents.ARMOR_EQUIP_NETHERITE,
+            20.0F,
+            0.0F,
+            SUPERBIA_REPAIR,
+            SUPERBIA_WOLF_ASSET);
 }

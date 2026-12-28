@@ -5,8 +5,11 @@ import com.superbia.client.model.CosmicOverlayItemModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.entity.HorseRenderer;
+import net.minecraft.client.renderer.entity.WolfRenderer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -30,7 +33,7 @@ import java.util.Map;
  *       {@link SuperbiaShaders#onRegisterRenderPipelines(RegisterRenderPipelinesEvent)} 登记 6 条自定义着色器管线
  *       （cosmic_shell / cosmic_armor / wing_base / wing_glow / nuke_glow / energy_shield）。
  *       目标已无 {@code ShaderInstance}/{@code RegisterShadersEvent}，旧 {@code registerShaders} 由本方法取代。</li>
- *   <li><b>mod 总线 {@link ModelEvent.ModifyBakingResult}</b>：{@link #addCosmicOverlay} 把 15 件带星空覆层的物品模型
+ *   <li><b>mod 总线 {@link ModelEvent.ModifyBakingResult}</b>：{@link #addCosmicOverlay} 把 17 件带星空覆层的物品模型（13 固定遮罩 + 弓 4 变体）
  *       替换为 {@link CosmicOverlayItemModel}（星空覆层经 {@code SpecialModelRenderer} 提交，见 {@code CosmicOverlayRenderer}）。</li>
  *   <li><b>game 总线</b>：{@link ClientTickEvent.Post} → {@link DarkMatterShieldEffect#tick()}；
  *       {@link SubmitCustomGeometryEvent} → {@link DarkMatterShieldEffect#render(SubmitCustomGeometryEvent)}。
@@ -79,7 +82,7 @@ public final class SuperbiaClient {
     private SuperbiaClient() {}
 
     /**
-     * 旧线 {@code addCosmicOverlay} 的 15 件带星空覆层物品：物品 path 名 → 遮罩文件名（{@code textures/mask/<name>.png}）。
+     * 旧线 {@code addCosmicOverlay} 的 17 件带星空覆层物品（13 固定遮罩 + 弓 4 变体）：物品 path 名 → 遮罩文件名（{@code textures/mask/<name>.png}）。
      * 弓（pulling_0/1/2 三个拉弓帧）不在此表，由 {@link CosmicOverlayItemModel#bowOverlay} 按 using_item/use_duration 条件选择。
      */
     private static final Map<String, String> COSMIC_OVERLAYS = Map.ofEntries(
@@ -93,7 +96,9 @@ public final class SuperbiaClient {
             Map.entry("superbia_helmet", "superbia_helmet_mask"),
             Map.entry("superbia_chestplate", "superbia_chestplate_mask"),
             Map.entry("superbia_leggings", "superbia_leggings_mask"),
-            Map.entry("superbia_boots", "superbia_boots_mask"));
+            Map.entry("superbia_boots", "superbia_boots_mask"),
+            Map.entry("superbia_horse_armor", "superbia_horse_armor_mask"),
+            Map.entry("superbia_wolf_armor", "superbia_wolf_armor_mask"));
 
     /**
      * 给带星空覆层的物品套一层 {@link CosmicOverlayItemModel}（mod 总线，仅客户端）。
@@ -101,7 +106,7 @@ public final class SuperbiaClient {
      * <p>旧线把 {@code BakedModel} 包成 {@code CosmicBakedModel} 并由 {@code MixinItemRenderer} 在 ItemRenderer HEAD
      * 接管；目标物品模型改为数据驱动的 {@code ItemModel}，扩展点是本事件给出的
      * {@code ModelEvent.ModifyBakingResult#getBakingResult().itemStackModels()}：键是物品 id（{@code assets/superbia/items/<path>.json}），
-     * 值是已烘焙的 {@link ItemModel}。这里把 11 件固定遮罩物品与弓替换为包装模型，原模型保留为 delegate 继续画底图。</p>
+     * 值是已烘焙的 {@link ItemModel}。这里把 13 件固定遮罩物品与弓替换为包装模型，原模型保留为 delegate 继续画底图。</p>
      *
      * <p>本事件在模型烘焙工作线程触发：只做映射表替换与常量构造，不访问 {@code Minecraft} 或图集；sprite 解析推迟到
      * {@link CosmicOverlayItemModel#update}（渲染线程）里进行。</p>
@@ -192,6 +197,16 @@ public final class SuperbiaClient {
             renderer.addLayer(new SuperbiaArmorLayer(renderer, models));
             // 3) 胸甲飞行背翼；UUID/飞行态由该层在 submit 时经 state.id 回查客户端玩家（见 §170）。
             renderer.addLayer(new SuperbiaWingLayer(renderer));
+        }
+        // Animal armor starfield: same cosmicArmor render type on the vanilla HORSE_ARMOR / WOLF_ARMOR
+        // geometry, added after the vanilla equipment layers.
+        HorseRenderer horse = event.getRenderer(EntityType.HORSE);
+        if (horse != null) {
+            horse.addLayer(new SuperbiaHorseArmorLayer(horse, models));
+        }
+        WolfRenderer wolf = event.getRenderer(EntityType.WOLF);
+        if (wolf != null) {
+            wolf.addLayer(new SuperbiaWolfArmorLayer(wolf, models));
         }
     }
 }

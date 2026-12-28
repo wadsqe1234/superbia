@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "superbia:artificial_bedrock_smithing_template",
+  "base": "minecraft:wolf_armor",
+  "addition": "superbia:artificial_bedrock",
+  "result": {
+    "id": "superbia:artificial_bedrock_wolf_armor",
+    "count": 1
+  }
+}

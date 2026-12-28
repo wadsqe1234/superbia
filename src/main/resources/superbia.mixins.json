@@ -28,6 +28,7 @@
     "MixinAnvilMenuDarkCrossbow",
     "MixinEnchantmentHelperDarkCrossbow",
     "MixinLivingEntityTotem",
+    "MixinWolfArtificialBedrockArmor",
     "LivingEntityAccessors",
     "MixinDieGuard",
     "MixinLocalHealthClamp",

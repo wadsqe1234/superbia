@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * JEI category for 9x9 shapeless recipes. All 81 input slots are added row-major so the standard
  * 9x9 recipe transfer handler maps slots 0..80 to the menu; shapeless ingredients fill the leading
- * slots, which is one valid arrangement.
+ * slots from the top-left in list order (never centred; only shaped previews are centred).
  */
 public class PrideShapelessCraftingCategory
         implements IRecipeCategory<RecipeHolder<PrideShapelessRecipe>> {

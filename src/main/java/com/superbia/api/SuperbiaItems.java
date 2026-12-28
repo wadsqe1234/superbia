@@ -23,6 +23,8 @@ public final class SuperbiaItems {
     public static final Supplier<Item> SUPERBIA_CHESTPLATE = ModItems.SUPERBIA_CHESTPLATE::get;
     public static final Supplier<Item> SUPERBIA_LEGGINGS = ModItems.SUPERBIA_LEGGINGS::get;
     public static final Supplier<Item> SUPERBIA_BOOTS = ModItems.SUPERBIA_BOOTS::get;
+    public static final Supplier<Item> SUPERBIA_HORSE_ARMOR = ModItems.SUPERBIA_HORSE_ARMOR::get;
+    public static final Supplier<Item> SUPERBIA_WOLF_ARMOR = ModItems.SUPERBIA_WOLF_ARMOR::get;
 
     // ── 人造基岩系列 ────────────────────────────────────────────────────────
     public static final Supplier<Item> ARTIFICIAL_BEDROCK_SWORD = ModItems.ARTIFICIAL_BEDROCK_SWORD::get;
@@ -35,6 +37,8 @@ public final class SuperbiaItems {
     public static final Supplier<Item> ARTIFICIAL_BEDROCK_CHESTPLATE = ModItems.ARTIFICIAL_BEDROCK_CHESTPLATE::get;
     public static final Supplier<Item> ARTIFICIAL_BEDROCK_LEGGINGS = ModItems.ARTIFICIAL_BEDROCK_LEGGINGS::get;
     public static final Supplier<Item> ARTIFICIAL_BEDROCK_BOOTS = ModItems.ARTIFICIAL_BEDROCK_BOOTS::get;
+    public static final Supplier<Item> ARTIFICIAL_BEDROCK_HORSE_ARMOR = ModItems.ARTIFICIAL_BEDROCK_HORSE_ARMOR::get;
+    public static final Supplier<Item> ARTIFICIAL_BEDROCK_WOLF_ARMOR = ModItems.ARTIFICIAL_BEDROCK_WOLF_ARMOR::get;
 
     // ── 人造暗物质系列 ──────────────────────────────────────────────────────
     public static final Supplier<Item> ARTIFICIAL_DARK_MATTER_SHIELD = ModItems.ARTIFICIAL_DARK_MATTER_SHIELD::get;

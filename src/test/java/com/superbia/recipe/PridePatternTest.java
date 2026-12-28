@@ -117,4 +117,61 @@ class PridePatternTest {
         List<String> once = PridePattern.trimBlankBorder(raw);
         assertEquals(once, PridePattern.trimBlankBorder(once));
     }
+
+    @Test
+    void fiveByFiveShapeIsCenteredWithTwoBlankRowsAndColumnsOnEachSide() {
+        List<String> shape = List.of(
+                "G   G",
+                "GTDTG",
+                "GTBTG",
+                "GTDTG",
+                "G   G");
+        List<String> centered = PridePattern.centerInGrid(shape, 9);
+        assertEquals(9, centered.size());
+        assertTrue(centered.stream().allMatch(row -> row.length() == 9));
+        List<String> expected = List.of(
+                "         ",
+                "         ",
+                "  G   G  ",
+                "  GTDTG  ",
+                "  GTBTG  ",
+                "  GTDTG  ",
+                "  G   G  ",
+                "         ",
+                "         ");
+        assertEquals(expected, centered);
+    }
+
+    @Test
+    void centeringUsesTheTrimmedFootprintNotRawLeadingPadding() {
+        // Raw recipe has two leading blank rows and one leading blank column; display still centres the real shape.
+        List<String> raw = List.of(
+                "         ",
+                "         ",
+                " AAAAAAA ",
+                " AAAAAAA ",
+                " AAAAAAA ",
+                " AAAAAAA ",
+                " AAAAAAA ");
+        List<String> centered = PridePattern.centerInGrid(PridePattern.trimBlankBorder(raw), 9);
+        assertEquals("         ", centered.get(0));
+        assertEquals("         ", centered.get(1));
+        assertEquals(" AAAAAAA ", centered.get(2));
+        assertEquals(" AAAAAAA ", centered.get(6));
+        assertEquals("         ", centered.get(7));
+        assertEquals("         ", centered.get(8));
+    }
+
+    @Test
+    void fullBoardIsUnchangedAndOversizedOrEmptyShapesCannotBeDisplayed() {
+        List<String> full = List.of(
+                "AAAAAAAAA", "BBBBBBBBB", "CCCCCCCCC",
+                "DDDDDDDDD", "EEEEEEEEE", "FFFFFFFFF",
+                "GGGGGGGGG", "HHHHHHHHH", "IIIIIIIII");
+        assertEquals(full, PridePattern.centerInGrid(full, 9));
+        assertEquals(List.of(), PridePattern.centerInGrid(List.of(), 9));
+        assertEquals(List.of(), PridePattern.centerInGrid(List.of("AAAAAAAAAA"), 9));
+        assertEquals(List.of(), PridePattern.centerInGrid(
+                List.of("A", "B", "C", "D", "E", "F", "G", "H", "I", "J"), 9));
+    }
 }

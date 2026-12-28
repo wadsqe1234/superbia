@@ -102,6 +102,8 @@ public final class ItemDescriptions {
         put(map, ModItems.SUPERBIA_CHESTPLATE.get(), "superbia_chestplate");
         put(map, ModItems.SUPERBIA_LEGGINGS.get(), "superbia_leggings");
         put(map, ModItems.SUPERBIA_BOOTS.get(), "superbia_boots");
+        put(map, ModItems.SUPERBIA_HORSE_ARMOR.get(), "superbia_horse_armor");
+        put(map, ModItems.SUPERBIA_WOLF_ARMOR.get(), "superbia_wolf_armor");
 
         // 人造基岩武器 / 工具 / 弓 / 盔甲
         put(map, ModItems.ARTIFICIAL_BEDROCK_SWORD.get(), "artificial_bedrock_sword");
@@ -114,6 +116,8 @@ public final class ItemDescriptions {
         put(map, ModItems.ARTIFICIAL_BEDROCK_CHESTPLATE.get(), "artificial_bedrock_chestplate");
         put(map, ModItems.ARTIFICIAL_BEDROCK_LEGGINGS.get(), "artificial_bedrock_leggings");
         put(map, ModItems.ARTIFICIAL_BEDROCK_BOOTS.get(), "artificial_bedrock_boots");
+        put(map, ModItems.ARTIFICIAL_BEDROCK_HORSE_ARMOR.get(), "artificial_bedrock_horse_armor");
+        put(map, ModItems.ARTIFICIAL_BEDROCK_WOLF_ARMOR.get(), "artificial_bedrock_wolf_armor");
 
         // 人造暗物质系列 / 改良型不死图腾 / 不稳定湮灭弹
         put(map, ModItems.ARTIFICIAL_DARK_MATTER_SHIELD.get(), "artificial_dark_matter_shield");

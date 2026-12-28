@@ -215,6 +215,15 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
         return pattern;
     }
 
+    /**
+     * Display-only 9x9 preview rows: the trimmed material footprint centred in the grid. JEI uses
+     * this instead of the raw {@link #pattern()} padding; matching still uses the trimmed shape
+     * with free translation and is unaffected.
+     */
+    public List<String> centeredPattern() {
+        return PridePattern.centerInGrid(matchPattern, GRID);
+    }
+
     /** 字符 → 材料。 */
     public Map<String, Ingredient> keyMap() {
         return key;
