@@ -1,21 +1,17 @@
 {
   "type": "superbia:pride_crafting_table",
   "pattern": [
-    "         ",
-    "         ",
     "BBBBBBBBB",
-    "BSSSSSSSB",
-    "BSOOUOOSB",
-    "BSSSSSSSB",
-    "BBBBBBBBB",
-    "         ",
-    "         "
+    "BCHCUCHCB",
+    "BHCHCHCHB",
+    "BCHCUCHCB",
+    "BBBBBBBBB"
   ],
   "key": {
     "B": "superbia:artificial_bedrock",
-    "S": "superbia:unstable_superbia_ingot",
-    "O": "superbia:tiny_artificial_blackhole",
-    "U": "superbia:virtual_universe"
+    "C": "superbia:pride_origin_core",
+    "H": "superbia:tiny_artificial_blackhole",
+    "U": "superbia:unstable_superbia_ingot"
   },
   "result": {
     "id": "superbia:superbia_ingot",

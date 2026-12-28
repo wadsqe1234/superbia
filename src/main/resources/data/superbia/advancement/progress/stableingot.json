@@ -1,5 +1,5 @@
 {
-  "parent": "superbia:progress/unstableingot",
+  "parent": "superbia:progress/origincore",
   "display": {
     "icon": {
       "id": "superbia:superbia_ingot"

@@ -7,6 +7,25 @@ Version 1.1.1 was the **first public release**.
 
 ### Added
 
+- **Origin Core** (`superbia:pride_origin_core`, "Origin Core" / “本源核心”): an EPIC, fire-resistant
+  crafting material shown in the creative tab after the nine Pride cores, with the material order
+  Galaxy in a Jar → Unstable Superbia Ingot → Virtual Universe → Origin Core → Superbia Ingot.
+  Its tooltip description reads “它距离完美只差最后一步。” / "One final step from perfection."; it
+  uses the 26.1.2 red-name registry (`ItemNames`) and is added to `superbia:immortal` and
+  `superbia:compressor_blacklist` (immortal items stay out of `harden`). Its 16×16 icon is a
+  32-frame, 2-tick seamless animation (vertical strip + `.png.mcmeta`) of a cold-steel chaotic
+  mass using a fixed seven-tone cold-steel palette.
+- Added the 9×9 **shapeless** Precision Matter Crafting Table recipe for the Origin Core
+  (`superbia:pride_crafting_table_shapeless`, 13 ingredients, one each): Tiny Artificial Black Hole,
+  Artificial Dark Matter, the nine Pride cores in creative-tab order (copper, iron, gold, diamond,
+  emerald, netherite, coal, redstone, lapis), Galaxy in a Jar and Virtual Universe.
+- **Origin Core advancement** (`superbia:progress/origincore`): a goal advancement titled
+  “本源核心” / "Origin Core" with the description “迈向完美” / "Toward perfection". Its icon is the
+  Origin Core, it follows Virtual Universe, and it unlocks through `minecraft:inventory_changed`
+  when the player obtains `superbia:pride_origin_core`.
+- Added a dedicated guide-book entry for the **Origin Core** under materials, directly above the
+  Superbia Ingot entry, listing the item and its shapeless recipe (materials order 8; Superbia
+  Ingot moved to order 9).
 - **Artificial Bedrock Horse Armor** (`superbia:artificial_bedrock_horse_armor`): forged in a smithing
   table from diamond horse armor, Artificial Bedrock and the Artificial Bedrock smithing template.
   It grants 20 armor, 6 armor toughness and 20% knockback resistance. Its icon and horse armor
@@ -67,12 +86,38 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
+- The **Unstable Superbia Ingot** recipe is now the 5×9 shaped pattern
+  `BBBBBBBBB / BHGHGHGHB / BGGGGGGGB / BHGHGHGHB / BBBBBBBBB`, where `B` = Artificial Bedrock,
+  `H` = Tiny Artificial Black Hole and `G` = Galaxy in a Jar (B×24, H×8, G×13), yielding one
+  Unstable Superbia Ingot. All nine Pride cores and Artificial Dark Matter were removed from it.
+- The **Artificial Bedrock** recipe now uses stone for the outermost 7×7 ring (24 stone), while the
+  inner deepslate ring (16) and the 3×3 obsidian core (9) are unchanged.
+- The **Superbia Ingot** recipe is now the 5×9 shaped pattern
+  `BBBBBBBBB / BCHCUCHCB / BHCHCHCHB / BCHCUCHCB / BBBBBBBBB`, where `B` = Artificial Bedrock,
+  `C` = Origin Core, `H` = Tiny Artificial Black Hole and `U` = Unstable Superbia Ingot (B×24,
+  C×11, H×8, U×2), yielding one Superbia Ingot.
+- Guide text corrections: the Unstable Superbia Ingot entry now describes Artificial Bedrock, Tiny
+  Artificial Black Holes and Galaxy in a Jar and notes its instability may have great potential in
+  weapons of mass destruction; the Artificial Dark Matter Mace line now notes that holding it in
+  the main hand grants fall-damage immunity; the Origin Core entry describes it as forged from
+  various kinds of matter instead of listing every ingredient.
+- The **Superbia Ingot** advancement (`superbia:progress/stableingot`) now has the Origin Core
+  advancement as its parent; the advancement display ordering places Origin Core between Virtual
+  Universe and the unstable-ingot branch.
 - JEI previews for 9×9 **shaped** Precision Matter Crafting Table recipes now **center** shapes
   that do not fill the whole 9×9 grid instead of pinning them to the top-left: the trimmed material
   footprint is centered (for example the new 5×5 Starflow Horse Armor / Stellar Hunter Wolf Armor
   recipes start at row 2, column 2). This display rule applies to shaped recipes only;
   **shapeless recipes still fill from the top-left** in row-major ingredient order. Matching and
   the 81-slot recipe-transfer mapping are unchanged.
+
+### Fixed
+
+- The terminal guide book's shapeless recipe card now shows nine ingredients per row before
+  wrapping, matching the 9×9 Precision Matter Crafting Table layout instead of the earlier compact
+  square grid. Shaped and shapeless cards share the single 26-native ingredient renderer with the
+  same 12 px cell pitch and 0.75 render scale; narrow panels place the arrow and result below the
+  grid so the result stays inside the panel.
 
 ## [3.0.0] - 2026-12-24
 

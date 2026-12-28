@@ -48,6 +48,10 @@ public class TerminalScreen extends Screen {
     private static final int CATEGORY_ROW_H = 24;
     /** 目录列表底部留白。 */
     private static final int CATEGORY_BOTTOM_PAD = 10;
+    /** 9×9 配方卡原料网格：每行 9 个、12px 格距、图标按 0.75 缩放。 */
+    private static final int RECIPE_GRID_COLS = 9;
+    private static final int RECIPE_GRID_CELL = 12;
+    private static final float RECIPE_ITEM_SCALE = 0.75F;
 
     private enum Page { HOME, CATEGORIES, LIST, ENTRY }
 
@@ -582,7 +586,7 @@ public class TerminalScreen extends Screen {
             return;
         }
         if (recipe instanceof PrideCraftingTableRecipe forge) {
-            int gridSize = 9 * 12;
+            int gridSize = RECIPE_GRID_COLS * RECIPE_GRID_CELL;
             drawPatternGrid(graphics, forge, x, y);
             graphics.text(this.font, "→", x + gridSize + 4, y + gridSize / 2 - 4,
                     0xFFD2DDF0, false);
@@ -592,30 +596,39 @@ public class TerminalScreen extends Screen {
             return;
         }
         if (recipe instanceof PrideShapelessRecipe shapeless) {
-            // Shapeless: order/position is irrelevant, so show the required ingredients as a compact
-            // grid (up to 9 columns, all 81 slots supported) instead of a 9x9 pattern.
+            // Shapeless: order/position is irrelevant, so show the required ingredients as a grid
+            // that wraps after nine items per row, using the same cell and scale as shaped cards.
             List<Ingredient> unordered = shapeless.ingredients();
             int count = unordered.size();
-            int cols = Math.min(9, Math.max(1, (int) Math.ceil(Math.sqrt(count))));
+            int cols = RECIPE_GRID_COLS;
             int rows = Math.max(1, (count + cols - 1) / cols);
-            int cell = 12;
+            int cell = RECIPE_GRID_CELL;
             for (int i = 0; i < count; i++) {
-                ItemStack option = firstOption(unordered.get(i));
-                if (option.isEmpty()) {
-                    continue;
-                }
-                graphics.item(option, x + (i % cols) * cell, y + (i / cols) * cell);
+                drawRecipeIngredient(graphics, unordered.get(i),
+                        x + (i % cols) * cell, y + (i / cols) * cell);
             }
             int blockW = cols * cell;
             int blockH = rows * cell;
-            int arrowX = x + blockW + 4;
-            int resultX = x + blockW + 14;
-            int resultY = y + Math.max(0, (blockH - 16) / 2);
-            graphics.text(this.font, "→", arrowX, y + Math.max(0, blockH / 2 - 4),
-                    0xFFD2DDF0, false);
+            int resultX;
+            int resultY;
+            int arrowsY;
+            if (width >= blockW + 30) {
+                int arrowX = x + blockW + 4;
+                resultX = x + blockW + 14;
+                resultY = y + Math.max(0, (blockH - 16) / 2);
+                arrowsY = y + blockH + 4;
+                graphics.text(this.font, "→", arrowX, y + Math.max(0, blockH / 2 - 4),
+                        0xFFD2DDF0, false);
+            } else {
+                // Narrow panel: keep all nine columns and put the arrow + result under the grid.
+                graphics.text(this.font, "→", x, y + blockH + 6, 0xFFD2DDF0, false);
+                resultX = x + 12;
+                resultY = y + blockH + 2;
+                arrowsY = y + blockH + 22;
+            }
             graphics.item(result, resultX, resultY);
             graphics.itemDecorations(this.font, result, resultX, resultY);
-            drawRecipeArrows(graphics, x, y + blockH + 4);
+            drawRecipeArrows(graphics, x, arrowsY);
             return;
         }
         drawCraftingIngredients(graphics, craftIngredients(recipe), result, x, y);
@@ -776,15 +789,32 @@ public class TerminalScreen extends Screen {
         return ItemStack.EMPTY;
     }
 
-    /** 按 9×9 图案绘制（每个非空格子画对应材料，缩放到 8px）；仅展示时将有效图案居中。 */
+    /**
+     * The single canonical drawing style for one 9×9 recipe ingredient: translate to the cell,
+     * draw a 16×16 item at 0.75 scale (12×12 px) inside the 12 px cell. Shaped and shapeless
+     * cards both call this method so their icon size and spacing can never diverge.
+     */
+    private void drawRecipeIngredient(GuiGraphicsExtractor graphics, Ingredient ingredient, int x, int y) {
+        ItemStack option = firstOption(ingredient);
+        if (option.isEmpty()) {
+            return;
+        }
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(RECIPE_ITEM_SCALE, RECIPE_ITEM_SCALE);
+        graphics.item(option, 0, 0);
+        graphics.pose().popMatrix();
+    }
+
+    /** 按 9×9 图案绘制（每个非空格子用共享原料绘制方法画对应材料）；仅展示时将有效图案居中。 */
     private void drawPatternGrid(GuiGraphicsExtractor graphics,
                                  PrideCraftingTableRecipe forge, int x, int y) {
-        int cell = 12;
+        int cell = RECIPE_GRID_CELL;
         List<String> rows = forge.pattern();
-        int minRow = 9, maxRow = -1, minCol = 9, maxCol = -1;
-        for (int row = 0; row < 9 && row < rows.size(); row++) {
+        int minRow = RECIPE_GRID_COLS, maxRow = -1, minCol = RECIPE_GRID_COLS, maxCol = -1;
+        for (int row = 0; row < RECIPE_GRID_COLS && row < rows.size(); row++) {
             String line = rows.get(row);
-            for (int col = 0; col < 9 && col < line.length(); col++) {
+            for (int col = 0; col < RECIPE_GRID_COLS && col < line.length(); col++) {
                 if (line.charAt(col) != ' ') {
                     minRow = Math.min(minRow, row);
                     maxRow = Math.max(maxRow, row);
@@ -797,8 +827,8 @@ public class TerminalScreen extends Screen {
             return;
         }
         // Display-only centering: matching still uses the recipe's trimmed footprint at any offset.
-        int offRow = (9 - (maxRow - minRow + 1)) / 2;
-        int offCol = (9 - (maxCol - minCol + 1)) / 2;
+        int offRow = (RECIPE_GRID_COLS - (maxRow - minRow + 1)) / 2;
+        int offCol = (RECIPE_GRID_COLS - (maxCol - minCol + 1)) / 2;
         for (int row = minRow; row <= maxRow; row++) {
             String line = rows.get(row);
             for (int col = minCol; col <= maxCol && col < line.length(); col++) {
@@ -810,17 +840,9 @@ public class TerminalScreen extends Screen {
                 if (ing == null) {
                     continue;
                 }
-                ItemStack option = firstOption(ing);
-                if (option.isEmpty()) {
-                    continue;
-                }
-                int cx = x + (offCol + col - minCol) * cell;
-                int cy = y + (offRow + row - minRow) * cell;
-                graphics.pose().pushMatrix();
-                graphics.pose().translate(cx, cy);
-                graphics.pose().scale(0.75F, 0.75F);
-                graphics.item(option, 0, 0);
-                graphics.pose().popMatrix();
+                drawRecipeIngredient(graphics, ing,
+                        x + (offCol + col - minCol) * cell,
+                        y + (offRow + row - minRow) * cell);
             }
         }
     }

@@ -1,0 +1,32 @@
+{
+  "parent": "superbia:progress/virtualuniverse",
+  "display": {
+    "icon": {
+      "id": "superbia:pride_origin_core"
+    },
+    "title": {
+      "translate": "advancements.superbia.progress.origincore.title"
+    },
+    "description": {
+      "translate": "advancements.superbia.progress.origincore.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 5,
+    "y": 15
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "superbia:pride_origin_core"
+          }
+        ]
+      }
+    }
+  }
+}

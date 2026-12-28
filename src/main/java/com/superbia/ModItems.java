@@ -54,7 +54,7 @@ public final class ModItems {
                             Component.translatable("item.superbia.superbia_nugget")
                                     .withStyle(ChatFormatting.RED)));
 
-    /** 不稳定傲慢锭：由九核心配方产出。 */
+    /** 不稳定傲慢锭：由人造基岩、微型人造黑洞与罐中星系合成。 */
     public static final DeferredItem<Item> UNSTABLE_SUPERBIA_INGOT = ITEMS.registerSimpleItem(
             "unstable_superbia_ingot", props -> props.rarity(Rarity.EPIC).fireResistant());
 
@@ -69,6 +69,10 @@ public final class ModItems {
     /** 微宇宙容器：高层材料。 */
     public static final DeferredItem<Item> VIRTUAL_UNIVERSE = ITEMS.registerSimpleItem(
             "virtual_universe", props -> props.fireResistant().rarity(Rarity.EPIC));
+
+    /** 本源核心：由九种核心与高阶材料无序合成的终阶材料，本身没有使用效果。 */
+    public static final DeferredItem<Item> PRIDE_ORIGIN_CORE = ITEMS.registerSimpleItem(
+            "pride_origin_core", props -> props.fireResistant().rarity(Rarity.EPIC));
 
     /** 改良型不死图腾。 */
     public static final DeferredItem<Item> ADVANCED_UNDYING_TOTEM = ITEMS.registerSimpleItem(
@@ -474,8 +478,9 @@ public final class ModItems {
                         output.accept(PRIDE_REDSTONE_CORE.get());
                         output.accept(PRIDE_LAPIS_CORE.get());
                         output.accept(GALAXY_IN_JAR.get());
-                        output.accept(VIRTUAL_UNIVERSE.get());
                         output.accept(UNSTABLE_SUPERBIA_INGOT.get());
+                        output.accept(VIRTUAL_UNIVERSE.get());
+                        output.accept(PRIDE_ORIGIN_CORE.get());
                         output.accept(SUPERBIA_INGOT.get());
                         output.accept(SUPERBIA_NUGGET.get());
                         output.accept(ModBlocks.SUPERBIA_BLOCK_ITEM.get());

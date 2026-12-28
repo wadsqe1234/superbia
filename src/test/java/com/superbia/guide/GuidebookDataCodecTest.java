@@ -21,7 +21,7 @@ class GuidebookDataCodecTest {
     private static final Map<String, Integer> EXPECTED_ENTRIES = Map.of(
             "intro.json", 1,
             "machines.json", 5,
-            "materials.json", 8,
+            "materials.json", 9,
             "utility.json", 3,
             "equipment.json", 5
     );
@@ -48,7 +48,7 @@ class GuidebookDataCodecTest {
                 }
             }
         }
-        assertEquals(22, total);
-        assertEquals(22, parsed.size());
+        assertEquals(23, total);
+        assertEquals(23, parsed.size());
     }
 }

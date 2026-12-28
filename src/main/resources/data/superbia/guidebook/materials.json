@@ -112,6 +112,24 @@
       "order": 7
     },
     {
+      "id": "origin_core",
+      "icon": "superbia:pride_origin_core",
+      "items": [
+        "superbia:pride_origin_core"
+      ],
+      "recipes": [
+        "superbia:pride_origin_core"
+      ],
+      "aliases": [
+        "benyuan hexin",
+        "byhx",
+        "origin core",
+        "origin_core"
+      ],
+      "category": "materials",
+      "order": 8
+    },
+    {
       "id": "superbia_material",
       "icon": "superbia:superbia_ingot",
       "items": [
@@ -128,7 +146,7 @@
         "superbia ingot"
       ],
       "category": "materials",
-      "order": 8
+      "order": 9
     }
   ]
 }

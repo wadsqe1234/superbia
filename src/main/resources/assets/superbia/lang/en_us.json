@@ -206,7 +206,7 @@
   "guide.superbia.artificial_bedrock_gear.title": "Artificial Bedrock Gear",
   "guide.superbia.artificial_bedrock_gear.text": "Apply the Artificial Bedrock smithing template and artificial bedrock to diamond equipment to forge artificial bedrock gear. Weapons and tools hit harder than netherite; swords and axes can decapitate, and durability is triple that of diamond. Wearing the full armour set grants fire extinguishing, and any damage that armour can reduce is capped at 5 points. Diamond horse armor and wolf armor can also be upgraded with the same template: Artificial Bedrock Horse Armor grants 20 armor, 6 armor toughness and 20% knockback resistance; Artificial Bedrock Wolf Armor matches vanilla wolf armor in every attribute except that it has infinite durability.",
   "guide.superbia.artificial_dark_matter_weapons.title": "Artificial Dark Matter Weapons",
-  "guide.superbia.artificial_dark_matter_weapons.text": "All artificial dark matter weapons have infinite durability.\nArtificial Dark Matter Shield: blocks damage from every direction; cannot be disabled by axes, and cannot be bypassed by Piercing.\nArtificial Dark Matter Trident: deals more damage than a vanilla trident, and Riptide no longer requires rain or water.\nArtificial Dark Matter Crossbow: deals more damage than a vanilla crossbow, and allows Piercing and Multishot to coexist.\nArtificial Dark Matter Mace: deals more damage than a vanilla mace; a smash attack deals the same damage to nearby hostile creatures; a short right-click charge launches you high into the air.",
+  "guide.superbia.artificial_dark_matter_weapons.text": "All artificial dark matter weapons have infinite durability.\nArtificial Dark Matter Shield: blocks damage from every direction; cannot be disabled by axes, and cannot be bypassed by Piercing.\nArtificial Dark Matter Trident: deals more damage than a vanilla trident, and Riptide no longer requires rain or water.\nArtificial Dark Matter Crossbow: deals more damage than a vanilla crossbow, and allows Piercing and Multishot to coexist.\nArtificial Dark Matter Mace: deals more damage than a vanilla mace; a smash attack deals the same damage to nearby hostile creatures; a short right-click charge launches you high into the air; holding it in the main hand grants immunity to fall damage.",
   "guide.superbia.pride_matter_compressor.title": "Matter Compressor",
   "guide.superbia.pride_matter_compressor.text": "Feed it any items that are not in the superbia:compressor_blacklist item tag (by default, all of this mod's own items); when the progress fills, it produces one Tiny Artificial Black Hole.",
   "guide.superbia.pride_matter_compressor.tips": "It doubles as a trash can, and works best alongside a production line that churns out cheap items in bulk.",
@@ -223,7 +223,7 @@
   "guide.superbia.core_force.title": "Core Force",
   "guide.superbia.core_force.text": "All nine cores can be charged by holding right-click for 2 seconds; the cost is 30 seconds of Weakness I afterwards.\nLightning Core: calls down a random lightning bolt near the player and turns the weather into a thunderstorm.\nTool Core: spawns an iron tool with random high-level enchantments, always accompanied by a curse.\nWealth Core: gives a golden carrot (90%), golden apple (9%) or enchanted golden apple (1%); piglins will try to pick it up.\nTreasure Core: grants some high-quality loot.\nVillager Core: summons a villager (75%) or a pillager (25%); villagers follow you while held.\nAncient Memory Core: yields a lava bucket with a 50% chance of an extra netherite scrap; 120s cooldown.\nEternal Flame Core: places a furnace (50%), smoker (25%) or blast furnace (25%) and gives 64 charcoal.\nCircuit Core: prints a meaningless line in chat.\nEnchantment Core: randomly enchants the item in your off-hand (books excluded).",
   "guide.superbia.unstable_ingot.title": "Unstable Superbia Ingot",
-  "guide.superbia.unstable_ingot.text": "Only by fusing the power of black holes, stars and cores can this powerful matter be created. It is extremely unstable and impractical on its own; further materials must be invested to turn it into something usable.",
+  "guide.superbia.unstable_ingot.text": "Only by fusing Artificial Bedrock, Tiny Artificial Black Holes and Galaxy in a Jar can this powerful matter be created. Although it is extremely unstable, that instability may have great potential in certain weapons of mass destruction.",
   "guide.superbia.virtual_world.title": "Virtual Universe",
   "guide.superbia.virtual_world.text": "An extremely expensive high-tier crafting material. Better stock up on a few for later.",
   "guide.superbia.superbia_material.title": "Superbia Ingot",
@@ -443,5 +443,11 @@
   "item.superbia.artificial_bedrock_horse_armor": "Artificial Bedrock Horse Armor",
   "item.superbia.artificial_bedrock_wolf_armor": "Artificial Bedrock Wolf Armor",
   "item.superbia.artificial_bedrock_horse_armor.desc": "Durable, reliable.",
-  "item.superbia.artificial_bedrock_wolf_armor.desc": "Durable, reliable."
+  "item.superbia.artificial_bedrock_wolf_armor.desc": "Durable, reliable.",
+  "item.superbia.pride_origin_core": "Origin Core",
+  "item.superbia.pride_origin_core.desc": "One final step from perfection.",
+  "advancements.superbia.progress.origincore.title": "Origin Core",
+  "advancements.superbia.progress.origincore.description": "Toward perfection",
+  "guide.superbia.origin_core.title": "Origin Core",
+  "guide.superbia.origin_core.text": "An ultimate core forged from various kinds of matter. Only one final step from perfection, it is the key material for the Superbia Ingot."
 }

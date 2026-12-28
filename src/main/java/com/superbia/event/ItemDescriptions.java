@@ -88,6 +88,7 @@ public final class ItemDescriptions {
         put(map, ModItems.PRIDE_COAL_CORE.get(), "pride_coal_core");
         put(map, ModItems.PRIDE_REDSTONE_CORE.get(), "pride_redstone_core");
         put(map, ModItems.PRIDE_LAPIS_CORE.get(), "pride_lapis_core");
+        put(map, ModItems.PRIDE_ORIGIN_CORE.get(), "pride_origin_core");
 
         // 傲慢武器 / 工具
         put(map, ModItems.SUPERBIA_SWORD.get(), "superbia_sword");
