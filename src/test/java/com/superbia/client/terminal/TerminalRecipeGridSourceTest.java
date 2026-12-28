@@ -80,4 +80,13 @@ class TerminalRecipeGridSourceTest {
         assertTrue(shapeless.contains("resultY = y + blockH + 2;"), "narrow panel puts the result below");
         assertTrue(shapeless.contains("arrowsY = y + blockH + 22;"));
     }
+
+    @Test
+    void storageAppUsesPortableBlackHoleInformationReaderIcon() throws IOException {
+        String storageApp = between(terminalSource(), "int storageIndex = 1;", "Component storageLabel");
+        assertTrue(storageApp.contains("com.superbia.block.ReaderRegistrations.MOBILE_READER.get()"),
+                "storage app icon must be the Portable Black Hole Information Reader");
+        assertFalse(storageApp.contains("ARTIFICIAL_BLACKHOLE_DRIVE.get()"),
+                "storage app must not use the black-hole drive icon");
+    }
 }

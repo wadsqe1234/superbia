@@ -189,9 +189,8 @@ public class TerminalScreen extends Screen {
         graphics.pose().pushMatrix();
         graphics.pose().translate(sx + 5, sy + 5);
         graphics.pose().scale(2.0F, 2.0F);
-        // Target: the legacy ARTIFICIAL_BLACKHOLE_MOBILE_READER item is not migrated yet; show the
-        // registered black-hole drive as the storage app icon instead of inventing a placeholder.
-        graphics.item(new ItemStack(com.superbia.ModItems.ARTIFICIAL_BLACKHOLE_DRIVE.get()), 0, 0);
+        // 存储入口使用便携式黑洞信息读取器的图标（与旧线一致）。
+        graphics.item(new ItemStack(com.superbia.block.ReaderRegistrations.MOBILE_READER.get()), 0, 0);
         graphics.pose().popMatrix();
         Component storageLabel = Component.translatable("guide.superbia.app.storage");
         graphics.text(this.font, storageLabel,
