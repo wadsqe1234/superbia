@@ -22,13 +22,19 @@ import net.minecraft.world.item.ItemStack;
  * <p>The vanilla harness equipment layer draws the Superbia base texture from the item's
  * {@code Equippable} asset. This layer submits the matching adult/baby
  * {@code ModelLayers.HAPPY_GHAST_HARNESS} geometry again with
- * {@link SuperbiaRenderTypes#cosmicArmor(Identifier)}, masking stars by the bound harness
- * texture's alpha at the same softened 0.35 opacity as the other Superbia animal armors.
- * Only drawn for {@link ModItems#SUPERBIA_HARNESS}.</p>
+ * {@link SuperbiaRenderTypes#cosmicArmor(Identifier)} at the same softened 0.35 opacity as the
+ * other Superbia animal armors, but binds {@link #GOGGLES_MASK} instead of the full harness
+ * texture: the mask is opaque only on the goggle UV island (316 texels of 128x128), so the
+ * starfield appears solely on the harness goggles. Fragments outside the goggles are discarded
+ * before the 26-layer star loop, avoiding the previous full-body fill-rate cost on the huge
+ * Happy Ghast. Only drawn for {@link ModItems#SUPERBIA_HARNESS}.</p>
  */
 public class SuperbiaHarnessLayer extends RenderLayer<HappyGhastRenderState, HappyGhastModel> {
     public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
             Superbia.MODID, "textures/entity/equipment/happy_ghast_body/superbia_harness.png");
+    /** 128x128 overlay mask: opaque white only on the goggle UV island (same UV layout as TEXTURE). */
+    public static final Identifier GOGGLES_MASK = Identifier.fromNamespaceAndPath(
+            Superbia.MODID, "textures/entity/equipment/happy_ghast_body/superbia_harness_goggles_mask.png");
 
     private final HappyGhastHarnessModel adultModel;
     private final HappyGhastHarnessModel babyModel;
@@ -48,7 +54,7 @@ public class SuperbiaHarnessLayer extends RenderLayer<HappyGhastRenderState, Hap
                 || !harness.is(ModItems.SUPERBIA_HARNESS.get())) {
             return;
         }
-        RenderType renderType = SuperbiaRenderTypes.cosmicArmor(TEXTURE);
+        RenderType renderType = SuperbiaRenderTypes.cosmicArmor(GOGGLES_MASK);
         SuperbiaShaderUniforms.set(
                 renderType,
                 SuperbiaShaderUniforms.Effect.COSMIC_ARMOR,

@@ -13,9 +13,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiPredicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -28,9 +30,12 @@ class SuperbiaExclusiveGearTest {
     private static final Path ASSETS = RES.resolve("assets/superbia");
     private static final Set<Integer> ARMOR_SERIES_PALETTE = Set.of(
             0x96F5FF, 0x60E2FF, 0x68769C, 0x4C5775, 0x28304C, 0x1A2034, 0x101422, 0x080A12);
+    /** Superbia ingot blues used for the reworked harness cloth alongside the armor-series cold steel. */
+    private static final Set<Integer> INGOT_BLUES = Set.of(0x6876A8, 0x3A446A);
+    private static final Set<Integer> HARNESS_PALETTE = union(ARMOR_SERIES_PALETTE, INGOT_BLUES);
+    /** The former gold accent ramp must no longer appear on any of the three reworked Superbia textures. */
     private static final Set<Integer> GOLD_ACCENTS = Set.of(
             0xFFE066, 0xE9B53E, 0xBC842B, 0x86561C, 0x523211, 0x2E1B09);
-    private static final Set<Integer> ALLOWED = union(ARMOR_SERIES_PALETTE, GOLD_ACCENTS);
 
     private static Set<Integer> union(Set<Integer> a, Set<Integer> b) {
         Set<Integer> out = new HashSet<>(a);
@@ -116,19 +121,24 @@ class SuperbiaExclusiveGearTest {
         assertEquals("{\"layers\":{\"happy_ghast_body\":[{\"texture\":\"superbia:superbia_harness\"}]}}",
                 compact(ASSETS.resolve("equipment/superbia_harness.json")));
 
-        String[][] specs = {
-                {"textures/item/superbia_nautilus_armor.png", "16", "16", "152"},
-                {"textures/entity/equipment/nautilus_body/superbia_nautilus.png", "128", "128", "1588"},
-                {"textures/item/superbia_harness.png", "16", "16", "163"},
-                {"textures/entity/equipment/happy_ghast_body/superbia_harness.png", "128", "128", "3515"},
-                {"textures/item/superbia_spear.png", "16", "16", "74"},
-                {"textures/item/superbia_spear_in_hand.png", "32", "32", "122"}
+        // v2 art direction (approved): blue + cold steel only.
+        //   nautilus armor (icon + worn): exactly the Superbia armor-series palette;
+        //   harness (icon + worn): armor-series cold steel + Superbia ingot blues for the cloth panels.
+        //   (The spear is an animated 12-frame strip reusing the superbia_sword blade palette;
+        //    its palette/animation is verified separately in spearIsAnimatedWithTheSwordBladePaletteAndWhitePulse.)
+        TextureSpec[] specs = {
+                new TextureSpec("textures/item/superbia_nautilus_armor.png", 16, 16, 152, ARMOR_SERIES_PALETTE, 6),
+                new TextureSpec("textures/entity/equipment/nautilus_body/superbia_nautilus.png", 128, 128, 1588,
+                        ARMOR_SERIES_PALETTE, 8),
+                new TextureSpec("textures/item/superbia_harness.png", 16, 16, 163, HARNESS_PALETTE, 8),
+                new TextureSpec("textures/entity/equipment/happy_ghast_body/superbia_harness.png", 128, 128, 3515,
+                        HARNESS_PALETTE, 10)
         };
-        for (String[] spec : specs) {
-            String relative = spec[0];
+        for (TextureSpec spec : specs) {
+            String relative = spec.path;
             BufferedImage image = ImageIO.read(ASSETS.resolve(relative).toFile());
-            assertEquals(Integer.parseInt(spec[1]), image.getWidth(), relative + " width");
-            assertEquals(Integer.parseInt(spec[2]), image.getHeight(), relative + " height");
+            assertEquals(spec.width, image.getWidth(), relative + " width");
+            assertEquals(spec.height, image.getHeight(), relative + " height");
             Set<Integer> used = new HashSet<>();
             int opaque = 0;
             for (int y = 0; y < image.getHeight(); y++) {
@@ -139,14 +149,22 @@ class SuperbiaExclusiveGearTest {
                     }
                     opaque++;
                     int rgb = argb & 0xFFFFFF;
-                    assertTrue(ALLOWED.contains(rgb),
+                    assertTrue(spec.allowed.contains(rgb),
                             relative + " has off-palette pixel " + Integer.toHexString(rgb) + " at " + x + "," + y);
+                    assertFalse(GOLD_ACCENTS.contains(rgb),
+                            relative + " must no longer use gold " + Integer.toHexString(rgb) + " at " + x + "," + y);
                     used.add(rgb);
                 }
             }
-            assertEquals(Integer.parseInt(spec[3]), opaque, relative + " alpha silhouette must match its vanilla base");
-            assertTrue(used.size() >= 6, relative + " should mix the Superbia armor/gold palette, got " + used.size());
+            assertEquals(spec.opaque, opaque, relative + " alpha silhouette must match its vanilla base");
+            assertTrue(used.size() >= spec.minColors,
+                    relative + " should mix the blue/cold-steel palette, got " + used.size());
+            assertTrue(Collections.disjoint(used, GOLD_ACCENTS), relative + " still contains gold accents");
         }
+    }
+
+    private record TextureSpec(String path, int width, int height, int opaque,
+                               Set<Integer> allowed, int minColors) {
     }
 
     @Test
@@ -163,13 +181,21 @@ class SuperbiaExclusiveGearTest {
                 }
             }
         }
-        checkPartialMask("textures/item/superbia_spear.png", "textures/mask/superbia_spear_head_mask.png", 16, 16, 54);
+        // v9 spearhead masks cover ONLY the blade + inlaid star gem (same 48 px region as v2): the purple/steel
+        // collar, shaft, cyan rings and purple pommel are all on the shaft side and stay OUTSIDE the overlay.
+        // GUI: 48 px = rows 0..6 (43) + row 7 x=10..12 (3) + row 8 x=11..12 (2).
+        // in-hand: 48 px = rows 0..6 (43) + row 7 x=3..5 (3) + row 8 x=3..4 (2).
+        checkPartialMask("textures/item/superbia_spear.png", "textures/mask/superbia_spear_head_mask.png",
+                16, 16, 48,
+                (x, y) -> y <= 6 || (y == 7 && x >= 10) || (y == 8 && x >= 11));
         checkPartialMask("textures/item/superbia_spear_in_hand.png",
-                "textures/mask/superbia_spear_in_hand_head_mask.png", 32, 32, 54);
+                "textures/mask/superbia_spear_in_hand_head_mask.png", 32, 32, 48,
+                (x, y) -> y <= 6 || (y == 7 && x >= 3 && x <= 5) || (y == 8 && x >= 3 && x <= 4));
+        checkHarnessGogglesMask();
     }
 
-    private static void checkPartialMask(String iconRel, String maskRel, int width, int height, int expectedCovered)
-            throws IOException {
+    private static void checkPartialMask(String iconRel, String maskRel, int width, int height, int expectedCovered,
+                                         BiPredicate<Integer, Integer> isHead) throws IOException {
         BufferedImage icon = ImageIO.read(ASSETS.resolve(iconRel).toFile());
         BufferedImage mask = ImageIO.read(ASSETS.resolve(maskRel).toFile());
         assertEquals(width, mask.getWidth());
@@ -177,17 +203,43 @@ class SuperbiaExclusiveGearTest {
         int covered = 0;
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
+                boolean iconOpaque = (icon.getRGB(x, y) >>> 24) != 0;
+                boolean shouldCover = iconOpaque && isHead.test(x, y);
+                int maskPixel = mask.getRGB(x, y);
+                if (shouldCover) {
+                    assertEquals(0xFFFFFFFF, maskPixel, maskRel + " must cover spearhead pixel " + x + "," + y);
+                    covered++;
+                } else {
+                    assertEquals(0, maskPixel >>> 24, maskRel + " must not cover shaft/background pixel " + x + "," + y);
+                }
+            }
+        }
+        assertEquals(expectedCovered, covered, maskRel + " spearhead coverage");
+    }
+
+    private static void checkHarnessGogglesMask() throws IOException {
+        BufferedImage harness = ImageIO.read(
+                ASSETS.resolve("textures/entity/equipment/happy_ghast_body/superbia_harness.png").toFile());
+        BufferedImage mask = ImageIO.read(
+                ASSETS.resolve("textures/entity/equipment/happy_ghast_body/superbia_harness_goggles_mask.png").toFile());
+        assertEquals(128, mask.getWidth());
+        assertEquals(128, mask.getHeight());
+        int covered = 0;
+        for (int y = 0; y < 128; y++) {
+            for (int x = 0; x < 128; x++) {
                 int maskPixel = mask.getRGB(x, y);
                 if ((maskPixel >>> 24) == 0) {
                     continue;
                 }
                 covered++;
-                assertEquals(0xFFFFFFFF, maskPixel, maskRel + " must be opaque white at " + x + "," + y);
-                assertTrue((icon.getRGB(x, y) >>> 24) != 0, maskRel + " must stay inside the icon silhouette at " + x + "," + y);
-                assertTrue(y <= 8, maskRel + " must only cover the spearhead rows, found row " + y);
+                assertEquals(0xFFFFFFFF, maskPixel, "goggle mask must be opaque white at " + x + "," + y);
+                assertTrue((harness.getRGB(x, y) >>> 24) != 0, "goggle mask must stay inside the harness silhouette");
+                // Only the separate goggle UV island (bbox x 4..47, y 74..83) may light up the starfield layer.
+                assertTrue(x >= 4 && x <= 47 && y >= 74 && y <= 83,
+                        "goggle mask has a pixel outside the goggle UV island at " + x + "," + y);
             }
         }
-        assertEquals(expectedCovered, covered, maskRel + " spearhead coverage");
+        assertEquals(316, covered, "the starfield overlay mask must cover exactly the goggle UV island");
     }
 
     @Test
@@ -218,10 +270,158 @@ class SuperbiaExclusiveGearTest {
 
         String harnessLayer = compact(Path.of("src/main/java/com/superbia/client/SuperbiaHarnessLayer.java"));
         assertTrue(harnessLayer.contains("\"textures/entity/equipment/happy_ghast_body/superbia_harness.png\""));
+        assertTrue(harnessLayer.contains("\"textures/entity/equipment/happy_ghast_body/superbia_harness_goggles_mask.png\""));
         assertTrue(harnessLayer.contains("ModelLayers.HAPPY_GHAST_HARNESS"));
         assertTrue(harnessLayer.contains("ModelLayers.HAPPY_GHAST_BABY_HARNESS"));
         assertTrue(harnessLayer.contains("ModItems.SUPERBIA_HARNESS.get()"));
+        assertTrue(harnessLayer.contains("SuperbiaRenderTypes.cosmicArmor(GOGGLES_MASK)"),
+                "harness starfield must sample the goggle-only overlay mask");
+        assertFalse(harnessLayer.contains("cosmicArmor(TEXTURE)"),
+                "harness starfield must no longer cover the whole harness texture (FPS cost on Happy Ghast)");
         assertTrue(harnessLayer.contains("SuperbiaShaderUniforms.cameraPitch(),0.35F,0.0F,2.0F,0.0F,null,null"));
+
+        // All four Superbia animal-armor starfield layers must keep the exact same softened parameters
+        // (opacity 0.35, useMask=2 alpha mask) so the starfield depth stays unified.
+        for (String layerFile : new String[]{"SuperbiaHorseArmorLayer.java", "SuperbiaWolfArmorLayer.java",
+                "SuperbiaNautilusArmorLayer.java", "SuperbiaHarnessLayer.java"}) {
+            String layerSource = compact(Path.of("src/main/java/com/superbia/client/" + layerFile));
+            assertTrue(layerSource.contains("SuperbiaShaderUniforms.cameraPitch(),0.35F,0.0F,2.0F,0.0F,null,null"),
+                    layerFile + " must use the unified animal-armor starfield depth (0.35F, useMask 2.0F)");
+        }
+    }
+
+    @Test
+    void spearIsAnimatedWithTheSwordBladePaletteAndWhitePulse() throws IOException {
+        // Source reference: superbia_sword.png 12-frame blade palette (rows 0..10 of each 16px frame).
+        BufferedImage sword = ImageIO.read(ASSETS.resolve("textures/item/superbia_sword.png").toFile());
+        assertEquals(16, sword.getWidth());
+        assertEquals(192, sword.getHeight());
+        Set<Integer> swordBladeColors = new HashSet<>();
+        for (int frame = 0; frame < 12; frame++) {
+            for (int y = 0; y < 11; y++) {
+                for (int x = 0; x < 16; x++) {
+                    int argb = sword.getRGB(x, frame * 16 + y);
+                    if ((argb >>> 24) != 0) {
+                        swordBladeColors.add(argb & 0xFFFFFF);
+                    }
+                }
+            }
+        }
+        assertEquals(65, swordBladeColors.size(), "superbia_sword blade palette across 12 frames");
+
+        Set<Integer> v9GemAccents = Set.of(0x96F5FF, 0x60E2FF);
+        Set<Integer> v9SteelPurples = Set.of(0x5F5381, 0x524381);
+        Set<Integer> allowed = union(union(ARMOR_SERIES_PALETTE, swordBladeColors), v9SteelPurples);
+        //        path,                                   width, frameOpaque, mask
+        String[][] specs = {
+                {"textures/item/superbia_spear.png", "16", "74", "textures/mask/superbia_spear_head_mask.png"},
+                {"textures/item/superbia_spear_in_hand.png", "32", "122",
+                        "textures/mask/superbia_spear_in_hand_head_mask.png"}
+        };
+        for (String[] spec : specs) {
+            String relative = spec[0];
+            int w = Integer.parseInt(spec[1]);
+            int frameOpaque = Integer.parseInt(spec[2]);
+            BufferedImage strip = ImageIO.read(ASSETS.resolve(relative).toFile());
+            BufferedImage mask = ImageIO.read(ASSETS.resolve(spec[3]).toFile());
+            assertEquals(w, strip.getWidth(), relative + " frame width");
+            assertEquals(w * 12, strip.getHeight(), relative + " must be a 12-frame vertical animation strip");
+            String meta = compact(ASSETS.resolve(relative + ".mcmeta"));
+            assertTrue(meta.contains("\"frametime\":3"), relative + " must use the sword's frametime 3");
+            assertTrue(meta.contains("\"interpolate\":false"), relative + " must use the sword's non-interpolated frames");
+            assertEquals(12, meta.split("\"index\":", -1).length - 1, relative + " must list 12 frames");
+
+            // v9: the white pulse lives on the blade pixels only (sword-blade palette roles); the star gem inlay,
+            // purple/steel collar, cyan shaft rings and purple pommel stay static.
+            boolean[] pulsing = new boolean[w * w];
+            int pulsingCount = 0;
+            for (int y = 0; y < w; y++) {
+                for (int x = 0; x < w; x++) {
+                    int rest = strip.getRGB(x, y);
+                    int peak = strip.getRGB(x, 6 * w + y);
+                    if ((rest >>> 24) != 0 && (rest & 0xFFFFFF) != (peak & 0xFFFFFF)) {
+                        pulsing[y * w + x] = true;
+                        pulsingCount++;
+                        assertTrue((mask.getRGB(x, y) >>> 24) != 0,
+                                relative + " white pulse must stay inside the spearhead mask at " + x + "," + y);
+                    }
+                }
+            }
+            assertEquals(43, pulsingCount, relative + " pulsing (blade) pixel count");
+
+            Set<Integer> headColors = new HashSet<>();
+            Set<Integer> outsideColors = new HashSet<>();
+            double[] headMeanLum = new double[12];
+            double[] bladeMeanLum = new double[12];
+            for (int frame = 0; frame < 12; frame++) {
+                int opaque = 0;
+                int headCount = 0;
+                int bladeCount = 0;
+                double headLumSum = 0.0;
+                double bladeLumSum = 0.0;
+                for (int y = 0; y < w; y++) {
+                    for (int x = 0; x < w; x++) {
+                        int argb = strip.getRGB(x, frame * w + y);
+                        if ((argb >>> 24) == 0) {
+                            continue;
+                        }
+                        opaque++;
+                        int rgb = argb & 0xFFFFFF;
+                        assertTrue(allowed.contains(rgb), relative + " frame " + frame
+                                + " off-palette pixel " + Integer.toHexString(rgb) + " at " + x + "," + y);
+                        assertFalse(GOLD_ACCENTS.contains(rgb),
+                                relative + " must not use gold " + Integer.toHexString(rgb));
+                        boolean head = (mask.getRGB(x, y) >>> 24) != 0;
+                        double lum = 0.299 * ((rgb >> 16) & 0xFF) + 0.587 * ((rgb >> 8) & 0xFF) + 0.114 * (rgb & 0xFF);
+                        if (head) {
+                            headCount++;
+                            // v9 spearhead = sword-blade palette pixels + the 5 px ice-cyan star gem inlay.
+                            assertTrue(swordBladeColors.contains(rgb) || v9GemAccents.contains(rgb),
+                                    relative + " frame " + frame + " spearhead pixel must be sword-blade palette or an ice-cyan star-gem accent: "
+                                            + Integer.toHexString(rgb) + " at " + x + "," + y);
+                            headColors.add(rgb);
+                            headLumSum += lum;
+                            if (pulsing[y * w + x]) {
+                                bladeCount++;
+                                assertTrue(swordBladeColors.contains(rgb),
+                                        relative + " frame " + frame + " pulsing blade pixel must come from the sword blade palette");
+                                bladeLumSum += lum;
+                            }
+                        } else {
+                            assertFalse(pulsing[y * w + x], relative + " white pulse must stay on the spearhead");
+                            // v9 shaft side: v2 dark cold steel + purple collar/pommel (#5F5381/#524381) + bright steel S (#ACB8D0) + cyan rings (#60E2FF).
+                            assertTrue(ARMOR_SERIES_PALETTE.contains(rgb) || v9SteelPurples.contains(rgb) || rgb == 0xACB8D0,
+                                    relative + " shaft must stay on the cold-steel armor-series palette, the v9 purple collar/pommel or the bright steel collar edge: " + Integer.toHexString(rgb));
+                            assertTrue(lum <= 130.0 || rgb == 0xACB8D0 || rgb == 0x60E2FF,
+                                    relative + " shaft pixel too bright at " + x + "," + y + " lum=" + lum);
+                            outsideColors.add(rgb);
+                        }
+                    }
+                }
+                assertEquals(frameOpaque, opaque, relative + " frame " + frame + " silhouette");
+                assertEquals(48, headCount, relative + " frame " + frame + " spearhead pixel count");
+                assertEquals(43, bladeCount, relative + " frame " + frame + " pulsing blade pixel count");
+                headMeanLum[frame] = headLumSum / headCount;
+                bladeMeanLum[frame] = bladeLumSum / bladeCount;
+            }
+            assertTrue(headColors.size() >= 35,
+                    relative + " spearhead should use the rich sword blade palette + star gem, got " + headColors.size() + " colours");
+            assertTrue(headColors.contains(0x96F5FF) && headColors.contains(0x60E2FF),
+                    relative + " v9 spearhead must carry the ice-cyan star gem inlay (#96F5FF / #60E2FF)");
+            // the purple collar/pommel and the cyan rings must live on the shaft side, outside the overlay mask
+            assertTrue(outsideColors.contains(0x5F5381) && outsideColors.contains(0x524381),
+                    relative + " v9 purple collar/pommel must sit outside the head mask (they belong to the shaft)");
+            assertTrue(outsideColors.contains(0x60E2FF),
+                    relative + " v9 cyan shaft ring must sit outside the head mask");
+            // white pulse on the blade pixels (sword-blade palette roles):
+            assertTrue(bladeMeanLum[6] - bladeMeanLum[0] >= 20.0,
+                    relative + " blade must show the sword-style white pulse: frame0=" + bladeMeanLum[0] + " frame6=" + bladeMeanLum[6]);
+            assertTrue(headMeanLum[6] - headMeanLum[0] >= 20.0,
+                    relative + " spearhead overall should brighten toward the frame-6 peak: frame0=" + headMeanLum[0] + " frame6=" + headMeanLum[6]);
+            // symmetric breathing cycle like the sword (peak at frame 6, then back down)
+            assertTrue(bladeMeanLum[3] > bladeMeanLum[0] && bladeMeanLum[9] > bladeMeanLum[0],
+                    relative + " brightness should rise toward and fall from the frame-6 peak");
+        }
     }
 
     @Test
