@@ -48,11 +48,14 @@ public class SuperbiaButton extends Button {
         graphics.fill(x, y, x + w, y + h, border);
         int ix0 = x + 1, ix1 = x + w - 1, iy0 = y + 1, iy1 = y + h - 1;
         int rgbTop = top & 0xFFFFFF, rgbMid = mid & 0xFFFFFF, rgbBot = bot & 0xFFFFFF;
-        // 键帽纵向渐变：上亮 → 中 → 下暗（逐行，形成立体弧面）
-        for (int yy = iy0; yy < iy1; yy++) {
-            float t = (yy - iy0) / (float) Math.max(1, iy1 - iy0 - 1);
-            int c = t < 0.42F ? AstralUi.mix(rgbTop, rgbMid, t / 0.42F) : AstralUi.mix(rgbMid, rgbBot, (t - 0.42F) / 0.58F);
-            graphics.fill(ix0, yy, ix1, yy + 1, c);
+        // 键帽纵向渐变：上亮 → 中 → 下暗；用两段 fillGradient 代替逐行 fill（~16 个元素/按钮 → 2 个）。
+        int rows = iy1 - iy0;
+        if (rows > 0) {
+            int split = iy0 + Math.max(1, Math.min(rows - 1, Math.round(rows * 0.42F)));
+            graphics.fillGradient(ix0, iy0, ix1, split, top, mid);
+            if (split < iy1) {
+                graphics.fillGradient(ix0, split, ix1, iy1, mid, bot);
+            }
         }
         if (h >= 6) {
             // 顶部玻璃高光片（内缩 1px，留出圆角感）与底部压暗线

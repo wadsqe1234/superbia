@@ -139,6 +139,29 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
+- The **Dimensional Rift Spear** right-click charge was tuned and made permanent:
+  `damageMultiplier` increased from 1.2 to **2.0** and `delay` shortened from 0.4 s to
+  **0.1 s** (8 → 2 ticks). The `KineticWeapon` component is now built explicitly after
+  `.spear(...)`: `contactCooldownTicks` stays 10, `forwardMovement` stays 0.38, the speed /
+  relative-speed thresholds stay 9.0 (dismount), 5.1 (knockback) and 4.6 (damage), and the
+  sounds stay `SPEAR_USE` / `SPEAR_HIT`, but **all three condition windows (dismount,
+  knockback, damage) are now 72,000 ticks** — the vanilla `KINETIC_WEAPON` "infinite" use
+  duration — so the charge never expires while right-click is held and only ends on release.
+  The full-set Superbia Armor flat damage (5 for the spear, 10 for the sword), the vanilla
+  `MINIMUM_ATTACK_CHARGE` 1.0 left-click gate and the sword-style instant kill are unchanged.
+- **Black Hole storage terminal frame-time fix**:
+  - `AstralUi.drawWell` no longer emits 21 `graphics.fill` calls per slot: the 18×18 well
+    gradient is baked into `textures/gui/storage_well.png` and `storage_well_hovered.png`
+    and drawn with a single `blit` per slot (up to 240 storage cells + 36 inventory slots →
+    ~5,800 GUI fill elements per frame become 276 blits).
+  - `AstralUi.paintPanel` uses two `fillGradient` bands instead of one `fill` per pixel row
+    (up to 340 → 2 elements), and `SuperbiaButton` uses two `fillGradient` bands instead of a
+    per-row fill loop (~16 → 2 elements per button).
+  - `StorageClientState.derivedTotalCount()` is cached and invalidated only on snapshot chunks,
+    deltas and resets instead of rescanning every stored type on every frame.
+  - The storage channel header no longer joins its fields with middle dots (`·`): the owner,
+    access mode and stats (zh/en `gui.superbia.storage.channel.stats`) are separated by plain
+    spaces only.
 - The **Superbia-exclusive gear second batch** received its final art pass: the nautilus armor
   and harness use the approved blue + cold-steel palette (no gold), the harness cloth adds the
   Superbia ingot blues, and the harness starfield overlay now binds a goggle-only mask

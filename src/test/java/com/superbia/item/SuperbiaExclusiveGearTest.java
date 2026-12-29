@@ -59,7 +59,7 @@ class SuperbiaExclusiveGearTest {
     void registrationsMaterialsRedNamesAndApiExposeTheThreeItems() throws IOException {
         String items = compact(Path.of("src/main/java/com/superbia/ModItems.java"));
         assertTrue(items.contains("\"superbia_spear\""));
-        assertTrue(items.contains("superbiaToolProps(props,\"superbia_spear\").spear(ToolMaterial.NETHERITE,1.15F,1.2F,0.4F,2.5F,9.0F,5.5F,5.1F,8.75F,4.6F).component(DataComponents.REPAIRABLE,(Repairable)null).component(DataComponents.ENCHANTABLE,null)"));
+        assertTrue(items.contains("superbiaToolProps(props,\"superbia_spear\").spear(ToolMaterial.NETHERITE,1.15F,2.0F,0.1F,2.5F,9.0F,5.5F,5.1F,8.75F,4.6F).component(DataComponents.REPAIRABLE,(Repairable)null).component(DataComponents.ENCHANTABLE,null)"));
         assertTrue(items.contains("\"superbia_nautilus_armor\""));
         assertTrue(items.contains(".nautilusArmor(ModArmorMaterials.SUPERBIA_NAUTILUS)"));
         assertTrue(items.contains("\"superbia_harness\""));

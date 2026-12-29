@@ -600,7 +600,7 @@ public class StorageTerminalScreen extends AbstractContainerScreen<StorageTermin
             String stats = Component.translatable("gui.superbia.storage.channel.stats",
                     header.installedDrives(), this.state.rows.size(), header.typeCapacity(),
                     StorageClientState.formatCompact(this.state.derivedTotalCount())).getString();
-            this.drawScaled(graphics, owner + " \u00b7 " + mode + " \u00b7 " + stats, TITLE_X, 14, titleMaxW, DIM);
+            this.drawScaled(graphics, owner + "  " + mode + "  " + stats, TITLE_X, 14, titleMaxW, DIM);
         } else if (this.isAwaitingBoundHeader()) {
             // Bound readers go straight to the storage view; never paint channel-list labels meanwhile.
             graphics.text(this.font, Component.translatable("gui.superbia.storage.channel.connecting"),

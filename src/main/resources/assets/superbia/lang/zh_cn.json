@@ -301,7 +301,7 @@
   "gui.superbia.storage.channel.owner": "所有者：%s",
   "gui.superbia.storage.channel.mode.public": "公开",
   "gui.superbia.storage.channel.mode.private": "私有",
-  "gui.superbia.storage.channel.stats": "已安装 %s/10 · 类型 %s/%s · 总量 %s",
+  "gui.superbia.storage.channel.stats": "已安装 %s/10  类型 %s/%s  总量 %s",
   "gui.superbia.storage.channel.syncing": "正在同步 %s / %s",
   "gui.superbia.storage.channel.ready": "已同步",
   "gui.superbia.storage.channel.connecting": "正在连接…",

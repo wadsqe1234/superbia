@@ -16,6 +16,14 @@ import net.minecraft.world.item.ItemStack;
  * hook is the backup for other player-sourced hurtEnemy paths, mirroring {@link SuperbiaSwordItem}.
  */
 public class SuperbiaSpearItem extends Item {
+    /**
+     * Charge condition window for the Dimensional Rift Spear: matches the vanilla 72000-tick
+     * "infinite" use duration that {@code Item.getUseDuration} returns for every KINETIC_WEAPON
+     * item, so damage, knockback and dismount conditions stay active for the whole hold and only
+     * end when the player releases the use key.
+     */
+    public static final int CHARGE_DURATION_TICKS = 72000;
+
     public SuperbiaSpearItem(Properties properties) {
         super(properties);
     }

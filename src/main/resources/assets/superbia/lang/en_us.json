@@ -301,7 +301,7 @@
   "gui.superbia.storage.channel.owner": "Owner: %s",
   "gui.superbia.storage.channel.mode.public": "Public",
   "gui.superbia.storage.channel.mode.private": "Private",
-  "gui.superbia.storage.channel.stats": "Drives %s/10 · Types %s/%s · Total %s",
+  "gui.superbia.storage.channel.stats": "Drives %s/10  Types %s/%s  Total %s",
   "gui.superbia.storage.channel.syncing": "Syncing %s / %s",
   "gui.superbia.storage.channel.ready": "Synced",
   "gui.superbia.storage.channel.connecting": "Connecting...",

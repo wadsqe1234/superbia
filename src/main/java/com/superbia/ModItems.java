@@ -21,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.KineticWeapon;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -31,6 +32,8 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.Optional;
 
 /**
  * Superbia 26-line item registry. Uses the target's specialized {@link DeferredRegister.Items}:
@@ -235,9 +238,30 @@ public final class ModItems {
     public static final DeferredItem<com.superbia.item.SuperbiaSpearItem> SUPERBIA_SPEAR =
             ITEMS.registerItem("superbia_spear", com.superbia.item.SuperbiaSpearItem::new,
                     props -> superbiaToolProps(props, "superbia_spear")
-                            .spear(ToolMaterial.NETHERITE, 1.15F, 1.2F, 0.4F, 2.5F, 9.0F, 5.5F, 5.1F, 8.75F, 4.6F)
+                            .spear(ToolMaterial.NETHERITE, 1.15F, 2.0F, 0.1F, 2.5F, 9.0F, 5.5F, 5.1F, 8.75F, 4.6F)
                             .component(DataComponents.REPAIRABLE, (Repairable) null)
-                            .component(DataComponents.ENCHANTABLE, null));
+                            .component(DataComponents.ENCHANTABLE, null)
+                            // Vanilla .spear() builds time-limited conditions from the float args; replace the
+                            // component so all three windows last for the full 72000-tick hold (permanent charge).
+                            .component(DataComponents.KINETIC_WEAPON, superbiaSpearKineticWeapon()));
+
+    /**
+     * Dimensional Rift Spear charge profile: damageMultiplier 2.0, delay 0.1 s (2 ticks),
+     * threshold values unchanged, but the dismount / knockback / damage condition windows never
+     * expire before the vanilla 72000-tick use duration ends (i.e. until right-click is released).
+     */
+    private static KineticWeapon superbiaSpearKineticWeapon() {
+        return new KineticWeapon(
+                10,                                             // contactCooldownTicks
+                2,                                              // delayTicks = 0.1 s
+                KineticWeapon.Condition.ofAttackerSpeed(com.superbia.item.SuperbiaSpearItem.CHARGE_DURATION_TICKS, 9.0F),
+                KineticWeapon.Condition.ofAttackerSpeed(com.superbia.item.SuperbiaSpearItem.CHARGE_DURATION_TICKS, 5.1F),
+                KineticWeapon.Condition.ofRelativeSpeed(com.superbia.item.SuperbiaSpearItem.CHARGE_DURATION_TICKS, 4.6F),
+                0.38F,                                          // forwardMovement
+                2.0F,                                           // damageMultiplier
+                Optional.of(SoundEvents.SPEAR_USE),
+                Optional.of(SoundEvents.SPEAR_HIT));
+    }
 
     /** Pride bow: 500 max base damage scaled by draw, no ammo required, automatic full-draw fire. */
     public static final DeferredItem<com.superbia.item.SuperbiaBowItem> SUPERBIA_BOW =

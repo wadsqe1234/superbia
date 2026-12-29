@@ -35,7 +35,7 @@ class SuperbiaSpearCombatTest {
                 "publicstaticfinalDeferredItem<com.superbia.item.SuperbiaSpearItem>SUPERBIA_SPEAR="
                         + "ITEMS.registerItem(\"superbia_spear\",com.superbia.item.SuperbiaSpearItem::new,"
                         + "props->superbiaToolProps(props,\"superbia_spear\")"
-                        + ".spear(ToolMaterial.NETHERITE,1.15F,1.2F,0.4F,2.5F,9.0F,5.5F,5.1F,8.75F,4.6F)"
+                        + ".spear(ToolMaterial.NETHERITE,1.15F,2.0F,0.1F,2.5F,9.0F,5.5F,5.1F,8.75F,4.6F)"
                         + ".component(DataComponents.REPAIRABLE,(Repairable)null)"
                         + ".component(DataComponents.ENCHANTABLE,null)"),
                 "spear must stay a netherite-parameter spear with the unchanged charge arguments on the custom item class");
@@ -55,6 +55,25 @@ class SuperbiaSpearCombatTest {
                 "src/main/java/com/superbia/combat/SpearAttackHandler.java"}) {
             assertFalse(compact(path).contains("MINIMUM_ATTACK_CHARGE"), path + " must not touch the vanilla charge gate");
         }
+    }
+
+    @Test
+    void spearChargeUsesHigherMultiplierShorterDelayAndNeverExpiresWhileHeld() throws IOException {
+        String items = compact("src/main/java/com/superbia/ModItems.java");
+        assertTrue(items.contains(".component(DataComponents.KINETIC_WEAPON,superbiaSpearKineticWeapon())"),
+                "the time-limited vanilla .spear() component must be replaced by the permanent charge profile");
+        assertTrue(items.contains("newKineticWeapon(10,2,"),
+                "contactCooldownTicks stays 10 and delayTicks becomes 2 (0.1 s)");
+        assertTrue(items.contains("KineticWeapon.Condition.ofAttackerSpeed(com.superbia.item.SuperbiaSpearItem.CHARGE_DURATION_TICKS,9.0F)"));
+        assertTrue(items.contains("KineticWeapon.Condition.ofAttackerSpeed(com.superbia.item.SuperbiaSpearItem.CHARGE_DURATION_TICKS,5.1F)"));
+        assertTrue(items.contains("KineticWeapon.Condition.ofRelativeSpeed(com.superbia.item.SuperbiaSpearItem.CHARGE_DURATION_TICKS,4.6F)"));
+        assertTrue(items.contains("0.38F,") && items.contains("2.0F,")
+                        && items.contains("Optional.of(SoundEvents.SPEAR_USE),Optional.of(SoundEvents.SPEAR_HIT)"));
+        String spearItem = compact("src/main/java/com/superbia/item/SuperbiaSpearItem.java");
+        assertTrue(spearItem.contains("publicstaticfinalintCHARGE_DURATION_TICKS=72000;"),
+                "72000 ticks is the vanilla KINETIC_WEAPON use duration (infinite hold until release)");
+        assertFalse(spearItem.contains("getUseDuration("),
+                "the vanilla 72000-tick use duration already applies to every KINETIC_WEAPON item");
     }
 
     @Test
