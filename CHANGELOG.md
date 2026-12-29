@@ -51,6 +51,42 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
+- **Armor guard lifecycle watchdog (detached-player recovery, synced from 1.21.1).**
+  `GuardDetachWatchdog` runs on `ServerTickEvent.Post` (LOWEST) over the global online player
+  list and only checks connected, guarded, non-death-committed players that are not changing
+  dimension. A player is flagged when `isRemoved()` carries `KILLED`/`DISCARDED` or when
+  `player.level().getEntity(uuid) != player` (in 26.1.2 the `LevelEntityGetter` UUID lookup only
+  consults the visible index); three consecutive ticks are required. Recovery invokes the vanilla
+  `Entity#unsetRemoved` through an invoker mixin, stops if the visible lookup still contains the
+  player, clears the entity manager's `knownUuids` entry and re-adds the player through
+  `addNewEntityWithoutEvent` + `onAddedToLevel` when the entity is gone from both indexes, then
+  re-syncs the client with a standard teleport. If the player is still present in section storage
+  but missing from the visible lookup, or recovery fails, the known UUID is cleared and the
+  player is disconnected safely; recovery is budgeted at 3 attempts per 100-tick window.
+  The section-storage probe uses the typed `getEntitiesOfClass(Entity.class, bbox, e -> e == player)`
+  query: `Level#getEntities(except, bb, selector)` excludes `except`, so passing the player there
+  would always return empty and make the partial-state branch unreachable (the 1.21.1 reference
+  has that defect; corrected here as agreed with the author). `EntityRemovalMixin` now shares
+  one `superbia$shouldBlock` check and also guards `remove`/`discard` at HEAD (all `require = 0`,
+  still only `KILLED`/`DISCARDED` for online guarded non-committed players). Three vanilla
+  accessor/invoker mixins are registered: `EntityAccessors`, `ServerLevelAccessors`,
+  `PersistentEntitySectionManagerAccessor`. Only vanilla structures are used; no third-party
+  mod identifiers appear in production code.
+- **Pride Sword final-removal fallback + real 3-tick retry delay (synced from 1.21.1).**
+  When the whole `ForceKill` pipeline and its retry chain (initial attempt + 8 retries) are
+  exhausted for a target, `ForceKill.finalRemoval` removes it as a last resort — only for
+  non-player `LivingEntity`; every `Player` is excluded and keeps the previous give-up behaviour.
+  It first calls the virtual `remove(RemovalReason.KILLED)` (so target-mod cleanup overrides can
+  run) and falls back to the final `setRemoved(RemovalReason.KILLED)` if the entity is still
+  present; the `FINAL_ATTEMPTED` weak set prevents repeated hard removals and `ForceKillState`
+  tracking is cleaned. The accepted cost is that this path fires no `die()`/`LivingDeathEvent`,
+  drops, experience, statistics or death animation. Retries no longer use
+  `server.schedule(new TickTask(now + 3, ...))`; they are queued with an explicit due server tick
+  (`PENDING_RETRIES` / `PendingRetry`) and drained from `ServerTickEvent.Post`, so a full retry
+  chain now really spans ticks and a target whose custom health syncs to vanilla health on its
+  own tick is not misjudged as immune. `finalRemoval` also skips targets whose own
+  `getHealth() <= 0.0F` (the kill is already in effect; let their normal death flow finish).
+  `ForceKill` clears the queue and `FINAL_ATTEMPTED` on `ServerStoppedEvent`.
 - **Version 3.1.1**: the 26.1.2 release version now matches the 1.21.1 side's 3.1.1 — `gradle.properties` `mod_version=3.1.1`, README publication coordinates, `docs/extension-contract.md` and the jar name `superbia-3.1.1.jar`.
 - **Dimensional Rift Spear guide line**: the old introduction (attack speed / infinite durability / starfield / right-click charge matching the netherite spear) is fully replaced by “维度裂隙之矛：戳刺和冲锋皆拥有极高的杀伤力，可以直接斩杀大多数生物。” / “Dimensional Rift Spear: both its stab and charge have devastating killing power and can directly slay most creatures.” The Artificial Bedrock Gear guide's animal-armor paragraph stays condensed to “所有人造基岩动物铠甲都拥有较高的防护属性和无限的耐久度。” / “All Artificial Bedrock animal armors have high protection and infinite durability.”
 - **Creative tab order**: the Artificial Bedrock Spear now sits immediately after the Artificial Bedrock Sword and the Artificial Bedrock Bow immediately after the spear (sword → spear → bow → pickaxe → axe → shovel → hoe → armor).
