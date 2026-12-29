@@ -59,7 +59,7 @@ class SuperbiaExclusiveGearTest {
     void registrationsMaterialsRedNamesAndApiExposeTheThreeItems() throws IOException {
         String items = compact(Path.of("src/main/java/com/superbia/ModItems.java"));
         assertTrue(items.contains("\"superbia_spear\""));
-        assertTrue(items.contains("superbiaToolProps(props,\"superbia_spear\").spear(ToolMaterial.NETHERITE,1.15F,2.0F,0.1F,2.5F,9.0F,5.5F,5.1F,8.75F,4.6F).component(DataComponents.REPAIRABLE,(Repairable)null).component(DataComponents.ENCHANTABLE,null)"));
+        assertTrue(items.contains("superbiaToolProps(props,\"superbia_spear\").spear(ToolMaterial.NETHERITE,1.15F,2.0F,0.25F,2.5F,9.0F,5.5F,5.1F,8.75F,4.6F).component(DataComponents.REPAIRABLE,(Repairable)null).component(DataComponents.ENCHANTABLE,null)"));
         assertTrue(items.contains("\"superbia_nautilus_armor\""));
         assertTrue(items.contains(".nautilusArmor(ModArmorMaterials.SUPERBIA_NAUTILUS)"));
         assertTrue(items.contains("\"superbia_harness\""));
@@ -483,6 +483,11 @@ class SuperbiaExclusiveGearTest {
         assertTrue(en.contains("\"item.superbia.superbia_harness\": \"Galaxy Roamer Harness\""));
         assertTrue(zh.contains("维度裂隙之矛：拥有惊人的攻速与无限耐久"));
         assertTrue(en.contains("Dimensional Rift Spear: remarkable attack speed and infinite durability"));
+        assertTrue(zh.contains("戳刺和冲锋皆拥有极高的杀伤力，可以直接斩杀大多数生物。"));
+        assertTrue(en.contains("both its stab and charge have devastating killing power and can directly slay most creatures."));
+        assertFalse(zh.contains("右键冲锋暂时与下界合金矛相同"), "old charge-matches-netherite guide sentence must be gone");
+        assertFalse(en.contains("its right-click charge currently matches the netherite spear"),
+                "old charge-matches-netherite guide sentence must be gone");
         assertTrue(zh.contains("渊海挽歌鹦鹉螺铠与畅游银河挽具"));
         assertTrue(en.contains("Abyssal Elegy Nautilus Armor and Galaxy Roamer Harness"));
         assertFalse(json(ASSETS.resolve("lang/zh_cn.json")).get("guide.superbia.artificial_bedrock_gear.text")
@@ -511,6 +516,18 @@ class SuperbiaExclusiveGearTest {
             }
         }
         throw new AssertionError("missing guide entry " + id);
+    }
+
+    @Test
+    void creativeTabOrdersArtificialBedrockSpearAfterSwordAndBowAfterSpear() throws IOException {
+        String items = compact(Path.of("src/main/java/com/superbia/ModItems.java"));
+        assertTrue(items.contains("output.accept(ARTIFICIAL_BEDROCK_SWORD.get());"
+                        + "output.accept(ARTIFICIAL_BEDROCK_SPEAR.get());"
+                        + "output.accept(ARTIFICIAL_BEDROCK_BOW.get());"
+                        + "output.accept(ARTIFICIAL_BEDROCK_PICKAXE.get());"),
+                "creative tab must show artificial bedrock sword -> spear -> bow consecutively");
+        assertEquals(1, items.split("output\\.accept\\(ARTIFICIAL_BEDROCK_SPEAR\\.get\\(\\)\\);", -1).length - 1,
+                "artificial bedrock spear must appear exactly once in the creative tab");
     }
 
     private static List<String> strings(JsonArray array) {

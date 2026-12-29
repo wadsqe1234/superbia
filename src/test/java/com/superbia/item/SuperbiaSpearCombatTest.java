@@ -35,7 +35,7 @@ class SuperbiaSpearCombatTest {
                 "publicstaticfinalDeferredItem<com.superbia.item.SuperbiaSpearItem>SUPERBIA_SPEAR="
                         + "ITEMS.registerItem(\"superbia_spear\",com.superbia.item.SuperbiaSpearItem::new,"
                         + "props->superbiaToolProps(props,\"superbia_spear\")"
-                        + ".spear(ToolMaterial.NETHERITE,1.15F,2.0F,0.1F,2.5F,9.0F,5.5F,5.1F,8.75F,4.6F)"
+                        + ".spear(ToolMaterial.NETHERITE,1.15F,2.0F,0.25F,2.5F,9.0F,5.5F,5.1F,8.75F,4.6F)"
                         + ".component(DataComponents.REPAIRABLE,(Repairable)null)"
                         + ".component(DataComponents.ENCHANTABLE,null)"),
                 "spear must stay a netherite-parameter spear with the unchanged charge arguments on the custom item class");
@@ -62,8 +62,8 @@ class SuperbiaSpearCombatTest {
         String items = compact("src/main/java/com/superbia/ModItems.java");
         assertTrue(items.contains(".component(DataComponents.KINETIC_WEAPON,superbiaSpearKineticWeapon())"),
                 "the time-limited vanilla .spear() component must be replaced by the permanent charge profile");
-        assertTrue(items.contains("newKineticWeapon(10,2,"),
-                "contactCooldownTicks stays 10 and delayTicks becomes 2 (0.1 s)");
+        assertTrue(items.contains("newKineticWeapon(10,5,"),
+                "contactCooldownTicks stays 10 and delayTicks becomes 5 (0.25 s)");
         assertTrue(items.contains("KineticWeapon.Condition.ofAttackerSpeed(com.superbia.item.SuperbiaSpearItem.CHARGE_DURATION_TICKS,9.0F)"));
         assertTrue(items.contains("KineticWeapon.Condition.ofAttackerSpeed(com.superbia.item.SuperbiaSpearItem.CHARGE_DURATION_TICKS,5.1F)"));
         assertTrue(items.contains("KineticWeapon.Condition.ofRelativeSpeed(com.superbia.item.SuperbiaSpearItem.CHARGE_DURATION_TICKS,4.6F)"));

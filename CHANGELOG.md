@@ -3,6 +3,152 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
+## [3.1.1] - 2026-12-29
+
+### Added
+
+- **26.1.2-exclusive Artificial Bedrock gear (first batch)**:
+  - **Artificial Bedrock Nautilus Armor** (`superbia:artificial_bedrock_nautilus_armor`): forged
+    from diamond nautilus armor with the Artificial Bedrock Upgrade smithing template and
+    Artificial Bedrock. It grants 20 armor, 6 armor toughness and 20% knockback resistance, and
+    uses a recolored diamond nautilus armor texture on the artificial bedrock grey ramp.
+  - **Artificial Bedrock Harness** (`superbia:artificial_bedrock_harness`): forged from any of the
+    16 vanilla harness colors with the same template and Artificial Bedrock. It grants 20 armor
+    and 6 armor toughness, keeps vanilla harness behavior, uses a recolored harness texture, and
+    cannot be dyed (the vanilla dye recipes only accept the 16 vanilla harnesses).
+  - **Artificial Bedrock Spear** (`superbia:artificial_bedrock_spear`): forged from a diamond
+    spear with the same template and Artificial Bedrock. It deals 10 attack damage with 0.87
+    attack speed and has the series' 4683 durability and 20 enchantability; its GUI and in-hand
+    models use recolored diamond spear textures on the artificial bedrock grey ramp.
+  - All three join the Artificial Bedrock Gear guide entry and its smithing recipe list; the
+    spear joins `minecraft:spears`, the harness joins `minecraft:harnesses`, and all three join
+    the compressor blacklist and harden tags. `SuperbiaItems` adds the three read-only accessors
+    (31 → 34), with the extension contract updated.
+- **26.1.2-exclusive Superbia gear (second batch)**: three new Superbia-series items — no crafting
+  recipes yet (to be supplied by the author in a later batch):
+  - **Abyssal Elegy Nautilus Armor** (`superbia:superbia_nautilus_armor`): BODY equipment with
+    30 armor, 20 armor toughness and 100% knockback resistance. Equippable through vanilla
+    `nautilusArmor` behavior with its own `superbia_nautilus` equipment asset; wears the same
+    Superbia armor-series palette as the existing Superbia animal armors, with a 0.35-opacity
+    starfield overlay layer on nautilus and zombie nautilus renderers.
+  - **Galaxy Roamer Harness** (`superbia:superbia_harness`): BODY equipment with 30 armor and
+    20 armor toughness. Vanilla harness behavior (allowed entities, shearing, interaction
+    equipping) with its own `superbia_harness` equipment asset, undyeable; starfield overlay
+    layer on adult and baby happy ghasts.
+  - **Dimensional Rift Spear** (`superbia:superbia_spear`): 5 attack damage, 0.87 attack speed,
+    unbreakable with the label hidden, no repair/enchantability; its right-click charge
+    currently matches the vanilla netherite spear (to be tuned later). GUI and in-hand models
+    follow the Superbia tool palette, and the spearhead pixels carry a starfield overlay in the
+    same way as the Superbia sword blade.
+  - Both animal armors keep the existing Superbia animal-armor abilities (wearer immune to
+    damage and freezing, beneficial-only status effects, tick cleanup). All three join the
+    `immortal` and `compressor_blacklist` tags; the spear joins `anti_disarm` and
+    `minecraft:spears`, the armors join `freeze_immune_wearables`, and the harness joins
+    `minecraft:harnesses`. The Superbia Tools and Superbia Gear guide entries list the new items
+    (without recipes); names are red, descriptions and both languages updated (457 keys each).
+    `SuperbiaItems` adds three read-only accessors (34 → 37), with the extension contract updated.
+    The final blue/cold-steel textures and masks were delivered by the art session (see Changed).
+
+### Changed
+
+- **Version 3.1.1**: the 26.1.2 release version now matches the 1.21.1 side's 3.1.1 — `gradle.properties` `mod_version=3.1.1`, README publication coordinates, `docs/extension-contract.md` and the jar name `superbia-3.1.1.jar`.
+- **Dimensional Rift Spear guide line**: the Superbia Tools guide now reads “维度裂隙之矛：拥有惊人的攻速与无限耐久，矛头浮现星空；戳刺和冲锋皆拥有极高的杀伤力，可以直接斩杀大多数生物。” / “Dimensional Rift Spear: remarkable attack speed and infinite durability, with a starfield over its spearhead; both its stab and charge have devastating killing power and can directly slay most creatures.” (the obsolete “right-click charge currently matches the netherite spear” sentence is gone). The Artificial Bedrock Gear guide's animal-armor paragraph stays condensed to “所有人造基岩动物铠甲都拥有较高的防护属性和无限的耐久度。” / “All Artificial Bedrock animal armors have high protection and infinite durability.”
+- **Creative tab order**: the Artificial Bedrock Spear now sits immediately after the Artificial Bedrock Sword and the Artificial Bedrock Bow immediately after the spear (sword → spear → bow → pickaxe → axe → shovel → hoe → armor).
+- The **Dimensional Rift Spear** right-click charge was tuned and made permanent:
+  `damageMultiplier` increased from 1.2 to **2.0** and `delay` shortened from 0.4 s to
+  **0.25 s** (8 → 5 ticks). The `KineticWeapon` component is now built explicitly after
+  `.spear(...)`: `contactCooldownTicks` stays 10, `forwardMovement` stays 0.38, the speed /
+  relative-speed thresholds stay 9.0 (dismount), 5.1 (knockback) and 4.6 (damage), and the
+  sounds stay `SPEAR_USE` / `SPEAR_HIT`, but **all three condition windows (dismount,
+  knockback, damage) are now 72,000 ticks** — the vanilla `KINETIC_WEAPON` "infinite" use
+  duration — so the charge never expires while right-click is held and only ends on release.
+  The full-set Superbia Armor flat damage (5 for the spear, 10 for the sword), the vanilla
+  `MINIMUM_ATTACK_CHARGE` 1.0 left-click gate and the sword-style instant kill are unchanged.
+- **Black Hole storage terminal frame-time fix**:
+  - `AstralUi.drawWell` no longer emits 21 `graphics.fill` calls per slot: the 18×18 well
+    gradient is baked into `textures/gui/storage_well.png` and `storage_well_hovered.png`
+    and drawn with a single `blit` per slot (up to 240 storage cells + 36 inventory slots →
+    ~5,800 GUI fill elements per frame become 276 blits).
+  - `AstralUi.paintPanel` uses two `fillGradient` bands instead of one `fill` per pixel row
+    (up to 340 → 2 elements), and `SuperbiaButton` uses two `fillGradient` bands instead of a
+    per-row fill loop (~16 → 2 elements per button).
+  - `StorageClientState.derivedTotalCount()` is cached and invalidated only on snapshot chunks,
+    deltas and resets instead of rescanning every stored type on every frame.
+  - The storage channel header no longer joins its fields with middle dots (`·`): the owner,
+    access mode and stats (zh/en `gui.superbia.storage.channel.stats`) are separated by plain
+    spaces only.
+- The **Superbia-exclusive gear second batch** received its final art pass: the nautilus armor
+  and harness use the approved blue + cold-steel palette (no gold), the harness cloth adds the
+  Superbia ingot blues, and the harness starfield overlay now binds a goggle-only mask
+  (`superbia_harness_goggles_mask.png`, 316 opaque texels of the 128×128 UV map) at the same
+  0.35 opacity so stars appear only on the goggles instead of the whole Happy Ghast harness.
+  The Dimensional Rift Spear icons are now 12-frame animated strips (frametime 3, interpolate
+  false) reusing the Superbia sword blade palette with the sword-style white pulse on the
+  blade pixels; its spearhead masks were narrowed to the 48-pixel blade + star-gem region.
+- The **Dimensional Rift Spear** now has sword-grade kill power on both attack modes:
+  - Left-click stab (`PiercingWeapon.attack` / server STAB action) and right-click charge
+    (`KineticWeapon.damageEntities`), both flowing through `stabAttack`, are arbitrated by the
+    new `SpearAttackHandler` on `LivingIncomingDamageEvent` (HIGHEST, `receiveCanceled`):
+    ordinary damage is canceled and `SpearCombat.strike` settles the hit. Every target other
+    than a guarded full Superbia armor wearer is force-killed through the sword's
+    `SwordKills.kill` path (same source, death message and kill guarantee); a player wearing the
+    full Superbia set (or within its grace window) takes only a flat **5** damage through the
+    shared deficit/breach/engage ledger — the sword stays at 10. `SuperbiaSpearItem.hurtEnemy`
+    is the backup hook for other player-sourced `hurtEnemy` paths, and a same-tick guard settles
+    each hit once.
+  - The vanilla spear gate is untouched: `MINIMUM_ATTACK_CHARGE` stays 1.0 from `.spear(...)`
+    and the attack speed stays 0.87, so a left-click stab is only attempted once the attack
+    cooldown is ready (client tolerance 0 / server tolerance 5 via vanilla
+    `cannotAttackWithItem`). `PIERCING_WEAPON`, `WEAPON` and `ATTACK_RANGE` still equal the
+    netherite spear; `KINETIC_WEAPON` uses the tuned permanent-charge profile above.
+  - The sword's cipher + rainbow "attack damage" tooltip line is now shared with the spear
+    (`SwordTooltip` accepts `superbia_spear` as well, same red name, obfuscated bold cipher and
+    two-phase rainbow hue).
+- The **Artificial Bedrock Spear** no longer has a dedicated description in the Artificial
+  Bedrock Gear guide text: its sentence was removed from both languages (the general paragraph
+  above already covers it). The Superbia Tools guide now describes the Dimensional Rift Spear,
+  and the Superbia Gear guide lists the two new Superbia animal armors.
+- The **Artificial Bedrock Spear** right-click charge was tuned: `damageMultiplier` increased
+  from 1.2 to 1.4 and `delay` shortened from 0.4 s to 0.35 s (8 → 7 ticks). All other charge
+  parameters (`attackDuration` 1.15, dismount/knockback/damage windows and thresholds) remain
+  identical to the vanilla netherite spear. The final 26-exclusive textures were installed:
+  the harness uses oxblood leather saddle/straps, mottled bedrock-grey stone panels, bedrock
+  hardware and icy goggle glass; the spear uses all eight bedrock grey steps with a dark shaft
+  and bright faceted head; the nautilus armor stays on the eight-step bedrock grey ramp.
+- The **Artificial Black Hole Drive** and **Artificial Black Hole Reader** recipes were rebalanced:
+  - Drive (`superbia:artificial_blackhole_drive`): 7×5 shaped pattern
+    `BBBBB / BDPDB / BDCDB / BCHCB / BDCDB / BDDDB / BBBBB`, using `B` = Artificial Bedrock (20),
+    `D` = Artificial Dark Matter (9), `H` = Tiny Artificial Black Hole (1), `C` = Redstone Pride
+    Core (4) and `P` = Copper Pride Core (1), yielding one drive.
+  - Reader (`superbia:artificial_blackhole_reader`): 5×5 shaped pattern
+    `BBBBB / BDHDB / BDCDB / BDDDB / BBBBB`, using `B` = Artificial Bedrock (16),
+    `D` = Artificial Dark Matter (7), `H` = Tiny Artificial Black Hole (1) and `C` = Redstone
+    Pride Core (1), yielding one reader. The old `P` = Copper Pride Core key was removed and the
+    `D` = Artificial Dark Matter key was added.
+  - Both recipes keep the Pride Crafting Table type, result counts and the existing 9×9 centered
+    JEI/terminal preview behavior.
+- Virtual Universe has been replaced by the Origin Core in the Superbia equipment recipes that
+  used it: `superbia:superbia_helmet`, `superbia:superbia_chestplate` and `superbia:superbia_sword`
+  now use `superbia:pride_origin_core` for their `U` ingredient. The Origin Core's own 9×9
+  shapeless recipe dropped its Virtual Universe entry and now requires 12 ingredients (one each
+  of Tiny Artificial Black Hole, Artificial Dark Matter, the nine Pride cores and Galaxy in a Jar).
+  The Artificial Black Hole Drive Array recipe's former central Virtual Universe (`V`) cell is now
+  Tiny Artificial Black Hole (`H`), merged into the existing `H` key. All recipes now load with no
+  reference to Virtual Universe.
+
+### Removed
+
+- **Virtual Universe** (`superbia:virtual_universe`) has been removed completely: item registration,
+  creative-tab entry, item model/definition, animated texture/`.mcmeta`, its crafting recipe,
+  item/description translations, the `virtual_world` guide-book entry (materials guide renumbered
+  so Origin Core is order 7 and Superbia Ingot is order 8), and its membership in the
+  `superbia:immortal` and `superbia:compressor_blacklist` tags. This is a **breaking removal**:
+  existing saves that contain Virtual Universe stacks will lose/ignore them as an unknown item.
+- The **Virtual Universe advancement** (`superbia:progress/virtualuniverse`) has been removed
+  because its item no longer exists. `superbia:progress/origincore` and
+  `superbia:progress/unstableingot` were reparented to `superbia:progress/galaxyinjar` in both
+  advancement JSON and the advancement display order; `stableingot` remains under `origincore`.
+
 ## [3.1.0] - 2026-12-28
 
 ### Added
@@ -95,131 +241,8 @@ Version 1.1.1 was the **first public release**.
   craft. Shaped recipes still take precedence when both match. JEI shows a separate shapeless
   category with recipe transfer, the guide book renders unordered ingredient grids, and the
   add-on API exposes `SuperbiaRecipes.prideCraftingTableShapelessType()`.
-- **26.1.2-exclusive Artificial Bedrock gear (first batch)**:
-  - **Artificial Bedrock Nautilus Armor** (`superbia:artificial_bedrock_nautilus_armor`): forged
-    from diamond nautilus armor with the Artificial Bedrock Upgrade smithing template and
-    Artificial Bedrock. It grants 20 armor, 6 armor toughness and 20% knockback resistance, and
-    uses a recolored diamond nautilus armor texture on the artificial bedrock grey ramp.
-  - **Artificial Bedrock Harness** (`superbia:artificial_bedrock_harness`): forged from any of the
-    16 vanilla harness colors with the same template and Artificial Bedrock. It grants 20 armor
-    and 6 armor toughness, keeps vanilla harness behavior, uses a recolored harness texture, and
-    cannot be dyed (the vanilla dye recipes only accept the 16 vanilla harnesses).
-  - **Artificial Bedrock Spear** (`superbia:artificial_bedrock_spear`): forged from a diamond
-    spear with the same template and Artificial Bedrock. It deals 10 attack damage with 0.87
-    attack speed and has the series' 4683 durability and 20 enchantability; its GUI and in-hand
-    models use recolored diamond spear textures on the artificial bedrock grey ramp.
-  - All three join the Artificial Bedrock Gear guide entry and its smithing recipe list; the
-    spear joins `minecraft:spears`, the harness joins `minecraft:harnesses`, and all three join
-    the compressor blacklist and harden tags. `SuperbiaItems` adds the three read-only accessors
-    (31 → 34), with the extension contract updated.
-- **26.1.2-exclusive Superbia gear (second batch)**: three new Superbia-series items — no crafting
-  recipes yet (to be supplied by the author in a later batch):
-  - **Abyssal Elegy Nautilus Armor** (`superbia:superbia_nautilus_armor`): BODY equipment with
-    30 armor, 20 armor toughness and 100% knockback resistance. Equippable through vanilla
-    `nautilusArmor` behavior with its own `superbia_nautilus` equipment asset; wears the same
-    Superbia armor-series palette as the existing Superbia animal armors, with a 0.35-opacity
-    starfield overlay layer on nautilus and zombie nautilus renderers.
-  - **Galaxy Roamer Harness** (`superbia:superbia_harness`): BODY equipment with 30 armor and
-    20 armor toughness. Vanilla harness behavior (allowed entities, shearing, interaction
-    equipping) with its own `superbia_harness` equipment asset, undyeable; starfield overlay
-    layer on adult and baby happy ghasts.
-  - **Dimensional Rift Spear** (`superbia:superbia_spear`): 5 attack damage, 0.87 attack speed,
-    unbreakable with the label hidden, no repair/enchantability; its right-click charge
-    currently matches the vanilla netherite spear (to be tuned later). GUI and in-hand models
-    follow the Superbia tool palette, and the spearhead pixels carry a starfield overlay in the
-    same way as the Superbia sword blade.
-  - Both animal armors keep the existing Superbia animal-armor abilities (wearer immune to
-    damage and freezing, beneficial-only status effects, tick cleanup). All three join the
-    `immortal` and `compressor_blacklist` tags; the spear joins `anti_disarm` and
-    `minecraft:spears`, the armors join `freeze_immune_wearables`, and the harness joins
-    `minecraft:harnesses`. The Superbia Tools and Superbia Gear guide entries list the new items
-    (without recipes); names are red, descriptions and both languages updated (457 keys each).
-    `SuperbiaItems` adds three read-only accessors (34 → 37), with the extension contract updated.
-    The final blue/cold-steel textures and masks were delivered by the art session (see Changed).
-
 ### Changed
 
-- The **Dimensional Rift Spear** right-click charge was tuned and made permanent:
-  `damageMultiplier` increased from 1.2 to **2.0** and `delay` shortened from 0.4 s to
-  **0.1 s** (8 → 2 ticks). The `KineticWeapon` component is now built explicitly after
-  `.spear(...)`: `contactCooldownTicks` stays 10, `forwardMovement` stays 0.38, the speed /
-  relative-speed thresholds stay 9.0 (dismount), 5.1 (knockback) and 4.6 (damage), and the
-  sounds stay `SPEAR_USE` / `SPEAR_HIT`, but **all three condition windows (dismount,
-  knockback, damage) are now 72,000 ticks** — the vanilla `KINETIC_WEAPON` "infinite" use
-  duration — so the charge never expires while right-click is held and only ends on release.
-  The full-set Superbia Armor flat damage (5 for the spear, 10 for the sword), the vanilla
-  `MINIMUM_ATTACK_CHARGE` 1.0 left-click gate and the sword-style instant kill are unchanged.
-- **Black Hole storage terminal frame-time fix**:
-  - `AstralUi.drawWell` no longer emits 21 `graphics.fill` calls per slot: the 18×18 well
-    gradient is baked into `textures/gui/storage_well.png` and `storage_well_hovered.png`
-    and drawn with a single `blit` per slot (up to 240 storage cells + 36 inventory slots →
-    ~5,800 GUI fill elements per frame become 276 blits).
-  - `AstralUi.paintPanel` uses two `fillGradient` bands instead of one `fill` per pixel row
-    (up to 340 → 2 elements), and `SuperbiaButton` uses two `fillGradient` bands instead of a
-    per-row fill loop (~16 → 2 elements per button).
-  - `StorageClientState.derivedTotalCount()` is cached and invalidated only on snapshot chunks,
-    deltas and resets instead of rescanning every stored type on every frame.
-  - The storage channel header no longer joins its fields with middle dots (`·`): the owner,
-    access mode and stats (zh/en `gui.superbia.storage.channel.stats`) are separated by plain
-    spaces only.
-- The **Superbia-exclusive gear second batch** received its final art pass: the nautilus armor
-  and harness use the approved blue + cold-steel palette (no gold), the harness cloth adds the
-  Superbia ingot blues, and the harness starfield overlay now binds a goggle-only mask
-  (`superbia_harness_goggles_mask.png`, 316 opaque texels of the 128×128 UV map) at the same
-  0.35 opacity so stars appear only on the goggles instead of the whole Happy Ghast harness.
-  The Dimensional Rift Spear icons are now 12-frame animated strips (frametime 3, interpolate
-  false) reusing the Superbia sword blade palette with the sword-style white pulse on the
-  blade pixels; its spearhead masks were narrowed to the 48-pixel blade + star-gem region.
-- The **Dimensional Rift Spear** now has sword-grade kill power on both attack modes:
-  - Left-click stab (`PiercingWeapon.attack` / server STAB action) and right-click charge
-    (`KineticWeapon.damageEntities`), both flowing through `stabAttack`, are arbitrated by the
-    new `SpearAttackHandler` on `LivingIncomingDamageEvent` (HIGHEST, `receiveCanceled`):
-    ordinary damage is canceled and `SpearCombat.strike` settles the hit. Every target other
-    than a guarded full Superbia armor wearer is force-killed through the sword's
-    `SwordKills.kill` path (same source, death message and kill guarantee); a player wearing the
-    full Superbia set (or within its grace window) takes only a flat **5** damage through the
-    shared deficit/breach/engage ledger — the sword stays at 10. `SuperbiaSpearItem.hurtEnemy`
-    is the backup hook for other player-sourced `hurtEnemy` paths, and a same-tick guard settles
-    each hit once.
-  - The vanilla spear gate is untouched: `MINIMUM_ATTACK_CHARGE` stays 1.0 from `.spear(...)`
-    and the attack speed stays 0.87, so a left-click stab is only attempted once the attack
-    cooldown is ready (client tolerance 0 / server tolerance 5 via vanilla
-    `cannotAttackWithItem`). All `KineticWeapon`/`PiercingWeapon` parameters still equal the
-    netherite spear.
-  - The sword's cipher + rainbow "attack damage" tooltip line is now shared with the spear
-    (`SwordTooltip` accepts `superbia_spear` as well, same red name, obfuscated bold cipher and
-    two-phase rainbow hue).
-- The **Artificial Bedrock Spear** no longer has a dedicated description in the Artificial
-  Bedrock Gear guide text: its sentence was removed from both languages (the general paragraph
-  above already covers it). The Superbia Tools guide now describes the Dimensional Rift Spear,
-  and the Superbia Gear guide lists the two new Superbia animal armors.
-- The **Artificial Bedrock Spear** right-click charge was tuned: `damageMultiplier` increased
-  from 1.2 to 1.4 and `delay` shortened from 0.4 s to 0.35 s (8 → 7 ticks). All other charge
-  parameters (`attackDuration` 1.15, dismount/knockback/damage windows and thresholds) remain
-  identical to the vanilla netherite spear. The final 26-exclusive textures were installed:
-  the harness uses oxblood leather saddle/straps, mottled bedrock-grey stone panels, bedrock
-  hardware and icy goggle glass; the spear uses all eight bedrock grey steps with a dark shaft
-  and bright faceted head; the nautilus armor stays on the eight-step bedrock grey ramp.
-- The **Artificial Black Hole Drive** and **Artificial Black Hole Reader** recipes were rebalanced:
-  - Drive (`superbia:artificial_blackhole_drive`): 7×5 shaped pattern
-    `BBBBB / BDPDB / BDCDB / BCHCB / BDCDB / BDDDB / BBBBB`, using `B` = Artificial Bedrock (20),
-    `D` = Artificial Dark Matter (9), `H` = Tiny Artificial Black Hole (1), `C` = Redstone Pride
-    Core (4) and `P` = Copper Pride Core (1), yielding one drive.
-  - Reader (`superbia:artificial_blackhole_reader`): 5×5 shaped pattern
-    `BBBBB / BDHDB / BDCDB / BDDDB / BBBBB`, using `B` = Artificial Bedrock (16),
-    `D` = Artificial Dark Matter (7), `H` = Tiny Artificial Black Hole (1) and `C` = Redstone
-    Pride Core (1), yielding one reader. The old `P` = Copper Pride Core key was removed and the
-    `D` = Artificial Dark Matter key was added.
-  - Both recipes keep the Pride Crafting Table type, result counts and the existing 9×9 centered
-    JEI/terminal preview behavior.
-- Virtual Universe has been replaced by the Origin Core in the Superbia equipment recipes that
-  used it: `superbia:superbia_helmet`, `superbia:superbia_chestplate` and `superbia:superbia_sword`
-  now use `superbia:pride_origin_core` for their `U` ingredient. The Origin Core's own 9×9
-  shapeless recipe dropped its Virtual Universe entry and now requires 12 ingredients (one each
-  of Tiny Artificial Black Hole, Artificial Dark Matter, the nine Pride cores and Galaxy in a Jar).
-  The Artificial Black Hole Drive Array recipe's former central Virtual Universe (`V`) cell is now
-  Tiny Artificial Black Hole (`H`), merged into the existing `H` key. All recipes now load with no
-  reference to Virtual Universe.
 - The starfield overlay on **Starflow Horse Armor** and **Stellar Hunter Wolf Armor** is softened
   to 0.35 opacity so the v2 mount textures remain clearly readable; the player armor starfield
   (`cosmicArmor`) and all item overlays remain at full 1.0 opacity.
@@ -261,19 +284,6 @@ Version 1.1.1 was the **first public release**.
   square grid. Shaped and shapeless cards share the single 26-native ingredient renderer with the
   same 12 px cell pitch and 0.75 render scale; narrow panels place the arrow and result below the
   grid so the result stays inside the panel.
-
-### Removed
-
-- **Virtual Universe** (`superbia:virtual_universe`) has been removed completely: item registration,
-  creative-tab entry, item model/definition, animated texture/`.mcmeta`, its crafting recipe,
-  item/description translations, the `virtual_world` guide-book entry (materials guide renumbered
-  so Origin Core is order 7 and Superbia Ingot is order 8), and its membership in the
-  `superbia:immortal` and `superbia:compressor_blacklist` tags. This is a **breaking removal**:
-  existing saves that contain Virtual Universe stacks will lose/ignore them as an unknown item.
-- The **Virtual Universe advancement** (`superbia:progress/virtualuniverse`) has been removed
-  because its item no longer exists. `superbia:progress/origincore` and
-  `superbia:progress/unstableingot` were reparented to `superbia:progress/galaxyinjar` in both
-  advancement JSON and the advancement display order; `stableingot` remains under `origincore`.
 
 ## [3.0.0] - 2026-12-24
 
