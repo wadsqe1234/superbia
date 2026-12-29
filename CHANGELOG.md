@@ -115,6 +115,13 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
+- The **Artificial Bedrock Spear** right-click charge was tuned: `damageMultiplier` increased
+  from 1.2 to 1.4 and `delay` shortened from 0.4 s to 0.35 s (8 → 7 ticks). All other charge
+  parameters (`attackDuration` 1.15, dismount/knockback/damage windows and thresholds) remain
+  identical to the vanilla netherite spear. The final 26-exclusive textures were installed:
+  the harness uses oxblood leather saddle/straps, mottled bedrock-grey stone panels, bedrock
+  hardware and icy goggle glass; the spear uses all eight bedrock grey steps with a dark shaft
+  and bright faceted head; the nautilus armor stays on the eight-step bedrock grey ramp.
 - The **Artificial Black Hole Drive** and **Artificial Black Hole Reader** recipes were rebalanced:
   - Drive (`superbia:artificial_blackhole_drive`): 7×5 shaped pattern
     `BBBBB / BDPDB / BDCDB / BCHCB / BDCDB / BDDDB / BBBBB`, using `B` = Artificial Bedrock (20),

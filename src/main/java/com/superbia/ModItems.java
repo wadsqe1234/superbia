@@ -305,7 +305,7 @@ public final class ModItems {
             "artificial_bedrock_spear",
             props -> props.rarity(Rarity.RARE).fireResistant()
                     .spear(ModTiers.ARTIFICIAL_BEDROCK_SPEAR,
-                            1.15F, 1.2F, 0.4F, 2.5F, 9.0F, 5.5F, 5.1F, 8.75F, 4.6F));
+                            1.15F, 1.4F, 0.35F, 2.5F, 9.0F, 5.5F, 5.1F, 8.75F, 4.6F));
 
     /** Artificial bedrock nautilus armor: 20 armor, 6 toughness, 20% knockback resistance. */
     public static final DeferredItem<Item> ARTIFICIAL_BEDROCK_NAUTILUS_ARMOR = ITEMS.registerSimpleItem(

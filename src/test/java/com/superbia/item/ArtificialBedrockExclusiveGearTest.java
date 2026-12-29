@@ -28,6 +28,20 @@ class ArtificialBedrockExclusiveGearTest {
     private static final Path ASSETS = RES.resolve("assets/superbia");
     private static final Set<Integer> BEDROCK_RAMP = Set.of(
             0x1C1C1E, 0x2E2E30, 0x424244, 0x58585A, 0x6E6E70, 0x868688, 0xA2A2A4, 0xC4C4C6);
+    /** Oxblood leather accents on the v2 harness icon / worn texture (saddle, straps, undercoat). */
+    private static final Set<Integer> HARNESS_LEATHER = Set.of(
+            0xC47A52, 0xA94A30, 0x7F3525, 0x5D241A, 0x3F1610, 0x250B07);
+    /** Icy goggle glass kept from the vanilla harness textures. */
+    private static final Set<Integer> HARNESS_GOGGLE_GLASS = Set.of(
+            0xD0EAE9, 0xA8D0D9, 0x8BC1CD, 0x6D98A1, 0x6F9AA4, 0x577A81, 0xFFFFFF);
+    private static final Set<Integer> HARNESS_PALETTE = union(BEDROCK_RAMP,
+            union(HARNESS_LEATHER, HARNESS_GOGGLE_GLASS));
+
+    private static Set<Integer> union(Set<Integer> a, Set<Integer> b) {
+        Set<Integer> out = new HashSet<>(a);
+        out.addAll(b);
+        return Set.copyOf(out);
+    }
     private static final List<String> VANILLA_HARNESSES = List.of(
             "minecraft:white_harness", "minecraft:orange_harness", "minecraft:magenta_harness",
             "minecraft:light_blue_harness", "minecraft:yellow_harness", "minecraft:lime_harness",
@@ -52,7 +66,7 @@ class ArtificialBedrockExclusiveGearTest {
     void registrationsMaterialsAndApiExposeTheThreeExclusiveItems() throws IOException {
         String items = compact(Path.of("src/main/java/com/superbia/ModItems.java"));
         assertTrue(items.contains("\"artificial_bedrock_spear\""));
-        assertTrue(items.contains(".spear(ModTiers.ARTIFICIAL_BEDROCK_SPEAR,1.15F,1.2F,0.4F,2.5F,9.0F,5.5F,5.1F,8.75F,4.6F)"));
+        assertTrue(items.contains(".spear(ModTiers.ARTIFICIAL_BEDROCK_SPEAR,1.15F,1.4F,0.35F,2.5F,9.0F,5.5F,5.1F,8.75F,4.6F)"));
         assertTrue(items.contains("\"artificial_bedrock_nautilus_armor\""));
         assertTrue(items.contains(".nautilusArmor(ModArmorMaterials.ARTIFICIAL_BEDROCK_NAUTILUS)"));
         assertTrue(items.contains("\"artificial_bedrock_harness\""));
@@ -147,16 +161,15 @@ class ArtificialBedrockExclusiveGearTest {
     }
 
     @Test
-    void texturesMatchVanillaSilhouettesAndUseOnlyTheArtificialBedrockGreyRamp() throws IOException {
-        String[][] specs = {
+    void texturesMatchVanillaSilhouettesAndUseTheApprovedPalettes() throws IOException {
+        // Nautilus armor and both spear textures stay strictly on the 8-step Artificial Bedrock grey ramp.
+        String[][] bedrockSpecs = {
                 {"textures/item/artificial_bedrock_nautilus_armor.png", "16", "16", "152"},
                 {"textures/entity/equipment/nautilus_body/artificial_bedrock.png", "128", "128", "1588"},
-                {"textures/item/artificial_bedrock_harness.png", "16", "16", "163"},
-                {"textures/entity/equipment/happy_ghast_body/artificial_bedrock_harness.png", "128", "128", "3515"},
                 {"textures/item/artificial_bedrock_spear.png", "16", "16", "74"},
                 {"textures/item/artificial_bedrock_spear_in_hand.png", "32", "32", "122"}
         };
-        for (String[] spec : specs) {
+        for (String[] spec : bedrockSpecs) {
             String relative = spec[0];
             BufferedImage image = ImageIO.read(ASSETS.resolve(relative).toFile());
             assertEquals(Integer.parseInt(spec[1]), image.getWidth(), relative + " width");
@@ -179,6 +192,95 @@ class ArtificialBedrockExclusiveGearTest {
             assertEquals(Integer.parseInt(spec[3]), opaque, relative + " alpha silhouette must match its vanilla base");
             assertTrue(used.size() >= 6, relative + " should use at least 6 bedrock grey steps, got " + used.size());
         }
+
+        // v2 harness direction (approved): mottled bedrock stone side panels + oxblood leather saddle/straps
+        // + bedrock-grey hardware + icy goggle glass. Icon and worn entity texture must both clearly carry
+        // all three material families instead of a single flat grey ramp.
+        checkHarness("textures/item/artificial_bedrock_harness.png", 16, 16, 163, 45, 90);
+        checkHarness("textures/entity/equipment/happy_ghast_body/artificial_bedrock_harness.png", 128, 128, 3515, 1200, 1500);
+    }
+
+    private static void checkHarness(String relative, int width, int height, int opaquePixels,
+                                     int minStonePixels, int minLeatherPixels) throws IOException {
+        BufferedImage image = ImageIO.read(ASSETS.resolve(relative).toFile());
+        assertEquals(width, image.getWidth(), relative + " width");
+        assertEquals(height, image.getHeight(), relative + " height");
+        int opaque = 0;
+        int stone = 0;
+        int leather = 0;
+        int glass = 0;
+        Set<Integer> stoneSteps = new HashSet<>();
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int argb = image.getRGB(x, y);
+                if ((argb >>> 24) == 0) {
+                    continue;
+                }
+                opaque++;
+                int rgb = argb & 0xFFFFFF;
+                assertTrue(HARNESS_PALETTE.contains(rgb),
+                        relative + " has off-palette pixel " + Integer.toHexString(rgb) + " at " + x + "," + y);
+                if (BEDROCK_RAMP.contains(rgb)) {
+                    stone++;
+                    stoneSteps.add(rgb);
+                } else if (HARNESS_LEATHER.contains(rgb)) {
+                    leather++;
+                } else {
+                    glass++;
+                }
+            }
+        }
+        assertEquals(opaquePixels, opaque, relative + " alpha silhouette must match its vanilla base");
+        assertTrue(stone >= minStonePixels, relative + " should keep bedrock stone regions, got " + stone + " px");
+        assertTrue(stoneSteps.size() >= 4, relative + " stone regions should mix several bedrock steps");
+        assertTrue(leather >= minLeatherPixels, relative + " should keep oxblood leather saddle/straps, got " + leather + " px");
+        assertTrue(glass > 0, relative + " should keep icy goggle glass pixels");
+    }
+
+    @Test
+    void spearUsesAllEightBedrockStepsWithADarkShaftAndRichSpearhead() throws IOException {
+        for (String relative : new String[]{
+                "textures/item/artificial_bedrock_spear.png",
+                "textures/item/artificial_bedrock_spear_in_hand.png"}) {
+            BufferedImage image = ImageIO.read(ASSETS.resolve(relative).toFile());
+            Set<Integer> used = new HashSet<>();
+            for (int y = 0; y < image.getHeight(); y++) {
+                for (int x = 0; x < image.getWidth(); x++) {
+                    int argb = image.getRGB(x, y);
+                    if ((argb >>> 24) != 0) {
+                        int rgb = argb & 0xFFFFFF;
+                        assertTrue(BEDROCK_RAMP.contains(rgb), relative + " off-ramp " + Integer.toHexString(rgb));
+                        used.add(rgb);
+                    }
+                }
+            }
+            assertEquals(BEDROCK_RAMP, used, relative + " should use all 8 bedrock steps for shading range");
+        }
+        // GUI spear: rows 9..15 are pure shaft (dark steps only); rows 0..6 are the spearhead body.
+        BufferedImage gui = ImageIO.read(ASSETS.resolve("textures/item/artificial_bedrock_spear.png").toFile());
+        double maxShaftLum = 0.0;
+        double maxHeadLum = 0.0;
+        double minHeadLum = 255.0;
+        for (int y = 0; y < 16; y++) {
+            for (int x = 0; x < 16; x++) {
+                int argb = gui.getRGB(x, y);
+                if ((argb >>> 24) == 0) {
+                    continue;
+                }
+                int rgb = argb & 0xFFFFFF;
+                double lum = 0.299 * ((rgb >> 16) & 0xFF) + 0.587 * ((rgb >> 8) & 0xFF) + 0.114 * (rgb & 0xFF);
+                if (y >= 9) {
+                    maxShaftLum = Math.max(maxShaftLum, lum);
+                } else if (y <= 6) {
+                    maxHeadLum = Math.max(maxHeadLum, lum);
+                    minHeadLum = Math.min(minHeadLum, lum);
+                }
+            }
+        }
+        assertTrue(maxShaftLum <= 100.0, "shaft should stay on the dark bedrock steps, brightest was " + maxShaftLum);
+        assertTrue(maxHeadLum >= 190.0, "spearhead should carry a bright highlight ridge, brightest was " + maxHeadLum);
+        assertTrue(maxHeadLum - minHeadLum >= 120.0,
+                "spearhead should span light facets to dark outline, span was " + (maxHeadLum - minHeadLum));
     }
 
     @Test
