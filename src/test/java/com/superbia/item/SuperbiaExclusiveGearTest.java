@@ -481,13 +481,17 @@ class SuperbiaExclusiveGearTest {
         assertTrue(en.contains("\"item.superbia.superbia_spear\": \"Dimensional Rift Spear\""));
         assertTrue(en.contains("\"item.superbia.superbia_nautilus_armor\": \"Abyssal Elegy Nautilus Armor\""));
         assertTrue(en.contains("\"item.superbia.superbia_harness\": \"Galaxy Roamer Harness\""));
-        assertTrue(zh.contains("维度裂隙之矛：拥有惊人的攻速与无限耐久"));
-        assertTrue(en.contains("Dimensional Rift Spear: remarkable attack speed and infinite durability"));
-        assertTrue(zh.contains("戳刺和冲锋皆拥有极高的杀伤力，可以直接斩杀大多数生物。"));
-        assertTrue(en.contains("both its stab and charge have devastating killing power and can directly slay most creatures."));
-        assertFalse(zh.contains("右键冲锋暂时与下界合金矛相同"), "old charge-matches-netherite guide sentence must be gone");
-        assertFalse(en.contains("its right-click charge currently matches the netherite spear"),
-                "old charge-matches-netherite guide sentence must be gone");
+        assertTrue(zh.contains("维度裂隙之矛：戳刺和冲锋皆拥有极高的杀伤力，可以直接斩杀大多数生物。"),
+                "the spear guide line must be exactly the new replacement sentence");
+        assertTrue(en.contains("Dimensional Rift Spear: both its stab and charge have devastating killing power and can directly slay most creatures."),
+                "the spear guide line must be exactly the new replacement sentence");
+        assertFalse(zh.contains("拥有惊人的攻速与无限耐久") || zh.contains("矛头浮现星空")
+                        || zh.contains("右键冲锋暂时与下界合金矛相同"),
+                "all old Dimensional Rift Spear guide wording must be gone from zh");
+        assertFalse(en.contains("remarkable attack speed and infinite durability")
+                        || en.contains("with a starfield over its spearhead")
+                        || en.contains("its right-click charge currently matches the netherite spear"),
+                "all old Dimensional Rift Spear guide wording must be gone from en");
         assertTrue(zh.contains("渊海挽歌鹦鹉螺铠与畅游银河挽具"));
         assertTrue(en.contains("Abyssal Elegy Nautilus Armor and Galaxy Roamer Harness"));
         assertFalse(json(ASSETS.resolve("lang/zh_cn.json")).get("guide.superbia.artificial_bedrock_gear.text")

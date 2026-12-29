@@ -47,7 +47,7 @@ public class SuperbiaButton extends Button {
         // 外层深描边
         graphics.fill(x, y, x + w, y + h, border);
         int ix0 = x + 1, ix1 = x + w - 1, iy0 = y + 1, iy1 = y + h - 1;
-        int rgbTop = top & 0xFFFFFF, rgbMid = mid & 0xFFFFFF, rgbBot = bot & 0xFFFFFF;
+        int rgbTop = top & 0xFFFFFF, rgbBot = bot & 0xFFFFFF;
         // 键帽纵向渐变：上亮 → 中 → 下暗；用两段 fillGradient 代替逐行 fill（~16 个元素/按钮 → 2 个）。
         int rows = iy1 - iy0;
         if (rows > 0) {

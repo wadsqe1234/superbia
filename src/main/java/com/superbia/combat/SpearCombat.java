@@ -6,8 +6,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -96,8 +94,4 @@ public final class SpearCombat {
         return true;
     }
 
-    /** Exposed for probes/tests: clears the same-tick strike guard. */
-    public static void clearStrikeGuard() {
-        LAST_STRIKE.clear();
-    }
 }

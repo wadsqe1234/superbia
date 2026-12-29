@@ -19,7 +19,6 @@
     "MixinLivingEntityEffects",
     "MixinProjectileTargetFilter",
     "MixinInventorySetItem",
-    "MixinEquipableFixedMode",
     "EntityRemovalMixin",
     "MixinDarkMatterShield",
     "MixinBlockDestroyProgress",
