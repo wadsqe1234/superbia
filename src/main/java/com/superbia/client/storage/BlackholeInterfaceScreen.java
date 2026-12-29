@@ -38,7 +38,6 @@ public class BlackholeInterfaceScreen extends AbstractContainerScreen<BlackholeI
     private static final int BG = 0xFF3F4E6C;
     private static final int TOP_BG = 0xFF62749A;
     private static final int BORDER = 0xFFB6C6E4;
-    private static final int SLOT_BG = 0xFF6A7996;
     private static final int SLOT_BORDER = 0xFF2C3C58;
     private static final int LIST_BG = 0xFF34435F;
     private static final int ROW_HOVER = 0xFF4E6086;

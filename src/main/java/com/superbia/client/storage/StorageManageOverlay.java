@@ -80,7 +80,6 @@ public final class StorageManageOverlay {
     private static final int CANCEL_W = RENAME_CONFIRM_W;
     private static final int CANCEL_H = 18;
 
-    private static final int BG = 0xFF3F4E6C;
     private static final int TOP_BG = 0xFF62749A;
     private static final int BORDER = 0xFFB6C6E4;
     private static final int TEXT = 0xFFF2F6FF;

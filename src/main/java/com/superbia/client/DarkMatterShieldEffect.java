@@ -48,16 +48,6 @@ public final class DarkMatterShieldEffect {
     private static final int STACKS = 24;
     private static final int SLICES = 36;
 
-    // ── 颜色 / 透明度（美术后续可集中调这里） ──
-    private static final int DEEP_R = 44;
-    private static final int DEEP_G = 16;
-    private static final int DEEP_B = 78;
-    private static final int RIM_R = 126;
-    private static final int RIM_G = 58;
-    private static final int RIM_B = 196;
-    private static final float MIN_ALPHA = 0.13F;
-    private static final float MAX_ALPHA = 0.42F;
-
     private static final Map<Integer, State> STATES = new HashMap<>();
 
     private static final class State {

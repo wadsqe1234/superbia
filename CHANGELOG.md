@@ -3,6 +3,35 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
+## [3.1.1] - 2026-12-29
+
+### Changed
+
+- **Storage terminal frame-time fix** (Artificial Black Hole storage item view): slot wells are now
+  single blits of pre-baked 18×18 textures (`textures/gui/storage_well.png` /
+  `storage_well_hovered.png`) instead of 21 `fill` calls per slot, panels and `SuperbiaButton`
+  gradients use two `fillGradient` bands instead of per-pixel-row fills, the channel total count is
+  cached and invalidated on snapshot chunks/deltas instead of rescanned every frame, and the channel
+  header joins `owner / mode / stats` with plain spaces instead of middle dots (zh/en stats strings
+  updated to match). Rendering result is visually equivalent; no storage data or gameplay changes.
+- The Artificial Bedrock gear guide entry now ends with a separate animal-armor paragraph:
+  “所有人造基岩动物铠甲都拥有较高的防护属性和无限的耐久度。” / "All Artificial Bedrock animal
+  armors have high protection and infinite durability." The old “此外” lead-in and detailed
+  horse/wolf armor stat lists were removed; the preceding gear paragraph is separated by a blank
+  line.
+- Self-audit cleanup (no gameplay changes): removed unused private UI/effect constants from
+  `DarkMatterShieldEffect`, `DriveArrayScreen`, `NukeClientEffects`, `BlackholeInterfaceScreen`,
+  `StorageManageOverlay`, `StorageTerminalScreen` and `SuperbiaSetGuard`. Removed unreferenced legacy
+  assets: the unused `nether_pressure_shell_{bottom,side,top}` block models, four
+  `nether_pressure_core_large*` textures (+ side `.mcmeta`), old `bedrock_upgrade_smithing_template.png`,
+  `superbia_sword_base.png`, unused masks `superbia_{full,sword,armor,layer_1,layer_2}_mask.png`,
+  ten `textures/misc/cosmic/superbia_motif_*.png` images and the two unused
+  `superbia_star_cells_plates_{1,2}.png` textures. Pruned `assets/minecraft/atlases/blocks.json` of the
+  `misc/` directory and stale single entries while keeping the `mask/` directory used by item overlays.
+  Kept `superbia_block_base.png` / `superbia_nugget_base.png` (generator inputs) and the humanoid armor
+  layer textures still used at runtime. No functional bug was found in this audit; recurring dev-log
+  tag errors came from third-party `thetitansneo` references, not Superbia.
+
 ## [3.1.0] - 2026-12-28
 
 ### Added

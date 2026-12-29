@@ -1,9 +1,17 @@
 package com.superbia.client;
 
+import com.superbia.Superbia;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 
 /** 星海终端公共绘制工具：颜色混合、代码自绘面板的竖向渐变底与内缘光。 */
 public final class AstralUi {
+    /** 18×18 物品托盘贴图（正常 / 悬停），由原 drawWell 的逐行代码渐变预烘焙而来。 */
+    private static final ResourceLocation WELL = ResourceLocation.fromNamespaceAndPath(
+            Superbia.MODID, "textures/gui/storage_well.png");
+    private static final ResourceLocation WELL_HOVERED = ResourceLocation.fromNamespaceAndPath(
+            Superbia.MODID, "textures/gui/storage_well_hovered.png");
+
     private AstralUi() {}
 
     public static int mix(int from, int to, float t) {
@@ -16,10 +24,14 @@ public final class AstralUi {
 
     /** 三段渐变面板底：亮灰蓝顶 → 板岩中段 → 深靛底；下部每 6 行一道极淡的扫描提亮，并加内缘光/暗角。 */
     public static void paintPanel(GuiGraphics g, int left, int top, int w, int h) {
-        for (int yy = 0; yy < h; yy++) {
-            float t = yy / (float) Math.max(1, h - 1);
-            int c = t < 0.5F ? mix(0x516286, 0x465779, t / 0.5F) : mix(0x465779, 0x323F5E, (t - 0.5F) / 0.5F);
-            g.fill(left, top + yy, left + w, top + yy + 1, c);
+        // 两段 fillGradient 代替逐像素行 fill：原来 h 次（最高 340 次）GUI 绘制 → 2 次。
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        int half = Math.max(1, h / 2);
+        g.fillGradient(left, top, left + w, top + half, 0xFF516286, 0xFF465779);
+        if (half < h) {
+            g.fillGradient(left, top + half, left + w, top + h, 0xFF465779, 0xFF323F5E);
         }
         // 标题栏下方的一道冷光 + 左右内缘的明暗，让平面有弧度
         g.fill(left + 2, top + 24, left + w - 2, top + 25, mix(0x4E5E80, 0xC6D9F6, 0.32F));
@@ -33,17 +45,8 @@ public final class AstralUi {
     }
 
     public static void drawWell(GuiGraphics g, int x, int y, boolean hovered) {
-        g.fill(x, y, x + 18, y + 18, hovered ? 0xFFE6F0FF : 0xFF24314A);
-        for (int r = 1; r <= 16; r++) {
-            float k = (r - 1) / 15.0F;
-            int c = k < 0.32F ? mix(0xFF66789C, 0xFF8899B8, k / 0.32F) : mix(0xFF8899B8, 0xFF9CAECC, (k - 0.32F) / 0.68F * 0.9F);
-            if (r % 5 == 3) c = mix(c & 0xFFFFFF, 0xFFB8CCEA, 0.07F);
-            g.fill(x + 1, y + r, x + 17, y + r + 1, c);
-        }
-        g.fill(x + 1, y + 1, x + 16, y + 2, 0xFF4C5E82);
-        g.fill(x + 1, y + 1, x + 2, y + 17, 0xFF4C5E82);
-        g.fill(x + 2, y + 16, x + 16, y + 17, 0xFFD8E2F4);
-        g.fill(x + 16, y + 2, x + 17, y + 16, 0xFFB2C2DC);
+        // 预烘焙贴图：每格 21 次 fill → 1 次 blit（存储界面最高 276 格即 ~5,800 次 fill → 276 次 blit）。
+        g.blit(hovered ? WELL_HOVERED : WELL, x, y, 0, 0, 18, 18, 18, 18);
     }
 
     /**

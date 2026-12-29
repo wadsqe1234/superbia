@@ -44,7 +44,6 @@ public final class NukeClientEffects {
     private static final int FLASH_TICKS = 12;
     private static final int SHAKE_TICKS = 60;
     private static final float SHAKE_MAX_DEGREES = 6.2F;
-    private static final int HEAT_OVERLAY_ALPHA = 90;
     /** 收到服务端 damage-end 后橙色滤镜淡出的 tick 数。 */
     private static final int DAMAGE_FADE_TICKS = 18;
     /** 客户端兜底：即使未收到结束包也不会无限保留橙色滤镜（大于服务端发现上限 1200 + 最后一段 127 tick）。 */

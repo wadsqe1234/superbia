@@ -86,6 +86,8 @@ public final class StorageClientState {
     public int totalEntries;
     public int receivedEntries;
     public final LinkedHashMap<Integer, Row> rows = new LinkedHashMap<>();
+    private long cachedTotalCount;
+    private boolean totalCountDirty = true;
 
     public String filter = "";
     public SortMode sortMode = SortMode.NAME_ASC;
@@ -215,6 +217,8 @@ public final class StorageClientState {
         this.totalEntries = 0;
         this.receivedEntries = 0;
         this.rows.clear();
+        this.cachedTotalCount = 0L;
+        this.totalCountDirty = false;
         this.view.clear();
         this.viewDirty = false;
         this.header = null;
@@ -246,6 +250,8 @@ public final class StorageClientState {
         this.totalEntries = payload.typeCount();
         this.receivedEntries = 0;
         this.rows.clear();
+        this.cachedTotalCount = 0L;
+        this.totalCountDirty = false;
         this.view.clear();
         this.viewDirty = false;
         this.header = payload;
@@ -267,6 +273,7 @@ public final class StorageClientState {
                 return markResync();
             }
             this.rows.put(entry.typeId(), new Row(entry.typeId(), entry.count(), entry.descriptor()));
+            this.totalCountDirty = true;
         }
         this.receivedEntries += payload.entries().size();
         this.expectedChunkSeq++;
@@ -302,6 +309,7 @@ public final class StorageClientState {
             }
             if (entry.newCount() == 0L) {
                 this.rows.remove(entry.typeId());
+                this.totalCountDirty = true;
                 continue;
             }
             ItemStack descriptor = entry.descriptor();
@@ -316,6 +324,7 @@ public final class StorageClientState {
             } else {
                 this.rows.put(entry.typeId(), new Row(entry.typeId(), entry.newCount(), descriptor));
             }
+            this.totalCountDirty = true;
         }
         this.localRevision = payload.revision();
         // Coalesce bursts of delta packets into one rebuild on the next view read.
@@ -413,11 +422,15 @@ public final class StorageClientState {
     }
 
     public long derivedTotalCount() {
-        long total = 0L;
-        for (Row row : this.rows.values()) {
-            total += row.count;
+        if (this.totalCountDirty) {
+            long total = 0L;
+            for (Row row : this.rows.values()) {
+                total += row.count;
+            }
+            this.cachedTotalCount = total;
+            this.totalCountDirty = false;
         }
-        return total;
+        return this.cachedTotalCount;
     }
 
     public boolean markResync() {
