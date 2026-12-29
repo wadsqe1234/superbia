@@ -118,8 +118,8 @@ class MigratedDataResourcesTest {
     @Test
     void everyRegisteredItemHasTargetInfoDefinition() throws IOException {
         List<Path> definitions = jsonFiles(resourceDirectory("/assets/superbia/items"));
-        // Previous definitions + the 4 R2 animal armors + the R3 Origin Core - Virtual Universe + 3 exclusive gear.
-        assertEquals(63, definitions.size());
+        // Previous definitions + the 4 R2 animal armors + the R3 Origin Core - Virtual Universe + 6 exclusive gear.
+        assertEquals(66, definitions.size());
         int shieldSpecial = 0;
         for (Path definition : definitions) {
             JsonObject model = readObject(definition).getAsJsonObject("model");
@@ -150,6 +150,12 @@ class MigratedDataResourcesTest {
                 assertEquals("minecraft:select", type);
                 assertEquals("minecraft:display_context", model.get("property").getAsString());
                 assertEquals("superbia:item/artificial_bedrock_spear_in_hand",
+                        model.getAsJsonObject("fallback").get("model").getAsString());
+                assertEquals(1, model.getAsJsonArray("cases").size());
+            } else if (definition.getFileName().toString().equals("superbia_spear.json")) {
+                assertEquals("minecraft:select", type);
+                assertEquals("minecraft:display_context", model.get("property").getAsString());
+                assertEquals("superbia:item/superbia_spear_in_hand",
                         model.getAsJsonObject("fallback").get("model").getAsString());
                 assertEquals(1, model.getAsJsonArray("cases").size());
             } else {

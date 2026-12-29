@@ -16,7 +16,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  *
  * <p>{@link LivingIncomingDamageEvent} is fired for every {@link LivingEntity} (not only players)
  * after invulnerability checks and before any mitigation. Cancelling it here means a horse or wolf
- * wearing Starflow Horse Armor / Stellar Hunter Wolf Armor takes no damage from the event,
+ * wearing a Superbia animal armor (horse, wolf, nautilus or harness) takes no damage from the event,
  * regardless of armor toughness, armor-piercing tags or vanilla durability absorption. Only the
  * wearer carrying our armor in its BODY slot is affected; entities without either item are untouched.
  * The two Artificial Bedrock animal armors are intentionally not handled here.</p>
@@ -33,14 +33,16 @@ public final class SuperbiaAnimalArmorGuard {
         }
         ItemStack bodyArmor = wearer.getItemBySlot(EquipmentSlot.BODY);
         if (bodyArmor.is(ModItems.SUPERBIA_HORSE_ARMOR.get())
-                || bodyArmor.is(ModItems.SUPERBIA_WOLF_ARMOR.get())) {
+                || bodyArmor.is(ModItems.SUPERBIA_WOLF_ARMOR.get())
+                || bodyArmor.is(ModItems.SUPERBIA_NAUTILUS_ARMOR.get())
+                || bodyArmor.is(ModItems.SUPERBIA_HARNESS.get())) {
             event.setCanceled(true);
         }
     }
 
     /**
      * Server-side cleanup fallback for effects already present (or applied while the mixin was
-     * bypassed/unavailable) on any entity wearing the two Superbia animal armors. Entry rejection
+     * bypassed/unavailable) on any entity wearing a Superbia animal armor. Entry rejection
      * in {@code MixinLivingEntityEffects} remains the zero-delay primary defense.
      */
     @SubscribeEvent

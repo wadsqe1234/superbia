@@ -95,7 +95,7 @@ class ArtificialBedrockExclusiveGearTest {
             assertTrue(api.contains("Supplier<Item> " + field + " = ModItems." + field + "::get;"));
         }
         String contract = read(Path.of("docs/extension-contract.md"));
-        assertTrue(contract.contains("34 tools, equipment and utility items"));
+        assertTrue(contract.contains("37 tools, equipment and utility items"));
         for (String field : new String[]{"ARTIFICIAL_BEDROCK_SPEAR", "ARTIFICIAL_BEDROCK_NAUTILUS_ARMOR",
                 "ARTIFICIAL_BEDROCK_HARNESS"}) {
             assertTrue(contract.contains("`" + field + "`"));
@@ -303,7 +303,7 @@ class ArtificialBedrockExclusiveGearTest {
 
         for (String lang : new String[]{"zh_cn.json", "en_us.json"}) {
             JsonObject text = json(ASSETS.resolve("lang/" + lang));
-            assertEquals(451, text.size(), lang + " key count");
+            assertEquals(457, text.size(), lang + " key count (451 + 6 Superbia-exclusive item keys)");
             for (String id : new String[]{"artificial_bedrock_spear", "artificial_bedrock_nautilus_armor",
                     "artificial_bedrock_harness"}) {
                 assertTrue(text.has("item.superbia." + id), lang + " missing name for " + id);
@@ -318,8 +318,12 @@ class ArtificialBedrockExclusiveGearTest {
         assertTrue(en.contains("\"item.superbia.artificial_bedrock_spear\": \"Artificial Bedrock Spear\""));
         assertTrue(en.contains("\"item.superbia.artificial_bedrock_nautilus_armor\": \"Artificial Bedrock Nautilus Armor\""));
         assertTrue(en.contains("\"item.superbia.artificial_bedrock_harness\": \"Artificial Bedrock Harness\""));
-        assertTrue(zh.contains("10 点攻击伤害") && zh.contains("0.87"));
-        assertTrue(en.contains("10 attack damage") && en.contains("0.87"));
+        assertFalse(json(ASSETS.resolve("lang/zh_cn.json")).get("guide.superbia.artificial_bedrock_gear.text")
+                        .getAsString().contains("人造基岩矛"),
+                "the Artificial Bedrock Spear has no dedicated guide description");
+        assertFalse(json(ASSETS.resolve("lang/en_us.json")).get("guide.superbia.artificial_bedrock_gear.text")
+                        .getAsString().contains("Artificial Bedrock Spear"),
+                "the Artificial Bedrock Spear has no dedicated guide description");
         assertTrue(zh.contains("所有人造基岩动物铠甲都拥有较高的防护属性和无限的耐久度。"));
         assertTrue(en.contains("All Artificial Bedrock animal armors have high protection and infinite durability."));
         assertFalse(zh.contains("无法染色"), "the guide now uses the shared condensed animal-armor paragraph");

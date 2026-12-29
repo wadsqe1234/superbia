@@ -61,7 +61,7 @@ class VirtualUniverseRemovalTest {
         }
         for (String lang : new String[]{"zh_cn.json", "en_us.json"}) {
             JsonObject langJson = json(ASSETS.resolve("lang/" + lang));
-            assertEquals(451, langJson.size(), lang + " should keep 445 post-removal keys plus 6 exclusive-gear keys");
+            assertEquals(457, langJson.size(), lang + " should keep 445 post-removal plus 6+6 exclusive item keys");
             for (String removedKey : new String[]{
                     "item.superbia.virtual_universe",
                     "item.superbia.virtual_universe.desc",

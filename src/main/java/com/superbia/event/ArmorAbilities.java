@@ -100,18 +100,20 @@ public final class ArmorAbilities {
         return is(player, EquipmentSlot.CHEST, ModItems.SUPERBIA_CHESTPLATE.get());
     }
 
-    /** True when the entity carries Starflow Horse Armor or Stellar Hunter Wolf Armor in its BODY slot. */
+    /** True when the entity carries a Superbia animal armor (horse, wolf, nautilus or harness) in its BODY slot. */
     public static boolean isWearingSuperbiaAnimalArmor(LivingEntity entity) {
         if (entity == null) {
             return false;
         }
         var body = entity.getItemBySlot(EquipmentSlot.BODY);
         return body.is(ModItems.SUPERBIA_HORSE_ARMOR.get())
-                || body.is(ModItems.SUPERBIA_WOLF_ARMOR.get());
+                || body.is(ModItems.SUPERBIA_WOLF_ARMOR.get())
+                || body.is(ModItems.SUPERBIA_NAUTILUS_ARMOR.get())
+                || body.is(ModItems.SUPERBIA_HARNESS.get());
     }
 
     /**
-     * Effect protection shared by the Superbia chestplate (players) and the two Superbia animal
+     * Effect protection shared by the Superbia chestplate (players) and the Superbia animal
      * armors (any LivingEntity wearing one in its BODY slot): newly applied non-beneficial effects
      * are rejected at the source and existing ones are removed by the server tick.
      */

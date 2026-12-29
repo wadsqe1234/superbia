@@ -153,6 +153,8 @@ class SuperbiaMountArmorAssetTest {
         String tag = read(Path.of("src/main/resources/data/minecraft/tags/item/freeze_immune_wearables.json"));
         assertTrue(tag.contains("superbia:superbia_horse_armor"));
         assertTrue(tag.contains("superbia:superbia_wolf_armor"));
+        assertTrue(tag.contains("superbia:superbia_nautilus_armor"));
+        assertTrue(tag.contains("superbia:superbia_harness"));
         // Artificial Bedrock animal armors were not requested to be freeze immune.
         assertFalse(tag.contains("superbia:artificial_bedrock_horse_armor"));
         assertFalse(tag.contains("superbia:artificial_bedrock_wolf_armor"));
@@ -163,6 +165,8 @@ class SuperbiaMountArmorAssetTest {
         Set<String> immortal = jsonStrings(read(TAGS.resolve("immortal.json")));
         assertTrue(immortal.contains("superbia:superbia_horse_armor"));
         assertTrue(immortal.contains("superbia:superbia_wolf_armor"));
+        assertTrue(immortal.contains("superbia:superbia_nautilus_armor"));
+        assertTrue(immortal.contains("superbia:superbia_harness"));
     }
 
     @Test
@@ -170,7 +174,7 @@ class SuperbiaMountArmorAssetTest {
         Set<String> compressor = jsonStrings(read(TAGS.resolve("compressor_blacklist.json")));
         Set<String> harden = jsonStrings(read(TAGS.resolve("harden.json")));
         for (String id : new String[]{"artificial_bedrock_horse_armor", "artificial_bedrock_wolf_armor",
-                "superbia_horse_armor", "superbia_wolf_armor"}) {
+                "superbia_horse_armor", "superbia_wolf_armor", "superbia_nautilus_armor", "superbia_harness"}) {
             assertTrue(compressor.contains("superbia:" + id), id + " must be in compressor_blacklist");
         }
         assertTrue(harden.contains("superbia:artificial_bedrock_horse_armor"));
@@ -178,6 +182,8 @@ class SuperbiaMountArmorAssetTest {
         // immortal is the complete upgrade of harden; the two Superbia armors are immortal and stay out of harden.
         assertFalse(harden.contains("superbia:superbia_horse_armor"));
         assertFalse(harden.contains("superbia:superbia_wolf_armor"));
+        assertFalse(harden.contains("superbia:superbia_nautilus_armor"));
+        assertFalse(harden.contains("superbia:superbia_harness"));
     }
 
     @Test
@@ -218,8 +224,11 @@ class SuperbiaMountArmorAssetTest {
         int boots = source.indexOf("output.accept(SUPERBIA_BOOTS.get());");
         int horse = source.indexOf("output.accept(SUPERBIA_HORSE_ARMOR.get());");
         int wolf = source.indexOf("output.accept(SUPERBIA_WOLF_ARMOR.get());");
-        assertTrue(boots >= 0 && horse > boots && wolf > horse, "order: boots < horse < wolf");
-        assertEquals(wolf, source.lastIndexOf("output.accept("), "wolf armor must be the final creative-tab entry");
+        int nautilus = source.indexOf("output.accept(SUPERBIA_NAUTILUS_ARMOR.get());");
+        int harness = source.indexOf("output.accept(SUPERBIA_HARNESS.get());");
+        assertTrue(boots >= 0 && horse > boots && wolf > horse && nautilus > wolf && harness > nautilus,
+                "order: boots < horse < wolf < nautilus < harness");
+        assertEquals(harness, source.lastIndexOf("output.accept("), "harness must be the final creative-tab entry");
         // Artificial Bedrock animal armors sit directly after the Artificial Bedrock armor set.
         int artBoots = source.indexOf("output.accept(ARTIFICIAL_BEDROCK_BOOTS.get());");
         int artHorse = source.indexOf("output.accept(ARTIFICIAL_BEDROCK_HORSE_ARMOR.get());");
@@ -229,7 +238,8 @@ class SuperbiaMountArmorAssetTest {
 
     @Test
     void guiStarMasksCoverExactlyTheIconSilhouettesForTheCosmicOverlay() throws IOException {
-        for (String id : new String[]{"superbia_horse_armor", "superbia_wolf_armor"}) {
+        for (String id : new String[]{"superbia_horse_armor", "superbia_wolf_armor",
+                "superbia_nautilus_armor", "superbia_harness"}) {
             BufferedImage icon = ImageIO.read(ASSETS.resolve("textures/item/" + id + ".png").toFile());
             BufferedImage mask = ImageIO.read(ASSETS.resolve("textures/mask/" + id + "_mask.png").toFile());
             assertEquals(16, mask.getWidth(), id + " mask width");
@@ -247,7 +257,14 @@ class SuperbiaMountArmorAssetTest {
                     }
                 }
             }
-            assertEquals(id.contains("horse") ? 89 : 74, covered, id + " silhouette coverage");
+            int expected = switch (id) {
+                case "superbia_horse_armor" -> 89;
+                case "superbia_wolf_armor" -> 74;
+                case "superbia_nautilus_armor" -> 152;
+                case "superbia_harness" -> 163;
+                default -> throw new IllegalStateException(id);
+            };
+            assertEquals(expected, covered, id + " silhouette coverage");
         }
     }
 

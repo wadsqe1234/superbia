@@ -52,12 +52,13 @@ repositories of its optional development dependencies available.
 
 ### `SuperbiaItems`
 
-`Supplier<Item>` constants for the 34 tools, equipment and utility items.
+`Supplier<Item>` constants for the 37 tools, equipment and utility items.
 Accessors are lazy; call `.get()` at runtime only, never while registries are still being built.
 
 - Superbia series: `SUPERBIA_SWORD`, `SUPERBIA_BOW`, `SUPERBIA_PICKAXE`, `SUPERBIA_AXE`, `SUPERBIA_SHOVEL`,
   `SUPERBIA_HOE`, `SUPERBIA_HELMET`, `SUPERBIA_CHESTPLATE`, `SUPERBIA_LEGGINGS`, `SUPERBIA_BOOTS`,
-  `SUPERBIA_HORSE_ARMOR`, `SUPERBIA_WOLF_ARMOR`
+  `SUPERBIA_HORSE_ARMOR`, `SUPERBIA_WOLF_ARMOR`, `SUPERBIA_SPEAR`, `SUPERBIA_NAUTILUS_ARMOR`,
+  `SUPERBIA_HARNESS`
 - Artificial bedrock series: `ARTIFICIAL_BEDROCK_SWORD`, `ARTIFICIAL_BEDROCK_PICKAXE`, `ARTIFICIAL_BEDROCK_AXE`,
   `ARTIFICIAL_BEDROCK_SHOVEL`, `ARTIFICIAL_BEDROCK_HOE`, `ARTIFICIAL_BEDROCK_BOW`, `ARTIFICIAL_BEDROCK_HELMET`,
   `ARTIFICIAL_BEDROCK_CHESTPLATE`, `ARTIFICIAL_BEDROCK_LEGGINGS`, `ARTIFICIAL_BEDROCK_BOOTS`,

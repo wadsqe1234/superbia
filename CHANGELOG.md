@@ -112,9 +112,37 @@ Version 1.1.1 was the **first public release**.
     spear joins `minecraft:spears`, the harness joins `minecraft:harnesses`, and all three join
     the compressor blacklist and harden tags. `SuperbiaItems` adds the three read-only accessors
     (31 → 34), with the extension contract updated.
+- **26.1.2-exclusive Superbia gear (second batch)**: three new Superbia-series items — no crafting
+  recipes yet (to be supplied by the author in a later batch):
+  - **Abyssal Elegy Nautilus Armor** (`superbia:superbia_nautilus_armor`): BODY equipment with
+    30 armor, 20 armor toughness and 100% knockback resistance. Equippable through vanilla
+    `nautilusArmor` behavior with its own `superbia_nautilus` equipment asset; wears the same
+    Superbia armor-series palette as the existing Superbia animal armors, with a 0.35-opacity
+    starfield overlay layer on nautilus and zombie nautilus renderers.
+  - **Galaxy Roamer Harness** (`superbia:superbia_harness`): BODY equipment with 30 armor and
+    20 armor toughness. Vanilla harness behavior (allowed entities, shearing, interaction
+    equipping) with its own `superbia_harness` equipment asset, undyeable; starfield overlay
+    layer on adult and baby happy ghasts.
+  - **Dimensional Rift Spear** (`superbia:superbia_spear`): 5 attack damage, 0.87 attack speed,
+    unbreakable with the label hidden, no repair/enchantability; its right-click charge
+    currently matches the vanilla netherite spear (to be tuned later). GUI and in-hand models
+    follow the Superbia tool palette, and the spearhead pixels carry a starfield overlay in the
+    same way as the Superbia sword blade.
+  - Both animal armors keep the existing Superbia animal-armor abilities (wearer immune to
+    damage and freezing, beneficial-only status effects, tick cleanup). All three join the
+    `immortal` and `compressor_blacklist` tags; the spear joins `anti_disarm` and
+    `minecraft:spears`, the armors join `freeze_immune_wearables`, and the harness joins
+    `minecraft:harnesses`. The Superbia Tools and Superbia Gear guide entries list the new items
+    (without recipes); names are red, descriptions and both languages updated (457 keys each).
+    `SuperbiaItems` adds three read-only accessors (34 → 37), with the extension contract updated.
+    The initial textures and masks are procedural placeholders for the art session to refine.
 
 ### Changed
 
+- The **Artificial Bedrock Spear** no longer has a dedicated description in the Artificial
+  Bedrock Gear guide text: its sentence was removed from both languages (the general paragraph
+  above already covers it). The Superbia Tools guide now describes the Dimensional Rift Spear,
+  and the Superbia Gear guide lists the two new Superbia animal armors.
 - The **Artificial Bedrock Spear** right-click charge was tuned: `damageMultiplier` increased
   from 1.2 to 1.4 and `delay` shortened from 0.4 s to 0.35 s (8 → 7 ticks). All other charge
   parameters (`attackDuration` 1.15, dismount/knockback/damage windows and thresholds) remain

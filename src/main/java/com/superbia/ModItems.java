@@ -7,6 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Unit;
@@ -23,6 +24,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.enchantment.Repairable;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
@@ -225,6 +227,14 @@ public final class ModItems {
                             .component(DataComponents.ENCHANTABLE,
                                     (net.minecraft.world.item.enchantment.Enchantable) null));
 
+    /** Dimension Rift Spear: 5 attack damage, 0.87 attack speed, unbreakable with hidden label; charge matches netherite spear. */
+    public static final DeferredItem<Item> SUPERBIA_SPEAR = ITEMS.registerSimpleItem(
+            "superbia_spear",
+            props -> superbiaToolProps(props, "superbia_spear")
+                    .spear(ToolMaterial.NETHERITE, 1.15F, 1.2F, 0.4F, 2.5F, 9.0F, 5.5F, 5.1F, 8.75F, 4.6F)
+                    .component(DataComponents.REPAIRABLE, (Repairable) null)
+                    .component(DataComponents.ENCHANTABLE, null));
+
     /** Pride bow: 500 max base damage scaled by draw, no ammo required, automatic full-draw fire. */
     public static final DeferredItem<com.superbia.item.SuperbiaBowItem> SUPERBIA_BOW =
             ITEMS.registerItem("superbia_bow", com.superbia.item.SuperbiaBowItem::new,
@@ -322,10 +332,19 @@ public final class ModItems {
 
     /** Vanilla harness Equippable behavior with the Artificial Bedrock equipment asset (fixed, non-dyeable). */
     private static Equippable artificialBedrockHarnessEquippable() {
+        return harnessEquippable(ModArmorMaterials.ARTIFICIAL_BEDROCK_HARNESS_ASSET);
+    }
+
+    /** Vanilla harness Equippable behavior with the Superbia equipment asset. */
+    private static Equippable superbiaHarnessEquippable() {
+        return harnessEquippable(ModArmorMaterials.SUPERBIA_HARNESS_ASSET);
+    }
+
+    private static Equippable harnessEquippable(ResourceKey<EquipmentAsset> asset) {
         var entityGetter = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.ENTITY_TYPE);
         return Equippable.builder(EquipmentSlot.BODY)
                 .setEquipSound(SoundEvents.HARNESS_EQUIP)
-                .setAsset(ModArmorMaterials.ARTIFICIAL_BEDROCK_HARNESS_ASSET)
+                .setAsset(asset)
                 .setAllowedEntities(entityGetter.getOrThrow(EntityTypeTags.CAN_EQUIP_HARNESS))
                 .setEquipOnInteract(true)
                 .setCanBeSheared(true)
@@ -355,6 +374,25 @@ public final class ModItems {
                             TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true))
                     .component(DataComponents.ITEM_NAME,
                             Component.translatable("item.superbia.superbia_wolf_armor")
+                                    .withStyle(ChatFormatting.RED)));
+
+    /** Abyssal Elegy Nautilus Armor: 30 armor, 20 toughness, 100% knockback resistance; red display name. */
+    public static final DeferredItem<Item> SUPERBIA_NAUTILUS_ARMOR = ITEMS.registerSimpleItem(
+            "superbia_nautilus_armor",
+            props -> props.rarity(Rarity.EPIC).fireResistant()
+                    .nautilusArmor(ModArmorMaterials.SUPERBIA_NAUTILUS)
+                    .component(DataComponents.ITEM_NAME,
+                            Component.translatable("item.superbia.superbia_nautilus_armor")
+                                    .withStyle(ChatFormatting.RED)));
+
+    /** Galaxy Roamer Harness: 30 armor, 20 toughness, vanilla harness behavior; red display name. */
+    public static final DeferredItem<Item> SUPERBIA_HARNESS = ITEMS.registerSimpleItem(
+            "superbia_harness",
+            props -> props.rarity(Rarity.EPIC).fireResistant().stacksTo(1)
+                    .attributes(ModArmorMaterials.SUPERBIA_HARNESS.createAttributes(ArmorType.BODY))
+                    .component(DataComponents.EQUIPPABLE, superbiaHarnessEquippable())
+                    .component(DataComponents.ITEM_NAME,
+                            Component.translatable("item.superbia.superbia_harness")
                                     .withStyle(ChatFormatting.RED)));
 
     private static Item.Properties applyArmorAttributes(Item.Properties props, ArmorMaterial material,
@@ -541,6 +579,7 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_DARK_MATTER_MACE.get());
                         output.accept(UNSTABLE_SUPERBIA_BOMB.get());
                         output.accept(SUPERBIA_SWORD.get());
+                        output.accept(SUPERBIA_SPEAR.get());
                         output.accept(SUPERBIA_BOW.get());
                         output.accept(SUPERBIA_PICKAXE.get());
                         output.accept(SUPERBIA_AXE.get());
@@ -553,6 +592,8 @@ public final class ModItems {
                         // Superbia animal armors: after the full Superbia armor set, last in the tab.
                         output.accept(SUPERBIA_HORSE_ARMOR.get());
                         output.accept(SUPERBIA_WOLF_ARMOR.get());
+                        output.accept(SUPERBIA_NAUTILUS_ARMOR.get());
+                        output.accept(SUPERBIA_HARNESS.get());
                     })
                     .build());
 }

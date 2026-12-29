@@ -89,7 +89,9 @@ public final class CosmicOverlayItemModel implements ItemModel {
         /** 固定遮罩（剑、镐、斧、锹、锄、锭、粒、四件盔甲）。 */
         STATIC,
         /** 弓：按原版 using_item + use_duration 条件在 4 段拉弓外观间切换。 */
-        BOW
+        BOW,
+        /** 矛：与 items JSON 的 display_context 选择一致，GUI/展示用图标变体，手持用 in-hand 变体。 */
+        SPEAR
     }
 
     /** 覆层图案风格：默认球面星海，或本源核心专属的“群星万象”。 */
@@ -111,13 +113,15 @@ public final class CosmicOverlayItemModel implements ItemModel {
     private final Variant bowPulling0;
     private final Variant bowPulling1;
     private final Variant bowPulling2;
+    /** 矛的 in-hand 变体；其它 Kind 为 null。 */
+    private final Variant alternateVariant;
 
     private final Map<TextureAtlasSprite, List<BakedQuad>> quadsBySprite = new IdentityHashMap<>();
     private final Map<TextureAtlasSprite, Vector3fc[]> extentsBySprite = new IdentityHashMap<>();
 
     private CosmicOverlayItemModel(ItemModel delegate, Kind kind, OverlayStyle style, ItemTransforms transforms,
                                    Variant fixedVariant, Variant bowIdle, Variant bowPulling0,
-                                   Variant bowPulling1, Variant bowPulling2) {
+                                   Variant bowPulling1, Variant bowPulling2, Variant alternateVariant) {
         this.delegate = delegate;
         this.kind = kind;
         this.style = style;
@@ -127,6 +131,7 @@ public final class CosmicOverlayItemModel implements ItemModel {
         this.bowPulling0 = bowPulling0;
         this.bowPulling1 = bowPulling1;
         this.bowPulling2 = bowPulling2;
+        this.alternateVariant = alternateVariant;
     }
 
     // ------------------------------------------------------------------ 构造入口（由 SuperbiaClient.addCosmicOverlay 调用）
@@ -148,7 +153,7 @@ public final class CosmicOverlayItemModel implements ItemModel {
                                                        String maskName, OverlayStyle style) {
         Variant v = variant("superbia:item/" + itemName, "superbia:mask/" + maskName);
         ItemTransforms transforms = kind == Kind.BOW ? BOW_TRANSFORMS : (isHandheld(itemName) ? HANDHELD_TRANSFORMS : GENERATED_TRANSFORMS);
-        return new CosmicOverlayItemModel(delegate, kind, style, transforms, v, null, null, null, null);
+        return new CosmicOverlayItemModel(delegate, kind, style, transforms, v, null, null, null, null, null);
     }
 
     /** 弓：4 段拉弓变体（idle=bow、pulling_0/1/2），模型父级带 {@code superbia_bow} 的自定义 display。 */
@@ -157,7 +162,19 @@ public final class CosmicOverlayItemModel implements ItemModel {
                 variant("superbia:item/superbia_bow", "superbia:mask/superbia_bow_head_mask"),
                 variant("superbia:item/superbia_bow_pulling_0", "superbia:mask/superbia_bow_pulling_0_mask"),
                 variant("superbia:item/superbia_bow_pulling_1", "superbia:mask/superbia_bow_pulling_1_mask"),
-                variant("superbia:item/superbia_bow_pulling_2", "superbia:mask/superbia_bow_pulling_2_mask"));
+                variant("superbia:item/superbia_bow_pulling_2", "superbia:mask/superbia_bow_pulling_2_mask"), null);
+    }
+
+    /**
+     * 矛：GUI/ground/fixed/on_shelf 用 16×16 图标与对应矛头遮罩；其余 display_context（手持/展示等）
+     * 用 32×32 in-hand 贴图与对应矛头遮罩，变换沿用原版 {@code spear_in_hand} 的 display。
+     */
+    public static CosmicOverlayItemModel spearOverlay(ItemModel delegate) {
+        return new CosmicOverlayItemModel(
+                delegate, Kind.SPEAR, OverlayStyle.COSMIC_SHELL, GENERATED_TRANSFORMS,
+                variant("superbia:item/superbia_spear", "superbia:mask/superbia_spear_head_mask"),
+                null, null, null, null,
+                variant("superbia:item/superbia_spear_in_hand", "superbia:mask/superbia_spear_in_hand_head_mask"));
     }
 
     private static Variant variant(String sprite, String mask) {
@@ -172,6 +189,14 @@ public final class CosmicOverlayItemModel implements ItemModel {
         };
     }
 
+    /** Matches the cases in the spear items JSON: only these contexts use the 16×16 GUI icon model. */
+    private static boolean isSpearInHandContext(ItemDisplayContext context) {
+        return context != ItemDisplayContext.GUI
+                && context != ItemDisplayContext.GROUND
+                && context != ItemDisplayContext.FIXED
+                && context != ItemDisplayContext.ON_SHELF;
+    }
+
     // ------------------------------------------------------------------ ItemModel
 
     @Override
@@ -181,7 +206,16 @@ public final class CosmicOverlayItemModel implements ItemModel {
         this.delegate.update(output, stack, resolver, displayContext, level, owner, seed);
 
         // 2) 选本次要画的覆层变体。
-        Variant variant = this.kind == Kind.BOW ? selectBowVariant(stack, owner) : this.fixedVariant;
+        boolean spearInHand = false;
+        Variant variant;
+        if (this.kind == Kind.BOW) {
+            variant = selectBowVariant(stack, owner);
+        } else if (this.kind == Kind.SPEAR) {
+            spearInHand = isSpearInHandContext(displayContext);
+            variant = spearInHand ? this.alternateVariant : this.fixedVariant;
+        } else {
+            variant = this.fixedVariant;
+        }
         if (variant == null) {
             return;
         }
@@ -226,7 +260,10 @@ public final class CosmicOverlayItemModel implements ItemModel {
         ItemStackRenderState.LayerRenderState layer = output.newLayer();
         layer.setExtents(() -> extents);
         layer.setLocalTransform(IDENTITY);
-        layer.setItemTransform(this.transforms.getTransform(displayContext));
+        ItemTransforms itemTransforms = this.kind == Kind.SPEAR
+                ? (spearInHand ? SPEAR_IN_HAND_TRANSFORMS : GENERATED_TRANSFORMS)
+                : this.transforms;
+        layer.setItemTransform(itemTransforms.getTransform(displayContext));
         layer.setUsesBlockLight(false);
         layer.setParticleMaterial(new Material.Baked(itemSprite, false));
 
@@ -324,10 +361,16 @@ public final class CosmicOverlayItemModel implements ItemModel {
     /** 构造一个 {@link ItemTransform}：旋转（度）、平移（1/16 方块，与 JSON 一致在后乘以 0.0625）、等比缩放。 */
     private static ItemTransform transform(float rotX, float rotY, float rotZ,
                                            float tx, float ty, float tz, float scale) {
+        return transform(rotX, rotY, rotZ, tx, ty, tz, scale, scale, scale);
+    }
+
+    /** Same as above with a non-uniform scale (spear in-hand display uses anisotropic scale). */
+    private static ItemTransform transform(float rotX, float rotY, float rotZ,
+                                           float tx, float ty, float tz, float sx, float sy, float sz) {
         return new ItemTransform(
                 new Vector3f(rotX, rotY, rotZ),
                 new Vector3f(tx, ty, tz).mul(0.0625F),
-                new Vector3f(scale, scale, scale));
+                new Vector3f(sx, sy, sz));
     }
 
     /** {@code assets/minecraft/models/item/generated.json} 的 display 变换（其余上下文 NO_TRANSFORM）。 */
@@ -346,6 +389,13 @@ public final class CosmicOverlayItemModel implements ItemModel {
             transform(-80.0F, -280.0F, 40.0F, -1.0F, -2.0F, 2.5F, 0.9F),
             transform(0.0F, -90.0F, 25.0F, 1.13F, 3.2F, 1.13F, 0.68F),
             transform(0.0F, 90.0F, -25.0F, 1.13F, 3.2F, 1.13F, 0.68F));
+
+    /** {@code assets/minecraft/models/item/spear_in_hand.json}（generated 基座 + 四个手持覆盖）。 */
+    private static final ItemTransforms SPEAR_IN_HAND_TRANSFORMS = generated(
+            transform(5.0F, 270.0F, -40.0F, 0.0F, 2.0F, 2.0F, 1.7F, 1.7F, 0.85F),
+            transform(5.0F, -270.0F, 40.0F, 0.0F, 2.0F, 2.0F, 1.7F, 1.7F, 0.85F),
+            transform(-20.0F, 90.0F, -35.0F, 3.13F, 2.0F, 0.13F, 1.36F, 1.36F, 0.68F),
+            transform(-20.0F, -90.0F, 35.0F, 3.13F, 2.0F, 0.13F, 1.36F, 1.36F, 0.68F));
 
     /**
      * 以 generated 的 ground/head/fixed 为基，按需覆盖四个手持上下文（null 表示沿用 generated 的值：

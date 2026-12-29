@@ -91,6 +91,7 @@ public final class ItemDescriptions {
 
         // 傲慢武器 / 工具
         put(map, ModItems.SUPERBIA_SWORD.get(), "superbia_sword");
+        put(map, ModItems.SUPERBIA_SPEAR.get(), "superbia_spear");
         put(map, ModItems.SUPERBIA_PICKAXE.get(), "superbia_pickaxe");
         put(map, ModItems.SUPERBIA_AXE.get(), "superbia_axe");
         put(map, ModItems.SUPERBIA_SHOVEL.get(), "superbia_shovel");
@@ -104,6 +105,8 @@ public final class ItemDescriptions {
         put(map, ModItems.SUPERBIA_BOOTS.get(), "superbia_boots");
         put(map, ModItems.SUPERBIA_HORSE_ARMOR.get(), "superbia_horse_armor");
         put(map, ModItems.SUPERBIA_WOLF_ARMOR.get(), "superbia_wolf_armor");
+        put(map, ModItems.SUPERBIA_NAUTILUS_ARMOR.get(), "superbia_nautilus_armor");
+        put(map, ModItems.SUPERBIA_HARNESS.get(), "superbia_harness");
 
         // 人造基岩武器 / 工具 / 弓 / 盔甲
         put(map, ModItems.ARTIFICIAL_BEDROCK_SWORD.get(), "artificial_bedrock_sword");

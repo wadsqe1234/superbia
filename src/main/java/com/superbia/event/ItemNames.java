@@ -50,6 +50,7 @@ public final class ItemNames {
 
         // 傲慢武器 / 工具 / 盔甲
         red(event, ModItems.SUPERBIA_SWORD.get(), "item.superbia.superbia_sword");
+        red(event, ModItems.SUPERBIA_SPEAR.get(), "item.superbia.superbia_spear");
         red(event, ModItems.SUPERBIA_BOW.get(), "item.superbia.superbia_bow");
         red(event, ModItems.SUPERBIA_PICKAXE.get(), "item.superbia.superbia_pickaxe");
         red(event, ModItems.SUPERBIA_AXE.get(), "item.superbia.superbia_axe");
@@ -61,6 +62,8 @@ public final class ItemNames {
         red(event, ModItems.SUPERBIA_BOOTS.get(), "item.superbia.superbia_boots");
         red(event, ModItems.SUPERBIA_HORSE_ARMOR.get(), "item.superbia.superbia_horse_armor");
         red(event, ModItems.SUPERBIA_WOLF_ARMOR.get(), "item.superbia.superbia_wolf_armor");
+        red(event, ModItems.SUPERBIA_NAUTILUS_ARMOR.get(), "item.superbia.superbia_nautilus_armor");
+        red(event, ModItems.SUPERBIA_HARNESS.get(), "item.superbia.superbia_harness");
         red(event, ModItems.PRIDE_ORIGIN_CORE.get(), "item.superbia.pride_origin_core");
 
         // 人造黑洞系列方块物品（沿用方块名键，与旧线一致）

@@ -6,10 +6,14 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.entity.HorseRenderer;
+import net.minecraft.client.renderer.entity.HappyGhastRenderer;
+import net.minecraft.client.renderer.entity.NautilusRenderer;
 import net.minecraft.client.renderer.entity.WolfRenderer;
+import net.minecraft.client.renderer.entity.ZombieNautilusRenderer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.nautilus.Nautilus;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -99,7 +103,9 @@ public final class SuperbiaClient {
             Map.entry("superbia_leggings", "superbia_leggings_mask"),
             Map.entry("superbia_boots", "superbia_boots_mask"),
             Map.entry("superbia_horse_armor", "superbia_horse_armor_mask"),
-            Map.entry("superbia_wolf_armor", "superbia_wolf_armor_mask"));
+            Map.entry("superbia_wolf_armor", "superbia_wolf_armor_mask"),
+            Map.entry("superbia_nautilus_armor", "superbia_nautilus_armor_mask"),
+            Map.entry("superbia_harness", "superbia_harness_mask"));
 
     /**
      * 给带星空覆层的物品套一层 {@link CosmicOverlayItemModel}（mod 总线，仅客户端）。
@@ -135,6 +141,11 @@ public final class SuperbiaClient {
         ItemModel bow = models.get(bowId);
         if (bow != null && !(bow instanceof CosmicOverlayItemModel)) {
             models.put(bowId, CosmicOverlayItemModel.bowOverlay(bow));
+        }
+        Identifier spearId = Identifier.fromNamespaceAndPath(Superbia.MODID, "superbia_spear");
+        ItemModel spear = models.get(spearId);
+        if (spear != null && !(spear instanceof CosmicOverlayItemModel)) {
+            models.put(spearId, CosmicOverlayItemModel.spearOverlay(spear));
         }
     }
 
@@ -216,6 +227,18 @@ public final class SuperbiaClient {
         WolfRenderer wolf = event.getRenderer(EntityType.WOLF);
         if (wolf != null) {
             wolf.addLayer(new SuperbiaWolfArmorLayer(wolf, models));
+        }
+        NautilusRenderer<Nautilus> nautilus = event.getRenderer(EntityType.NAUTILUS);
+        if (nautilus != null) {
+            nautilus.addLayer(new SuperbiaNautilusArmorLayer(nautilus, models));
+        }
+        ZombieNautilusRenderer zombieNautilus = event.getRenderer(EntityType.ZOMBIE_NAUTILUS);
+        if (zombieNautilus != null) {
+            zombieNautilus.addLayer(new SuperbiaNautilusArmorLayer(zombieNautilus, models));
+        }
+        HappyGhastRenderer happyGhast = event.getRenderer(EntityType.HAPPY_GHAST);
+        if (happyGhast != null) {
+            happyGhast.addLayer(new SuperbiaHarnessLayer(happyGhast, models));
         }
     }
 }

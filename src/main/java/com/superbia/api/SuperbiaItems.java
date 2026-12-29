@@ -25,6 +25,9 @@ public final class SuperbiaItems {
     public static final Supplier<Item> SUPERBIA_BOOTS = ModItems.SUPERBIA_BOOTS::get;
     public static final Supplier<Item> SUPERBIA_HORSE_ARMOR = ModItems.SUPERBIA_HORSE_ARMOR::get;
     public static final Supplier<Item> SUPERBIA_WOLF_ARMOR = ModItems.SUPERBIA_WOLF_ARMOR::get;
+    public static final Supplier<Item> SUPERBIA_SPEAR = ModItems.SUPERBIA_SPEAR::get;
+    public static final Supplier<Item> SUPERBIA_NAUTILUS_ARMOR = ModItems.SUPERBIA_NAUTILUS_ARMOR::get;
+    public static final Supplier<Item> SUPERBIA_HARNESS = ModItems.SUPERBIA_HARNESS::get;
 
     // ── 人造基岩系列 ────────────────────────────────────────────────────────
     public static final Supplier<Item> ARTIFICIAL_BEDROCK_SWORD = ModItems.ARTIFICIAL_BEDROCK_SWORD::get;

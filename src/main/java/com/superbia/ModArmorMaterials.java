@@ -38,6 +38,10 @@ public final class ModArmorMaterials {
             ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Superbia.MODID, "superbia_horse"));
     public static final ResourceKey<EquipmentAsset> SUPERBIA_WOLF_ASSET =
             ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Superbia.MODID, "superbia_wolf"));
+    public static final ResourceKey<EquipmentAsset> SUPERBIA_NAUTILUS_ASSET =
+            ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Superbia.MODID, "superbia_nautilus"));
+    public static final ResourceKey<EquipmentAsset> SUPERBIA_HARNESS_ASSET =
+            ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Superbia.MODID, "superbia_harness"));
 
     /** Existing item tag holding artificial bedrock (repair material of the artificial bedrock series). */
     private static final TagKey<Item> ARTIFICIAL_BEDROCK_REPAIR =
@@ -158,4 +162,32 @@ public final class ModArmorMaterials {
             0.0F,
             SUPERBIA_REPAIR,
             SUPERBIA_WOLF_ASSET);
+
+    /**
+     * Abyssal Elegy Nautilus Armor: BODY defense 30, toughness 20, knockback resistance 1.0 (100%).
+     * Target {@code nautilusArmor} consumes the BODY attributes and equipment asset; durability is metadata.
+     */
+    public static final ArmorMaterial SUPERBIA_NAUTILUS = new ArmorMaterial(
+            37,
+            Map.of(ArmorType.BODY, 30),
+            15,
+            SoundEvents.ARMOR_EQUIP_NETHERITE,
+            20.0F,
+            1.0F,
+            SUPERBIA_REPAIR,
+            SUPERBIA_NAUTILUS_ASSET);
+
+    /**
+     * Galaxy Roamer Harness: BODY defense 30, toughness 20, no knockback resistance.
+     * Harness behavior (allowed entities, shearing, interaction) is installed as an Equippable in ModItems.
+     */
+    public static final ArmorMaterial SUPERBIA_HARNESS = new ArmorMaterial(
+            37,
+            Map.of(ArmorType.BODY, 30),
+            15,
+            SoundEvents.HARNESS_EQUIP,
+            20.0F,
+            0.0F,
+            SUPERBIA_REPAIR,
+            SUPERBIA_HARNESS_ASSET);
 }
