@@ -318,8 +318,12 @@ class ArtificialBedrockExclusiveGearTest {
         assertTrue(en.contains("\"item.superbia.artificial_bedrock_spear\": \"Artificial Bedrock Spear\""));
         assertTrue(en.contains("\"item.superbia.artificial_bedrock_nautilus_armor\": \"Artificial Bedrock Nautilus Armor\""));
         assertTrue(en.contains("\"item.superbia.artificial_bedrock_harness\": \"Artificial Bedrock Harness\""));
-        assertTrue(zh.contains("10 点攻击伤害") && zh.contains("0.87") && zh.contains("无法染色"));
-        assertTrue(en.contains("10 attack damage") && en.contains("0.87") && en.contains("cannot be dyed"));
+        assertTrue(zh.contains("10 点攻击伤害") && zh.contains("0.87"));
+        assertTrue(en.contains("10 attack damage") && en.contains("0.87"));
+        assertTrue(zh.contains("所有人造基岩动物铠甲都拥有较高的防护属性和无限的耐久度。"));
+        assertTrue(en.contains("All Artificial Bedrock animal armors have high protection and infinite durability."));
+        assertFalse(zh.contains("无法染色"), "the guide now uses the shared condensed animal-armor paragraph");
+        assertFalse(en.contains("cannot be dyed"), "the guide now uses the shared condensed animal-armor paragraph");
 
         int harnessResults = 0;
         try (var stream = Files.list(DATA.resolve("recipe"))) {

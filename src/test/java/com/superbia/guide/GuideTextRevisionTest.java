@@ -49,4 +49,23 @@ class GuideTextRevisionTest {
             assertFalse(enText.contains(listed), "English Origin Core guide must not list " + listed);
         }
     }
+
+    @Test
+    void artificialBedrockAnimalArmorsAreCondensedIntoTheirOwnParagraph() throws IOException {
+        JsonObject zh = lang("zh_cn.json");
+        JsonObject en = lang("en_us.json");
+        String zhText = zh.get("guide.superbia.artificial_bedrock_gear.text").getAsString();
+        String enText = en.get("guide.superbia.artificial_bedrock_gear.text").getAsString();
+        assertTrue(zhText.endsWith("。人造基岩矛造成 10 点攻击伤害，攻击速度为 0.87，耐久度与其他人造基岩工具相同。\n\n所有人造基岩动物铠甲都拥有较高的防护属性和无限的耐久度。"));
+        assertTrue(enText.endsWith("Artificial Bedrock Spear deals 10 attack damage with 0.87 attack speed and has the same durability as the other Artificial Bedrock tools.\n\nAll Artificial Bedrock animal armors have high protection and infinite durability."));
+        assertFalse(zhText.contains("此外"));
+        assertFalse(enText.contains("can also be upgraded"));
+        for (String removed : new String[]{"人造基岩马铠提供", "人造基岩狼铠除拥有", "人造基岩鹦鹉螺铠", "人造基岩挽具提供"}) {
+            assertFalse(zhText.contains(removed), "old zh animal-armor detail must be gone: " + removed);
+        }
+        for (String removed : new String[]{"Artificial Bedrock Horse Armor grants", "Artificial Bedrock Wolf Armor matches",
+                "Artificial Bedrock Nautilus Armor", "Artificial Bedrock Harness grants"}) {
+            assertFalse(enText.contains(removed), "old en animal-armor detail must be gone: " + removed);
+        }
+    }
 }
