@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import java.util.List;
 
 /**
- * 剑的特殊提示显示。
+ * 剑与矛的特殊提示显示（太虚掌握之剑、维度裂隙之矛共用同款乱码 + 彩虹流动“攻击伤害”行）。
  *
  * 三个原理：
  *   1. tooltip **每帧重建** → 用当前时间算色相，就能持续变色（流动）；
@@ -41,7 +41,8 @@ public final class SwordTooltip {
 
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
-        if (!event.getItemStack().is(ModItems.SUPERBIA_SWORD.get())) {
+        if (!event.getItemStack().is(ModItems.SUPERBIA_SWORD.get())
+                && !event.getItemStack().is(ModItems.SUPERBIA_SPEAR.get())) {
             return;
         }
 

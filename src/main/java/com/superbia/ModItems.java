@@ -227,13 +227,17 @@ public final class ModItems {
                             .component(DataComponents.ENCHANTABLE,
                                     (net.minecraft.world.item.enchantment.Enchantable) null));
 
-    /** Dimension Rift Spear: 5 attack damage, 0.87 attack speed, unbreakable with hidden label; charge matches netherite spear. */
-    public static final DeferredItem<Item> SUPERBIA_SPEAR = ITEMS.registerSimpleItem(
-            "superbia_spear",
-            props -> superbiaToolProps(props, "superbia_spear")
-                    .spear(ToolMaterial.NETHERITE, 1.15F, 1.2F, 0.4F, 2.5F, 9.0F, 5.5F, 5.1F, 8.75F, 4.6F)
-                    .component(DataComponents.REPAIRABLE, (Repairable) null)
-                    .component(DataComponents.ENCHANTABLE, null));
+    /**
+     * Dimension Rift Spear: 5 attack damage, 0.87 attack speed, unbreakable with hidden label;
+     * charge matches netherite spear. Custom item subclass so both stab and charge hits reach the
+     * sword-style kill arbitration ({@code SuperbiaSpearItem.hurtEnemy} backup + SpearAttackHandler).
+     */
+    public static final DeferredItem<com.superbia.item.SuperbiaSpearItem> SUPERBIA_SPEAR =
+            ITEMS.registerItem("superbia_spear", com.superbia.item.SuperbiaSpearItem::new,
+                    props -> superbiaToolProps(props, "superbia_spear")
+                            .spear(ToolMaterial.NETHERITE, 1.15F, 1.2F, 0.4F, 2.5F, 9.0F, 5.5F, 5.1F, 8.75F, 4.6F)
+                            .component(DataComponents.REPAIRABLE, (Repairable) null)
+                            .component(DataComponents.ENCHANTABLE, null));
 
     /** Pride bow: 500 max base damage scaled by draw, no ammo required, automatic full-draw fire. */
     public static final DeferredItem<com.superbia.item.SuperbiaBowItem> SUPERBIA_BOW =

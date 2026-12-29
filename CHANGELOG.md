@@ -135,10 +135,37 @@ Version 1.1.1 was the **first public release**.
     `minecraft:harnesses`. The Superbia Tools and Superbia Gear guide entries list the new items
     (without recipes); names are red, descriptions and both languages updated (457 keys each).
     `SuperbiaItems` adds three read-only accessors (34 → 37), with the extension contract updated.
-    The initial textures and masks are procedural placeholders for the art session to refine.
+    The final blue/cold-steel textures and masks were delivered by the art session (see Changed).
 
 ### Changed
 
+- The **Superbia-exclusive gear second batch** received its final art pass: the nautilus armor
+  and harness use the approved blue + cold-steel palette (no gold), the harness cloth adds the
+  Superbia ingot blues, and the harness starfield overlay now binds a goggle-only mask
+  (`superbia_harness_goggles_mask.png`, 316 opaque texels of the 128×128 UV map) at the same
+  0.35 opacity so stars appear only on the goggles instead of the whole Happy Ghast harness.
+  The Dimensional Rift Spear icons are now 12-frame animated strips (frametime 3, interpolate
+  false) reusing the Superbia sword blade palette with the sword-style white pulse on the
+  blade pixels; its spearhead masks were narrowed to the 48-pixel blade + star-gem region.
+- The **Dimensional Rift Spear** now has sword-grade kill power on both attack modes:
+  - Left-click stab (`PiercingWeapon.attack` / server STAB action) and right-click charge
+    (`KineticWeapon.damageEntities`), both flowing through `stabAttack`, are arbitrated by the
+    new `SpearAttackHandler` on `LivingIncomingDamageEvent` (HIGHEST, `receiveCanceled`):
+    ordinary damage is canceled and `SpearCombat.strike` settles the hit. Every target other
+    than a guarded full Superbia armor wearer is force-killed through the sword's
+    `SwordKills.kill` path (same source, death message and kill guarantee); a player wearing the
+    full Superbia set (or within its grace window) takes only a flat **5** damage through the
+    shared deficit/breach/engage ledger — the sword stays at 10. `SuperbiaSpearItem.hurtEnemy`
+    is the backup hook for other player-sourced `hurtEnemy` paths, and a same-tick guard settles
+    each hit once.
+  - The vanilla spear gate is untouched: `MINIMUM_ATTACK_CHARGE` stays 1.0 from `.spear(...)`
+    and the attack speed stays 0.87, so a left-click stab is only attempted once the attack
+    cooldown is ready (client tolerance 0 / server tolerance 5 via vanilla
+    `cannotAttackWithItem`). All `KineticWeapon`/`PiercingWeapon` parameters still equal the
+    netherite spear.
+  - The sword's cipher + rainbow "attack damage" tooltip line is now shared with the spear
+    (`SwordTooltip` accepts `superbia_spear` as well, same red name, obfuscated bold cipher and
+    two-phase rainbow hue).
 - The **Artificial Bedrock Spear** no longer has a dedicated description in the Artificial
   Bedrock Gear guide text: its sentence was removed from both languages (the general paragraph
   above already covers it). The Superbia Tools guide now describes the Dimensional Rift Spear,
