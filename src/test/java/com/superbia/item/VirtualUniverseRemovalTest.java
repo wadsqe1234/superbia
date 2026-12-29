@@ -61,7 +61,7 @@ class VirtualUniverseRemovalTest {
         }
         for (String lang : new String[]{"zh_cn.json", "en_us.json"}) {
             JsonObject langJson = json(ASSETS.resolve("lang/" + lang));
-            assertEquals(445, langJson.size(), lang + " should keep 451 - 6 keys");
+            assertEquals(451, langJson.size(), lang + " should keep 445 post-removal keys plus 6 exclusive-gear keys");
             for (String removedKey : new String[]{
                     "item.superbia.virtual_universe",
                     "item.superbia.virtual_universe.desc",
@@ -81,7 +81,7 @@ class VirtualUniverseRemovalTest {
         try (var stream = Files.list(recipeDir)) {
             stream.filter(p -> p.toString().endsWith(".json")).forEach(recipes::add);
         }
-        assertEquals(52, recipes.size(), "26 recipe count after removing virtual_universe.json");
+        assertEquals(55, recipes.size(), "26 recipe count after removal and adding three smithing recipes");
         for (Path recipe : recipes) {
             assertFalse(read(recipe).contains("virtual_universe"),
                     "recipe must not reference removed item: " + recipe.getFileName());

@@ -52,7 +52,7 @@ repositories of its optional development dependencies available.
 
 ### `SuperbiaItems`
 
-`Supplier<Item>` constants for the 31 tools, equipment and utility items.
+`Supplier<Item>` constants for the 34 tools, equipment and utility items.
 Accessors are lazy; call `.get()` at runtime only, never while registries are still being built.
 
 - Superbia series: `SUPERBIA_SWORD`, `SUPERBIA_BOW`, `SUPERBIA_PICKAXE`, `SUPERBIA_AXE`, `SUPERBIA_SHOVEL`,
@@ -61,7 +61,8 @@ Accessors are lazy; call `.get()` at runtime only, never while registries are st
 - Artificial bedrock series: `ARTIFICIAL_BEDROCK_SWORD`, `ARTIFICIAL_BEDROCK_PICKAXE`, `ARTIFICIAL_BEDROCK_AXE`,
   `ARTIFICIAL_BEDROCK_SHOVEL`, `ARTIFICIAL_BEDROCK_HOE`, `ARTIFICIAL_BEDROCK_BOW`, `ARTIFICIAL_BEDROCK_HELMET`,
   `ARTIFICIAL_BEDROCK_CHESTPLATE`, `ARTIFICIAL_BEDROCK_LEGGINGS`, `ARTIFICIAL_BEDROCK_BOOTS`,
-  `ARTIFICIAL_BEDROCK_HORSE_ARMOR`, `ARTIFICIAL_BEDROCK_WOLF_ARMOR`
+  `ARTIFICIAL_BEDROCK_HORSE_ARMOR`, `ARTIFICIAL_BEDROCK_WOLF_ARMOR`, `ARTIFICIAL_BEDROCK_SPEAR`,
+  `ARTIFICIAL_BEDROCK_NAUTILUS_ARMOR`, `ARTIFICIAL_BEDROCK_HARNESS`
 - Artificial dark matter series: `ARTIFICIAL_DARK_MATTER_SHIELD`, `ARTIFICIAL_DARK_MATTER_TRIDENT`,
   `ARTIFICIAL_DARK_MATTER_CROSSBOW`, `ARTIFICIAL_DARK_MATTER_MACE`
 - Utility: `ADVANCED_UNDYING_TOTEM`, `UNSTABLE_SUPERBIA_BOMB`, `ARTIFICIAL_BLACKHOLE_DRIVE`

@@ -39,6 +39,9 @@ public final class SuperbiaItems {
     public static final Supplier<Item> ARTIFICIAL_BEDROCK_BOOTS = ModItems.ARTIFICIAL_BEDROCK_BOOTS::get;
     public static final Supplier<Item> ARTIFICIAL_BEDROCK_HORSE_ARMOR = ModItems.ARTIFICIAL_BEDROCK_HORSE_ARMOR::get;
     public static final Supplier<Item> ARTIFICIAL_BEDROCK_WOLF_ARMOR = ModItems.ARTIFICIAL_BEDROCK_WOLF_ARMOR::get;
+    public static final Supplier<Item> ARTIFICIAL_BEDROCK_SPEAR = ModItems.ARTIFICIAL_BEDROCK_SPEAR::get;
+    public static final Supplier<Item> ARTIFICIAL_BEDROCK_NAUTILUS_ARMOR = ModItems.ARTIFICIAL_BEDROCK_NAUTILUS_ARMOR::get;
+    public static final Supplier<Item> ARTIFICIAL_BEDROCK_HARNESS = ModItems.ARTIFICIAL_BEDROCK_HARNESS::get;
 
     // ── 人造暗物质系列 ──────────────────────────────────────────────────────
     public static final Supplier<Item> ARTIFICIAL_DARK_MATTER_SHIELD = ModItems.ARTIFICIAL_DARK_MATTER_SHIELD::get;

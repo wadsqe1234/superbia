@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "superbia:artificial_bedrock_smithing_template",
+  "base": "minecraft:diamond_spear",
+  "addition": "superbia:artificial_bedrock",
+  "result": {
+    "id": "superbia:artificial_bedrock_spear",
+    "count": 1
+  }
+}

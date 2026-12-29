@@ -34,7 +34,10 @@
         "superbia:artificial_bedrock_leggings",
         "superbia:artificial_bedrock_boots",
         "superbia:artificial_bedrock_horse_armor",
-        "superbia:artificial_bedrock_wolf_armor"
+        "superbia:artificial_bedrock_wolf_armor",
+        "superbia:artificial_bedrock_spear",
+        "superbia:artificial_bedrock_nautilus_armor",
+        "superbia:artificial_bedrock_harness"
       ],
       "recipes": [
         "superbia:artificial_bedrock_sword_smithing",
@@ -48,7 +51,10 @@
         "superbia:artificial_bedrock_leggings_smithing",
         "superbia:artificial_bedrock_boots_smithing",
         "superbia:artificial_bedrock_horse_armor_smithing",
-        "superbia:artificial_bedrock_wolf_armor_smithing"
+        "superbia:artificial_bedrock_wolf_armor_smithing",
+        "superbia:artificial_bedrock_spear_smithing",
+        "superbia:artificial_bedrock_nautilus_armor_smithing",
+        "superbia:artificial_bedrock_harness_smithing"
       ],
       "aliases": [
         "renzao jiyan zhuangbei",

@@ -3,10 +3,14 @@ package com.superbia;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Unit;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -295,6 +299,40 @@ public final class ModItems {
                     .component(DataComponents.TOOLTIP_DISPLAY,
                             TooltipDisplay.DEFAULT.withHidden(DataComponents.UNBREAKABLE, true)));
 
+    // ── Artificial bedrock 26-only equipment: spear, nautilus armor, harness ──
+    /** Artificial bedrock spear: 10 attack damage, 0.87 attack speed, 4683 durability. */
+    public static final DeferredItem<Item> ARTIFICIAL_BEDROCK_SPEAR = ITEMS.registerSimpleItem(
+            "artificial_bedrock_spear",
+            props -> props.rarity(Rarity.RARE).fireResistant()
+                    .spear(ModTiers.ARTIFICIAL_BEDROCK_SPEAR,
+                            1.15F, 1.2F, 0.4F, 2.5F, 9.0F, 5.5F, 5.1F, 8.75F, 4.6F));
+
+    /** Artificial bedrock nautilus armor: 20 armor, 6 toughness, 20% knockback resistance. */
+    public static final DeferredItem<Item> ARTIFICIAL_BEDROCK_NAUTILUS_ARMOR = ITEMS.registerSimpleItem(
+            "artificial_bedrock_nautilus_armor",
+            props -> props.rarity(Rarity.RARE).fireResistant()
+                    .nautilusArmor(ModArmorMaterials.ARTIFICIAL_BEDROCK_NAUTILUS));
+
+    /** Artificial bedrock harness: 20 armor, 6 toughness, vanilla harness behavior, cannot be dyed. */
+    public static final DeferredItem<Item> ARTIFICIAL_BEDROCK_HARNESS = ITEMS.registerSimpleItem(
+            "artificial_bedrock_harness",
+            props -> props.rarity(Rarity.RARE).fireResistant().stacksTo(1)
+                    .attributes(ModArmorMaterials.ARTIFICIAL_BEDROCK_HARNESS.createAttributes(ArmorType.BODY))
+                    .component(DataComponents.EQUIPPABLE, artificialBedrockHarnessEquippable()));
+
+    /** Vanilla harness Equippable behavior with the Artificial Bedrock equipment asset (fixed, non-dyeable). */
+    private static Equippable artificialBedrockHarnessEquippable() {
+        var entityGetter = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.ENTITY_TYPE);
+        return Equippable.builder(EquipmentSlot.BODY)
+                .setEquipSound(SoundEvents.HARNESS_EQUIP)
+                .setAsset(ModArmorMaterials.ARTIFICIAL_BEDROCK_HARNESS_ASSET)
+                .setAllowedEntities(entityGetter.getOrThrow(EntityTypeTags.CAN_EQUIP_HARNESS))
+                .setEquipOnInteract(true)
+                .setCanBeSheared(true)
+                .setShearingSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.HARNESS_UNEQUIP))
+                .build();
+    }
+
     /** Starflow Horse Armor: 30 armor, 20 toughness, 100% knockback resistance; red display name. */
     public static final DeferredItem<Item> SUPERBIA_HORSE_ARMOR = ITEMS.registerSimpleItem(
             "superbia_horse_armor",
@@ -494,6 +532,9 @@ public final class ModItems {
                         output.accept(ARTIFICIAL_BEDROCK_BOOTS.get());
                         output.accept(ARTIFICIAL_BEDROCK_HORSE_ARMOR.get());
                         output.accept(ARTIFICIAL_BEDROCK_WOLF_ARMOR.get());
+                        output.accept(ARTIFICIAL_BEDROCK_SPEAR.get());
+                        output.accept(ARTIFICIAL_BEDROCK_NAUTILUS_ARMOR.get());
+                        output.accept(ARTIFICIAL_BEDROCK_HARNESS.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_SHIELD.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_TRIDENT.get());
                         output.accept(ARTIFICIAL_DARK_MATTER_CROSSBOW.get());

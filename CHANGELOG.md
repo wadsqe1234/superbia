@@ -95,6 +95,23 @@ Version 1.1.1 was the **first public release**.
   craft. Shaped recipes still take precedence when both match. JEI shows a separate shapeless
   category with recipe transfer, the guide book renders unordered ingredient grids, and the
   add-on API exposes `SuperbiaRecipes.prideCraftingTableShapelessType()`.
+- **26.1.2-exclusive Artificial Bedrock gear (first batch)**:
+  - **Artificial Bedrock Nautilus Armor** (`superbia:artificial_bedrock_nautilus_armor`): forged
+    from diamond nautilus armor with the Artificial Bedrock Upgrade smithing template and
+    Artificial Bedrock. It grants 20 armor, 6 armor toughness and 20% knockback resistance, and
+    uses a recolored diamond nautilus armor texture on the artificial bedrock grey ramp.
+  - **Artificial Bedrock Harness** (`superbia:artificial_bedrock_harness`): forged from any of the
+    16 vanilla harness colors with the same template and Artificial Bedrock. It grants 20 armor
+    and 6 armor toughness, keeps vanilla harness behavior, uses a recolored harness texture, and
+    cannot be dyed (the vanilla dye recipes only accept the 16 vanilla harnesses).
+  - **Artificial Bedrock Spear** (`superbia:artificial_bedrock_spear`): forged from a diamond
+    spear with the same template and Artificial Bedrock. It deals 10 attack damage with 0.87
+    attack speed and has the series' 4683 durability and 20 enchantability; its GUI and in-hand
+    models use recolored diamond spear textures on the artificial bedrock grey ramp.
+  - All three join the Artificial Bedrock Gear guide entry and its smithing recipe list; the
+    spear joins `minecraft:spears`, the harness joins `minecraft:harnesses`, and all three join
+    the compressor blacklist and harden tags. `SuperbiaItems` adds the three read-only accessors
+    (31 → 34), with the extension contract updated.
 
 ### Changed
 

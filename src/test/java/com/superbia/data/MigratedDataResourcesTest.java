@@ -75,7 +75,7 @@ class MigratedDataResourcesTest {
     void migratedRecipesUseTypedTargetIngredients() throws IOException {
         Path root = resourceDirectory("/data/superbia/recipe");
         List<Path> recipes = jsonFiles(root);
-        assertEquals(52, recipes.size());
+        assertEquals(55, recipes.size());
         int itemStrings = 0;
         int tagStrings = 0;
         for (Path recipe : recipes) {
@@ -104,11 +104,11 @@ class MigratedDataResourcesTest {
     void packagedDataHasExpectedMigratedCounts() throws IOException {
         Path data = resourceDirectory("/data");
         List<Path> all = jsonFiles(data);
-        assertEquals(139, all.size());
-        assertEquals(52, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
+        assertEquals(144, all.size());
+        assertEquals(55, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
         assertEquals(10, jsonFiles(resourceDirectory("/data/superbia/tags")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/c/tags")).size());
-        assertEquals(27, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
+        assertEquals(29, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
         assertEquals(10, jsonFiles(resourceDirectory("/data/superbia/loot_table")).size());
         assertEquals(4, jsonFiles(resourceDirectory("/data/superbia/damage_type")).size());
         assertEquals(22, jsonFiles(resourceDirectory("/data/superbia/advancement")).size());
@@ -118,8 +118,8 @@ class MigratedDataResourcesTest {
     @Test
     void everyRegisteredItemHasTargetInfoDefinition() throws IOException {
         List<Path> definitions = jsonFiles(resourceDirectory("/assets/superbia/items"));
-        // Previous definitions + the 4 R2 animal armors + the R3 Origin Core - the removed Virtual Universe.
-        assertEquals(60, definitions.size());
+        // Previous definitions + the 4 R2 animal armors + the R3 Origin Core - Virtual Universe + 3 exclusive gear.
+        assertEquals(63, definitions.size());
         int shieldSpecial = 0;
         for (Path definition : definitions) {
             JsonObject model = readObject(definition).getAsJsonObject("model");
@@ -146,6 +146,12 @@ class MigratedDataResourcesTest {
                 // 不再套用原版 minecraft:shield（那会渲染成原版木盾贴图）。
                 assertEquals("superbia:dark_matter_shield", special.getAsJsonObject("model").get("type").getAsString());
                 shieldSpecial++;
+            } else if (definition.getFileName().toString().equals("artificial_bedrock_spear.json")) {
+                assertEquals("minecraft:select", type);
+                assertEquals("minecraft:display_context", model.get("property").getAsString());
+                assertEquals("superbia:item/artificial_bedrock_spear_in_hand",
+                        model.getAsJsonObject("fallback").get("model").getAsString());
+                assertEquals(1, model.getAsJsonArray("cases").size());
             } else {
                 assertEquals("minecraft:model", type, definition.getFileName().toString());
                 assertTrue(model.get("model").getAsString().startsWith("superbia:item/"));

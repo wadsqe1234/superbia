@@ -27,9 +27,10 @@ class SmithingTemplateTextTest {
         assertEquals("Artificial Bedrock Upgrade", en.get(key).getAsString());
         assertEquals("钻石装备", zh.get(key + ".applies_to").getAsString());
         assertEquals("Diamond equipment", en.get(key + ".applies_to").getAsString());
-        // The base-slot hint still lists horse and wolf armor (same as the 1.21.1 line).
-        assertEquals("放入钻石装备、钻石马铠或狼铠", zh.get(key + ".base_slot_description").getAsString());
-        assertEquals("Add diamond equipment, diamond horse armor or wolf armor",
+        // The base-slot hint lists the diamond and harness bases accepted by the 26-exclusive recipes.
+        assertEquals("放入钻石装备、钻石马铠、狼铠、钻石鹦鹉螺铠或任意颜色的挽具",
+                zh.get(key + ".base_slot_description").getAsString());
+        assertEquals("Add diamond equipment, diamond horse armor, wolf armor, diamond nautilus armor or any harness",
                 en.get(key + ".base_slot_description").getAsString());
     }
 }

@@ -30,6 +30,10 @@ public final class ModArmorMaterials {
             ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Superbia.MODID, "artificial_bedrock_horse"));
     public static final ResourceKey<EquipmentAsset> ARTIFICIAL_BEDROCK_WOLF_ASSET =
             ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Superbia.MODID, "artificial_bedrock_wolf"));
+    public static final ResourceKey<EquipmentAsset> ARTIFICIAL_BEDROCK_NAUTILUS_ASSET =
+            ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Superbia.MODID, "artificial_bedrock_nautilus"));
+    public static final ResourceKey<EquipmentAsset> ARTIFICIAL_BEDROCK_HARNESS_ASSET =
+            ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Superbia.MODID, "artificial_bedrock_harness"));
     public static final ResourceKey<EquipmentAsset> SUPERBIA_HORSE_ASSET =
             ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Superbia.MODID, "superbia_horse"));
     public static final ResourceKey<EquipmentAsset> SUPERBIA_WOLF_ASSET =
@@ -101,6 +105,34 @@ public final class ModArmorMaterials {
             0.0F,
             ItemTags.REPAIRS_WOLF_ARMOR,
             ARTIFICIAL_BEDROCK_WOLF_ASSET);
+
+    /**
+     * Artificial Bedrock nautilus armor: BODY defense 20, toughness 6, knockback resistance 0.2.
+     * Target {@code nautilusArmor} only consumes the BODY attributes/asset; the durability value is metadata.
+     */
+    public static final ArmorMaterial ARTIFICIAL_BEDROCK_NAUTILUS = new ArmorMaterial(
+            99,
+            Map.of(ArmorType.BODY, 20),
+            20,
+            SoundEvents.ARMOR_EQUIP_NAUTILUS,
+            6.0F,
+            0.2F,
+            ARTIFICIAL_BEDROCK_REPAIR,
+            ARTIFICIAL_BEDROCK_NAUTILUS_ASSET);
+
+    /**
+     * Artificial Bedrock harness: BODY defense 20, toughness 6, no knockback resistance.
+     * Harness behavior (allowed entities, shearing, interaction) is installed as an Equippable in ModItems.
+     */
+    public static final ArmorMaterial ARTIFICIAL_BEDROCK_HARNESS = new ArmorMaterial(
+            99,
+            Map.of(ArmorType.BODY, 20),
+            20,
+            SoundEvents.HARNESS_EQUIP,
+            6.0F,
+            0.0F,
+            ARTIFICIAL_BEDROCK_REPAIR,
+            ARTIFICIAL_BEDROCK_HARNESS_ASSET);
 
     /** Starflow Horse Armor: BODY defense 30, toughness 20, knockback resistance 1.0 (100%). */
     public static final ArmorMaterial SUPERBIA_HORSE = new ArmorMaterial(

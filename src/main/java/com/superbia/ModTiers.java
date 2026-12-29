@@ -29,4 +29,18 @@ public final class ModTiers {
             3.0F,
             20,
             ARTIFICIAL_BEDROCK_TOOL_MATERIALS);
+
+    /**
+     * Spear material for the 26-only Artificial Bedrock spear. Target spear attributes take their
+     * attack damage solely from {@code attackDamageBonus} (plus the player's base 1), so 9.0 gives
+     * the requested 10 displayed attack damage while keeping the series' 4683 durability and
+     * enchantability of 20. Speed/incorrect-blocks are unused by a spear but keep the series values.
+     */
+    public static final ToolMaterial ARTIFICIAL_BEDROCK_SPEAR = new ToolMaterial(
+            BlockTags.INCORRECT_FOR_NETHERITE_TOOL,
+            1561 * 3,
+            9.5F,
+            9.0F,
+            20,
+            ARTIFICIAL_BEDROCK_TOOL_MATERIALS);
 }

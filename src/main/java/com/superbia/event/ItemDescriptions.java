@@ -118,6 +118,9 @@ public final class ItemDescriptions {
         put(map, ModItems.ARTIFICIAL_BEDROCK_BOOTS.get(), "artificial_bedrock_boots");
         put(map, ModItems.ARTIFICIAL_BEDROCK_HORSE_ARMOR.get(), "artificial_bedrock_horse_armor");
         put(map, ModItems.ARTIFICIAL_BEDROCK_WOLF_ARMOR.get(), "artificial_bedrock_wolf_armor");
+        put(map, ModItems.ARTIFICIAL_BEDROCK_SPEAR.get(), "artificial_bedrock_spear");
+        put(map, ModItems.ARTIFICIAL_BEDROCK_NAUTILUS_ARMOR.get(), "artificial_bedrock_nautilus_armor");
+        put(map, ModItems.ARTIFICIAL_BEDROCK_HARNESS.get(), "artificial_bedrock_harness");
 
         // 人造暗物质系列 / 改良型不死图腾 / 不稳定湮灭弹
         put(map, ModItems.ARTIFICIAL_DARK_MATTER_SHIELD.get(), "artificial_dark_matter_shield");
