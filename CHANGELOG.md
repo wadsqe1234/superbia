@@ -37,12 +37,10 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
-- **Starfall Bow strengthened:** the area damage radius increased from 4 to 6 blocks. After the
-  initial hit, the directly hit primary target takes two additional instances of the same damage;
-  nearby enemies still take only the original area hit. Damage from this bow's arrows now uses the
-  `superbia:bow` damage type added to `#minecraft:bypasses_armor` (the crossbow type is unchanged).
-  The in-game guides now also state that the Artificial Bedrock Chestplate can have an Elytra
-  installed or removed, and describe the bow's new radius, armor bypass and primary-target hits.
+- **Starfall Bow strengthened:** area damage radius is now 6 blocks. The directly hit primary target
+  takes two additional instances of the same damage, while nearby enemies still take only the original
+  area hit. Arrow damage uses `superbia:bow` in `#minecraft:bypasses_armor` (crossbow unchanged).
+  The guides now also mention the chestplate's Elytra installation/removal and the bow's updated effects.
 
 - **Recipe API consistency:** both 9×9 recipe types now override `getRemainingItems` to mirror
   their craft plan. External recipe consumers see explicit/automatic remainders and durability-damaged

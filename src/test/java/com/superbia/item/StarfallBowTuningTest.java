@@ -82,8 +82,8 @@ class StarfallBowTuningTest {
         assertTrue(enAnimalsAt > enElytraAt, "the en animal-armor paragraph must remain after the new sentence");
 
         assertTrue(zh.contains(
-                "箭矢无视护甲，命中目标后会对周围 6 格内的敌对生物造成相同伤害，并对最初直接命中的主目标额外追加两次相同伤害。"));
+                "星辰陨落之弓：无需箭矢，可以按住右键连续射击，伤害极高，且无视护甲。命中目标后会对其周围的敌对生物造成相同伤害，并额外对主目标追加两次伤害。"));
         assertTrue(en.contains(
-                "Its arrows bypass armor; after hitting a target, it deals the same damage to nearby hostile creatures within 6 blocks and two additional instances of that damage to the primary target it hit directly."));
+                "Bow: no arrows required; hold right-click to fire continuously. Deals extremely high damage that bypasses armor. After hitting a target, it deals the same damage to nearby hostile creatures and two additional hits to the primary target."));
     }
 }

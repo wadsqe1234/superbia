@@ -150,8 +150,7 @@ public class SuperbiaArrow extends AbstractArrow {
                 this.doPostHurtEffects(living);
             }
             applyAreaDamage(serverLevel, target, hurtSource, damage, owner);
-            // 两次追加伤害只落在最初被箭直接命中的主目标上，不扩散到 applyAreaDamage 的目标。
-            // StarfallBowArrows 已把 bow 伤害的受击无敌时间清零，每次都会按完整数值结算。
+            // 两次追加只落在最初直接命中的主目标上；StarfallBowArrows 已清零受击无敌时间。
             for (int i = 0; i < SuperbiaBowItem.PRIMARY_ECHO_HITS && target.isAlive(); i++) {
                 target.hurt(hurtSource, (float) damage);
             }
