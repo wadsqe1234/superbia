@@ -4,11 +4,11 @@
     " WWWWWWW ",
     " WWWWWWW ",
     "  GG GG  ",
-    " GXXXXXG ",
-    " GXSSSSG ",
-    " GXXOXXG ",
-    " GSSSSXG ",
-    " GXXXXXG ",
+    " GDDDDDG ",
+    " GD NN G ",
+    " GDDHDDG ",
+    " G NN DG ",
+    " GDDDDDG ",
     " GGGGGGG "
   ],
   "key": {
@@ -18,13 +18,13 @@
     "G": {
       "tag": "c:glass_blocks"
     },
-    "X": {
+    "N": {
+      "tag": "c:nether_stars"
+    },
+    "D": {
       "item": "superbia:artificial_dark_matter"
     },
-    "S": {
-      "item": "minecraft:nether_star"
-    },
-    "O": {
+    "H": {
       "item": "superbia:tiny_artificial_blackhole"
     }
   },

@@ -18,6 +18,13 @@ Version 1.1.1 was the **first public release**.
   empty slots (`A`): `BBBBBBBBB / BDGDGDGDB / BAHAHAHAB / BDGDGDGDB / BBBBBBBBB`. The old recipe used
   8 Tiny Artificial Black Holes and 13 Galaxy in a Jar and no Artificial Dark Matter.
 
+- **Galaxy in a Jar recipe rebalanced:** the Precision Matter Crafting Table recipe for
+  `superbia:galaxy_in_jar` (output ×1) is now the 9×9 grid using 14 Planks (`#minecraft:planks`),
+  21 Glass Blocks (`#c:glass_blocks`), 16 Artificial Dark Matter, 4 Nether Stars
+  (`#c:nether_stars`) and 1 Tiny Artificial Black Hole, with 25 empty slots (`A`):
+  `AWWWWWWWA / AWWWWWWWA / AAGGAGGAA / AGDDDDDGA / AGDANNAGA / AGDDHDDGA / AGANNADGA / AGDDDDDGA / AGGGGGGGA`.
+  The old recipe used 16 Artificial Dark Matter, 8 Nether Stars and 1 Tiny Artificial Black Hole.
+
 - The mod icon was updated to the new artwork (`icon.png`).
 
 ## [3.1.1] - 2026-12-29
