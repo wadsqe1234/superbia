@@ -7,74 +7,14 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
-- **Fix: guard watchdog partial-detach probe was always empty.** `Level.getEntities(Entity except,
-  AABB, Predicate)` explicitly excludes `except` (`if (entity != except && ...)`), so calling it
-  with the player itself always yielded an empty list; the `PARTIAL_STATE` fallback in
-  `GuardDetachWatchdog.recover` was dead code and a partially detached entity could have been
-  re-registered into the same section storage (duplicate registration). The probe now uses
-  `level.getEntitiesOfClass(Entity.class, player.getBoundingBox().inflate(1.0), e -> e == player)`,
-  the typed `EntityTypeTest` overload that queries section storage without excluding any entity.
-  Added test `sectionProbeDoesNotExcludeThePlayerItself` asserting the typed call and that
-  `level.getEntities(player,` is absent.
-- **Armor guard lifecycle watchdog (detached-player recovery).** A new server-side
-  `GuardDetachWatchdog` covers removal paths that bypass `Entity.setRemoved` entirely (direct
-  reflection writes to the removal reason, direct `EntityInLevelCallback.onRemove`, raw removal
-  from section/lookup/tick/tracking containers), which the four existing armor defenses cannot
-  intercept. It runs on `ServerTickEvent.Post` (LOWEST) over the global online player list
-  (detached players stop receiving `PlayerTickEvent`), only for connected, online, guarded,
-  non-death-committed players not changing dimension. Anomaly signals: `isRemoved()` with
-  `KILLED`/`DISCARDED`, or `ServerLevel.getEntity(uuid) != player`; three consecutive ticks are
-  required before acting. Recovery clears the removal flag via a vanilla `Entity#unsetRemoved`
-  invoker; if the visible lookup still contains the player it stops there. If the player is still
-  in section storage but missing from the lookup, it clears the known-UUID occupancy and
-  disconnects safely instead of risking duplicate registration. Otherwise it clears
-  `PersistentEntitySectionManager.knownUuids` for that UUID, calls
-  `entityManager.addNewEntityWithoutEvent(player)` (restoring visible lookup, tick list, chunk
-  tracking and `ServerLevel.players` membership because players are always-ticking), calls
-  `onAddedToLevel()`, verifies both `!isRemoved()` and `getEntity(uuid) == player`, and sends a
-  standard teleport packet for client position resync. Recovery attempts are limited to 3 per
-  100-tick window; exhausting the budget or failing recovery clears the UUID and disconnects with
-  a message so re-login is not blocked. `EntityRemovalMixin` is extended to also guard
-  `remove`/`discard` (still only `KILLED`/`DISCARDED`, only online guarded non-committed players,
-  `require = 0`). Only vanilla `Entity`/`ServerLevel`/`PersistentEntitySectionManager` structures
-  are used; no third-party mod identifiers or APIs appear in the code.
-- **Fix: the Pride Sword final-removal fallback could trigger on TitanNeo's Witherzilla while its
-  normal force-kill had already succeeded.** The legacy retry chain scheduled its "3 tick later"
-  attempts with `server.tell(new TickTask(now + 3, ...))`, but in 1.21.1 `MinecraftServer.shouldRun`
-  runs queued `TickTask`s immediately whenever the server has spare time, so the whole 8-retry chain
-  ran back-to-back in one tick. Witherzilla's custom `TITAN_HEALTH` had already been set to 0 by the
-  generic health-name setter layer, but that value is only synced to vanilla `DATA_HEALTH_ID` at the
-  end of the titan's own tick; the same-tick retries saw `isGone == false`, exhausted the retry
-  budget within milliseconds and hard-removed the titan (skipping its death animation and drops).
-  Retries are now queued with an explicit due server tick and drained from `ServerTickEvent.Post`,
-  giving a real 3-tick delay so entities can tick/commit their death; in addition, `finalRemoval`
-  now skips targets whose own `getHealth() <= 0` (their kill is already in effect, so their normal
-  death flow is left to finish). No change to the final-removal scope (non-player `LivingEntity` only).
-- **Pride Sword "final solution" fallback: entity removal only after every existing force-kill
-  attempt fails.** When the classic `ForceKill` pipeline (normal `hurt`, bounded `setHealth` drain,
-  structural and generic health-name setters) and its whole retry chain (initial attempt + 8 retries
-  at 3-tick intervals) are exhausted for a target, `ForceKill.finalRemoval` now removes the target as
-  a last resort. It applies **only to non-player `LivingEntity`** targets; every `Player` (including
-  players not wearing the full Superbia set) is excluded and keeps the previous give-up behaviour.
-  The virtual `remove(RemovalReason.KILLED)` is tried first so target-mod cleanup overrides can run;
-  if the entity is still not removed (e.g. a boss whose `remove` override ignores removal while
-  alive), the final `setRemoved(RemovalReason.KILLED)` is called. This bypasses damage, health,
-  death and removal-override logic, but as the accepted cost it does not fire `die()` /
-  `LivingDeathEvent`, drops, experience, statistics or the death animation. Own bookkeeping is
-  cleaned (`LIVES`, `ForceKillState` tracking) and a target is not force-removed twice in a row.
-- **Storage terminal frame-time fix** (Artificial Black Hole storage item view): slot wells are now
-  single blits of pre-baked 18×18 textures (`textures/gui/storage_well.png` /
+- Single blits of pre-baked 18×18 textures (`textures/gui/storage_well.png` /
   `storage_well_hovered.png`) instead of 21 `fill` calls per slot, panels and `SuperbiaButton`
   gradients use two `fillGradient` bands instead of per-pixel-row fills, the channel total count is
   cached and invalidated on snapshot chunks/deltas instead of rescanned every frame, and the channel
   header joins `owner / mode / stats` with plain spaces instead of middle dots (zh/en stats strings
   updated to match). Rendering result is visually equivalent; no storage data or gameplay changes.
-- The Artificial Bedrock gear guide entry now ends with a separate animal-armor paragraph:
-  “所有人造基岩动物铠甲都拥有较高的防护属性和无限的耐久度。” / "All Artificial Bedrock animal
-  armors have high protection and infinite durability." The old “此外” lead-in and detailed
-  horse/wolf armor stat lists were removed; the preceding gear paragraph is separated by a blank
-  line.
-- Self-audit cleanup (no gameplay changes): removed unused private UI/effect constants from
+
+- Removed unused private UI/effect constants from
   `DarkMatterShieldEffect`, `DriveArrayScreen`, `NukeClientEffects`, `BlackholeInterfaceScreen`,
   `StorageManageOverlay`, `StorageTerminalScreen` and `SuperbiaSetGuard`. Removed unreferenced legacy
   assets: the unused `nether_pressure_shell_{bottom,side,top}` block models, four
@@ -102,15 +42,18 @@ Version 1.1.1 was the **first public release**.
   “本源核心” / "Origin Core" with the description “迈向完美” / "Toward perfection". Its icon is the
   Origin Core, it follows Virtual Universe (`superbia:progress/virtualuniverse`), and it unlocks
   through `minecraft:inventory_changed` when the player obtains `superbia:pride_origin_core`.
+
 - Added a dedicated guide-book entry for the **Origin Core** under the materials category, directly
   above the Superbia Ingot entry. It lists `superbia:pride_origin_core` and its 9×9 shapeless
   recipe, with zh/en title and body (材料目录 order 8; Superbia Ingot moved to order 9).
+
 - **Artificial Bedrock Horse Armor** (`superbia:artificial_bedrock_horse_armor`): forged in a smithing
   table from diamond horse armor, Artificial Bedrock and the Artificial Bedrock smithing template.
   It grants 20 armor, 6 armor toughness and 20% knockback resistance. Its icon and horse armor
   entity texture are recolored from the vanilla diamond-horse-armor art to the Artificial Bedrock
   grey palette; the gold/yellow saddle region maps to the three darkest Bedrock grey steps so it
   stays visually distinct from the lighter armor plates.
+
 - **Artificial Bedrock Wolf Armor** (`superbia:artificial_bedrock_wolf_armor`): forged in a smithing
   table from vanilla wolf armor, Artificial Bedrock and the Artificial Bedrock smithing template.
   It keeps the vanilla wolf-armor attributes (ARMADILLO material, 11 body armor, 0 toughness,
@@ -118,9 +61,11 @@ Version 1.1.1 was the **first public release**.
   effectively infinite. Its icon and wolf entity texture are recolored from the vanilla wolf-armor
   art to the Artificial Bedrock grey palette. Tamed wolves accept it from the player's hand,
   render it with the custom texture, absorb damage with it and can have it removed with shears.
+
 - The Artificial Bedrock smithing template tooltip and the Artificial Bedrock gear guide entry now
   include horse and wolf armor; both items use the shared Artificial Bedrock item description
   ("Durable, reliable." / “耐用，可靠。”).
+
 - **Starflow Horse Armor** (`superbia:superbia_horse_armor`): red-named EPIC horse armor granting
   30 armor, 20 armor toughness and 100% knockback resistance. Like leather horse armor it is added
   to `minecraft:freeze_immune_wearables`, so a horse wearing it cannot freeze. Its icon and
@@ -129,6 +74,7 @@ Version 1.1.1 was the **first public release**.
   render layer draws the existing cosmic starfield shader over the worn armor geometry. Its GUI and
   held item icon is registered in the same `CosmicBakedModel` / `cosmic_shell` overlay table as the
   other Superbia items, using a full-silhouette white star mask.
+
 - **Stellar Hunter Wolf Armor** (`superbia:superbia_wolf_armor`): red-named EPIC wolf armor granting
   30 armor, 20 armor toughness and infinite durability (a max durability of 592 is kept for
   display and durability readers, while UNBREAKABLE prevents any loss). Its icon and 64×32 entity texture are recolored
@@ -137,12 +83,14 @@ Version 1.1.1 was the **first public release**.
   registration and a full-silhouette star mask. Tamed wolves accept and render it through the extended
   custom wolf-armor recognition. Like Starflow Horse Armor it is added to
   `minecraft:freeze_immune_wearables`, so a wolf wearing it cannot freeze.
+
 - Both Superbia animal armors cancel `LivingIncomingDamageEvent` for their wearer (any
   `LivingEntity` carrying either item in the BODY slot, including horses and wolves), so the
   wearer takes no damage from that event. The two Artificial Bedrock animal armors are unchanged
   by this guard. Like the Superbia chestplate, both also allow only BENEFICIAL status effects on
   their wearer: harmful and neutral effects are rejected at `LivingEntity.addEffect` entry and any
   active non-beneficial effects are removed on the server entity tick.
+
 - Both Superbia animal armors are added to the `superbia:immortal` item tag (protected drops) and
   moved to the end of the Superbia creative tab, directly after the Superbia armor set.
 
@@ -158,6 +106,7 @@ Version 1.1.1 was the **first public release**.
 ### Changed
 
 - Rebalanced two Precision Matter Crafting Table recipes:
+
   - **Artificial Black Hole Drive** (`superbia:artificial_blackhole_drive`): new 7×5 pattern
     `BBBBB / BDPDB / BDCDB / BCHCB / BDCDB / BDDDB / BBBBB`, yielding one drive; `B` = Artificial
     Bedrock (20), `D` = Artificial Dark Matter (9), `H` = Tiny Artificial Black Hole (1),
@@ -166,6 +115,7 @@ Version 1.1.1 was the **first public release**.
     `BBBBB / BDHDB / BDCDB / BDDDB / BBBBB`, yielding one reader; `B` = Artificial Bedrock (16),
     `D` = Artificial Dark Matter (7), `H` = Tiny Artificial Black Hole (1), `C` = Redstone Core (1).
     The old Copper Core (`P`) ingredient was removed from the Reader recipe.
+
 - Virtual Universe has been replaced by the Origin Core in the Superbia equipment recipes that
   used it: `superbia:superbia_helmet`, `superbia:superbia_chestplate` and `superbia:superbia_sword`
   now use `superbia:pride_origin_core` for their `U` ingredient. The Origin Core's own 9×9
@@ -183,15 +133,18 @@ Version 1.1.1 was the **first public release**.
   or Artificial Dark Matter; the old core keys/pattern were removed completely. The guide-book text
   for the Unstable Superbia Ingot now describes Artificial Bedrock, Tiny Artificial Black Holes
   and Galaxy in a Jar instead of cores.
+
 - The **Artificial Bedrock** recipe now uses **stone for the outermost 7×7 ring** (24 stone)
   instead of deepslate, while the inner ring around the 3×3 obsidian core remains deepslate (16)
   and obsidian (9) is unchanged. The KubeJS guide examples in both languages were updated to the
   same pattern (`S` = stone, `D` = deepslate, `X` = obsidian).
+
 - The **Superbia Ingot** (`superbia:superbia_ingot`) 9×9 Precision Matter Crafting Table recipe is
   now the 5×9 shaped pattern `BBBBBBBBB / BCHCUCHCB / BHCHCHCHB / BCHCUCHCB / BBBBBBBBB`, where
   `B` = Artificial Bedrock, `C` = Origin Core, `H` = Tiny Artificial Black Hole and `U` = Unstable
   Superbia Ingot, yielding one Superbia Ingot. It consumes B×24, C×11, H×8 and U×2 (45 filled cells);
   the old 16 Unstable Ingots, 4 Tiny Artificial Black Holes and Virtual Universe layout is gone.
+
 - Guide text corrections: the Artificial Dark Matter Mace line now notes that holding it in the
   main hand grants fall-damage immunity; the Unstable Superbia Ingot entry no longer talks about
   further processing and instead notes that its instability may have great potential in weapons of
