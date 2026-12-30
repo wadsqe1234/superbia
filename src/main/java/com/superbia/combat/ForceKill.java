@@ -1,16 +1,23 @@
 package com.superbia.combat;
 
-import net.minecraft.server.TickTask;
+import com.superbia.Superbia;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.entity.PartEntity;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
@@ -20,8 +27,9 @@ import java.util.regex.Pattern;
  * <p>按目标的结构与血量数值行为选择处理方式：优先走常规伤害与死亡流程；
  * 对自定义血量实现，则在有界次数内尝试写入 0 值，最后按 tick 复查确认。</p>
  *
- * <p>安全约束：只写 0 或更小，绝不加血；不调用 {@code remove()}/{@code discard()}，
- * 保留正常掉落与统计。</p>
+ * <p>安全约束：常规与结构/反射层只写 0 或更小，绝不加血，并尽量保留正常掉落与统计；
+ * 只有全部强杀方式与重试链都失败后，才对非玩家生物执行“最终解决手段”（实体移除，
+ * 不触发死亡流程、无掉落，见 {@link #finalRemoval(Entity)}）。</p>
  */
 public final class ForceKill {
     private ForceKill() {}
@@ -37,8 +45,19 @@ public final class ForceKill {
 
     private static final Map<Entity, Integer> LIVES =
             Collections.synchronizedMap(new IdentityHashMap<>());
+    /** 已经尝试过“最终解决手段”的目标；弱引用，避免长期持有实体。 */
+    private static final Set<Entity> FINAL_ATTEMPTED =
+            Collections.newSetFromMap(new WeakHashMap<>());
+    /**
+     * 延迟补杀队列。不能用 {@code server.tell(new TickTask(tick + 3, ...))} 来表达“3 tick 后执行”：
+     * 1.21.1 的 {@code MinecraftServer.shouldRun(TickTask)} 在 {@code haveTime()} 为真时（服务器不卡时几乎总是）
+     * 会立刻执行队列里的任务，导致所有重试在同一 tick 内连续跑完、实体根本没机会 tick。
+     * 这里改为由 {@link Tick#onServerTick} 按服务端 tick 计数检查到期后才执行。
+     */
+    private static final List<PendingRetry> PENDING_RETRIES = new ArrayList<>();
 
     private record Candidate(float original, Consumer<Float> set, String label) {}
+    private record PendingRetry(Entity target, DamageSource source, int dueTick, int used) {}
 
     public static String kill(Entity target, DamageSource source) {
         if (target == null) {
@@ -195,6 +214,7 @@ public final class ForceKill {
         var server = e.getServer();
         if (server == null || RawState.removed(e)) {
             LIVES.remove(e);
+            FINAL_ATTEMPTED.remove(e);
             return;
         }
         int used = LIVES.merge(e, 1, Integer::sum);
@@ -203,32 +223,146 @@ public final class ForceKill {
             org.slf4j.LoggerFactory.getLogger("superbia/combat")
                     .warn("[superbia] {} 连续 {} 次未死，判定为硬免疫（killAborted）",
                             e.getClass().getSimpleName(), MAX_LIVES);
+            // 所有强杀方式与重试链都失败后的最终解决手段（仅非玩家 LivingEntity）。
+            finalRemoval(e);
             return;
         }
-        server.tell(new TickTask(server.getTickCount() + 3, () -> {
-            if (isGone(e)) {
+        PENDING_RETRIES.add(new PendingRetry(e, source, server.getTickCount() + 3, used));
+    }
+
+    /** 真正按服务端 tick 计数延迟执行补杀（3 tick 一次），由服务端 tick 事件驱动。 */
+    private static void processRetries(int tick) {
+        if (PENDING_RETRIES.isEmpty()) {
+            return;
+        }
+        List<PendingRetry> due = new ArrayList<>();
+        var it = PENDING_RETRIES.iterator();
+        while (it.hasNext()) {
+            PendingRetry retry = it.next();
+            if (retry.dueTick() <= tick) {
+                it.remove();
+                due.add(retry);
+            }
+        }
+        for (PendingRetry retry : due) {
+            runRetry(retry);
+        }
+    }
+
+    private static void runRetry(PendingRetry retry) {
+        Entity e = retry.target();
+        DamageSource source = retry.source();
+        int used = retry.used();
+        var server = e.getServer();
+        if (server == null || RawState.removed(e) || isGone(e)) {
+            LIVES.remove(e);
+            FINAL_ATTEMPTED.remove(e);
+            return;
+        }
+        if (e instanceof LivingEntity le && RawState.health(le) <= 0.0F) {
+            // 血量 0 但没死：补一次 die()
+            try {
+                VetoOverride.markKill(e);
+                le.die(source);
+                finishDeath(le);
+            } finally {
+                VetoOverride.unmarkKill(e);
+            }
+            if (isGone(le)) {
                 LIVES.remove(e);
+                FINAL_ATTEMPTED.remove(e);
                 return;
             }
-            if (e instanceof LivingEntity le && RawState.health(le) <= 0.0F) {
-                // 血量 0 但没死：补一次 die()
-                try {
-                    VetoOverride.markKill(e);
-                    le.die(source);
-                    finishDeath(le);
-                } finally {
-                    VetoOverride.unmarkKill(e);
-                }
-                if (isGone(le)) {
-                    LIVES.remove(e);
-                    return;
-                }
-            }
-            // 复活/自愈：再来一轮
-            String again = kill(e, source);
+        }
+        // 复活/自愈：再来一轮
+        String again = kill(e, source);
+        org.slf4j.LoggerFactory.getLogger("superbia/combat")
+                .info("[superbia] 第 {} 次补杀 {} -> {}", used, e.getClass().getSimpleName(), again);
+    }
+
+    @EventBusSubscriber(modid = Superbia.MODID)
+    public static final class Tick {
+        private Tick() {}
+
+        @SubscribeEvent
+        public static void onServerTick(ServerTickEvent.Post event) {
+            processRetries(event.getServer().getTickCount());
+        }
+
+        @SubscribeEvent
+        public static void onServerStopped(ServerStoppedEvent event) {
+            PENDING_RETRIES.clear();
+            FINAL_ATTEMPTED.clear();
+        }
+    }
+
+    /**
+     * 最终解决手段：在 {@link #kill} 的常规伤害、有界扣血、结构层、泛化 setter 层以及
+     * 整个重试链全部失败之后，对目标执行实体移除。
+     *
+     * <p>只对非玩家 {@link LivingEntity} 生效；任何 Player（包括未穿全套 Superbia 盔甲的）
+     * 都不会走此路径，以免破坏玩家死亡/重生与傲慢盔甲交互。</p>
+     *
+     * <p>先调用虚 {@code remove(KILLED)}，让目标模组重写的清理逻辑（血条、小怪等）有机会执行；
+     * 若被重写吞掉（实体仍未移除，例如活着时 remove 为空操作的 Boss），再调用
+     * {@code final} 的 {@code setRemoved(KILLED)} 强制摘除。该路径不触发 {@code die()}/
+     * {@code LivingDeathEvent}，没有掉落、经验、统计与死亡动画，仅作为兜底。</p>
+     */
+    private static void finalRemoval(Entity e) {
+        if (!(e instanceof LivingEntity le)) {
+            return;
+        }
+        if (le instanceof Player) {
+            // 玩家不适用最终解决手段：保留原先放弃重试的行为。
+            ForceKillState.untrack(le);
+            return;
+        }
+        if (RawState.removed(le)) {
+            ForceKillState.untrack(le);
+            FINAL_ATTEMPTED.remove(le);
+            return;
+        }
+        if (le.getHealth() <= 0.0F) {
+            // 目标自身的血量视图已经是 0（例如 TitanNeo 的自定义 TITAN_HEALTH 只在它自己的 tick 里
+            // 同步到原版 DATA_HEALTH_ID）：说明强制扣血其实已经生效，只是它的死亡流程尚未跑完，
+            // 不能当作“全部方式失效”而硬删，否则会跳过它正常的死亡动画/掉落。
+            ForceKillState.untrack(le);
+            FINAL_ATTEMPTED.remove(le);
             org.slf4j.LoggerFactory.getLogger("superbia/combat")
-                    .info("[superbia] 第 {} 次补杀 {} -> {}", used, e.getClass().getSimpleName(), again);
-        }));
+                    .info("[superbia] 最终解决手段：{} 自身血量已为 0，跳过实体移除，等待其正常死亡流程",
+                            le.getClass().getSimpleName());
+            return;
+        }
+        if (!FINAL_ATTEMPTED.add(le)) {
+            // 同一目标已经尝试过最终移除且未被移除：不再重复硬删或刷日志。
+            ForceKillState.untrack(le);
+            return;
+        }
+        try {
+            le.remove(Entity.RemovalReason.KILLED);
+        } catch (Throwable ignored) {
+            // 继续尝试 setRemoved
+        }
+        boolean removed = RawState.removed(le);
+        if (!removed) {
+            try {
+                le.setRemoved(Entity.RemovalReason.KILLED);
+            } catch (Throwable ignored) {
+                // 下方日志会报告移除未生效
+            }
+            removed = RawState.removed(le);
+        }
+        ForceKillState.untrack(le);
+        if (removed) {
+            FINAL_ATTEMPTED.remove(le);
+            org.slf4j.LoggerFactory.getLogger("superbia/combat")
+                    .info("[superbia] 最终解决手段：已强制移除 {}（所有强杀方式均失效，无掉落/死亡流程）",
+                            le.getClass().getSimpleName());
+        } else {
+            org.slf4j.LoggerFactory.getLogger("superbia/combat")
+                    .warn("[superbia] 最终解决手段：{} 的实体移除被拦截，放弃重试",
+                            le.getClass().getSimpleName());
+        }
     }
 
     // ---------------------------------------------------------------- 工具

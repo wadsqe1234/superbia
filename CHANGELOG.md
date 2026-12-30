@@ -7,6 +7,61 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
+- **Fix: guard watchdog partial-detach probe was always empty.** `Level.getEntities(Entity except,
+  AABB, Predicate)` explicitly excludes `except` (`if (entity != except && ...)`), so calling it
+  with the player itself always yielded an empty list; the `PARTIAL_STATE` fallback in
+  `GuardDetachWatchdog.recover` was dead code and a partially detached entity could have been
+  re-registered into the same section storage (duplicate registration). The probe now uses
+  `level.getEntitiesOfClass(Entity.class, player.getBoundingBox().inflate(1.0), e -> e == player)`,
+  the typed `EntityTypeTest` overload that queries section storage without excluding any entity.
+  Added test `sectionProbeDoesNotExcludeThePlayerItself` asserting the typed call and that
+  `level.getEntities(player,` is absent.
+- **Armor guard lifecycle watchdog (detached-player recovery).** A new server-side
+  `GuardDetachWatchdog` covers removal paths that bypass `Entity.setRemoved` entirely (direct
+  reflection writes to the removal reason, direct `EntityInLevelCallback.onRemove`, raw removal
+  from section/lookup/tick/tracking containers), which the four existing armor defenses cannot
+  intercept. It runs on `ServerTickEvent.Post` (LOWEST) over the global online player list
+  (detached players stop receiving `PlayerTickEvent`), only for connected, online, guarded,
+  non-death-committed players not changing dimension. Anomaly signals: `isRemoved()` with
+  `KILLED`/`DISCARDED`, or `ServerLevel.getEntity(uuid) != player`; three consecutive ticks are
+  required before acting. Recovery clears the removal flag via a vanilla `Entity#unsetRemoved`
+  invoker; if the visible lookup still contains the player it stops there. If the player is still
+  in section storage but missing from the lookup, it clears the known-UUID occupancy and
+  disconnects safely instead of risking duplicate registration. Otherwise it clears
+  `PersistentEntitySectionManager.knownUuids` for that UUID, calls
+  `entityManager.addNewEntityWithoutEvent(player)` (restoring visible lookup, tick list, chunk
+  tracking and `ServerLevel.players` membership because players are always-ticking), calls
+  `onAddedToLevel()`, verifies both `!isRemoved()` and `getEntity(uuid) == player`, and sends a
+  standard teleport packet for client position resync. Recovery attempts are limited to 3 per
+  100-tick window; exhausting the budget or failing recovery clears the UUID and disconnects with
+  a message so re-login is not blocked. `EntityRemovalMixin` is extended to also guard
+  `remove`/`discard` (still only `KILLED`/`DISCARDED`, only online guarded non-committed players,
+  `require = 0`). Only vanilla `Entity`/`ServerLevel`/`PersistentEntitySectionManager` structures
+  are used; no third-party mod identifiers or APIs appear in the code.
+- **Fix: the Pride Sword final-removal fallback could trigger on TitanNeo's Witherzilla while its
+  normal force-kill had already succeeded.** The legacy retry chain scheduled its "3 tick later"
+  attempts with `server.tell(new TickTask(now + 3, ...))`, but in 1.21.1 `MinecraftServer.shouldRun`
+  runs queued `TickTask`s immediately whenever the server has spare time, so the whole 8-retry chain
+  ran back-to-back in one tick. Witherzilla's custom `TITAN_HEALTH` had already been set to 0 by the
+  generic health-name setter layer, but that value is only synced to vanilla `DATA_HEALTH_ID` at the
+  end of the titan's own tick; the same-tick retries saw `isGone == false`, exhausted the retry
+  budget within milliseconds and hard-removed the titan (skipping its death animation and drops).
+  Retries are now queued with an explicit due server tick and drained from `ServerTickEvent.Post`,
+  giving a real 3-tick delay so entities can tick/commit their death; in addition, `finalRemoval`
+  now skips targets whose own `getHealth() <= 0` (their kill is already in effect, so their normal
+  death flow is left to finish). No change to the final-removal scope (non-player `LivingEntity` only).
+- **Pride Sword "final solution" fallback: entity removal only after every existing force-kill
+  attempt fails.** When the classic `ForceKill` pipeline (normal `hurt`, bounded `setHealth` drain,
+  structural and generic health-name setters) and its whole retry chain (initial attempt + 8 retries
+  at 3-tick intervals) are exhausted for a target, `ForceKill.finalRemoval` now removes the target as
+  a last resort. It applies **only to non-player `LivingEntity`** targets; every `Player` (including
+  players not wearing the full Superbia set) is excluded and keeps the previous give-up behaviour.
+  The virtual `remove(RemovalReason.KILLED)` is tried first so target-mod cleanup overrides can run;
+  if the entity is still not removed (e.g. a boss whose `remove` override ignores removal while
+  alive), the final `setRemoved(RemovalReason.KILLED)` is called. This bypasses damage, health,
+  death and removal-override logic, but as the accepted cost it does not fire `die()` /
+  `LivingDeathEvent`, drops, experience, statistics or the death animation. Own bookkeeping is
+  cleaned (`LIVES`, `ForceKillState` tracking) and a target is not force-removed twice in a row.
 - **Storage terminal frame-time fix** (Artificial Black Hole storage item view): slot wells are now
   single blits of pre-baked 18×18 textures (`textures/gui/storage_well.png` /
   `storage_well_hovered.png`) instead of 21 `fill` calls per slot, panels and `SuperbiaButton`

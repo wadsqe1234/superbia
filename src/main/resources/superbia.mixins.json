@@ -6,6 +6,9 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "EntityRemovalMixin",
+    "EntityAccessors",
+    "ServerLevelAccessors",
+    "PersistentEntitySectionManagerAccessor",
     "LivingEntityAccessors",
     "MixinDieGuard",
     "MixinInventoryTick",
