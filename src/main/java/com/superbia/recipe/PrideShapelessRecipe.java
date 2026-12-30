@@ -231,6 +231,13 @@ public class PrideShapelessRecipe implements Recipe<PrideCraftingTableRecipeInpu
     }
 
     @Override
+    public NonNullList<ItemStack> getRemainingItems(PrideCraftingTableRecipeInput input) {
+        return plan(input)
+                .map(craftPlan -> craftPlan.remainingItems(input))
+                .orElseGet(() -> NonNullList.withSize(input.size(), ItemStack.EMPTY));
+    }
+
+    @Override
     public boolean canCraftInDimensions(int width, int height) {
         int required = ingredients.size();
         return required > 0 && required <= MAX_INGREDIENTS && width > 0 && height > 0

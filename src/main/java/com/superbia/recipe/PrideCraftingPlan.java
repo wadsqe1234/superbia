@@ -1,5 +1,6 @@
 package com.superbia.recipe;
 
+import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -16,6 +17,32 @@ public record PrideCraftingPlan(ItemStack result, List<SlotUse> uses) {
     public PrideCraftingPlan {
         result = result.copy();
         uses = List.copyOf(uses);
+    }
+
+    /**
+     * Standard {@code Recipe#getRemainingItems} view of this plan. Our menu executes the plan
+     * directly, but external recipe consumers should see the same explicit remainders and damaged
+     * tools instead of the vanilla default (which only knows automatic crafting remainders).
+     */
+    public NonNullList<ItemStack> remainingItems(PrideCraftingTableRecipeInput input) {
+        NonNullList<ItemStack> remaining = NonNullList.withSize(input.size(), ItemStack.EMPTY);
+        for (SlotUse use : uses) {
+            if (use.consume()) {
+                if (!use.remainder().isEmpty()) {
+                    remaining.set(use.slot(), use.remainder().copy());
+                }
+            } else if (use.durabilityCost() > 0) {
+                ItemStack tool = input.getItem(use.slot()).copy();
+                long after = (long) tool.getDamageValue() + use.durabilityCost();
+                if (after >= tool.getMaxDamage()) {
+                    remaining.set(use.slot(), ItemStack.EMPTY);
+                } else {
+                    tool.setDamageValue((int) after);
+                    remaining.set(use.slot(), tool);
+                }
+            }
+        }
+        return remaining;
     }
 
     public record SlotUse(int slot, boolean consume, int durabilityCost, ItemStack remainder) {

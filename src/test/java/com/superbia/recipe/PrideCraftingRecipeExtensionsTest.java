@@ -111,4 +111,20 @@ class PrideCraftingRecipeExtensionsTest {
             assertTrue(lang.contains("jei.superbia.pride_crafting_table.remainder"), file);
         }
     }
+
+    @Test
+    void standardGetRemainingItemsUsesTheSameCraftPlan() throws IOException {
+        for (String file : new String[]{
+                "recipe/PrideCraftingTableRecipe.java",
+                "recipe/PrideShapelessRecipe.java"}) {
+            String src = compact(JAVA.resolve(file));
+            assertTrue(src.contains("publicNonNullList<ItemStack>getRemainingItems(PrideCraftingTableRecipeInputinput)"),
+                    file);
+            assertTrue(src.contains(".map(craftPlan->craftPlan.remainingItems(input))"), file);
+        }
+        String plan = compact(JAVA.resolve("recipe/PrideCraftingPlan.java"));
+        assertTrue(plan.contains("publicNonNullList<ItemStack>remainingItems(PrideCraftingTableRecipeInputinput)"));
+        assertTrue(plan.contains("tool.setDamageValue((int)after)"));
+        assertTrue(plan.contains("remaining.set(use.slot(),use.remainder().copy())"));
+    }
 }

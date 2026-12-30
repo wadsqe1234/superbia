@@ -273,6 +273,13 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
     }
 
     @Override
+    public NonNullList<ItemStack> getRemainingItems(PrideCraftingTableRecipeInput input) {
+        return plan(input)
+                .map(craftPlan -> craftPlan.remainingItems(input))
+                .orElseGet(() -> NonNullList.withSize(input.size(), ItemStack.EMPTY));
+    }
+
+    @Override
     public boolean canCraftInDimensions(int w, int h) {
         return matchWidth > 0 && matchHeight > 0 && w >= matchWidth && h >= matchHeight;
     }

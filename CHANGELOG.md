@@ -29,6 +29,11 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
+- **Recipe API consistency:** both 9×9 recipe types now override `getRemainingItems` to mirror
+  their craft plan. External recipe consumers see explicit/automatic remainders and durability-damaged
+  tools (or an empty slot when a tool breaks) instead of the vanilla default that ignored
+  `remainders` and `durability_cost`.
+
 - **Dark Matter Laboratory production time:** Artificial Dark Matter now takes **300 seconds**
   per unit by default instead of 1200 seconds (`dark_matter_lab.base_ticks`: 24000 → 6000 ticks).
   The config key still overrides the cycle length at runtime; the guide text and the GUI/JEI/terminal
