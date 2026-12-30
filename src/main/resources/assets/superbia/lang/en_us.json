@@ -25,6 +25,8 @@
   "item.superbia.galaxy_in_jar": "Galaxy in a Jar",
   "jei.superbia.pride_crafting_table": "Pride Forge Crafting",
   "jei.superbia.pride_crafting_table_shapeless": "Pride Forge Crafting (Shapeless)",
+  "jei.superbia.pride_crafting_table.durability_cost": "Uses %s durability",
+  "jei.superbia.pride_crafting_table.remainder": "Returns: %s",
   "jei.superbia.dark_matter_lab": "Dark Matter Laboratory",
   "jei.superbia.pride_matter_compressor": "Matter Compressor",
   "jei.superbia.compressor.line1": "Any item x%s",

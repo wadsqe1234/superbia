@@ -5,6 +5,31 @@ Version 1.1.1 was the **first public release**.
 
 ## [3.1.2] - 2026-12-30
 
+### Added
+
+- **9×9 recipe remainders and durability costs:** both `superbia:pride_crafting_table` (shaped)
+  and `superbia:pride_crafting_table_shapeless` now accept two optional maps. `remainders` maps a
+  shaped `key` character or a 0-based shapeless ingredient index (as a JSON string) to an explicit
+  non-empty item stack returned after that slot consumes one ingredient; omitted consumed
+  ingredients use the target's own crafting remainder (for example a milk bucket returns an empty
+  bucket). Remainders go to the player's inventory and drop at the player when it is full; they
+  never return to the table grid. `durability_cost` maps the same keys/indices to a positive
+  integer: the matched item is not consumed, stays in its slot, gains that much damage (ignoring
+  Unbreaking), and breaks when damage reaches its maximum (including using its last durability
+  point). Only damageable items with durability remaining match, so unbreakable items do not.
+  A key/index cannot appear in both maps; invalid keys/indices, non-canonical shapeless indices,
+  empty remainders and non-positive costs are rejected while loading. Recipes that omit both fields
+  behave exactly as before. The server builds and executes a per-slot crafting plan for normal and
+  shift-click pickup, validating full player-inventory capacity before a shift-click craft; both JEI
+  categories show durability-cost and explicit-remainder tooltips.
+
+- **Nether Star recipe added:** the Pride Crafting Table now crafts one `minecraft:nether_star`
+  from the 3×5 pattern `ARA / HHH / SSS / BSC / ADA` (A empty): three Wither Skeleton Skulls,
+  four Soul Sand or Soul Soil (a direct two-item ingredient, no new tag), one arrow of any kind
+  (`#minecraft:arrows`), and the Artificial Bedrock Sword, Axe and Bow. The sword, axe and bow each
+  lose 1 durability instead of being consumed; the skulls, base blocks and arrow are consumed
+  normally.
+
 ### Changed
 
 - **Dark Matter Laboratory production time:** Artificial Dark Matter now takes **300 seconds**

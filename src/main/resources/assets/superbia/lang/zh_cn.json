@@ -25,6 +25,8 @@
   "item.superbia.galaxy_in_jar": "罐中星系",
   "jei.superbia.pride_crafting_table": "精密物质合成",
   "jei.superbia.pride_crafting_table_shapeless": "精密物质合成（无序）",
+  "jei.superbia.pride_crafting_table.durability_cost": "消耗 %s 点耐久",
+  "jei.superbia.pride_crafting_table.remainder": "返还：%s",
   "jei.superbia.dark_matter_lab": "暗物质实验室",
   "jei.superbia.pride_matter_compressor": "物质凝聚器",
   "jei.superbia.compressor.line1": "任意物品 x%s",

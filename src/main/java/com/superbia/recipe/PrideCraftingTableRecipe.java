@@ -21,6 +21,7 @@ import net.minecraft.world.level.Level;
 import com.superbia.ModRecipes;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,6 +54,10 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
     /** 字符 → 材料。 */
     private final Map<String, Ingredient> key;
     private final ItemStackTemplate result;
+    /** 字符 → 显式返还物；未列出的消耗型原料沿用目标版本的物品返还物。 */
+    private final Map<String, ItemStack> remainders;
+    /** 字符 → 消耗的耐久值；该原料不消耗，只损伤并保留在原格。 */
+    private final Map<String, Integer> durabilityCosts;
 
     private final int matchWidth;
     private final int matchHeight;
@@ -60,10 +65,18 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
     private PlacementInfo placementInfo;
 
     public PrideCraftingTableRecipe(List<String> pattern, Map<String, Ingredient> key, ItemStackTemplate result) {
-        this.pattern = pattern;
-        this.key = key;
+        this(pattern, key, result, Map.of(), Map.of());
+    }
+
+    public PrideCraftingTableRecipe(List<String> pattern, Map<String, Ingredient> key, ItemStackTemplate result,
+                                    Map<String, ItemStack> remainders,
+                                    Map<String, Integer> durabilityCosts) {
+        this.pattern = List.copyOf(pattern);
+        this.key = Map.copyOf(key);
         this.result = result;
-        this.matchPattern = PridePattern.trimBlankBorder(pattern);
+        this.remainders = validateRemainders(this.pattern, this.key, remainders);
+        this.durabilityCosts = validateDurabilityCosts(this.pattern, this.key, durabilityCosts, this.remainders);
+        this.matchPattern = PridePattern.trimBlankBorder(this.pattern);
         this.matchHeight = matchPattern.size();
         this.matchWidth = matchPattern.stream().mapToInt(String::length).max().orElse(0);
     }
@@ -94,7 +107,11 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
     public static final MapCodec<PrideCraftingTableRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             Codec.STRING.listOf().fieldOf("pattern").forGetter(r -> r.pattern),
             Codec.unboundedMap(Codec.STRING, Ingredient.CODEC).fieldOf("key").forGetter(r -> r.key),
-            ItemStackTemplate.CODEC.fieldOf("result").forGetter(r -> r.result)
+            ItemStackTemplate.CODEC.fieldOf("result").forGetter(r -> r.result),
+            Codec.unboundedMap(Codec.STRING, ItemStack.CODEC)
+                    .optionalFieldOf("remainders", Map.of()).forGetter(r -> r.remainders),
+            Codec.unboundedMap(Codec.STRING, Codec.intRange(1, Integer.MAX_VALUE))
+                    .optionalFieldOf("durability_cost", Map.of()).forGetter(r -> r.durabilityCosts)
     ).apply(inst, PrideCraftingTableRecipe::new));
 
     /** 网络同步：逐字段编码 pattern、Ingredient 映射与目标版本的 ItemStackTemplate。 */
@@ -127,7 +144,10 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
                         key.put(symbol, Ingredient.CONTENTS_STREAM_CODEC.decode(buf));
                     }
                     ItemStackTemplate result = ItemStackTemplate.STREAM_CODEC.decode(buf);
-                    return new PrideCraftingTableRecipe(List.copyOf(pattern), Map.copyOf(key), result);
+                    Map<String, ItemStack> remainders = PrideRecipeStreamCodecs.readRemainders(buf);
+                    Map<String, Integer> durabilityCosts = PrideRecipeStreamCodecs.readDurabilityCosts(buf);
+                    return new PrideCraftingTableRecipe(List.copyOf(pattern), Map.copyOf(key), result,
+                            remainders, durabilityCosts);
                 }
 
                 @Override
@@ -142,25 +162,33 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
                         Ingredient.CONTENTS_STREAM_CODEC.encode(buf, entry.getValue());
                     }
                     ItemStackTemplate.STREAM_CODEC.encode(buf, recipe.result);
+                    PrideRecipeStreamCodecs.writeRemainders(buf, recipe.remainders);
+                    PrideRecipeStreamCodecs.writeDurabilityCosts(buf, recipe.durabilityCosts);
                 }
             };
 
 
     // ── 匹配 ────────────────────────────────────────────────────────────────
 
+    private record Match(int ox, int oy) {}
+
     @Override
     public boolean matches(PrideCraftingTableRecipeInput input, Level level) {
+        return findMatch(input).isPresent();
+    }
+
+    private Optional<Match> findMatch(PrideCraftingTableRecipeInput input) {
         if (matchWidth == 0 || matchHeight == 0 || matchWidth > GRID || matchHeight > GRID) {
-            return false;
+            return Optional.empty();
         }
         for (int oy = 0; oy + matchHeight <= GRID; oy++) {
             for (int ox = 0; ox + matchWidth <= GRID; ox++) {
                 if (matchesAt(input, ox, oy)) {
-                    return true;
+                    return Optional.of(new Match(ox, oy));
                 }
             }
         }
-        return false;
+        return Optional.empty();
     }
 
     private boolean matchesAt(PrideCraftingTableRecipeInput input, int ox, int oy) {
@@ -181,13 +209,114 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
                     }
                     continue;
                 }
-                Ingredient ing = key.get(String.valueOf(c));
+                String keyChar = String.valueOf(c);
+                Ingredient ing = key.get(keyChar);
                 if (ing == null || !ing.test(stack)) {
+                    return false;
+                }
+                Integer cost = durabilityCosts.get(keyChar);
+                if (cost != null && !acceptsDurabilityCost(stack, cost)) {
                     return false;
                 }
             }
         }
         return true;
+    }
+
+    /** Builds the per-slot consumption/damage plan for the current matched position. */
+    public Optional<PrideCraftingPlan> plan(PrideCraftingTableRecipeInput input) {
+        Optional<Match> found = findMatch(input);
+        if (found.isEmpty()) {
+            return Optional.empty();
+        }
+        Match match = found.get();
+        List<PrideCraftingPlan.SlotUse> uses = new ArrayList<>();
+        for (int y = 0; y < matchHeight; y++) {
+            String row = matchPattern.get(y);
+            for (int x = 0; x < matchWidth; x++) {
+                char c = row.charAt(x);
+                if (c == ' ') {
+                    continue;
+                }
+                int slot = (match.ox() + x) + (match.oy() + y) * GRID;
+                uses.add(useFor(slot, input.getItem(slot), String.valueOf(c)));
+            }
+        }
+        return Optional.of(new PrideCraftingPlan(result.create(), uses));
+    }
+
+    private PrideCraftingPlan.SlotUse useFor(int slot, ItemStack stack, String keyChar) {
+        Integer cost = durabilityCosts.get(keyChar);
+        if (cost != null) {
+            return PrideCraftingPlan.SlotUse.durability(slot, cost);
+        }
+        ItemStack remainder = remainders.get(keyChar);
+        if (remainder == null) {
+            ItemStackTemplate automatic = stack.getCraftingRemainder();
+            remainder = automatic != null ? automatic.create() : ItemStack.EMPTY;
+        }
+        return PrideCraftingPlan.SlotUse.consumed(slot, remainder);
+    }
+
+    /** A durability-costed input must be damageable and still have at least one usable point left. */
+    static boolean acceptsDurabilityCost(ItemStack stack, int cost) {
+        return cost > 0 && !stack.isEmpty() && stack.isDamageableItem()
+                && stack.getDamageValue() < stack.getMaxDamage();
+    }
+
+    private static Map<String, ItemStack> validateRemainders(List<String> pattern, Map<String, Ingredient> key,
+                                                             Map<String, ItemStack> remainders) {
+        if (remainders == null || remainders.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, ItemStack> copy = new HashMap<>();
+        for (Map.Entry<String, ItemStack> entry : remainders.entrySet()) {
+            String keyChar = entry.getKey();
+            if (keyChar == null || keyChar.length() != 1 || !key.containsKey(keyChar)
+                    || !patternUses(pattern, keyChar.charAt(0))) {
+                throw new IllegalArgumentException("remainders key must be a single pattern key character: " + keyChar);
+            }
+            ItemStack remainder = entry.getValue();
+            if (remainder == null || remainder.isEmpty() || remainder.getCount() <= 0) {
+                throw new IllegalArgumentException("remainder for '" + keyChar + "' must be a non-empty item stack");
+            }
+            copy.put(keyChar, remainder.copy());
+        }
+        return Map.copyOf(copy);
+    }
+
+    private static Map<String, Integer> validateDurabilityCosts(List<String> pattern, Map<String, Ingredient> key,
+                                                                Map<String, Integer> costs,
+                                                                Map<String, ItemStack> remainders) {
+        if (costs == null || costs.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, Integer> copy = new HashMap<>();
+        for (Map.Entry<String, Integer> entry : costs.entrySet()) {
+            String keyChar = entry.getKey();
+            Integer cost = entry.getValue();
+            if (keyChar == null || keyChar.length() != 1 || !key.containsKey(keyChar)
+                    || !patternUses(pattern, keyChar.charAt(0))) {
+                throw new IllegalArgumentException("durability_cost key must be a single pattern key character: " + keyChar);
+            }
+            if (cost == null || cost <= 0) {
+                throw new IllegalArgumentException("durability_cost for '" + keyChar + "' must be positive");
+            }
+            if (remainders.containsKey(keyChar)) {
+                throw new IllegalArgumentException("input '" + keyChar + "' cannot both return a remainder and cost durability");
+            }
+            copy.put(keyChar, cost);
+        }
+        return Map.copyOf(copy);
+    }
+
+    private static boolean patternUses(List<String> pattern, char c) {
+        for (String row : pattern) {
+            if (row.indexOf(c) >= 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ── Recipe 接口 ─────────────────────────────────────────────────────────
@@ -227,6 +356,17 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
     /** 字符 → 材料。 */
     public Map<String, Ingredient> keyMap() {
         return key;
+    }
+
+    /** Durability cost for a pattern key, or 0 when it is consumed normally. */
+    public int durabilityCost(char keyChar) {
+        return durabilityCosts.getOrDefault(String.valueOf(keyChar), 0);
+    }
+
+    /** Explicit remainder for a pattern key; empty when the recipe uses automatic item remainders. */
+    public ItemStack explicitRemainder(char keyChar) {
+        ItemStack remainder = remainders.get(String.valueOf(keyChar));
+        return remainder == null ? ItemStack.EMPTY : remainder.copy();
     }
 
     public NonNullList<Ingredient> getIngredients() {

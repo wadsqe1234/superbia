@@ -2,7 +2,9 @@ package com.superbia.recipe;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShapelessMatchingTest {
@@ -124,5 +126,20 @@ class ShapelessMatchingTest {
         }
         assertTrue(ShapelessMatching.hasPerfectMatching(forward));
         assertTrue(ShapelessMatching.hasPerfectMatching(reversed));
+    }
+
+    @Test
+    void findPerfectMatchingReturnsTheActualDeterministicAssignment() {
+        assertArrayEquals(new int[]{1, 0, 2}, ShapelessMatching.findPerfectMatching(matrix(
+                "110",
+                "100",
+                "001")));
+        assertArrayEquals(new int[]{1, 0}, ShapelessMatching.findPerfectMatching(matrix(
+                "11",
+                "10")));
+        assertNull(ShapelessMatching.findPerfectMatching(matrix(
+                "10",
+                "10")));
+        assertNull(ShapelessMatching.findPerfectMatching(null));
     }
 }

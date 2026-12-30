@@ -51,8 +51,9 @@ Type: `superbia:pride_crafting_table`. The target codec consists of `pattern`, `
 
 - `pattern`: up to 9 rows of up to 9 characters; spaces must be empty. The non-space shape
   is matched anywhere inside the 9×9 grid, and everything outside the shape must be empty.
-- `key`: character → **target Ingredient string**. Items are `"namespace:id"`, tags are
-  `"#namespace:path"`.
+- `key`: character → **target Ingredient**. Items are `"namespace:id"`, tags are
+  `"#namespace:path"`, and an array of those strings accepts any of the listed items
+  (for example `["minecraft:soul_sand", "minecraft:soul_soil"]`).
 - `result`: target `ItemStackTemplate` format `{ "id": "...", "count": n }`.
 - The old 1.21.1 tutorial syntax `{ "item": "..." }` / `{ "tag": "..." }` is not used by
   examples for this target line; mixing the old syntax may make recipe parsing fail.
@@ -85,6 +86,82 @@ one-to-one. `result` uses the same `ItemStackTemplate` format as shaped recipes:
 
 If a shaped recipe and a shapeless recipe both match the same grid, the shaped recipe wins. Use a
 separate recipe type rather than mixing `pattern`/`key` with `ingredients`.
+
+### 3.2 Remainders and durability costs (optional)
+
+Both `superbia:pride_crafting_table` and `superbia:pride_crafting_table_shapeless` accept two
+optional maps. Recipes without either field keep the old consume-one-per-slot behavior.
+
+- `remainders`: explicitly declares the stack returned after consuming an ingredient in a matched
+  slot. Shaped recipes index it by the `key` character; shapeless recipes index it by the
+  **0-based** position in `ingredients` as a JSON string (`"0"`, `"1"`, ...). The value is an item
+  stack `{ "id": "...", "count": 1 }` and may include components. Each matched slot consumes one
+  ingredient and returns the declared stack once per craft.
+  - Without an entry, consumed ingredients use the target's own crafting remainder (for example a
+    milk bucket returns an empty bucket), so vanilla-style ingredients need no extra configuration.
+  - An explicit entry overrides the automatic remainder. Remainders go into the player's inventory
+    and drop at the player when the inventory is full; they never go back into the workbench grid.
+- `durability_cost`: changes a matched ingredient from "consume one item" to "keep the original
+  stack and damage it by N". N is a positive integer. Shaped recipes index it by the `key`
+  character; shapeless recipes index it by the 0-based position in `ingredients`. The item stays in
+  its original slot and its other components are preserved.
+  - The ingredient must be damageable and still have usable durability. Items with the
+    unbreakable component do not qualify. The final craft may reduce durability to 0; the item then
+    breaks and disappears.
+  - The cost is fixed by the recipe and is not reduced by Unbreaking. The same ingredient/index
+    cannot appear in both `remainders` and `durability_cost`.
+  - Invalid keys/indices, out-of-range indices, empty remainder stacks and non-positive costs are
+    rejected while the recipe loads.
+
+Shaped example: Flint and Steel + Raw Iron → Iron Ingot, costing Flint and Steel 1 durability:
+
+```json
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": ["FI"],
+  "key": {
+    "F": "minecraft:flint_and_steel",
+    "I": "minecraft:raw_iron"
+  },
+  "durability_cost": { "F": 1 },
+  "result": { "id": "minecraft:iron_ingot", "count": 1 }
+}
+```
+
+Explicit remainder (shaped key character) and shapeless 0-based index examples:
+
+```json
+"remainders": { "M": { "id": "minecraft:bucket", "count": 1 } }
+```
+
+```json
+"remainders": { "0": { "id": "minecraft:bucket", "count": 1 } },
+"durability_cost": { "1": 1 }
+```
+
+Built-in example, the Nether Star recipe (`superbia:nether_star`):
+
+```json
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [" R ", "HHH", "SSS", "BSC", " D "],
+  "key": {
+    "H": "minecraft:wither_skeleton_skull",
+    "S": ["minecraft:soul_sand", "minecraft:soul_soil"],
+    "B": "superbia:artificial_bedrock_sword",
+    "C": "superbia:artificial_bedrock_axe",
+    "D": "superbia:artificial_bedrock_bow",
+    "R": "#minecraft:arrows"
+  },
+  "durability_cost": { "B": 1, "C": 1, "D": 1 },
+  "result": { "id": "minecraft:nether_star", "count": 1 }
+}
+```
+
+The sword, axe and bow each lose 1 durability and stay in their slots (and break if that uses
+their last point); Wither Skeleton Skulls, Soul Sand or Soul Soil, and any arrow
+(`#minecraft:arrows`) are consumed normally. `S` is a direct two-item ingredient; no custom
+`wither_summon_base_blocks` item tag is added.
 
 The same recipe submitted through KubeJS:
 
@@ -120,6 +197,25 @@ ServerEvents.recipes(event => {
     }).id('superbia:kubejs_example_nugget')
 })
 ```
+
+`event.custom` accepts `remainders` and `durability_cost` directly. For example, Flint and Steel
+(losing 1 durability) plus Raw Iron → Iron Ingot:
+
+```js
+event.custom({
+    type: 'superbia:pride_crafting_table',
+    pattern: ['FI'],
+    key: {
+        F: 'minecraft:flint_and_steel',
+        I: 'minecraft:raw_iron'
+    },
+    durability_cost: { F: 1 },
+    result: { id: 'minecraft:iron_ingot', count: 1 }
+}).id('kubejs:flint_iron_ingot')
+```
+
+For shapeless recipes both maps use 0-based index strings:
+`remainders: { '0': { id: 'minecraft:bucket', count: 1 } }` and `durability_cost: { '1': 1 }`.
 
 Verify with a single probe recipe first, then copy the whole bundled example temporarily
 into a development instance; both scripts were removed from the run directory after
@@ -169,5 +265,8 @@ itself is not installed automatically; modpack authors must copy it into
 3. Object-shaped ingredients from old 1.21.1 examples (`{ "item": ... }` / `{ "tag": ... }`)
    must be rewritten to the target string format (`"minecraft:..."` / `"#c:..."`); output
    ids must be registered items.
-4. Datapacks/KubeJS are optional extension entry points; see the project README and
+4. If `remainders` or `durability_cost` does nothing, check that shaped recipes use `key`
+   characters and shapeless recipes use 0-based index strings; a durability-costed item must be
+   damageable with durability left, and the same ingredient cannot appear in both maps.
+5. Datapacks/KubeJS are optional extension entry points; see the project README and
    CHANGELOG for supported versions and full content.

@@ -75,8 +75,8 @@ class MigratedDataResourcesTest {
     void migratedRecipesUseTypedTargetIngredients() throws IOException {
         Path root = resourceDirectory("/data/superbia/recipe");
         List<Path> recipes = jsonFiles(root);
-        // 55 previous recipes + the three new 26.1.2-exclusive Superbia gear recipes.
-        assertEquals(58, recipes.size());
+        // 55 previous recipes + the three new 26.1.2-exclusive Superbia gear recipes + the Nether Star recipe.
+        assertEquals(59, recipes.size());
         int itemStrings = 0;
         int tagStrings = 0;
         for (Path recipe : recipes) {
@@ -86,28 +86,42 @@ class MigratedDataResourcesTest {
             JsonElement key = json.get("key");
             if (key != null && key.isJsonObject()) {
                 for (Map.Entry<String, JsonElement> entry : key.getAsJsonObject().entrySet()) {
-                    String value = entry.getValue().getAsString();
-                    assertTrue(value.contains(":") && !value.startsWith("{"));
-                    if (value.startsWith("#")) {
-                        tagStrings++;
+                    JsonElement value = entry.getValue();
+                    if (value.isJsonArray()) {
+                        for (JsonElement alternative : value.getAsJsonArray()) {
+                            String ingredient = alternative.getAsString();
+                            assertTrue(ingredient.contains(":") && !ingredient.startsWith("{"));
+                            if (ingredient.startsWith("#")) {
+                                tagStrings++;
+                            } else {
+                                itemStrings++;
+                            }
+                        }
                     } else {
-                        itemStrings++;
+                        String ingredient = value.getAsString();
+                        assertTrue(ingredient.contains(":") && !ingredient.startsWith("{"));
+                        if (ingredient.startsWith("#")) {
+                            tagStrings++;
+                        } else {
+                            itemStrings++;
+                        }
                     }
                 }
             }
         }
         // Only shaped/9x9 recipe key entries; smithing recipe fields are outside "key".
         // Rebalanced galaxy_in_jar replaces 3 literal items (X/S/O) with 2 items (D/H) and adds the c:nether_stars tag.
-        assertEquals(135, itemStrings);
-        assertEquals(8, tagStrings);
+        // The Nether Star recipe adds 4 item keys + a 2-item Soul Sand/Soul Soil array + 1 arrow tag.
+        assertEquals(141, itemStrings);
+        assertEquals(9, tagStrings);
     }
 
     @Test
     void packagedDataHasExpectedMigratedCounts() throws IOException {
         Path data = resourceDirectory("/data");
         List<Path> all = jsonFiles(data);
-        assertEquals(147, all.size());
-        assertEquals(58, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
+        assertEquals(148, all.size());
+        assertEquals(59, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
         assertEquals(10, jsonFiles(resourceDirectory("/data/superbia/tags")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/c/tags")).size());
         assertEquals(29, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());
@@ -186,15 +200,24 @@ class MigratedDataResourcesTest {
                 assertTrue(json.getAsJsonObject("key").size() > 0, recipe.getFileName().toString());
                 assertTrue(json.get("pattern").getAsJsonArray().size() <= 9, recipe.getFileName().toString());
                 for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject("key").entrySet()) {
-                    String ingredient = entry.getValue().getAsString();
-                    assertTrue(ingredient.startsWith("#") || ingredient.contains(":"),
-                            recipe.getFileName().toString());
+                    JsonElement value = entry.getValue();
+                    if (value.isJsonArray()) {
+                        for (JsonElement alternative : value.getAsJsonArray()) {
+                            String ingredient = alternative.getAsString();
+                            assertTrue(ingredient.startsWith("#") || ingredient.contains(":"),
+                                    recipe.getFileName().toString());
+                        }
+                    } else {
+                        String ingredient = value.getAsString();
+                        assertTrue(ingredient.startsWith("#") || ingredient.contains(":"),
+                                recipe.getFileName().toString());
+                    }
                 }
                 prideTables++;
             }
         }
         // Previous 32 entries plus the two R2 Superbia animal armor recipes, minus the removed Virtual Universe recipe,
-        // plus the three new 26.1.2-exclusive Superbia gear recipes.
-        assertEquals(36, prideTables);
+        // plus the three new 26.1.2-exclusive Superbia gear recipes and the Nether Star recipe.
+        assertEquals(37, prideTables);
     }
 }
