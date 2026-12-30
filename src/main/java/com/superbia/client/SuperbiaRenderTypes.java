@@ -1,16 +1,8 @@
 package com.superbia.client;
 
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.superbia.Superbia;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.OutputTarget;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -50,45 +42,6 @@ public final class SuperbiaRenderTypes {
 
     /** 方块图集纹理标识（= 已过时的 {@code TextureAtlas.LOCATION_BLOCKS} 同值）。星空遮罩 sprite 拼在这张图集里。 */
     public static final Identifier BLOCK_ATLAS = Identifier.withDefaultNamespace("textures/atlas/blocks.png");
-
-    // ------------------------------------------------------------------ 黑洞（原版顶点色管线，与旧线等价）
-
-    /** 旧 {@code BLACKHOLE_CORE}：原版 {@code core/position_color}，不混合、写深度、不剔除。 */
-    private static final RenderPipeline BLACKHOLE_CORE_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
-            .withLocation(Identifier.fromNamespaceAndPath(Superbia.MODID, "pipeline/blackhole_core"))
-            .withVertexShader("core/position_color")
-            .withFragmentShader("core/position_color")
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true))
-            .withCull(false)
-            .build();
-
-    /** 旧 {@code BLACKHOLE_GLOW}：原版 {@code core/position_color}，LIGHTNING 加色、不写深度。 */
-    private static final RenderPipeline BLACKHOLE_GLOW_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
-            .withLocation(Identifier.fromNamespaceAndPath(Superbia.MODID, "pipeline/blackhole_glow"))
-            .withVertexShader("core/position_color")
-            .withFragmentShader("core/position_color")
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
-            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
-            .withCull(false)
-            .build();
-
-    /** 黑洞核心球体：纯色（POSITION_COLOR）不透明渲染，不需要贴图。 */
-    public static final RenderType BLACKHOLE_CORE = RenderType.create("superbia_blackhole_core",
-            RenderSetup.builder(BLACKHOLE_CORE_PIPELINE)
-                    .setOutputTarget(OutputTarget.MAIN_TARGET)
-                    .bufferSize(1536)
-                    .sortOnUpload()
-                    .createRenderSetup());
-
-    /** 吸积盘（紫色叠加发光）：顶点色加色混合（LIGHTNING）、只读深度不写、不剔除；缓冲 2048。 */
-    public static final RenderType BLACKHOLE_GLOW = RenderType.create("superbia_blackhole_glow",
-            RenderSetup.builder(BLACKHOLE_GLOW_PIPELINE)
-                    .setOutputTarget(OutputTarget.MAIN_TARGET)
-                    .bufferSize(2048)
-                    .sortOnUpload()
-                    .createRenderSetup());
 
     // ------------------------------------------------------------------ 贴图标识符（路径保持旧线）
 

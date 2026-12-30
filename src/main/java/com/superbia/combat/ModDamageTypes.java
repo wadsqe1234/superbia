@@ -59,7 +59,7 @@ public final class ModDamageTypes {
         return new SwordDamageSource(holder, attacker);
     }
 
-    /** 维度裂隙之矛的额外抹除伤害：护甲/盾牌/无敌帧均被伤害类型标签穿透，但只在普通命中确认后调用。 */
+    /** 维度裂隙之矛的额外抹除伤害：由 hurtEnemy 直接调用，护甲/盾牌/无敌帧均被伤害类型标签穿透。 */
     public static DamageSource riftSpear(Level level, Entity attacker) {
         Holder<DamageType> holder = level.registryAccess()
                 .lookupOrThrow(Registries.DAMAGE_TYPE)

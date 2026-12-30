@@ -1,6 +1,6 @@
 package com.superbia.item;
 
-import com.superbia.combat.SpearCombat;
+import com.superbia.combat.ModDamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -11,9 +11,10 @@ import net.minecraft.world.item.ItemStack;
  * Item.onLeftClickEntity). Both vanilla spear attack paths finish in the item's
  * {@code hurtEnemy} hook: left-click stabbing ({@code PiercingWeapon.attack -> Player.stabAttack})
  * and the right-click charge ({@code KineticWeapon.damageEntities -> stabAttack}) call
- * {@code weaponItem.hurtEnemy(livingTarget, this)}. {@code SpearAttackHandler} records only a
- * normal hit that really landed, and {@link SpearCombat#strike} then adds the single
- * {@code Float.MAX_VALUE} armor-bypassing hit; blocked, invulnerable or non-hit targets add nothing.
+ * {@code weaponItem.hurtEnemy(livingTarget, this)}. Like the Superbia Integration knife, this hook
+ * directly adds one {@code Float.MAX_VALUE} hit from {@link ModDamageTypes#riftSpear}; the
+ * dedicated damage type bypasses armor, shields and invulnerability cooldown, while invulnerable
+ * targets are still rejected and full Superbia armor still cancels the incoming damage event.
  */
 public class SuperbiaSpearItem extends Item {
     /**
@@ -31,7 +32,7 @@ public class SuperbiaSpearItem extends Item {
     @Override
     public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (attacker instanceof Player player && !target.level().isClientSide()) {
-            SpearCombat.strike(player, target);
+            target.hurt(ModDamageTypes.riftSpear(target.level(), player), Float.MAX_VALUE);
         }
         super.hurtEnemy(stack, target, attacker);
     }

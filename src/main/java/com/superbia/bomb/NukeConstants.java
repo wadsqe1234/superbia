@@ -24,8 +24,6 @@ public final class NukeConstants {
     public static final int DAMAGE_PULSES = 64;
     public static final float DAMAGE_PER_PULSE = 1000.0F;
     public static final int DAMAGE_PULSE_INTERVAL = 2;
-    /** Duration: first pulse on detonation tick, last at (pulses-1)*interval. */
-    public static final int DAMAGE_DURATION_TICKS = (DAMAGE_PULSES - 1) * DAMAGE_PULSE_INTERVAL + 1;
     /** Main-thread time budget per tick for streaming block clearing. */
     public static final long BLOCK_TICK_BUDGET_NS = 30_000_000L;
     /** Maximum number of streaming single-chunk ticket claims held at once. */

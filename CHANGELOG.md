@@ -59,13 +59,12 @@ Version 1.1.1 was the **first public release**.
 
 - **Dimensional Rift Spear reworked:** removed the `superbia_set.spear_vs_armor_damage` config
   option and every spear-specific full Superbia armor branch. Both left-click stab and right-click
-  charge now add one `Float.MAX_VALUE` hit from a dedicated `superbia:rift_spear` damage type
-  tagged `bypasses_armor` and `bypasses_cooldown` (so armor and shields do not reduce it), but
-  only after the ordinary spear attack is confirmed to have actually landed via
-  `LivingDamageEvent.Post`. Fully shield-blocked, invulnerable, dead, cancelled or otherwise
-  non-hit targets receive no extra damage; normal death handling (including totems) still applies.
-  The shared sword/spear attack-damage tooltip now shows a bold rainbow **大量** / **Massive**
-  label instead of the old obfuscated `xx` placeholder.
+  charge now add one `Float.MAX_VALUE` hit directly from `hurtEnemy`, using a dedicated
+  `superbia:rift_spear` damage type tagged `bypasses_armor` and `bypasses_cooldown` (so armor,
+  shields and invulnerability ticks do not reduce it; invulnerable targets are still rejected and
+  the full Superbia armor guard still cancels incoming damage as usual). Normal death handling
+  (including totems) applies. The shared sword/spear attack-damage tooltip now shows a bold
+  rainbow **大量** / **Massive** label instead of the old obfuscated `xx` placeholder.
 
 - **Version 3.1.2**: `gradle.properties` `mod_version=3.1.2` (matching the 1.21.1 side's 3.1.2),
   README publication coordinates, `docs/extension-contract.md` and the jar name

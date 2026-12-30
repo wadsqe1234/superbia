@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Pure-JVM checks for the Dimensional Rift Spear combat rework:
- * both stab and charge add one Float.MAX_VALUE, armor-bypassing hit from a dedicated damage type,
- * but only after the ordinary spear attack is confirmed to have really landed. Full Superbia
+ * both stab and charge add one Float.MAX_VALUE, armor/shield-bypassing hit directly from
+ * {@code hurtEnemy}, without any damage-event listener or hit-confirmation state. Full Superbia
  * armor has no spear-specific handling and the old spear-vs-armor config option is gone.
  */
 class SuperbiaSpearCombatTest {
@@ -51,15 +51,14 @@ class SuperbiaSpearCombatTest {
         assertTrue(spearItem.contains("publicclassSuperbiaSpearItemextendsItem"));
         assertTrue(spearItem.contains("publicvoidhurtEnemy(ItemStackstack,LivingEntitytarget,LivingEntityattacker){"
                         + "if(attackerinstanceofPlayerplayer&&!target.level().isClientSide()){"
-                        + "SpearCombat.strike(player,target);}super.hurtEnemy(stack,target,attacker);}"),
-                "hurtEnemy must hand both spear attack modes to SpearCombat.strike");
+                        + "target.hurt(ModDamageTypes.riftSpear(target.level(),player),Float.MAX_VALUE);}"
+                        + "super.hurtEnemy(stack,target,attacker);}"),
+                "hurtEnemy must directly add the Float.MAX_VALUE rift_spear hit for both spear attack modes");
 
         // MINIMUM_ATTACK_CHARGE (1.0 from .spear) is the vanilla gate the STAB action checks through
         // Player.cannotAttackWithItem; nothing in our spear code may override or bypass it.
         for (String path : new String[]{"src/main/java/com/superbia/ModItems.java",
-                "src/main/java/com/superbia/item/SuperbiaSpearItem.java",
-                "src/main/java/com/superbia/combat/SpearCombat.java",
-                "src/main/java/com/superbia/combat/SpearAttackHandler.java"}) {
+                "src/main/java/com/superbia/item/SuperbiaSpearItem.java"}) {
             assertFalse(compact(path).contains("MINIMUM_ATTACK_CHARGE"), path + " must not touch the vanilla charge gate");
         }
     }
@@ -84,43 +83,37 @@ class SuperbiaSpearCombatTest {
     }
 
     @Test
-    void normalSpearDamageIsObservedAndItsFullBlockOrCancellationNeverMarksAHit() throws IOException {
-        String handler = compact("src/main/java/com/superbia/combat/SpearAttackHandler.java");
-        assertTrue(handler.contains("@EventBusSubscriber(modid=Superbia.MODID)"));
-        assertTrue(handler.contains("@SubscribeEvent"));
-        assertTrue(handler.contains("publicstaticvoidonDamagePost(LivingDamageEvent.Postevent)"));
-        assertTrue(handler.contains("if(target.level().isClientSide()){return;}"));
-        assertTrue(handler.contains("if(!event.getSource().is(DamageTypes.SPEAR)){return;}"));
-        assertTrue(handler.contains("if(!(event.getSource().getEntity()instanceofPlayerattacker)){return;}"));
-        assertTrue(handler.contains("if(!SpearCombat.isSpearAttack(attacker,event.getSource())){return;}"));
-        assertTrue(handler.contains("if(event.getOriginalDamage()<=0.0F"
-                        + "||event.getBlockedDamage()>=event.getOriginalDamage()){return;}"),
-                "zero-damage taps and full shield blocks must not count as a normal hit");
-        assertTrue(handler.contains("SpearCombat.markLandedNormalHit(attacker,target);"));
-        assertFalse(handler.contains("LivingIncomingDamageEvent"), "the old incoming-damage cancellation/force-kill handler is gone");
-        assertFalse(handler.contains("setCanceled("), "the normal hit must be allowed to run through the vanilla pipeline");
-        assertFalse(handler.contains("SpearCombat.strike("), "Post only records the confirmed hit; strike runs from hurtEnemy");
+    void spearHurtEnemyDirectlyAddsRiftSpearMaxHitWithoutAnyEventListener() throws IOException {
+        assertFalse(Files.exists(Path.of("src/main/java/com/superbia/combat/SpearAttackHandler.java")),
+                "the LivingDamageEvent.Post hit-tracking listener must be gone");
+        assertFalse(Files.exists(Path.of("src/main/java/com/superbia/combat/SpearCombat.java")),
+                "the spear hit-confirmation state machine must be gone");
+        String spearItem = compact("src/main/java/com/superbia/item/SuperbiaSpearItem.java");
+        assertTrue(spearItem.contains("if(attackerinstanceofPlayerplayer&&!target.level().isClientSide()){"
+                        + "target.hurt(ModDamageTypes.riftSpear(target.level(),player),Float.MAX_VALUE);}"
+                        + "super.hurtEnemy(stack,target,attacker);}"),
+                "hurtEnemy must directly add the Float.MAX_VALUE rift_spear hit like the Superbia Integration knife");
+        assertFalse(spearItem.contains("SpearCombat"), "the spear item must not reference the removed confirmation state machine");
+        assertFalse(spearItem.contains("LivingDamageEvent"), "the spear item must not reference any damage-event listener");
+        assertFalse(spearItem.contains("LivingIncomingDamageEvent"), "no incoming-damage arbitration may remain");
+        assertFalse(spearItem.contains("isSpearAttack"), "no hit-confirmation predicate may remain");
+        assertFalse(spearItem.contains("SwordKills"), "the spear no longer uses the sword's force-kill chain");
+        assertFalse(spearItem.contains("SuperbiaSetGuard"), "the spear no longer has any special full Superbia armor handling");
+        assertFalse(spearItem.contains("applySpearHit"), "the old fixed spear-vs-armor hit is gone");
 
-        String combat = compact("src/main/java/com/superbia/combat/SpearCombat.java");
-        assertTrue(combat.contains("source.is(DamageTypes.SPEAR)"),
-                "only the vanilla spear damage type is observed");
-        assertTrue(combat.contains("if(attacker.isUsingItem()){returnattacker.getUseItem().getItem()instanceofSuperbiaSpearItem;}"
-                        + "returnattacker.getMainHandItem().getItem()instanceofSuperbiaSpearItem;"),
-                "charge must be recognised from the used hand and STAB from the main hand");
-        assertTrue(combat.contains("player.getMainHandItem().getItem()instanceofSuperbiaSpearItem"
-                + "||player.getOffhandItem().getItem()instanceofSuperbiaSpearItem"));
-        assertTrue(combat.contains("if(!holdsSpear(attacker)||!consumeLandedNormalHit(attacker,target)){returnfalse;}"),
-                "the extra hit is gated by an actually landed normal hit for the same attacker/target/tick");
-        assertTrue(combat.contains("target.hurt(ModDamageTypes.riftSpear(serverLevel,attacker),Float.MAX_VALUE);"),
-                "the extra hit is Float.MAX_VALUE with the dedicated armor-bypassing damage source");
-        assertFalse(combat.contains("SwordKills"),
-                "the spear no longer uses the sword's force-kill chain");
-        assertFalse(combat.contains("SuperbiaSetGuard"),
-                "the spear no longer has any special full Superbia armor handling");
-        assertFalse(combat.contains("applySpearHit"),
-                "the old fixed spear-vs-armor hit is gone");
-        assertFalse(combat.contains("isGuarded"),
-                "full Superbia armor must not branch inside spear combat");
+        for (String root : new String[]{"src/main/java", "src/test/java"}) {
+            Path dir = Path.of(root);
+            try (var stream = Files.walk(dir)) {
+                for (Path source : stream.filter(p -> p.toString().endsWith(".java")).toList()) {
+                    if (source.getFileName().toString().equals("SuperbiaSpearCombatTest.java")) {
+                        continue; // this test intentionally names the removed classes in its assertions
+                    }
+                    String code = compact(source.toString());
+                    assertFalse(code.contains("SpearCombat"), source + " must not reference removed SpearCombat");
+                    assertFalse(code.contains("SpearAttackHandler"), source + " must not reference removed SpearAttackHandler");
+                }
+            }
+        }
     }
 
     @Test

@@ -17,7 +17,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Pure-JVM checks for the 26.1.2 Nether Star recipe and its durability-cost inputs. */
 class NetherStarRecipeTest {

@@ -15,13 +15,10 @@ import net.minecraft.network.chat.Component;
  * </ul>
  */
 public class SuperbiaButton extends Button {
-    public static final int FILL = 0xFF6B83AC;
-    public static final int FILL_HOVER = 0xFF7796C8;
     public static final int BORDER = 0xFF1F2C44;
     public static final int BORDER_HOVER = 0xFFDCE9FF;
     public static final int LABEL = 0xFFFFE9A8;
     public static final int LABEL_HOVER = 0xFFFFFFFF;
-    public static final int FILL_DISABLED = 0xFF4E5C78;
     public static final int BORDER_DISABLED = 0xFF2B3850;
     public static final int LABEL_DISABLED = 0xFF9CAAC0;
 
