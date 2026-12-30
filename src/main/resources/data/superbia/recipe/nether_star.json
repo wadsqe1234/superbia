@@ -1,0 +1,44 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    " R ",
+    "HHH",
+    "SSS",
+    "BSC",
+    " D "
+  ],
+  "key": {
+    "H": {
+      "item": "minecraft:wither_skeleton_skull"
+    },
+    "S": [
+      {
+        "item": "minecraft:soul_sand"
+      },
+      {
+        "item": "minecraft:soul_soil"
+      }
+    ],
+    "B": {
+      "item": "superbia:artificial_bedrock_sword"
+    },
+    "C": {
+      "item": "superbia:artificial_bedrock_axe"
+    },
+    "D": {
+      "item": "superbia:artificial_bedrock_bow"
+    },
+    "R": {
+      "tag": "minecraft:arrows"
+    }
+  },
+  "durability_cost": {
+    "B": 1,
+    "C": 1,
+    "D": 1
+  },
+  "result": {
+    "id": "minecraft:nether_star",
+    "count": 1
+  }
+}

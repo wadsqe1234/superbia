@@ -20,6 +20,13 @@ Version 1.1.1 was the **first public release**.
   without either field keep their previous consume-one behaviour. See the Chinese/English KubeJS and
   data-pack guides for shaped and shapeless examples.
 
+- **Nether Star recipe added:** the Precision Matter Crafting Table now crafts one
+  `minecraft:nether_star` from the 3×5 pattern `ARA / HHH / SSS / BSC / ADA` (A empty): three Wither
+  Skeleton Skulls, four Soul Sand or Soul Soil (a direct two-item ingredient, no new tag), one Arrow
+  of any kind (`#minecraft:arrows`), and the Artificial Bedrock Sword, Axe and Bow. The sword, axe
+  and bow each lose 1 durability instead of being consumed; the skulls, base blocks and arrow are
+  consumed normally.
+
 ### Changed
 
 - **Dark Matter Laboratory production time:** Artificial Dark Matter now takes **300 seconds**
