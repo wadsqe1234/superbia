@@ -1,6 +1,7 @@
 package com.superbia.item;
 
 import com.superbia.ModBlocks;
+import com.superbia.ModDataComponents;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -12,6 +13,7 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 /**
  * 人造基岩盔甲。
@@ -32,6 +34,21 @@ public class ArtificialBedrockArmorItem extends ArmorItem {
         super(material, type, properties);
     }
 
+    /** Whether this stack is an Artificial Bedrock Chestplate with an Elytra merged into it. */
+    public static boolean hasElytra(ItemStack stack) {
+        return stack != null && !stack.isEmpty()
+                && Boolean.TRUE.equals(stack.get(ModDataComponents.ELYTRA_EQUIPPED.get()));
+    }
+
+    /** Adds or removes the merged-Elytra marker without touching any other component. */
+    public static void setElytra(ItemStack stack, boolean installed) {
+        if (installed) {
+            stack.set(ModDataComponents.ELYTRA_EQUIPPED.get(), true);
+        } else {
+            stack.remove(ModDataComponents.ELYTRA_EQUIPPED.get());
+        }
+    }
+
     @Override
     public boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
         return true;
@@ -42,6 +59,27 @@ public class ArtificialBedrockArmorItem extends ArmorItem {
     public boolean isValidRepairItem(ItemStack stack, ItemStack repairCandidate) {
         return repairCandidate.is(ModBlocks.ARTIFICIAL_BEDROCK_ITEM.get())
                 || super.isValidRepairItem(stack, repairCandidate);
+    }
+
+    /** Only the chestplate (and only when the Elytra is installed) can use Elytra flight. */
+    @Override
+    public boolean canElytraFly(ItemStack stack, LivingEntity entity) {
+        return this.getType() == ArmorItem.Type.CHESTPLATE && hasElytra(stack);
+    }
+
+    /** Keeps Elytra flight alive without damaging the chestplate; still emits the vanilla glide event. */
+    @Override
+    public boolean elytraFlightTick(ItemStack stack, LivingEntity entity, int flightTicks) {
+        if (!canElytraFly(stack, entity)) {
+            return false;
+        }
+        if (!entity.level().isClientSide) {
+            int nextFlightTick = flightTicks + 1;
+            if (nextFlightTick % 10 == 0) {
+                entity.gameEvent(GameEvent.ELYTRA_GLIDE);
+            }
+        }
+        return true;
     }
 
     @Override

@@ -3,6 +3,7 @@ package com.superbia.event;
 import com.superbia.ModBlocks;
 import com.superbia.ModItems;
 import com.superbia.Superbia;
+import com.superbia.item.ArtificialBedrockArmorItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -167,6 +168,11 @@ public final class ItemDescriptions {
         java.util.List<Component> lines = event.getToolTip();
         List<Component> described = describedLines(key);
         // 永远紧跟名称：插在索引 1（名称之后、所有属性/提示/注册名之前），多行按顺序展开。
-        lines.addAll(lines.isEmpty() ? 0 : 1, described);
+        int insert = lines.isEmpty() ? 0 : 1;
+        lines.addAll(insert, described);
+        if (ArtificialBedrockArmorItem.hasElytra(stack)) {
+            lines.add(insert + described.size(), Component.translatable(
+                    "tooltip.superbia.artificial_bedrock_chestplate.elytra").withStyle(ChatFormatting.GOLD));
+        }
     }
 }

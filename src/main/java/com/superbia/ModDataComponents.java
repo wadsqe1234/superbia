@@ -79,4 +79,12 @@ public final class ModDataComponents {
                     .networkSynchronized(StreamCodec.of(
                             (buf, value) -> buf.writeUtf(value, StorageLimits.MAX_NAME_BYTES),
                             buf -> buf.readUtf(StorageLimits.MAX_NAME_BYTES))));
+
+    /** Marks an Artificial Bedrock Chestplate as merged with an Elytra. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> ELYTRA_EQUIPPED =
+            DATA_COMPONENTS.registerComponentType("elytra_equipped", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(StreamCodec.of(
+                            (buf, value) -> buf.writeBoolean(value),
+                            buf -> buf.readBoolean())));
 }

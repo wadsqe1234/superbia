@@ -27,6 +27,14 @@ Version 1.1.1 was the **first public release**.
   and bow each lose 1 durability instead of being consumed; the skulls, base blocks and arrow are
   consumed normally.
 
+- **Artificial Bedrock Chestplate + Elytra:** two shapeless 9×9 recipes (`superbia:pride_elytra`
+  actions `install` / `remove`) merge a full-durability Elytra into an Artificial Bedrock Chestplate
+  and take it out again. The chestplate result is copied from the actual input stack, so enchantments,
+  custom names, damage and all other components survive installation and removal. An installed
+  chestplate shows a gold "Elytra" / “鞘翅” line directly below its description and supports Elytra
+  flight without consuming any durability. Removal returns a fresh unenchanted full-durability Elytra
+  through the standard remainder path.
+
 ### Changed
 
 - **Recipe API consistency:** both 9×9 recipe types now override `getRemainingItems` to mirror
