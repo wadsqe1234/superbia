@@ -170,17 +170,20 @@ class SuperbiaSpearCombatTest {
     }
 
     @Test
-    void swordAndSpearUseTheRainbowMassiveAttackDamageTooltip() throws IOException {
+    void swordKeepsCipherWhileSpearUsesRainbowMassiveAttackDamageTooltip() throws IOException {
         String tooltip = compact("src/main/java/com/superbia/client/SwordTooltip.java");
-        assertTrue(tooltip.contains("if(!event.getItemStack().is(ModItems.SUPERBIA_SWORD.get())"
-                        + "&&!event.getItemStack().is(ModItems.SUPERBIA_SPEAR.get())){return;}"),
-                "both the sword and the spear use the custom attack damage line");
-        assertTrue(tooltip.contains("tooltip.superbia.massive_attack_damage"),
-                "the obfuscated pair is replaced by the localized massive label");
-        assertFalse(tooltip.contains("withObfuscated("), "the old obfuscated 'xx' style must be gone");
-        assertFalse(tooltip.contains("Component.literal(\"xx\")"), "the old obfuscated literal must be gone");
+        assertTrue(tooltip.contains("booleanspear=event.getItemStack().is(ModItems.SUPERBIA_SPEAR.get());"
+                        + "if(!event.getItemStack().is(ModItems.SUPERBIA_SWORD.get())&&!spear){return;}"),
+                "both weapons use the custom line, with a separate spear branch");
+        assertTrue(tooltip.contains("StylecipherStyle=Style.EMPTY.withColor(TextColor.fromRgb(rainbowHue(0.0F)))"
+                        + ".withObfuscated(true).withBold(true);"),
+                "the sword must keep its original obfuscated bold rainbow style");
+        assertTrue(tooltip.contains("Componentprefix=spear"
+                        + "?Component.translatable(\"tooltip.superbia.massive_attack_damage\").withStyle(massiveStyle)"
+                        + ":Component.literal(\"xx\").withStyle(cipherStyle);"),
+                "only the spear gets the localized massive label; the sword keeps the obfuscated xx prefix");
         assertTrue(tooltip.contains("withBold(true)") && tooltip.contains("rainbowHue(0.0F)"),
-                "the massive label must be bold and rainbow");
+                "both prefixes must be bold and rainbow");
         assertTrue(tooltip.contains("rainbowHue(0.45F)") && tooltip.contains("lines.set(target,damageLine)"),
                 "the streaming attack-damage text must stay rainbow and replace the vanilla line");
         assertFalse(tooltip.contains("attribute.name.generic.attack_damage"),

@@ -14,11 +14,11 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import java.util.List;
 
 /**
- * 剑与矛的特殊提示显示（太虚掌握之剑、维度裂隙之矛共用同款红名 + 彩虹流动“大量 攻击伤害”行，
- * 与 Superbia Integration 的现实坍缩之刃一致）。
+ * 剑与矛的特殊提示显示（太虚掌握之剑、维度裂隙之矛共用红名与彩虹流动“攻击伤害”行）。
  *
- * <p>tooltip 每帧重建，用当前时间算色相即可持续流动；“大量/Massive”加粗并与“攻击伤害”错开
- * 0.45 圈色相。显示结构：名字固定红；属性行 = "大量(或 Massive) + 空格 + 攻击伤害"。</p>
+ * <p>tooltip 每帧重建，用当前时间算色相即可持续流动。剑保留原来的两字符乱码（加粗、彩虹、
+ * 每帧随机）作为攻击伤害前缀；矛使用加粗彩虹“大量/Massive”前缀（与 Superbia Integration 的
+ * 现实坍缩之刃一致）。两者前缀与“攻击伤害”错开 0.45 圈色相。</p>
  */
 @EventBusSubscriber(modid = Superbia.MODID, value = Dist.CLIENT)
 public final class SwordTooltip {
@@ -37,8 +37,8 @@ public final class SwordTooltip {
 
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
-        if (!event.getItemStack().is(ModItems.SUPERBIA_SWORD.get())
-                && !event.getItemStack().is(ModItems.SUPERBIA_SPEAR.get())) {
+        boolean spear = event.getItemStack().is(ModItems.SUPERBIA_SPEAR.get());
+        if (!event.getItemStack().is(ModItems.SUPERBIA_SWORD.get()) && !spear) {
             return;
         }
 
@@ -49,16 +49,21 @@ public final class SwordTooltip {
             lines.set(0, lines.get(0).copy().withStyle(Style.EMPTY.withColor(NAME_RED)));
         }
 
-        // 2) “大量”与“攻击伤害”：两段各自的流动色（相位错开 0.45 圈）
+        // 2) 前缀与“攻击伤害”：两段各自的流动色（相位错开 0.45 圈）
         //   攻击伤害属性的翻译键在目标 26.1.2 改名为 attribute.name.attack_damage（旧线为 attribute.name.generic.attack_damage；
         //   硬编码旧键会翻译失败，拿到的就是原始键名，导致既找不到原版那行、又在末尾多出一条原始键名行）。
         //   直接用目标 Attributes.ATTACK_DAMAGE 的描述键，随版本自动正确。
         String attackDamageKey = Attributes.ATTACK_DAMAGE.value().getDescriptionId();
+        Style cipherStyle = Style.EMPTY.withColor(TextColor.fromRgb(rainbowHue(0.0F)))
+                .withObfuscated(true).withBold(true);
         Style massiveStyle = Style.EMPTY.withColor(TextColor.fromRgb(rainbowHue(0.0F))).withBold(true);
         Style damageStyle = Style.EMPTY.withColor(TextColor.fromRgb(rainbowHue(0.45F)));
 
+        Component prefix = spear
+                ? Component.translatable("tooltip.superbia.massive_attack_damage").withStyle(massiveStyle)
+                : Component.literal("xx").withStyle(cipherStyle);
         Component damageLine = Component.literal(" ")
-                .append(Component.translatable("tooltip.superbia.massive_attack_damage").withStyle(massiveStyle))
+                .append(prefix)
                 .append(Component.literal(" "))
                 .append(Component.translatable(attackDamageKey).withStyle(damageStyle));
 

@@ -63,8 +63,8 @@ Version 1.1.1 was the **first public release**.
   `superbia:rift_spear` damage type tagged `bypasses_armor` and `bypasses_cooldown` (so armor,
   shields and invulnerability ticks do not reduce it; invulnerable targets are still rejected and
   the full Superbia armor guard still cancels incoming damage as usual). Normal death handling
-  (including totems) applies. The shared sword/spear attack-damage tooltip now shows a bold
-  rainbow **大量** / **Massive** label instead of the old obfuscated `xx` placeholder.
+  (including totems) applies. The spear's attack-damage tooltip now shows a bold rainbow
+  **大量** / **Massive** label; the sword keeps its original obfuscated `xx` + rainbow line.
 
 - **Version 3.1.2**: `gradle.properties` `mod_version=3.1.2` (matching the 1.21.1 side's 3.1.2),
   README publication coordinates, `docs/extension-contract.md` and the jar name
