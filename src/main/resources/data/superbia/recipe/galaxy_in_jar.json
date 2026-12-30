@@ -4,19 +4,19 @@
     " WWWWWWW ",
     " WWWWWWW ",
     "  GG GG  ",
-    " GXXXXXG ",
-    " GXSSSSG ",
-    " GXXOXXG ",
-    " GSSSSXG ",
-    " GXXXXXG ",
+    " GDDDDDG ",
+    " GD NN G ",
+    " GDDHDDG ",
+    " G NN DG ",
+    " GDDDDDG ",
     " GGGGGGG "
   ],
   "key": {
     "W": "#minecraft:planks",
     "G": "#c:glass_blocks",
-    "X": "superbia:artificial_dark_matter",
-    "S": "minecraft:nether_star",
-    "O": "superbia:tiny_artificial_blackhole"
+    "N": "#c:nether_stars",
+    "D": "superbia:artificial_dark_matter",
+    "H": "superbia:tiny_artificial_blackhole"
   },
   "result": {
     "id": "superbia:galaxy_in_jar",

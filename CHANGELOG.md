@@ -14,11 +14,23 @@ Version 1.1.1 was the **first public release**.
   `base_ticks = 24000` overrides the new default — change it to `6000` (or delete the entry and
   restart) for the new timing.
 
-- **Unstable Starmatter Ingot recipe rebalanced:** the Pride Crafting Table recipe for
-  `superbia:unstable_superbia_ingot` (output ×1) is now a 5×9 shaped grid using 24 Artificial
-  Bedrock, 8 Artificial Dark Matter, 6 Galaxy in a Jar and 3 Tiny Artificial Black Holes, with four
-  empty slots (`A`): `BBBBBBBBB / BDGDGDGDB / B H H H B / BDGDGDGDB / BBBBBBBBB`. The old recipe used
-  8 Tiny Artificial Black Holes and 13 Galaxy in a Jar and no Artificial Dark Matter.
+- **Unstable Starmatter Ingot recipe rebalanced (second pass):** the Pride Crafting Table recipe
+  for `superbia:unstable_superbia_ingot` (output ×1) is now a 5×9 shaped grid using 24 Artificial
+  Bedrock, 8 Artificial Dark Matter, **4** Galaxy in a Jar and 3 Tiny Artificial Black Holes, with
+  **six** empty slots (`A`, one in each of the second and fourth rows plus four in the middle row):
+  `BBBBBBBBB / BDGDADGDB / BAHAHAHAB / BDGDADGDB / BBBBBBBBB` — actual JSON rows
+  `BBBBBBBBB`, `BDGD DGDB`, `B H H H B`, `BDGD DGDB`, `BBBBBBBBB` (the first 3.1.2 pass used 6
+  Galaxy in a Jar and 4 empty slots; the old 3.1.1 recipe used 8 Tiny Artificial Black Holes and
+  13 Galaxy in a Jar and no Artificial Dark Matter).
+
+- **Galaxy in a Jar recipe rebalanced:** the Pride Crafting Table recipe for
+  `superbia:galaxy_in_jar` (output ×1) is now the 9×9 grid using 14 Planks (`#minecraft:planks`),
+  21 Glass Blocks (`#c:glass_blocks`), 16 Artificial Dark Matter, **4** Nether Stars
+  (`#c:nether_stars` tag, replacing the old literal `minecraft:nether_star` item) and 1 Tiny
+  Artificial Black Hole, with 25 empty slots (`A`):
+  `AWWWWWWWA / AWWWWWWWA / AAGGAGGAA / AGDDDDDGA / AGDANNAGA / AGDDHDDGA / AGANNADGA / AGDDDDDGA / AGGGGGGGA`.
+  The old recipe used 16 Artificial Dark Matter, 8 Nether Stars and 1 Tiny Artificial Black Hole
+  under the old keys `X`/`S`/`O`; the new keys are `W`/`G`/`N`/`D`/`H` (`A` is never a key).
 
 - **Superbia spear armor damage is now configurable:** new `superbia_set.spear_vs_armor_damage`
   option (default `5.0`, range `0.0..10000.0`, `0` = immune), defined directly below

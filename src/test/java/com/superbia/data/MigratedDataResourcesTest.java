@@ -97,8 +97,9 @@ class MigratedDataResourcesTest {
             }
         }
         // Only shaped/9x9 recipe key entries; smithing recipe fields are outside "key".
-        assertEquals(136, itemStrings);
-        assertEquals(7, tagStrings);
+        // Rebalanced galaxy_in_jar replaces 3 literal items (X/S/O) with 2 items (D/H) and adds the c:nether_stars tag.
+        assertEquals(135, itemStrings);
+        assertEquals(8, tagStrings);
     }
 
     @Test

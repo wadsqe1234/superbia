@@ -114,9 +114,9 @@ class R3RecipeDataTest {
         List<String> rows = pattern(recipe);
         assertEquals(List.of(
                 "BBBBBBBBB",
-                "BDGDGDGDB",
+                "BDGD DGDB",
                 "B H H H B",
-                "BDGDGDGDB",
+                "BDGD DGDB",
                 "BBBBBBBBB"), rows);
         assertTrue(rows.stream().allMatch(row -> row.length() == 9));
         assertEquals(Map.of(
@@ -125,7 +125,16 @@ class R3RecipeDataTest {
                 "G", "superbia:galaxy_in_jar",
                 "D", "superbia:artificial_dark_matter"), keyMap(recipe));
         assertFalse(keyMap(recipe).containsKey("A"), "A is only an empty slot, never a key");
-        assertEquals(Map.of('B', 24, 'D', 8, 'G', 6, 'H', 3), counts(rows));
+        assertEquals(Map.of('B', 24, 'D', 8, 'G', 4, 'H', 3), counts(rows));
+        int blankSlots = 0;
+        for (String row : rows) {
+            for (char c : row.toCharArray()) {
+                if (c == ' ') {
+                    blankSlots++;
+                }
+            }
+        }
+        assertEquals(6, blankSlots, "the second and fourth rows each have one empty G slot besides the four middle empties");
         String compact = recipe.toString().replaceAll("\\s+", "");
         assertFalse(compact.contains("_core"), "no core item may remain");
         assertTrue(compact.contains("artificial_dark_matter"),
