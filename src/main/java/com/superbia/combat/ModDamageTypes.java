@@ -23,6 +23,8 @@ public final class ModDamageTypes {
             Identifier.fromNamespaceAndPath(Superbia.MODID, "crossbow"));
     public static final ResourceKey<DamageType> SUPERBIA_SWORD = ResourceKey.create(Registries.DAMAGE_TYPE,
             Identifier.fromNamespaceAndPath(Superbia.MODID, "superbia_sword"));
+    public static final ResourceKey<DamageType> RIFT_SPEAR = ResourceKey.create(Registries.DAMAGE_TYPE,
+            Identifier.fromNamespaceAndPath(Superbia.MODID, "rift_spear"));
     public static final ResourceKey<DamageType> ANNIHILATION = ResourceKey.create(Registries.DAMAGE_TYPE,
             Identifier.fromNamespaceAndPath(Superbia.MODID, "annihilation"));
 
@@ -55,6 +57,14 @@ public final class ModDamageTypes {
                 .lookupOrThrow(Registries.DAMAGE_TYPE)
                 .getOrThrow(SUPERBIA_SWORD);
         return new SwordDamageSource(holder, attacker);
+    }
+
+    /** 维度裂隙之矛的额外抹除伤害：护甲/盾牌/无敌帧均被伤害类型标签穿透，但只在普通命中确认后调用。 */
+    public static DamageSource riftSpear(Level level, Entity attacker) {
+        Holder<DamageType> holder = level.registryAccess()
+                .lookupOrThrow(Registries.DAMAGE_TYPE)
+                .getOrThrow(RIFT_SPEAR);
+        return new DamageSource(holder, attacker);
     }
 
     /** 湮灭弹的范围伤害：独立类型，无直接/间接攻击实体；分段连发依靠 bypasses_cooldown 标签。 */

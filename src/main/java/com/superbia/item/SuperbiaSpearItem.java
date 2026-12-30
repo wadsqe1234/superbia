@@ -11,9 +11,9 @@ import net.minecraft.world.item.ItemStack;
  * Item.onLeftClickEntity). Both vanilla spear attack paths finish in the item's
  * {@code hurtEnemy} hook: left-click stabbing ({@code PiercingWeapon.attack -> Player.stabAttack})
  * and the right-click charge ({@code KineticWeapon.damageEntities -> stabAttack}) call
- * {@code weaponItem.hurtEnemy(livingTarget, this)}. The primary kill arbitration for those two
- * damage attempts lives in {@code SpearAttackHandler} on {@code LivingIncomingDamageEvent}; this
- * hook is the backup for other player-sourced hurtEnemy paths, mirroring {@link SuperbiaSwordItem}.
+ * {@code weaponItem.hurtEnemy(livingTarget, this)}. {@code SpearAttackHandler} records only a
+ * normal hit that really landed, and {@link SpearCombat#strike} then adds the single
+ * {@code Float.MAX_VALUE} armor-bypassing hit; blocked, invulnerable or non-hit targets add nothing.
  */
 public class SuperbiaSpearItem extends Item {
     /**

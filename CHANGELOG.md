@@ -57,11 +57,15 @@ Version 1.1.1 was the **first public release**.
   The old recipe used 16 Artificial Dark Matter, 8 Nether Stars and 1 Tiny Artificial Black Hole
   under the old keys `X`/`S`/`O`; the new keys are `W`/`G`/`N`/`D`/`H` (`A` is never a key).
 
-- **Superbia spear armor damage is now configurable:** new `superbia_set.spear_vs_armor_damage`
-  option (default `5.0`, range `0.0..10000.0`, `0` = immune), defined directly below
-  `sword_vs_armor_damage`; `SuperbiaSetGuard.applySpearHit` now reads it through
-  `SuperbiaConfig.spearVsArmorDamage()` (the hard-coded constant is removed). The sword default
-  remains 10.
+- **Dimensional Rift Spear reworked:** removed the `superbia_set.spear_vs_armor_damage` config
+  option and every spear-specific full Superbia armor branch. Both left-click stab and right-click
+  charge now add one `Float.MAX_VALUE` hit from a dedicated `superbia:rift_spear` damage type
+  tagged `bypasses_armor` and `bypasses_cooldown` (so armor and shields do not reduce it), but
+  only after the ordinary spear attack is confirmed to have actually landed via
+  `LivingDamageEvent.Post`. Fully shield-blocked, invulnerable, dead, cancelled or otherwise
+  non-hit targets receive no extra damage; normal death handling (including totems) still applies.
+  The shared sword/spear attack-damage tooltip now shows a bold rainbow **大量** / **Massive**
+  label instead of the old obfuscated `xx` placeholder.
 
 - **Version 3.1.2**: `gradle.properties` `mod_version=3.1.2` (matching the 1.21.1 side's 3.1.2),
   README publication coordinates, `docs/extension-contract.md` and the jar name

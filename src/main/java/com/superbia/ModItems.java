@@ -232,8 +232,8 @@ public final class ModItems {
 
     /**
      * Dimension Rift Spear: 5 attack damage, 0.87 attack speed, unbreakable with hidden label;
-     * charge matches netherite spear. Custom item subclass so both stab and charge hits reach the
-     * sword-style kill arbitration ({@code SuperbiaSpearItem.hurtEnemy} backup + SpearAttackHandler).
+     * charge matches netherite spear. Both stab and charge route through {@code hurtEnemy}, where
+     * a confirmed normal hit adds one {@code Float.MAX_VALUE} armor-bypassing hit.
      */
     public static final DeferredItem<com.superbia.item.SuperbiaSpearItem> SUPERBIA_SPEAR =
             ITEMS.registerItem("superbia_spear", com.superbia.item.SuperbiaSpearItem::new,

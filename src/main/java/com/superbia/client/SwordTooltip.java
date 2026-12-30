@@ -14,15 +14,11 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import java.util.List;
 
 /**
- * 剑与矛的特殊提示显示（太虚掌握之剑、维度裂隙之矛共用同款乱码 + 彩虹流动“攻击伤害”行）。
+ * 剑与矛的特殊提示显示（太虚掌握之剑、维度裂隙之矛共用同款红名 + 彩虹流动“大量 攻击伤害”行，
+ * 与 Superbia Integration 的现实坍缩之刃一致）。
  *
- * 三个原理：
- *   1. tooltip **每帧重建** → 用当前时间算色相，就能持续变色（流动）；
- *   2. {@link Style#withObfuscated(boolean)} 是原版自带的"乱码"样式，每帧替换成随机字符；
- *   3. 乱码与"攻击伤害"用**不同的色相偏移**，两段颜色错开，视觉层次更清楚。
- *
- * 显示结构：名字固定红；属性行 = "乱码(2 字符) + 空格 + 攻击伤害"，
- * 与下面的"1.6 攻击速度"自然对齐。
+ * <p>tooltip 每帧重建，用当前时间算色相即可持续流动；“大量/Massive”加粗并与“攻击伤害”错开
+ * 0.45 圈色相。显示结构：名字固定红；属性行 = "大量(或 Massive) + 空格 + 攻击伤害"。</p>
  */
 @EventBusSubscriber(modid = Superbia.MODID, value = Dist.CLIENT)
 public final class SwordTooltip {
@@ -53,19 +49,18 @@ public final class SwordTooltip {
             lines.set(0, lines.get(0).copy().withStyle(Style.EMPTY.withColor(NAME_RED)));
         }
 
-        // 2) 乱码与名称：两段各自的流动色（相位错开 0.45 圈）
+        // 2) “大量”与“攻击伤害”：两段各自的流动色（相位错开 0.45 圈）
         //   攻击伤害属性的翻译键在目标 26.1.2 改名为 attribute.name.attack_damage（旧线为 attribute.name.generic.attack_damage；
         //   硬编码旧键会翻译失败，拿到的就是原始键名，导致既找不到原版那行、又在末尾多出一条原始键名行）。
         //   直接用目标 Attributes.ATTACK_DAMAGE 的描述键，随版本自动正确。
         String attackDamageKey = Attributes.ATTACK_DAMAGE.value().getDescriptionId();
-        Style cipherStyle = Style.EMPTY.withColor(TextColor.fromRgb(rainbowHue(0.0F)))
-                .withObfuscated(true).withBold(true);
-        Style nameStyle = Style.EMPTY.withColor(TextColor.fromRgb(rainbowHue(0.45F)));
+        Style massiveStyle = Style.EMPTY.withColor(TextColor.fromRgb(rainbowHue(0.0F))).withBold(true);
+        Style damageStyle = Style.EMPTY.withColor(TextColor.fromRgb(rainbowHue(0.45F)));
 
-        Component cipher = Component.literal(" ")
-                .append(Component.literal("xx").withStyle(cipherStyle))
+        Component damageLine = Component.literal(" ")
+                .append(Component.translatable("tooltip.superbia.massive_attack_damage").withStyle(massiveStyle))
                 .append(Component.literal(" "))
-                .append(Component.translatable(attackDamageKey).withStyle(nameStyle));
+                .append(Component.translatable(attackDamageKey).withStyle(damageStyle));
 
         // 3) 替换原版"攻击伤害"那一行
         String damageName = Component.translatable(attackDamageKey).getString();
@@ -77,9 +72,9 @@ public final class SwordTooltip {
             }
         }
         if (target >= 0) {
-            lines.set(target, cipher);
+            lines.set(target, damageLine);
         } else {
-            lines.add(cipher);
+            lines.add(damageLine);
         }
     }
 }

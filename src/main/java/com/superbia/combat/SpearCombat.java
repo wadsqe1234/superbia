@@ -1,38 +1,38 @@
 package com.superbia.combat;
 
-import com.superbia.event.SuperbiaSetGuard;
 import com.superbia.item.SuperbiaSpearItem;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Dimensional Rift Spear hit arbitration, mirroring the sword's kill semantics:
+ * Dimensional Rift Spear hit settlement, modelled on the Superbia Integration knife:
  *
  * <ul>
- *   <li>A player in a full Superbia armor set (or its grace window) takes only the spear's flat
- *       fixed damage configured by {@code superbia_set.spear_vs_armor_damage} (default 5), tracked through the
- *       same deficit ledger the sword uses (10);</li>
- *   <li>Any other living target is force-killed through {@link SwordKills#kill} (same source,
- *       death message and kill guarantee as the sword).</li>
+ *   <li>Both vanilla spear attack modes finish in {@link SuperbiaSpearItem#hurtEnemy}: left-click
+ *       stabbing is {@code PiercingWeapon.attack -> Player.stabAttack}, and the right-click charge
+ *       is {@code KineticWeapon.damageEntities -> stabAttack}.</li>
+ *   <li>Vanilla spear {@code stabAttack} still calls {@code hurtEnemy} when the normal hit failed
+ *       only because of a shield or invulnerability, because the spear always applies knockback.
+ *       {@link SpearAttackHandler} therefore records a confirmed normal hit from
+ *       {@code LivingDamageEvent.Post}; only that confirmed hit lets {@link #strike} add one
+ *       {@code Float.MAX_VALUE} hit from {@link ModDamageTypes#riftSpear}.</li>
+ *   <li>The extra damage type is tagged {@code bypasses_armor} and {@code bypasses_cooldown}; it is
+ *       not tagged {@code bypasses_invulnerability}, and fully blocked, invulnerable, cancelled or
+ *       dead targets never receive it. Full Superbia armor has no spear-specific handling; its
+ *       normal damage guard still applies before any normal hit is confirmed.</li>
  * </ul>
- *
- * <p>Both vanilla spear attack modes reach this class: left-click stabbing is
- * {@code PiercingWeapon.attack} (server STAB action, sent only after the vanilla
- * {@code MINIMUM_ATTACK_CHARGE} gate is satisfied) and the right-click charge is
- * {@code KineticWeapon.damageEntities}; both deal damage through the attacker's
- * {@code stabAttack}, so {@code SpearAttackHandler} sees {@code LivingIncomingDamageEvent} and
- * {@link SuperbiaSpearItem#hurtEnemy} is the backup hook. The same-tick guard keeps one hit from
- * being settled twice.</p>
  */
 public final class SpearCombat {
     private SpearCombat() {}
 
-    /** Per attacker|target tick guard for non-guarded kills (guarded hits dedupe in SuperbiaSetGuard). */
-    private static final Map<String, Long> LAST_STRIKE = new ConcurrentHashMap<>();
+    /** Per attacker|target tick marker written when the ordinary spear hit really landed. */
+    private static final Map<String, Long> LANDED_NORMAL_HITS = new ConcurrentHashMap<>();
 
     /** True when the attacker is actually wielding the Dimensional Rift Spear in either hand. */
     public static boolean holdsSpear(Player player) {
@@ -44,7 +44,7 @@ public final class SpearCombat {
     }
 
     /**
-     * True when this damage attempt is a spear attack from our spear: the vanilla spear damage
+     * True when this damage attempt is a normal attack from our spear: the vanilla spear damage
      * type plus the spear actually in use (right-click charge uses the used hand, which may be
      * the offhand) or held in the main hand (left-click STAB always uses the main hand).
      */
@@ -58,40 +58,52 @@ public final class SpearCombat {
         return attacker.getMainHandItem().getItem() instanceof SuperbiaSpearItem;
     }
 
+    /** Records that the ordinary spear hit for this attacker/target landed this tick. */
+    public static void markLandedNormalHit(Player attacker, LivingEntity target) {
+        if (attacker == null || target == null) {
+            return;
+        }
+        long gameTime = target.level().getGameTime();
+        String key = key(attacker, target);
+        LANDED_NORMAL_HITS.put(key, gameTime);
+        if (LANDED_NORMAL_HITS.size() > 512) {
+            LANDED_NORMAL_HITS.entrySet().removeIf(e -> e.getValue() < gameTime - 2);
+        }
+    }
+
+    private static String key(Player attacker, LivingEntity target) {
+        return attacker.getUUID() + "|" + target.getUUID();
+    }
+
+    private static boolean consumeLandedNormalHit(Player attacker, LivingEntity target) {
+        String key = key(attacker, target);
+        Long landedAt = LANDED_NORMAL_HITS.get(key);
+        if (landedAt == null || landedAt != target.level().getGameTime()) {
+            return false;
+        }
+        return LANDED_NORMAL_HITS.remove(key, landedAt);
+    }
+
     /**
-     * Settle one spear hit on {@code target}.
+     * Adds the spear's single {@code Float.MAX_VALUE} armor-bypassing hit, but only after the
+     * ordinary spear attack for this target has been confirmed as landed this tick.
      *
-     * @return true when this call actually settled damage or the kill
+     * @return true when the extra damage call was made
      */
     public static boolean strike(Player attacker, LivingEntity target) {
         if (attacker == null || target == null || attacker == target) {
             return false;
         }
-        if (target.level().isClientSide() || RawState.removed(target)) {
+        if (!(target.level() instanceof ServerLevel serverLevel) || RawState.removed(target)) {
             return false;
         }
-        if (!holdsSpear(attacker)) {
+        if (!holdsSpear(attacker) || !consumeLandedNormalHit(attacker, target)) {
             return false;
-        }
-        if (target instanceof Player victim && SuperbiaSetGuard.isGuarded(victim)) {
-            // Full Superbia set (or grace window): flat fixed damage of 5, same deficit ledger as the sword.
-            return SuperbiaSetGuard.applySpearHit(attacker, victim);
         }
         if (RawState.deadOrDying(target)) {
             return false;
         }
-        long gameTime = target.level().getGameTime();
-        String key = attacker.getUUID() + "|" + target.getUUID();
-        Long last = LAST_STRIKE.get(key);
-        if (last != null && last == gameTime) {
-            return false;
-        }
-        LAST_STRIKE.put(key, gameTime);
-        if (LAST_STRIKE.size() > 512) {
-            LAST_STRIKE.entrySet().removeIf(e -> e.getValue() < gameTime - 2);
-        }
-        SwordKills.kill(target, attacker);
+        target.hurt(ModDamageTypes.riftSpear(serverLevel, attacker), Float.MAX_VALUE);
         return true;
     }
-
 }

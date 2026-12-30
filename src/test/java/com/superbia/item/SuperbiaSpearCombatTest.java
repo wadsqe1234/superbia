@@ -1,5 +1,7 @@
 package com.superbia.item;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -7,14 +9,15 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Pure-JVM checks for the Dimensional Rift Spear combat upgrade:
- * sword-style instant kill on left-click stab and right-click charge, 5 flat damage against a
- * full Superbia armor set (the sword stays at 10), and the sword's cipher + rainbow attack
- * damage tooltip. The vanilla minimum attack charge gate must stay untouched.
+ * Pure-JVM checks for the Dimensional Rift Spear combat rework:
+ * both stab and charge add one Float.MAX_VALUE, armor-bypassing hit from a dedicated damage type,
+ * but only after the ordinary spear attack is confirmed to have really landed. Full Superbia
+ * armor has no spear-specific handling and the old spear-vs-armor config option is gone.
  */
 class SuperbiaSpearCombatTest {
     private static String read(String relative) throws IOException {
@@ -26,6 +29,10 @@ class SuperbiaSpearCombatTest {
                 .replaceAll("(?s)/\\*.*?\\*/", "")
                 .replaceAll("//[^\\r\\n]*", "");
         return code.replaceAll("\\s+", "");
+    }
+
+    private static JsonObject lang(String file) throws IOException {
+        return JsonParser.parseString(read("src/main/resources/assets/superbia/lang/" + file)).getAsJsonObject();
     }
 
     @Test
@@ -43,8 +50,8 @@ class SuperbiaSpearCombatTest {
         String spearItem = compact("src/main/java/com/superbia/item/SuperbiaSpearItem.java");
         assertTrue(spearItem.contains("publicclassSuperbiaSpearItemextendsItem"));
         assertTrue(spearItem.contains("publicvoidhurtEnemy(ItemStackstack,LivingEntitytarget,LivingEntityattacker){"
-                + "if(attackerinstanceofPlayerplayer&&!target.level().isClientSide()){"
-                + "SpearCombat.strike(player,target);}super.hurtEnemy(stack,target,attacker);}"),
+                        + "if(attackerinstanceofPlayerplayer&&!target.level().isClientSide()){"
+                        + "SpearCombat.strike(player,target);}super.hurtEnemy(stack,target,attacker);}"),
                 "hurtEnemy must hand both spear attack modes to SpearCombat.strike");
 
         // MINIMUM_ATTACK_CHARGE (1.0 from .spear) is the vanilla gate the STAB action checks through
@@ -68,7 +75,7 @@ class SuperbiaSpearCombatTest {
         assertTrue(items.contains("KineticWeapon.Condition.ofAttackerSpeed(com.superbia.item.SuperbiaSpearItem.CHARGE_DURATION_TICKS,5.1F)"));
         assertTrue(items.contains("KineticWeapon.Condition.ofRelativeSpeed(com.superbia.item.SuperbiaSpearItem.CHARGE_DURATION_TICKS,4.6F)"));
         assertTrue(items.contains("0.38F,") && items.contains("2.0F,")
-                        && items.contains("Optional.of(SoundEvents.SPEAR_USE),Optional.of(SoundEvents.SPEAR_HIT)"));
+                && items.contains("Optional.of(SoundEvents.SPEAR_USE),Optional.of(SoundEvents.SPEAR_HIT)"));
         String spearItem = compact("src/main/java/com/superbia/item/SuperbiaSpearItem.java");
         assertTrue(spearItem.contains("publicstaticfinalintCHARGE_DURATION_TICKS=72000;"),
                 "72000 ticks is the vanilla KINETIC_WEAPON use duration (infinite hold until release)");
@@ -77,116 +84,120 @@ class SuperbiaSpearCombatTest {
     }
 
     @Test
-    void incomingSpearDamageFromStabAndChargeIsArbitratedBeforeVanillaDamage() throws IOException {
+    void normalSpearDamageIsObservedAndItsFullBlockOrCancellationNeverMarksAHit() throws IOException {
         String handler = compact("src/main/java/com/superbia/combat/SpearAttackHandler.java");
         assertTrue(handler.contains("@EventBusSubscriber(modid=Superbia.MODID)"));
-        assertTrue(handler.contains("@SubscribeEvent(priority=EventPriority.HIGHEST,receiveCanceled=true)"));
-        assertTrue(handler.contains("publicstaticvoidonIncomingDamage(LivingIncomingDamageEventevent)"));
-        assertTrue(handler.contains("if(VetoOverride.isPending(target)){return;}"));
+        assertTrue(handler.contains("@SubscribeEvent"));
+        assertTrue(handler.contains("publicstaticvoidonDamagePost(LivingDamageEvent.Postevent)"));
+        assertTrue(handler.contains("if(target.level().isClientSide()){return;}"));
+        assertTrue(handler.contains("if(!event.getSource().is(DamageTypes.SPEAR)){return;}"));
         assertTrue(handler.contains("if(!(event.getSource().getEntity()instanceofPlayerattacker)){return;}"));
         assertTrue(handler.contains("if(!SpearCombat.isSpearAttack(attacker,event.getSource())){return;}"));
-        assertTrue(handler.contains("event.setCanceled(true);SpearCombat.strike(attacker,target);"));
+        assertTrue(handler.contains("if(event.getOriginalDamage()<=0.0F"
+                        + "||event.getBlockedDamage()>=event.getOriginalDamage()){return;}"),
+                "zero-damage taps and full shield blocks must not count as a normal hit");
+        assertTrue(handler.contains("SpearCombat.markLandedNormalHit(attacker,target);"));
+        assertFalse(handler.contains("LivingIncomingDamageEvent"), "the old incoming-damage cancellation/force-kill handler is gone");
+        assertFalse(handler.contains("setCanceled("), "the normal hit must be allowed to run through the vanilla pipeline");
+        assertFalse(handler.contains("SpearCombat.strike("), "Post only records the confirmed hit; strike runs from hurtEnemy");
 
         String combat = compact("src/main/java/com/superbia/combat/SpearCombat.java");
         assertTrue(combat.contains("source.is(DamageTypes.SPEAR)"),
-                "only the vanilla spear damage type is hijacked");
+                "only the vanilla spear damage type is observed");
         assertTrue(combat.contains("if(attacker.isUsingItem()){returnattacker.getUseItem().getItem()instanceofSuperbiaSpearItem;}"
                         + "returnattacker.getMainHandItem().getItem()instanceofSuperbiaSpearItem;"),
                 "charge must be recognised from the used hand and STAB from the main hand");
         assertTrue(combat.contains("player.getMainHandItem().getItem()instanceofSuperbiaSpearItem"
                 + "||player.getOffhandItem().getItem()instanceofSuperbiaSpearItem"));
-        assertTrue(combat.contains("if(targetinstanceofPlayervictim&&SuperbiaSetGuard.isGuarded(victim)){"
-                + "returnSuperbiaSetGuard.applySpearHit(attacker,victim);}"));
-        assertTrue(combat.contains("SwordKills.kill(target,attacker);"),
-                "non-guarded targets die through the same force-kill path as the sword");
+        assertTrue(combat.contains("if(!holdsSpear(attacker)||!consumeLandedNormalHit(attacker,target)){returnfalse;}"),
+                "the extra hit is gated by an actually landed normal hit for the same attacker/target/tick");
+        assertTrue(combat.contains("target.hurt(ModDamageTypes.riftSpear(serverLevel,attacker),Float.MAX_VALUE);"),
+                "the extra hit is Float.MAX_VALUE with the dedicated armor-bypassing damage source");
+        assertFalse(combat.contains("SwordKills"),
+                "the spear no longer uses the sword's force-kill chain");
+        assertFalse(combat.contains("SuperbiaSetGuard"),
+                "the spear no longer has any special full Superbia armor handling");
+        assertFalse(combat.contains("applySpearHit"),
+                "the old fixed spear-vs-armor hit is gone");
+        assertFalse(combat.contains("isGuarded"),
+                "full Superbia armor must not branch inside spear combat");
     }
 
     @Test
-    void fullSuperbiaArmorTakesFiveFromTheSpearWhileTheSwordStaysAtTen() throws IOException {
-        String guard = compact("src/main/java/com/superbia/event/SuperbiaSetGuard.java");
-        assertTrue(guard.contains("privatestaticfloatspearVsArmorDamage(){"
-                + "returncom.superbia.SuperbiaConfig.spearVsArmorDamage();}"));
-        assertTrue(guard.contains("publicstaticbooleanapplySwordHit(Playerattacker,Playertarget){"
-                + "returnapplyFixedWeaponHit(attacker,target,swordVsArmorDamage(),false);}"));
-        assertTrue(guard.contains("publicstaticbooleanapplySpearHit(Playerattacker,Playertarget){"
-                + "returnapplyFixedWeaponHit(attacker,target,spearVsArmorDamage(),true);}"));
-        assertTrue(guard.contains("if(spear?!holdsSpear(attacker):!holdsSword(attacker))"),
-                "each weapon must be held to settle its own full-set hit");
-        assertTrue(guard.contains("private static boolean holdsSpear".replace(" ", "")
-                + "(Playerplayer){returnplayer.getMainHandItem().getItem()instanceofcom.superbia.item.SuperbiaSpearItem"
-                + "||player.getOffhandItem().getItem()instanceofcom.superbia.item.SuperbiaSpearItem;}"));
-        assertTrue(guard.contains("floatdealt=Math.min(fixedDamage,before);"),
-                "the shared ledger must use the weapon-specific fixed damage");
+    void riftSpearDamageTypeBypassesArmorAndCooldownButNotInvulnerability() throws IOException {
+        String types = compact("src/main/java/com/superbia/combat/ModDamageTypes.java");
+        assertTrue(types.contains("publicstaticfinalResourceKey<DamageType>RIFT_SPEAR="
+                        + "ResourceKey.create(Registries.DAMAGE_TYPE,Identifier.fromNamespaceAndPath(Superbia.MODID,\"rift_spear\"));"),
+                "a dedicated rift_spear damage type is required");
+        assertTrue(types.contains("publicstaticDamageSource riftSpear".replace(" ", "")
+                + "(Levellevel,Entityattacker){Holder<DamageType>holder=level.registryAccess()"
+                + ".lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(RIFT_SPEAR);"
+                + "returnnewDamageSource(holder,attacker);}"));
+        assertFalse(types.contains("BYPASSES_INVULNERABILITY"), "invulnerable targets must still reject the hit");
+
+        JsonObject type = JsonParser.parseString(read(
+                "src/main/resources/data/superbia/damage_type/rift_spear.json")).getAsJsonObject();
+        assertEquals("superbia_rift_spear", type.get("message_id").getAsString());
+        assertEquals("never", type.get("scaling").getAsString());
+        String armorTag = compact("src/main/resources/data/minecraft/tags/damage_type/bypasses_armor.json");
+        assertTrue(armorTag.contains("\"superbia:rift_spear\""), "rift_spear must bypass armor");
+        String cooldownTag = compact("src/main/resources/data/minecraft/tags/damage_type/bypasses_cooldown.json");
+        assertTrue(cooldownTag.contains("\"superbia:rift_spear\""), "rift_spear must bypass invulnerability ticks");
+        assertTrue(cooldownTag.contains("\"superbia:annihilation\""), "the existing annihilation tag entry must stay");
+        assertFalse(Files.exists(Path.of("src/main/resources/data/minecraft/tags/damage_type/bypasses_invulnerability.json")),
+                "no custom bypasses_invulnerability tag may make the extra spear hit land on invulnerable targets");
+    }
+
+    @Test
+    void oldSpearVsArmorConfigOptionAndAllSpecialArmorBranchesAreRemoved() throws IOException {
         String config = compact("src/main/java/com/superbia/SuperbiaConfig.java");
+        assertFalse(config.contains("spear_vs_armor_damage"), "the config option must be removed");
+        assertFalse(config.contains("SPEAR_VS_ARMOR_DAMAGE"), "the config field must be removed");
+        assertFalse(config.contains("spearVsArmorDamage"), "the config accessor must be removed");
         assertTrue(config.contains(".defineInRange(\"sword_vs_armor_damage\",10.0D,0.0D,10_000.0D)"),
                 "the sword's configured default stays 10");
-        assertTrue(config.contains(".defineInRange(\"spear_vs_armor_damage\",5.0D,0.0D,10_000.0D)"),
-                "the spear's configured default stays 5");
-        assertTrue(config.contains("publicstaticfloatspearVsArmorDamage(){return(float)Math.max(0.0D,SPEAR_VS_ARMOR_DAMAGE.get());}"),
-                "the spear armor damage must be read through the config wrapper");
+        assertTrue(config.contains("publicstaticfloatswordVsArmorDamage(){return(float)Math.max(0.0D,SWORD_VS_ARMOR_DAMAGE.get());}"),
+                "the sword config accessor must remain");
+
+        String guard = compact("src/main/java/com/superbia/event/SuperbiaSetGuard.java");
+        assertFalse(guard.contains("spearVsArmorDamage"), "the spear armor-damage helper must be removed");
+        assertFalse(guard.contains("holdsSpear"), "the spear hold gate belongs to spear combat only");
+        assertFalse(guard.contains("applySpearHit"), "the old spear full-set entry point must be removed");
+        assertFalse(guard.contains("SuperbiaSpearItem"), "the armor guard must not know about the spear");
+        assertTrue(guard.contains("publicstaticbooleanapplySwordHit(Playerattacker,Playertarget){"
+                + "returnapplyFixedWeaponHit(attacker,target,swordVsArmorDamage());}"));
+        assertTrue(guard.contains("if(!holdsSword(attacker)){returnfalse;}"),
+                "the remaining fixed-hit guard is sword-only");
+
+        String veto = compact("src/main/java/com/superbia/combat/VetoOverride.java");
+        assertFalse(veto.contains("attackerHasSpear"), "the spear branch must be removed from the attack-event helper");
+        assertFalse(veto.contains("applySpearHit"), "the spear must not settle guarded targets at the attack event");
+        assertTrue(veto.contains("if(attackerHasSword){"
+                + "com.superbia.event.SuperbiaSetGuard.applySwordHit(event.getEntity(),guarded);}"));
     }
 
     @Test
-    void spearArmorDamageOptionSitsDirectlyBelowTheSwordOption() throws IOException {
-        String config = compact("src/main/java/com/superbia/SuperbiaConfig.java");
-        int sword = config.indexOf(".defineInRange(\"sword_vs_armor_damage\",10.0D,0.0D,10_000.0D)");
-        int spear = config.indexOf(".defineInRange(\"spear_vs_armor_damage\",5.0D,0.0D,10_000.0D)");
-        int voidTicks = config.indexOf(".defineInRange(\"void_rescue_ticks\",40,20,1200)");
-        assertTrue(sword >= 0 && spear > sword && voidTicks > spear,
-                "spear_vs_armor_damage must be defined directly below sword_vs_armor_damage inside superbia_set");
-        assertTrue(config.contains("publicstaticfinalModConfigSpec.DoubleValueSPEAR_VS_ARMOR_DAMAGE;"));
-        assertTrue(config.contains("SPEAR_VS_ARMOR_DAMAGE=builder"));
-        assertFalse(config.contains("publicstaticfinalfloatSPEAR_VS_ARMOR_DAMAGE=5.0F;"),
-                "the old hard-coded constant must be replaced by the config-backed value");
-    }
-
-    @Test
-    void swordAndSpearShareTheCipherRainbowAttackDamageTooltip() throws IOException {
+    void swordAndSpearUseTheRainbowMassiveAttackDamageTooltip() throws IOException {
         String tooltip = compact("src/main/java/com/superbia/client/SwordTooltip.java");
         assertTrue(tooltip.contains("if(!event.getItemStack().is(ModItems.SUPERBIA_SWORD.get())"
                         + "&&!event.getItemStack().is(ModItems.SUPERBIA_SPEAR.get())){return;}"),
                 "both the sword and the spear use the custom attack damage line");
-        assertTrue(tooltip.contains("withObfuscated(true).withBold(true)"), "cipher style must stay the sword's");
-        assertTrue(tooltip.contains("rainbowHue(0.0F)") && tooltip.contains("rainbowHue(0.45F)"),
-                "the two rainbow phases must stay the sword's");
-        assertTrue(tooltip.contains("lines.set(target,cipher)"));
+        assertTrue(tooltip.contains("tooltip.superbia.massive_attack_damage"),
+                "the obfuscated pair is replaced by the localized massive label");
+        assertFalse(tooltip.contains("withObfuscated("), "the old obfuscated 'xx' style must be gone");
+        assertFalse(tooltip.contains("Component.literal(\"xx\")"), "the old obfuscated literal must be gone");
+        assertTrue(tooltip.contains("withBold(true)") && tooltip.contains("rainbowHue(0.0F)"),
+                "the massive label must be bold and rainbow");
+        assertTrue(tooltip.contains("rainbowHue(0.45F)") && tooltip.contains("lines.set(target,damageLine)"),
+                "the streaming attack-damage text must stay rainbow and replace the vanilla line");
         assertFalse(tooltip.contains("attribute.name.generic.attack_damage"),
                 "must keep using Attributes.ATTACK_DAMAGE's description id");
-    }
 
-    @Test
-    void spearSharesTheSwordKillChainAndSettlesGuardedTargetsAtTheAttackEvent() throws IOException {
-        // 1) All non-guarded spear kills (stab, charge, hurtEnemy backup) call SwordKills.kill, which delegates
-        //    to ForceKill.kill — the single chain that owns the true 3-tick retry queue and the final-removal
-        //    fallback added for the sword (same guaranteed-kill capability for both weapons).
-        String combat = compact("src/main/java/com/superbia/combat/SpearCombat.java");
-        assertTrue(combat.contains("SwordKills.kill(target,attacker);"));
-        String swordKills = compact("src/main/java/com/superbia/combat/SwordKills.java");
-        assertTrue(swordKills.contains("returnForceKill.kill(target,source);"),
-                "SwordKills.kill must stay the single delegation point into ForceKill.kill");
-        String forceKill = compact("src/main/java/com/superbia/combat/ForceKill.java");
-        int exhausted = forceKill.indexOf("if(used>MAX_LIVES){");
-        int removal = forceKill.indexOf("finalRemoval(e);");
-        assertTrue(exhausted >= 0 && removal > exhausted,
-                "spear kills inherit the final-removal fallback through SwordKills.kill -> ForceKill.kill");
-        assertTrue(forceKill.contains("PENDING_RETRIES.add(newPendingRetry(e,source,server.getTickCount()+3,used));"),
-                "spear kills inherit the real 3-tick retry queue through ForceKill.kill");
-
-        // 2) Guarded full-set Superbia targets: a left-click spear attack reaches Player.attack -> AttackEntityEvent
-        //    first, where the Superbia guard cancels the rest of the vanilla chain (so STAB never fires). VetoOverride
-        //    must therefore settle the spear's fixed 5 there, just like it settles the sword's fixed 10; the sword's
-        //    regular-target kill path must stay untouched.
-        String veto = compact("src/main/java/com/superbia/combat/VetoOverride.java");
-        assertTrue(veto.contains("booleanattackerHasSpear=event.getEntity().getMainHandItem().getItem()"
-                + "instanceofcom.superbia.item.SuperbiaSpearItem;"));
-        assertTrue(veto.contains("if(attackerHasSword){com.superbia.event.SuperbiaSetGuard.applySwordHit(event.getEntity(),guarded);}"
-                        + "elseif(attackerHasSpear){com.superbia.event.SuperbiaSetGuard.applySpearHit(event.getEntity(),guarded);}"),
-                "VetoOverride must settle the spear's fixed 5 on a guarded melee target like the sword's fixed 10");
-        assertTrue(veto.contains("SwordKills.kill(target,event.getEntity());"),
-                "the sword's regular-target kill path must stay untouched");
-        String guard = compact("src/main/java/com/superbia/event/SuperbiaSetGuard.java");
-        assertTrue(guard.contains("publicstaticbooleanapplySpearHit(Playerattacker,Playertarget){"
-                        + "returnapplyFixedWeaponHit(attacker,target,spearVsArmorDamage(),true);}"),
-                "the shared entry point deducts the configured spear fixed damage (default 5, not the sword's 10)");
+        assertEquals("大量", lang("zh_cn.json").get("tooltip.superbia.massive_attack_damage").getAsString());
+        assertEquals("Massive", lang("en_us.json").get("tooltip.superbia.massive_attack_damage").getAsString());
+        assertEquals("%1$s被%2$s的维度裂隙之矛抹除了",
+                lang("zh_cn.json").get("death.attack.superbia_rift_spear").getAsString());
+        assertEquals("%1$s was erased by %2$s's Dimensional Rift Spear",
+                lang("en_us.json").get("death.attack.superbia_rift_spear").getAsString());
     }
 }

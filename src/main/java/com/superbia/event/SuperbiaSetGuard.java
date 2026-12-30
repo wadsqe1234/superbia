@@ -50,11 +50,6 @@ public final class SuperbiaSetGuard {
         return com.superbia.SuperbiaConfig.swordVsArmorDamage();
     }
 
-    /** 维度裂隙之矛（戳刺/冲锋）打在穿齐四件套玩家身上的单次固定伤害（配置项，默认 5）。 */
-    private static float spearVsArmorDamage() {
-        return com.superbia.SuperbiaConfig.spearVsArmorDamage();
-    }
-
     private static final Map<UUID, Integer> GRACE = new ConcurrentHashMap<>();
     private static final Map<UUID, Float> DEFICIT = new ConcurrentHashMap<>();
     /** 破甲窗口：剑把血量压到 0 后放开死亡流程的 tick 数。 */
@@ -93,12 +88,6 @@ public final class SuperbiaSetGuard {
     private static boolean holdsSword(Player player) {
         return player.getMainHandItem().getItem() instanceof com.superbia.item.SuperbiaSwordItem
                 || player.getOffhandItem().getItem() instanceof com.superbia.item.SuperbiaSwordItem;
-    }
-
-    /** 玩家此刻是否真的持有维度裂隙之矛（主手或副手）。 */
-    private static boolean holdsSpear(Player player) {
-        return player.getMainHandItem().getItem() instanceof com.superbia.item.SuperbiaSpearItem
-                || player.getOffhandItem().getItem() instanceof com.superbia.item.SuperbiaSpearItem;
     }
 
     private static boolean has(Player player, EquipmentSlot slot, Item item) {
@@ -197,27 +186,15 @@ public final class SuperbiaSetGuard {
      * @return 是否真的造成了伤害（调用方不满足条件或目标已死时返回 false）
      */
     public static boolean applySwordHit(Player attacker, Player target) {
-        return applyFixedWeaponHit(attacker, target, swordVsArmorDamage(), false);
+        return applyFixedWeaponHit(attacker, target, swordVsArmorDamage());
     }
 
-    /**
-     * 维度裂隙之矛（左键戳刺 / 右键冲锋）命中穿齐四件套的玩家：与傲慢之剑完全相同的缺口台账、
-     * 破甲与交战锁流程，但单次固定伤害取配置 {@code spear_vs_armor_damage}（默认 5，而非剑的 10）。
-     *
-     * <p><b>门锁</b>：攻击者此刻**主手或副手确实拿着维度裂隙之矛**；否则不承认这次豁免。</p>
-     *
-     * @return 是否真的造成了伤害（调用方不满足条件或目标已死时返回 false）
-     */
-    public static boolean applySpearHit(Player attacker, Player target) {
-        return applyFixedWeaponHit(attacker, target, spearVsArmorDamage(), true);
-    }
-
-    private static boolean applyFixedWeaponHit(Player attacker, Player target, float fixedDamage, boolean spear) {
+    private static boolean applyFixedWeaponHit(Player attacker, Player target, float fixedDamage) {
         if (attacker == null || target == null || attacker == target) {
             return false;
         }
-        if (spear ? !holdsSpear(attacker) : !holdsSword(attacker)) {
-            return false;                   // 没有真正持有对应武器，不承认这次豁免
+        if (!holdsSword(attacker)) {
+            return false;                   // 没有真正持有傲慢之剑，不承认这次豁免
         }
         float before = RawState.health(target);
         if (before <= 0.0F) {
