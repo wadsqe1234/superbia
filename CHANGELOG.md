@@ -14,8 +14,8 @@ Version 1.1.1 was the **first public release**.
 
 - **Unstable Starmatter Ingot recipe rebalanced:** the Precision Matter Crafting Table recipe for
   `superbia:unstable_superbia_ingot` (output ×1) is now a 5×9 shaped grid using 24 Artificial
-  Bedrock, 8 Artificial Dark Matter, 6 Galaxy in a Jar and 3 Tiny Artificial Black Holes, with four
-  empty slots (`A`): `BBBBBBBBB / BDGDGDGDB / BAHAHAHAB / BDGDGDGDB / BBBBBBBBB`. The old recipe used
+  Bedrock, 8 Artificial Dark Matter, 4 Galaxy in a Jar and 3 Tiny Artificial Black Holes, with six
+  empty slots (`A`): `BBBBBBBBB / BDGDADGDB / BAHAHAHAB / BDGDADGDB / BBBBBBBBB`. The old recipe used
   8 Tiny Artificial Black Holes and 13 Galaxy in a Jar and no Artificial Dark Matter.
 
 - **Galaxy in a Jar recipe rebalanced:** the Precision Matter Crafting Table recipe for

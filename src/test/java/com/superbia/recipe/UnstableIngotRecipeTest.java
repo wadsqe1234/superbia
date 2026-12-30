@@ -49,9 +49,9 @@ class UnstableIngotRecipeTest {
         List<String> rows = patternRows();
         assertEquals(List.of(
                 "BBBBBBBBB",
-                "BDGDGDGDB",
+                "BDGD DGDB",
                 "B H H H B",
-                "BDGDGDGDB",
+                "BDGD DGDB",
                 "BBBBBBBBB"), rows);
         assertEquals(9, rows.get(0).length());
         for (String line : rows) {
@@ -87,8 +87,8 @@ class UnstableIngotRecipeTest {
         assertEquals(24, counts.get('B'), "18 border bedrock + 6 side bedrock");
         assertEquals(8, counts.get('D'), "two side rows with four Artificial Dark Matter each");
         assertEquals(3, counts.get('H'), "middle row with three Tiny Artificial Black Holes");
-        assertEquals(6, counts.get('G'), "two side rows with three Galaxy in a Jar each");
-        assertEquals(4, counts.get(' '), "four A positions are empty");
+        assertEquals(4, counts.get('G'), "two side rows with two Galaxy in a Jar each");
+        assertEquals(6, counts.get(' '), "six A positions are empty (one in each side row, four in the middle row)");
         assertEquals(45, counts.values().stream().mapToInt(Integer::intValue).sum());
         assertEquals(5, counts.size(), "only B, D, G, H and the blank A positions may appear in the pattern");
     }
