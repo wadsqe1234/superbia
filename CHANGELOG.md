@@ -79,19 +79,6 @@ Version 1.1.1 was the **first public release**.
   The old recipe used 16 Artificial Dark Matter, 8 Nether Stars and 1 Tiny Artificial Black Hole
   under the old keys `X`/`S`/`O`; the new keys are `W`/`G`/`N`/`D`/`H` (`A` is never a key).
 
-- **Dimensional Rift Spear reworked:** removed the `superbia_set.spear_vs_armor_damage` config
-  option and every spear-specific full Superbia armor branch. Both left-click stab and right-click
-  charge now add one `Float.MAX_VALUE` hit directly from `hurtEnemy`, using a dedicated
-  `superbia:rift_spear` damage type tagged `bypasses_armor` and `bypasses_cooldown` (so armor,
-  shields and invulnerability ticks do not reduce it; invulnerable targets are still rejected and
-  the full Superbia armor guard still cancels incoming damage as usual). Normal death handling
-  (including totems) applies. The spear's attack-damage tooltip now shows a bold rainbow
-  **大量** / **Massive** label; the sword keeps its original obfuscated `xx` + rainbow line.
-
-- **Version 3.1.2**: `gradle.properties` `mod_version=3.1.2` (matching the 1.21.1 side's 3.1.2),
-  README publication coordinates, `docs/extension-contract.md` and the jar name
-  `superbia-3.1.2.jar`. Includes the new mod icon introduced during the 3.1.1 cycle.
-
 ## [3.1.1] - 2026-12-30
 
 ### Added
