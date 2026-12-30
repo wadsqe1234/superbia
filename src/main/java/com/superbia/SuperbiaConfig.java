@@ -32,6 +32,9 @@ public final class SuperbiaConfig {
     /** 傲慢之剑砍在穿齐全套玩家身上的单次固定伤害。 */
     public static final ModConfigSpec.DoubleValue SWORD_VS_ARMOR_DAMAGE;
 
+    /** 维度裂隙之矛（戳刺/冲锋）打在穿齐全套玩家身上的单次固定伤害。 */
+    public static final ModConfigSpec.DoubleValue SPEAR_VS_ARMOR_DAMAGE;
+
     /** 虚空里待多少 tick 后把玩家拉回安全点。 */
     public static final ModConfigSpec.IntValue VOID_RESCUE_TICKS;
 
@@ -53,8 +56,8 @@ public final class SuperbiaConfig {
 
         builder.comment("Dark Matter Lab").push("dark_matter_lab");
         LAB_BASE_TICKS = builder
-                .comment("Ticks per unit of dark matter (20 ticks = 1 s; default 24000 = 1200 s)")
-                .defineInRange("base_ticks", 24000, 1, 10_000_000);
+                .comment("Ticks per unit of dark matter (20 ticks = 1 s; default 6000 = 300 s)")
+                .defineInRange("base_ticks", 6000, 1, 10_000_000);
         builder.pop();
 
         builder.comment("Starter Items").push("starter");
@@ -67,6 +70,9 @@ public final class SuperbiaConfig {
         SWORD_VS_ARMOR_DAMAGE = builder
                 .comment("Flat damage dealt by the Superbia Sword to a player in a full set (armour-bypassing; default 10; 0 = immune)")
                 .defineInRange("sword_vs_armor_damage", 10.0D, 0.0D, 10_000.0D);
+        SPEAR_VS_ARMOR_DAMAGE = builder
+                .comment("Flat damage dealt by the Dimensional Rift Spear to a player in a full set (armour-bypassing; default 5; 0 = immune)")
+                .defineInRange("spear_vs_armor_damage", 5.0D, 0.0D, 10_000.0D);
         VOID_RESCUE_TICKS = builder
                 .comment("Ticks before a void rescue triggers (default 40 = 2 s)")
                 .defineInRange("void_rescue_ticks", 40, 20, 1200);
@@ -115,6 +121,11 @@ public final class SuperbiaConfig {
     /** 傲慢之剑 vs 全套玩家的固定伤害；0 表示完全免疫。 */
     public static float swordVsArmorDamage() {
         return (float) Math.max(0.0D, SWORD_VS_ARMOR_DAMAGE.get());
+    }
+
+    /** 维度裂隙之矛 vs 全套玩家的固定伤害；0 表示完全免疫。 */
+    public static float spearVsArmorDamage() {
+        return (float) Math.max(0.0D, SPEAR_VS_ARMOR_DAMAGE.get());
     }
 
     public static int voidRescueTicks() {

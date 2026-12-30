@@ -104,11 +104,12 @@ class SuperbiaSpearCombatTest {
     @Test
     void fullSuperbiaArmorTakesFiveFromTheSpearWhileTheSwordStaysAtTen() throws IOException {
         String guard = compact("src/main/java/com/superbia/event/SuperbiaSetGuard.java");
-        assertTrue(guard.contains("publicstaticfinalfloatSPEAR_VS_ARMOR_DAMAGE=5.0F;"));
+        assertTrue(guard.contains("privatestaticfloatspearVsArmorDamage(){"
+                + "returncom.superbia.SuperbiaConfig.spearVsArmorDamage();}"));
         assertTrue(guard.contains("publicstaticbooleanapplySwordHit(Playerattacker,Playertarget){"
                 + "returnapplyFixedWeaponHit(attacker,target,swordVsArmorDamage(),false);}"));
         assertTrue(guard.contains("publicstaticbooleanapplySpearHit(Playerattacker,Playertarget){"
-                + "returnapplyFixedWeaponHit(attacker,target,SPEAR_VS_ARMOR_DAMAGE,true);}"));
+                + "returnapplyFixedWeaponHit(attacker,target,spearVsArmorDamage(),true);}"));
         assertTrue(guard.contains("if(spear?!holdsSpear(attacker):!holdsSword(attacker))"),
                 "each weapon must be held to settle its own full-set hit");
         assertTrue(guard.contains("private static boolean holdsSpear".replace(" ", "")
@@ -116,9 +117,27 @@ class SuperbiaSpearCombatTest {
                 + "||player.getOffhandItem().getItem()instanceofcom.superbia.item.SuperbiaSpearItem;}"));
         assertTrue(guard.contains("floatdealt=Math.min(fixedDamage,before);"),
                 "the shared ledger must use the weapon-specific fixed damage");
-        assertTrue(compact("src/main/java/com/superbia/SuperbiaConfig.java")
-                        .contains(".defineInRange(\"sword_vs_armor_damage\",10.0D"),
+        String config = compact("src/main/java/com/superbia/SuperbiaConfig.java");
+        assertTrue(config.contains(".defineInRange(\"sword_vs_armor_damage\",10.0D,0.0D,10_000.0D)"),
                 "the sword's configured default stays 10");
+        assertTrue(config.contains(".defineInRange(\"spear_vs_armor_damage\",5.0D,0.0D,10_000.0D)"),
+                "the spear's configured default stays 5");
+        assertTrue(config.contains("publicstaticfloatspearVsArmorDamage(){return(float)Math.max(0.0D,SPEAR_VS_ARMOR_DAMAGE.get());}"),
+                "the spear armor damage must be read through the config wrapper");
+    }
+
+    @Test
+    void spearArmorDamageOptionSitsDirectlyBelowTheSwordOption() throws IOException {
+        String config = compact("src/main/java/com/superbia/SuperbiaConfig.java");
+        int sword = config.indexOf(".defineInRange(\"sword_vs_armor_damage\",10.0D,0.0D,10_000.0D)");
+        int spear = config.indexOf(".defineInRange(\"spear_vs_armor_damage\",5.0D,0.0D,10_000.0D)");
+        int voidTicks = config.indexOf(".defineInRange(\"void_rescue_ticks\",40,20,1200)");
+        assertTrue(sword >= 0 && spear > sword && voidTicks > spear,
+                "spear_vs_armor_damage must be defined directly below sword_vs_armor_damage inside superbia_set");
+        assertTrue(config.contains("publicstaticfinalModConfigSpec.DoubleValueSPEAR_VS_ARMOR_DAMAGE;"));
+        assertTrue(config.contains("SPEAR_VS_ARMOR_DAMAGE=builder"));
+        assertFalse(config.contains("publicstaticfinalfloatSPEAR_VS_ARMOR_DAMAGE=5.0F;"),
+                "the old hard-coded constant must be replaced by the config-backed value");
     }
 
     @Test
@@ -167,7 +186,7 @@ class SuperbiaSpearCombatTest {
                 "the sword's regular-target kill path must stay untouched");
         String guard = compact("src/main/java/com/superbia/event/SuperbiaSetGuard.java");
         assertTrue(guard.contains("publicstaticbooleanapplySpearHit(Playerattacker,Playertarget){"
-                        + "returnapplyFixedWeaponHit(attacker,target,SPEAR_VS_ARMOR_DAMAGE,true);}"),
-                "the shared entry point deducts the spear's fixed 5 (not the sword's 10)");
+                        + "returnapplyFixedWeaponHit(attacker,target,spearVsArmorDamage(),true);}"),
+                "the shared entry point deducts the configured spear fixed damage (default 5, not the sword's 10)");
     }
 }

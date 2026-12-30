@@ -2,15 +2,16 @@
   "type": "superbia:pride_crafting_table",
   "pattern": [
     "BBBBBBBBB",
-    "BHGHGHGHB",
-    "BGGGGGGGB",
-    "BHGHGHGHB",
+    "BDGDGDGDB",
+    "B H H H B",
+    "BDGDGDGDB",
     "BBBBBBBBB"
   ],
   "key": {
     "B": "superbia:artificial_bedrock",
     "H": "superbia:tiny_artificial_blackhole",
-    "G": "superbia:galaxy_in_jar"
+    "G": "superbia:galaxy_in_jar",
+    "D": "superbia:artificial_dark_matter"
   },
   "result": {
     "id": "superbia:unstable_superbia_ingot",

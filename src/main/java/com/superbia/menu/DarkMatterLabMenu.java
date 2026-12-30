@@ -78,7 +78,7 @@ public class DarkMatterLabMenu extends AbstractContainerMenu {
         return this.data.get(0);
     }
 
-    /** 本周期总 tick（有黑洞 600，否则 1200）。 */
+    /** 本周期总 tick（配置驱动，默认 6000 = 300 秒）。 */
     public int getTarget() {
         return Math.max(1, this.data.get(1));
     }

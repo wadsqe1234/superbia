@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <ul>
  *   <li>A player in a full Superbia armor set (or its grace window) takes only the spear's flat
- *       fixed damage of {@link SuperbiaSetGuard#SPEAR_VS_ARMOR_DAMAGE} (5), tracked through the
+ *       fixed damage configured by {@code superbia_set.spear_vs_armor_damage} (default 5), tracked through the
  *       same deficit ledger the sword uses (10);</li>
  *   <li>Any other living target is force-killed through {@link SwordKills#kill} (same source,
  *       death message and kill guarantee as the sword).</li>

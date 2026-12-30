@@ -207,7 +207,7 @@
   "guide.superbia.pride_matter_compressor.text": "默认可以将除本模组物品以外的任何其他物品投入（黑名单由 superbia:compressor_blacklist 物品标签定义），满进度以后会生成一个微型人造黑洞。",
   "guide.superbia.pride_matter_compressor.tips": "也可以充当垃圾桶，同时推荐搭配能大量生产廉价物品的生产线使用。",
   "guide.superbia.dark_matter_lab.title": "暗物质实验室",
-  "guide.superbia.dark_matter_lab.text": "在暗物质实验室内放入微型人造黑洞后即可生产暗物质，每 1200 秒生产 1 份。",
+  "guide.superbia.dark_matter_lab.text": "在暗物质实验室内放入微型人造黑洞后即可生产暗物质，每 300 秒生产 1 份。",
   "guide.superbia.galaxy_in_jar.title": "罐中星系",
   "guide.superbia.galaxy_in_jar.text": "外表绚丽的合成材料，较为昂贵，可以参与后续更高阶材料的合成。",
   "guide.superbia.nether_pressure_cooker.title": "下界高压锅",

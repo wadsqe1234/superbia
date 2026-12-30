@@ -97,7 +97,7 @@ class MigratedDataResourcesTest {
             }
         }
         // Only shaped/9x9 recipe key entries; smithing recipe fields are outside "key".
-        assertEquals(135, itemStrings);
+        assertEquals(136, itemStrings);
         assertEquals(7, tagStrings);
     }
 

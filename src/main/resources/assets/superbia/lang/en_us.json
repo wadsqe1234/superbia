@@ -207,7 +207,7 @@
   "guide.superbia.pride_matter_compressor.text": "Feed it any items that are not in the superbia:compressor_blacklist item tag (by default, all of this mod's own items); when the progress fills, it produces one Tiny Artificial Black Hole.",
   "guide.superbia.pride_matter_compressor.tips": "It doubles as a trash can, and works best alongside a production line that churns out cheap items in bulk.",
   "guide.superbia.dark_matter_lab.title": "Dark Matter Laboratory",
-  "guide.superbia.dark_matter_lab.text": "Insert a Tiny Artificial Black Hole to start producing dark matter: one unit every 1200 s.",
+  "guide.superbia.dark_matter_lab.text": "Insert a Tiny Artificial Black Hole to start producing dark matter: one unit every 300 s.",
   "guide.superbia.galaxy_in_jar.title": "Galaxy in a Jar",
   "guide.superbia.galaxy_in_jar.text": "A gorgeous but expensive crafting material, used in later, higher-tier recipes.",
   "guide.superbia.nether_pressure_cooker.title": "Nether Pressure Cooker",

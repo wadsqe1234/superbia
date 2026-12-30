@@ -12,7 +12,10 @@ import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-/** Dark Matter Lab information page: optional Tiny Black Hole catalyst, output Dark Matter. */
+/**
+ * Dark Matter Lab information page: Tiny Artificial Black Hole catalyst required, output Artificial Dark Matter.
+ * The time text reads {@link DarkMatterLabBlockEntity#baseTicks()} (config-driven, default 6000 ticks = 300 s per unit).
+ */
 public class DarkMatterLabJeiCategory extends AbstractMachineCategory {
     private static final int SLOT_X = PAD;
     private static final int SLOT_Y = PAD;

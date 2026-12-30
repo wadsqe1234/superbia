@@ -108,25 +108,28 @@ class R3RecipeDataTest {
     }
 
     @Test
-    void unstableIngotRecipeNoLongerUsesCoresOrDarkMatter() throws IOException {
+    void unstableIngotRecipeUsesTheBalancedDarkMatterGrid() throws IOException {
         JsonObject recipe = readRecipe("unstable_superbia_ingot.json");
         assertEquals("superbia:pride_crafting_table", recipe.get("type").getAsString());
         List<String> rows = pattern(recipe);
         assertEquals(List.of(
                 "BBBBBBBBB",
-                "BHGHGHGHB",
-                "BGGGGGGGB",
-                "BHGHGHGHB",
+                "BDGDGDGDB",
+                "B H H H B",
+                "BDGDGDGDB",
                 "BBBBBBBBB"), rows);
         assertTrue(rows.stream().allMatch(row -> row.length() == 9));
         assertEquals(Map.of(
                 "B", "superbia:artificial_bedrock",
                 "H", "superbia:tiny_artificial_blackhole",
-                "G", "superbia:galaxy_in_jar"), keyMap(recipe));
-        assertEquals(Map.of('B', 24, 'H', 8, 'G', 13), counts(rows));
+                "G", "superbia:galaxy_in_jar",
+                "D", "superbia:artificial_dark_matter"), keyMap(recipe));
+        assertFalse(keyMap(recipe).containsKey("A"), "A is only an empty slot, never a key");
+        assertEquals(Map.of('B', 24, 'D', 8, 'G', 6, 'H', 3), counts(rows));
         String compact = recipe.toString().replaceAll("\\s+", "");
         assertFalse(compact.contains("_core"), "no core item may remain");
-        assertFalse(compact.contains("artificial_dark_matter"), "no dark matter may remain");
+        assertTrue(compact.contains("artificial_dark_matter"),
+                "the rebalanced recipe must use Artificial Dark Matter");
         JsonObject result = recipe.getAsJsonObject("result");
         assertEquals("superbia:unstable_superbia_ingot", result.get("id").getAsString());
         assertEquals(1, result.get("count").getAsInt());

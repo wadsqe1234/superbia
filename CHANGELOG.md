@@ -3,6 +3,33 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
+## [3.1.2] - 2026-12-30
+
+### Changed
+
+- **Dark Matter Laboratory production time:** Artificial Dark Matter now takes **300 seconds**
+  per unit by default instead of 1200 seconds (`dark_matter_lab.base_ticks`: 24000 → 6000 ticks).
+  The config key still overrides the cycle length at runtime; the guide text and the GUI/JEI/terminal
+  time displays use the new default. An existing `config/superbia-common.toml` that still has
+  `base_ticks = 24000` overrides the new default — change it to `6000` (or delete the entry and
+  restart) for the new timing.
+
+- **Unstable Starmatter Ingot recipe rebalanced:** the Pride Crafting Table recipe for
+  `superbia:unstable_superbia_ingot` (output ×1) is now a 5×9 shaped grid using 24 Artificial
+  Bedrock, 8 Artificial Dark Matter, 6 Galaxy in a Jar and 3 Tiny Artificial Black Holes, with four
+  empty slots (`A`): `BBBBBBBBB / BDGDGDGDB / B H H H B / BDGDGDGDB / BBBBBBBBB`. The old recipe used
+  8 Tiny Artificial Black Holes and 13 Galaxy in a Jar and no Artificial Dark Matter.
+
+- **Superbia spear armor damage is now configurable:** new `superbia_set.spear_vs_armor_damage`
+  option (default `5.0`, range `0.0..10000.0`, `0` = immune), defined directly below
+  `sword_vs_armor_damage`; `SuperbiaSetGuard.applySpearHit` now reads it through
+  `SuperbiaConfig.spearVsArmorDamage()` (the hard-coded constant is removed). The sword default
+  remains 10.
+
+- **Version 3.1.2**: `gradle.properties` `mod_version=3.1.2` (matching the 1.21.1 side's 3.1.2),
+  README publication coordinates, `docs/extension-contract.md` and the jar name
+  `superbia-3.1.2.jar`. Includes the new mod icon introduced during the 3.1.1 cycle.
+
 ## [3.1.1] - 2026-12-30
 
 ### Added
