@@ -3,7 +3,7 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
-## [3.1.1] - 2026-12-29
+## [3.1.1] - 2026-12-30
 
 ### Added
 
@@ -63,6 +63,18 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
+- **Final 3.1.1 self-check and release cleanup**: removed 26 unreferenced internal helpers and the
+  five imports their removal left unused — `PrideCompressorBlockEntity.feed/asContainer`,
+  `NukeConstants.ticket/chunkTicket/ChunkTicketKey`, `NukeTicketLedger.hasOwner/ownedChunkCount/mainRefCount/chunkRefCount`,
+  `ModDamageTypes.isSuperbiaSword`, `ArtificialBedrockSet.isPiece`, `ItemDescriptions.hasDescription/addDescription`,
+  `StorageSyncService.activeSubscriptionCount/subscriptionIdOf/onContentCleared`,
+  `StorageClient.openStorageTerminalRequest`, `StorageClientState.derivedTypeCount`,
+  `SuperbiaStorageData.putDrive/removeChannel/driveSlots`, `TypeTable.rawEntries`,
+  `StorageCodecs.writeUuid/readUuid/writeItemStack/readItemStack`. No behavior change (only
+  unreferenced members removed). Unused-import, private-member and unreferenced-asset scans are
+  clean; all remaining models, textures, item definitions, blockstates, equipment assets,
+  particles, sounds and atlas sources resolve. No product bug or log error was found in the final
+  dedicated-server run. This entry marks the 26.1.2 **3.1.1 release as final**.
 - **Dimensional Rift Spear now shares the Pride Sword's full kill capability.** Non-guarded
   targets from both left-click stab and right-click charge (and the `hurtEnemy` backup) already
   route through `SpearCombat.strike` → `SwordKills.kill` → `ForceKill.kill`, so the new final

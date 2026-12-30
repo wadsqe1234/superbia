@@ -418,10 +418,6 @@ public final class StorageClientState {
         return this.phase == SyncPhase.SYNCED;
     }
 
-    public long derivedTypeCount() {
-        return this.rows.size();
-    }
-
     public long derivedTotalCount() {
         if (this.totalCountDirty) {
             long total = 0L;

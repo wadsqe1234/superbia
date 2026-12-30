@@ -25,14 +25,6 @@ public final class StorageCodecs {
 
     // ------------------------------------------------------------------ primitives
 
-    public static void writeUuid(FriendlyByteBuf buf, UUID id) {
-        buf.writeUUID(id);
-    }
-
-    public static UUID readUuid(FriendlyByteBuf buf) {
-        return buf.readUUID();
-    }
-
     public static void writeBoundedString(FriendlyByteBuf buf, String value, int maxBytes) {
         buf.writeUtf(value == null ? "" : value, maxBytes);
     }
@@ -42,21 +34,6 @@ public final class StorageCodecs {
     }
 
     // ------------------------------------------------------------------ item stacks
-
-    public static void writeItemStack(RegistryFriendlyByteBuf buf, ItemStack stack) {
-        if (stack == null || stack.isEmpty()) {
-            throw new EncoderException("ItemStack must not be empty");
-        }
-        ItemStack.STREAM_CODEC.encode(buf, stack);
-    }
-
-    public static ItemStack readItemStack(RegistryFriendlyByteBuf buf) {
-        ItemStack stack = ItemStack.STREAM_CODEC.decode(buf);
-        if (stack == null || stack.isEmpty()) {
-            throw new DecoderException("Empty ItemStack on wire");
-        }
-        return stack;
-    }
 
     /** Writes a canonical (count 1) non-empty descriptor. */
     public static void writeDescriptor(RegistryFriendlyByteBuf buf, ItemStack descriptor) {

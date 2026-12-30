@@ -27,7 +27,6 @@ import com.superbia.storage.net.StorageFeedbackPayload;
 import com.superbia.storage.net.StorageHeaderPayload;
 import com.superbia.storage.net.StorageKeyOpenPayload;
 import com.superbia.storage.net.StorageManageInfoRequestPayload;
-import com.superbia.storage.net.StorageOpenRequestPayload;
 import com.superbia.storage.net.StorageQuickDepositPayload;
 import com.superbia.storage.net.StorageQuickWithdrawPayload;
 import com.superbia.storage.net.StorageReaderStatePayload;
@@ -148,10 +147,6 @@ public final class StorageClient {
     }
 
     // ------------------------------------------------------------------ outgoing C2S helpers
-
-    public static void openStorageTerminalRequest() {
-        ClientPacketDistributor.sendToServer(StorageOpenRequestPayload.INSTANCE);
-    }
 
     public static void requestChannelList() {
         STATE.lastRequestId = ++nextRequestId;

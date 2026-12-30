@@ -17,10 +17,8 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -74,11 +72,6 @@ public class SuperbiaStorageData extends SavedData {
         return fresh;
     }
 
-    public void putDrive(DriveLedger ledger) {
-        this.drives.put(ledger.id(), ledger);
-        markDirty();
-    }
-
     public ChannelRecord findChannel(UUID id) {
         return id == null ? null : this.channels.get(id);
     }
@@ -90,30 +83,8 @@ public class SuperbiaStorageData extends SavedData {
         return record;
     }
 
-    public ChannelRecord removeChannel(UUID id) {
-        ChannelRecord removed = this.channels.remove(id);
-        if (removed != null) {
-            markDirty();
-        }
-        return removed;
-    }
-
     public void markDirty() {
         setDirty();
-    }
-
-    /** Occupied drive slots of a channel in ascending order. */
-    public List<Integer> driveSlots(ChannelRecord channel) {
-        List<Integer> slots = new ArrayList<>();
-        if (channel == null) {
-            return slots;
-        }
-        for (int s = 0; s < ChannelLedger.SLOTS; s++) {
-            if (channel.ledger.driveAt(s) != null) {
-                slots.add(s);
-            }
-        }
-        return slots;
     }
 
     // ------------------------------------------------------------------ serialisation

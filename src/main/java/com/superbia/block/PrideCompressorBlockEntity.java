@@ -4,7 +4,6 @@ import com.superbia.ModItems;
 import com.superbia.tag.ModTags;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -216,14 +215,4 @@ public class PrideCompressorBlockEntity extends BaseContainerBlockEntity impleme
         setChanged();
     }
 
-    /** 便于测试：直接推进 N 个物品。 */
-    public void feed(int count) {
-        addProgress(count);
-        setChanged();
-    }
-
-    /** 是否为容器（给 stillValid 用）。 */
-    public Container asContainer() {
-        return this;
-    }
 }

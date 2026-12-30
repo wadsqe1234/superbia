@@ -6,7 +6,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -105,12 +104,5 @@ public final class ArtificialBedrockSet {
         if (!inFire) {
             player.clearFire();
         }
-    }
-
-    public static boolean isPiece(ItemStack stack) {
-        return stack.is(ModItems.ARTIFICIAL_BEDROCK_HELMET.get())
-                || stack.is(ModItems.ARTIFICIAL_BEDROCK_CHESTPLATE.get())
-                || stack.is(ModItems.ARTIFICIAL_BEDROCK_LEGGINGS.get())
-                || stack.is(ModItems.ARTIFICIAL_BEDROCK_BOOTS.get());
     }
 }

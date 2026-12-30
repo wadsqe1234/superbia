@@ -82,11 +82,6 @@ public final class TypeTable {
         return this.byId.size();
     }
 
-    /** Returns the internal immutable-by-convention view (do not expose or mutate). */
-    List<ItemStack> rawEntries() {
-        return this.byId;
-    }
-
     /** Serialises every slot in id order; empty placeholders become empty compounds. */
     public ListTag save() {
         ListTag list = new ListTag();

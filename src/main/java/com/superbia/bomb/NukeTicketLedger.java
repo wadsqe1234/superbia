@@ -69,22 +69,6 @@ public final class NukeTicketLedger {
         return main.releasedCount() + chunks.releasedCount();
     }
 
-    public static synchronized boolean hasOwner(long owner) {
-        return MAIN_CLAIMS.ownedKeyCount(owner) > 0;
-    }
-
-    public static synchronized int ownedChunkCount(long owner) {
-        return CHUNK_CLAIMS.ownedKeyCount(owner);
-    }
-
-    public static synchronized int mainRefCount(ChunkPos chunk, int radius) {
-        return MAIN_CLAIMS.refCount(new MainKey(chunk, radius));
-    }
-
-    public static synchronized int chunkRefCount(ChunkPos chunk) {
-        return CHUNK_CLAIMS.refCount(chunk);
-    }
-
     public static synchronized int activeOwners() {
         return MAIN_CLAIMS.activeOwners();
     }

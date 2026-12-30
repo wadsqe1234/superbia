@@ -57,10 +57,6 @@ public final class ModDamageTypes {
         return new SwordDamageSource(holder, attacker);
     }
 
-    public static boolean isSuperbiaSword(DamageSource source) {
-        return source != null && source.is(SUPERBIA_SWORD);
-    }
-
     /** 湮灭弹的范围伤害：独立类型，无直接/间接攻击实体；分段连发依靠 bypasses_cooldown 标签。 */
     public static DamageSource annihilation(Level level) {
         Holder<DamageType> holder = level.registryAccess()

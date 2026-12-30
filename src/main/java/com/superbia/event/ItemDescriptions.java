@@ -28,7 +28,7 @@ import java.util.Map;
  * 旧线迁移时只登记了已迁移物品的子集，导致许多物品缺少描述；本表补齐为完整清单。</p>
  *
  * <p>普通物品 / 方块 / 盔甲 / 核心由本类 {@link ItemTooltipEvent}（LOWEST 优先级）统一插入到索引 1（名称之后、属性/提示之前），
- * 多行描述（语言值内 {@code \n}）逐行展开；{@link #addDescription} 仍保留给需要在模式提示上方手动插描述的工具调用。</p>
+ * 多行描述（语言值内 {@code \n}）逐行展开。</p>
  */
 @EventBusSubscriber(modid = Superbia.MODID)
 public final class ItemDescriptions {
@@ -132,18 +132,6 @@ public final class ItemDescriptions {
         put(map, ModItems.ARTIFICIAL_DARK_MATTER_MACE.get(), "artificial_dark_matter_mace");
         put(map, ModItems.ADVANCED_UNDYING_TOTEM.get(), "advanced_undying_totem");
         put(map, ModItems.UNSTABLE_SUPERBIA_BOMB.get(), "unstable_superbia_bomb");
-    }
-
-    public static boolean hasDescription(ItemStack stack) {
-        return !stack.isEmpty() && keys().containsKey(stack.getItem());
-    }
-
-    /** Manual insertion helper retained for tools that place descriptions above their mode hints. */
-    public static void addDescription(ItemStack stack, List<Component> tooltip) {
-        String key = stack.isEmpty() ? null : keys().get(stack.getItem());
-        if (key != null) {
-            tooltip.addAll(describedLines(key));
-        }
     }
 
     private static List<Component> describedLines(String key) {

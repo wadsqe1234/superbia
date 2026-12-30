@@ -1,7 +1,5 @@
 package com.superbia.bomb;
 
-import net.minecraft.server.level.TicketType;
-
 import java.util.concurrent.atomic.AtomicLong;
 
 /** Annihilation-bomb specification, migrated to target 26 registered ticket types. */
@@ -37,20 +35,7 @@ public final class NukeConstants {
 
     private static final AtomicLong NEXT_TICKET = new AtomicLong(System.currentTimeMillis());
 
-    /** Registered target type for the persistent-during-operation blast-center ticket. */
-    public static TicketType ticket() {
-        return NukeTicketTypes.nuke();
-    }
-
-    /** Registered target type for one streaming-loaded chunk without simulation. */
-    public static TicketType chunkTicket() {
-        return NukeTicketTypes.nukeChunk();
-    }
-
     public static long nextTicketKey() {
         return NEXT_TICKET.incrementAndGet();
     }
-
-    /** Legacy owner/chunk identity kept for upstream API compatibility; the target ticket ledgers key by ChunkPos. */
-    public record ChunkTicketKey(long owner, long chunk) {}
 }

@@ -72,10 +72,6 @@ public final class StorageSyncService {
         this.manager = manager;
     }
 
-    public int activeSubscriptionCount() {
-        return this.subscriptions.size();
-    }
-
     // ------------------------------------------------------------------ subscription model
 
     /** Server-side state of one player's subscription. */
@@ -177,11 +173,6 @@ public final class StorageSyncService {
         return sub != null && sub.channelId.equals(channelId) && !sub.closed;
     }
 
-    public int subscriptionIdOf(UUID playerId) {
-        Subscription sub = this.subscriptions.get(playerId);
-        return sub == null ? 0 : sub.id;
-    }
-
     // ------------------------------------------------------------------ change notifications
 
     /**
@@ -205,20 +196,6 @@ public final class StorageSyncService {
             changedFinalCounts.forEach((typeId, ignored) -> sub.pending.put(typeId, channel.ledger.getCount(typeId)));
             if (sub.phase == Subscription.Phase.SYNCING && sub.pending.size() > MAX_PENDING_SYNCING) {
                 restartSnapshot(sub, channel);
-            }
-        }
-    }
-
-    /** Marks the given types as removed (pending count {@code 0}) for every subscriber of the channel. */
-    public void onContentCleared(ChannelRecord channel, int[] typeIds) {
-        if (typeIds == null || typeIds.length == 0) {
-            return;
-        }
-        for (Subscription sub : this.subscriptions.values()) {
-            if (!sub.closed && sub.channelId.equals(channel.id)) {
-                for (int typeId : typeIds) {
-                    sub.pending.put(typeId, 0L);
-                }
             }
         }
     }
