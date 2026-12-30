@@ -79,7 +79,8 @@ class VirtualUniverseRemovalTest {
         try (var stream = Files.list(recipeDir)) {
             stream.filter(p -> p.toString().endsWith(".json")).forEach(recipes::add);
         }
-        assertEquals(55, recipes.size(), "26 recipe count after removal and adding three smithing recipes");
+        assertEquals(58, recipes.size(),
+                "26 recipe count after removal, three smithing recipes and three Superbia-exclusive gear recipes");
         for (Path recipe : recipes) {
             assertFalse(read(recipe).contains("virtual_universe"),
                     "recipe must not reference removed item: " + recipe.getFileName());

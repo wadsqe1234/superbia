@@ -37,7 +37,7 @@ public final class VetoOverride {
         return PENDING.contains(entity);
     }
 
-    /** 攻击事件最高优先级：傲慢之剑击杀，或对穿齐四件套的玩家取消攻击链。 */
+    /** 攻击事件最高优先级：傲慢之剑/维度裂隙之矛击杀，或对穿齐四件套的玩家先结算固定伤害再取消攻击链。 */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onAttackHighest(AttackEntityEvent event) {
         if (event.isCanceled()) {
@@ -49,11 +49,17 @@ public final class VetoOverride {
         }
         boolean attackerHasSword = event.getEntity().getMainHandItem().getItem()
                 instanceof com.superbia.item.SuperbiaSwordItem;
+        boolean attackerHasSpear = event.getEntity().getMainHandItem().getItem()
+                instanceof com.superbia.item.SuperbiaSpearItem;
         // 受傲慢盔甲守护的玩家（穿齐四件套或卸甲宽限内、且不在破甲窗口）：取消整条攻击链，不执行命中回调。
         if (target instanceof net.minecraft.world.entity.player.Player guarded
                 && com.superbia.event.SuperbiaSetGuard.isGuarded(guarded)) {
             if (attackerHasSword) {
                 com.superbia.event.SuperbiaSetGuard.applySwordHit(event.getEntity(), guarded);
+            } else if (attackerHasSpear) {
+                // 与傲慢之剑同入口：受守护玩家在攻击事件层就结算固定伤害（矛 5 / 剑 10），
+                // 否则后续 LOWEST 取消会让左键戳刺走不到 LivingIncomingDamageEvent。
+                com.superbia.event.SuperbiaSetGuard.applySpearHit(event.getEntity(), guarded);
             }
             event.setCanceled(true);
             return;

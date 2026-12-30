@@ -1,0 +1,24 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    "    SSSSS",
+    "    SUUCS",
+    "     SUUS",
+    "     BSUS",
+    "    B  SS",
+    "   B     ",
+    "  B      ",
+    " B       ",
+    "B        "
+  ],
+  "key": {
+    "B": "superbia:artificial_bedrock",
+    "S": "superbia:superbia_ingot",
+    "U": "superbia:unstable_superbia_ingot",
+    "C": "superbia:pride_origin_core"
+  },
+  "result": {
+    "id": "superbia:superbia_spear",
+    "count": 1
+  }
+}

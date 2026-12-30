@@ -134,4 +134,40 @@ class SuperbiaSpearCombatTest {
         assertFalse(tooltip.contains("attribute.name.generic.attack_damage"),
                 "must keep using Attributes.ATTACK_DAMAGE's description id");
     }
+
+    @Test
+    void spearSharesTheSwordKillChainAndSettlesGuardedTargetsAtTheAttackEvent() throws IOException {
+        // 1) All non-guarded spear kills (stab, charge, hurtEnemy backup) call SwordKills.kill, which delegates
+        //    to ForceKill.kill — the single chain that owns the true 3-tick retry queue and the final-removal
+        //    fallback added for the sword (same guaranteed-kill capability for both weapons).
+        String combat = compact("src/main/java/com/superbia/combat/SpearCombat.java");
+        assertTrue(combat.contains("SwordKills.kill(target,attacker);"));
+        String swordKills = compact("src/main/java/com/superbia/combat/SwordKills.java");
+        assertTrue(swordKills.contains("returnForceKill.kill(target,source);"),
+                "SwordKills.kill must stay the single delegation point into ForceKill.kill");
+        String forceKill = compact("src/main/java/com/superbia/combat/ForceKill.java");
+        int exhausted = forceKill.indexOf("if(used>MAX_LIVES){");
+        int removal = forceKill.indexOf("finalRemoval(e);");
+        assertTrue(exhausted >= 0 && removal > exhausted,
+                "spear kills inherit the final-removal fallback through SwordKills.kill -> ForceKill.kill");
+        assertTrue(forceKill.contains("PENDING_RETRIES.add(newPendingRetry(e,source,server.getTickCount()+3,used));"),
+                "spear kills inherit the real 3-tick retry queue through ForceKill.kill");
+
+        // 2) Guarded full-set Superbia targets: a left-click spear attack reaches Player.attack -> AttackEntityEvent
+        //    first, where the Superbia guard cancels the rest of the vanilla chain (so STAB never fires). VetoOverride
+        //    must therefore settle the spear's fixed 5 there, just like it settles the sword's fixed 10; the sword's
+        //    regular-target kill path must stay untouched.
+        String veto = compact("src/main/java/com/superbia/combat/VetoOverride.java");
+        assertTrue(veto.contains("booleanattackerHasSpear=event.getEntity().getMainHandItem().getItem()"
+                + "instanceofcom.superbia.item.SuperbiaSpearItem;"));
+        assertTrue(veto.contains("if(attackerHasSword){com.superbia.event.SuperbiaSetGuard.applySwordHit(event.getEntity(),guarded);}"
+                        + "elseif(attackerHasSpear){com.superbia.event.SuperbiaSetGuard.applySpearHit(event.getEntity(),guarded);}"),
+                "VetoOverride must settle the spear's fixed 5 on a guarded melee target like the sword's fixed 10");
+        assertTrue(veto.contains("SwordKills.kill(target,event.getEntity());"),
+                "the sword's regular-target kill path must stay untouched");
+        String guard = compact("src/main/java/com/superbia/event/SuperbiaSetGuard.java");
+        assertTrue(guard.contains("publicstaticbooleanapplySpearHit(Playerattacker,Playertarget){"
+                        + "returnapplyFixedWeaponHit(attacker,target,SPEAR_VS_ARMOR_DAMAGE,true);}"),
+                "the shared entry point deducts the spear's fixed 5 (not the sword's 10)");
+    }
 }

@@ -14,8 +14,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.BiPredicate;
 
@@ -425,7 +427,7 @@ class SuperbiaExclusiveGearTest {
     }
 
     @Test
-    void tagsGuideAndLangIncludeTheNewItemsWithoutRecipesYet() throws IOException {
+    void tagsGuideLangAndRecipesIncludeTheNewItems() throws IOException {
         String freeze = compact(RES.resolve("data/minecraft/tags/item/freeze_immune_wearables.json"));
         assertTrue(freeze.contains("\"superbia:superbia_nautilus_armor\""));
         assertTrue(freeze.contains("\"superbia:superbia_harness\""));
@@ -459,11 +461,13 @@ class SuperbiaExclusiveGearTest {
         List<String> gearItems = strings(gear.getAsJsonArray("items"));
         List<String> gearRecipes = strings(gear.getAsJsonArray("recipes"));
         assertTrue(toolItems.contains("superbia:superbia_spear"));
-        assertFalse(toolRecipes.contains("superbia:superbia_spear"), "no recipe yet for superbia_spear");
+        assertTrue(toolRecipes.contains("superbia:superbia_spear"), "superbia_spear recipe must be listed in the guide");
         assertTrue(gearItems.contains("superbia:superbia_nautilus_armor"));
         assertTrue(gearItems.contains("superbia:superbia_harness"));
-        assertFalse(gearRecipes.contains("superbia:superbia_nautilus_armor"), "no recipe yet for superbia_nautilus_armor");
-        assertFalse(gearRecipes.contains("superbia:superbia_harness"), "no recipe yet for superbia_harness");
+        assertTrue(gearRecipes.contains("superbia:superbia_nautilus_armor"),
+                "superbia_nautilus_armor recipe must be listed in the guide");
+        assertTrue(gearRecipes.contains("superbia:superbia_harness"),
+                "superbia_harness recipe must be listed in the guide");
 
         for (String lang : new String[]{"zh_cn.json", "en_us.json"}) {
             JsonObject text = json(ASSETS.resolve("lang/" + lang));
@@ -501,15 +505,97 @@ class SuperbiaExclusiveGearTest {
                         .getAsString().contains("Artificial Bedrock Spear"),
                 "Artificial Bedrock Spear guide line must be removed");
 
-        try (var stream = Files.list(DATA.resolve("recipe"))) {
-            for (Path recipe : stream.filter(p -> p.toString().endsWith(".json")).toList()) {
-                String content = compact(recipe);
-                for (String id : new String[]{"superbia_spear", "superbia_nautilus_armor", "superbia_harness"}) {
-                    assertFalse(content.contains("\"result\":{\"id\":\"superbia:" + id + "\""),
-                            "no recipe should exist for " + id + " in this round");
+    }
+
+    @Test
+    void newSuperbiaGearRecipesMatchTheAuthorProvidedPrideTableGrids() throws IOException {
+        // Dimensional Rift Spear — 9x9 Pride Crafting Table grid.
+        JsonObject spear = json(DATA.resolve("recipe/superbia_spear.json"));
+        assertEquals("superbia:pride_crafting_table", spear.get("type").getAsString());
+        List<String> spearRows = strings(spear.getAsJsonArray("pattern"));
+        assertEquals(List.of(
+                "    SSSSS",
+                "    SUUCS",
+                "     SUUS",
+                "     BSUS",
+                "    B  SS",
+                "   B     ",
+                "  B      ",
+                " B       ",
+                "B        "), spearRows);
+        assertTrue(spearRows.stream().allMatch(row -> row.length() == 9));
+        assertEquals(Map.of(
+                "B", "superbia:artificial_bedrock",
+                "S", "superbia:superbia_ingot",
+                "U", "superbia:unstable_superbia_ingot",
+                "C", "superbia:pride_origin_core"), keyMap(spear));
+        assertEquals(Map.of('S', 13, 'U', 5, 'C', 1, 'B', 6), counts(spearRows));
+        assertResult(spear, "superbia:superbia_spear");
+
+        // Abyssal Elegy Nautilus Armor — 3x4 grid.
+        JsonObject nautilus = json(DATA.resolve("recipe/superbia_nautilus_armor.json"));
+        assertEquals("superbia:pride_crafting_table", nautilus.get("type").getAsString());
+        List<String> nautilusRows = strings(nautilus.getAsJsonArray("pattern"));
+        assertEquals(List.of(" GGS", " SBS", "SSS "), nautilusRows);
+        assertTrue(nautilusRows.stream().allMatch(row -> row.length() == 4));
+        assertEquals(Map.of(
+                "B", "superbia:artificial_bedrock_nautilus_armor",
+                "S", "superbia:superbia_ingot",
+                "G", "superbia:galaxy_in_jar"), keyMap(nautilus));
+        assertEquals(Map.of('G', 2, 'S', 6, 'B', 1), counts(nautilusRows));
+        assertResult(nautilus, "superbia:superbia_nautilus_armor");
+
+        // Galaxy Roamer Harness — 3x5 grid.
+        JsonObject harness = json(DATA.resolve("recipe/superbia_harness.json"));
+        assertEquals("superbia:pride_crafting_table", harness.get("type").getAsString());
+        List<String> harnessRows = strings(harness.getAsJsonArray("pattern"));
+        assertEquals(List.of(" SSS ", "SGBGS", "  S  "), harnessRows);
+        assertTrue(harnessRows.stream().allMatch(row -> row.length() == 5));
+        assertEquals(Map.of(
+                "B", "superbia:artificial_bedrock_harness",
+                "S", "superbia:superbia_ingot",
+                "G", "superbia:galaxy_in_jar"), keyMap(harness));
+        assertEquals(Map.of('S', 6, 'G', 2, 'B', 1), counts(harnessRows));
+        assertResult(harness, "superbia:superbia_harness");
+
+        // Only these three recipes may produce the three 26.1.2-exclusive Superbia items.
+        for (String id : new String[]{"superbia_spear", "superbia_nautilus_armor", "superbia_harness"}) {
+            int produced = 0;
+            try (var stream = Files.list(DATA.resolve("recipe"))) {
+                for (Path recipe : stream.filter(p -> p.toString().endsWith(".json")).toList()) {
+                    if (compact(recipe).contains("\"result\":{\"id\":\"superbia:" + id + "\"")) {
+                        produced++;
+                    }
+                }
+            }
+            assertEquals(1, produced, "exactly one recipe may produce " + id);
+        }
+    }
+
+    private static Map<String, String> keyMap(JsonObject recipe) {
+        Map<String, String> keys = new HashMap<>();
+        for (Map.Entry<String, JsonElement> entry : recipe.getAsJsonObject("key").entrySet()) {
+            keys.put(entry.getKey(), entry.getValue().getAsString());
+        }
+        return keys;
+    }
+
+    private static Map<Character, Integer> counts(List<String> rows) {
+        Map<Character, Integer> result = new HashMap<>();
+        for (String row : rows) {
+            for (char c : row.toCharArray()) {
+                if (c != ' ') {
+                    result.merge(c, 1, Integer::sum);
                 }
             }
         }
+        return result;
+    }
+
+    private static void assertResult(JsonObject recipe, String itemId) {
+        JsonObject result = recipe.getAsJsonObject("result");
+        assertEquals(itemId, result.get("id").getAsString());
+        assertEquals(1, result.get("count").getAsInt());
     }
 
     private static JsonObject entry(JsonObject equipment, String id) {

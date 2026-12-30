@@ -102,6 +102,7 @@
       ],
       "recipes": [
         "superbia:superbia_sword",
+        "superbia:superbia_spear",
         "superbia:superbia_bow",
         "superbia:superbia_pickaxe",
         "superbia:superbia_axe",
@@ -135,7 +136,9 @@
         "superbia:superbia_leggings",
         "superbia:superbia_boots",
         "superbia:superbia_horse_armor",
-        "superbia:superbia_wolf_armor"
+        "superbia:superbia_wolf_armor",
+        "superbia:superbia_nautilus_armor",
+        "superbia:superbia_harness"
       ],
       "aliases": [
         "ziyou changxing de xingzhe",

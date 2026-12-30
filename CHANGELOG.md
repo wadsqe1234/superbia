@@ -48,9 +48,31 @@ Version 1.1.1 was the **first public release**.
     (without recipes); names are red, descriptions and both languages updated (457 keys each).
     `SuperbiaItems` adds three read-only accessors (34 → 37), with the extension contract updated.
     The final blue/cold-steel textures and masks were delivered by the art session (see Changed).
+- **Pride Crafting Table recipes for the three 26.1.2-exclusive Superbia items** (output ×1 each,
+  listed in the Superbia Tools / Superbia Gear guide recipe lists):
+  - **Dimensional Rift Spear** (`superbia:superbia_spear`, 9×9): key `B` = Artificial Bedrock,
+    `S` = Superbia Ingot, `U` = Unstable Superbia Ingot, `C` = Pride Origin Core; pattern
+    `    SSSSS` / `    SUUCS` / `     SUUS` / `     BSUS` / `    B  SS` / `   B     ` /
+    `  B      ` / ` B       ` / `B        ` (13 S, 5 U, 1 C, 6 B).
+  - **Abyssal Elegy Nautilus Armor** (`superbia:superbia_nautilus_armor`, 3×4): key
+    `B` = Artificial Bedrock Nautilus Armor, `S` = Superbia Ingot, `G` = Galaxy in a Jar; pattern
+    ` GGS` / ` SBS` / `SSS ` (6 S, 2 G, 1 B).
+  - **Galaxy Roamer Harness** (`superbia:superbia_harness`, 3×5): key
+    `B` = Artificial Bedrock Harness, `S` = Superbia Ingot, `G` = Galaxy in a Jar; pattern
+    ` SSS ` / `SGBGS` / `  S  ` (6 S, 2 G, 1 B).
 
 ### Changed
 
+- **Dimensional Rift Spear now shares the Pride Sword's full kill capability.** Non-guarded
+  targets from both left-click stab and right-click charge (and the `hurtEnemy` backup) already
+  route through `SpearCombat.strike` → `SwordKills.kill` → `ForceKill.kill`, so the new final
+  entity-removal fallback, the real 3-tick retry queue and the `getHealth() <= 0` guard apply to
+  spear kills exactly as they do to sword kills. In addition, `VetoOverride.onAttackHighest` now
+  recognises a main-hand Dimensional Rift Spear: when a melee target is a full-set Superbia armor
+  wearer the spear's fixed 5 damage is settled at the attack-event layer (the sword keeps its
+  fixed 10); without this the LOWEST-priority armor guard cancelled `Player.attack` before the
+  spear's STAB damage event could run. Same-tick dedupe, deficit ledger, breach window and combat
+  lock are the shared ones in `SuperbiaSetGuard.applySpearHit`.
 - **Armor guard lifecycle watchdog (detached-player recovery, synced from 1.21.1).**
   `GuardDetachWatchdog` runs on `ServerTickEvent.Post` (LOWEST) over the global online player
   list and only checks connected, guarded, non-death-committed players that are not changing

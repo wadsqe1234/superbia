@@ -1,0 +1,17 @@
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": [
+    " GGS",
+    " SBS",
+    "SSS "
+  ],
+  "key": {
+    "B": "superbia:artificial_bedrock_nautilus_armor",
+    "S": "superbia:superbia_ingot",
+    "G": "superbia:galaxy_in_jar"
+  },
+  "result": {
+    "id": "superbia:superbia_nautilus_armor",
+    "count": 1
+  }
+}
