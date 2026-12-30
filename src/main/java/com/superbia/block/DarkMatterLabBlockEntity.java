@@ -27,11 +27,11 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class DarkMatterLabBlockEntity extends BaseContainerBlockEntity implements ContainerData {
 
-    /** 无催化剂时每份 tick（配置驱动）。 */
+    /** 每份产出所需 tick（配置驱动，默认 6000 = 300 秒；必须放入微型人造黑洞作为催化剂）。 */
     public static int baseTicks() {
         return com.superbia.SuperbiaConfig.labBaseTicks();
     }
-    /** 装黑洞后每份 tick（配置驱动）。 */
+    /** 催化剂槽（微型人造黑洞，不消耗）。 */
     public static final int SLOT_CATALYST = 0;
     public static final int SLOT_OUTPUT = 1;
     public static final int SIZE = 2;

@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Pure-JVM checks for the new 5×9 Unstable Superbia Ingot recipe (nine cores removed). */
+/** Pure-JVM checks for the rebalanced 5×9 Unstable Superbia Ingot recipe. */
 class UnstableIngotRecipeTest {
     private static final Path RECIPE =
             Path.of("src/main/resources/data/superbia/recipe/unstable_superbia_ingot.json");
@@ -31,21 +31,27 @@ class UnstableIngotRecipeTest {
         return read(path).replaceAll("\\s+", "");
     }
 
-    @Test
-    void patternIsTheSuppliedFiveByNineGrid() throws IOException {
-        String recipe = compact(RECIPE);
-        Matcher pattern = Pattern.compile("\"pattern\":\\[(.*?)]").matcher(recipe);
+    /** Parse the raw pattern array without stripping spaces, since a space is an empty grid slot. */
+    private static List<String> patternRows() throws IOException {
+        String recipe = read(RECIPE);
+        Matcher pattern = Pattern.compile("\"pattern\"\\s*:\\s*\\[(.*?)]", Pattern.DOTALL).matcher(recipe);
         assertTrue(pattern.find(), "recipe must contain a pattern array");
         List<String> rows = new ArrayList<>();
-        Matcher row = Pattern.compile("\"([^\"]+)\"").matcher(pattern.group(1));
+        Matcher row = Pattern.compile("\"([^\"]*)\"").matcher(pattern.group(1));
         while (row.find()) {
             rows.add(row.group(1));
         }
+        return rows;
+    }
+
+    @Test
+    void patternIsTheSuppliedFiveByNineGrid() throws IOException {
+        List<String> rows = patternRows();
         assertEquals(List.of(
                 "BBBBBBBBB",
-                "BHGHGHGHB",
-                "BGGGGGGGB",
-                "BHGHGHGHB",
+                "BDGDGDGDB",
+                "B H H H B",
+                "BDGDGDGDB",
                 "BBBBBBBBB"), rows);
         assertEquals(9, rows.get(0).length());
         for (String line : rows) {
@@ -54,7 +60,7 @@ class UnstableIngotRecipeTest {
     }
 
     @Test
-    void keyContainsOnlyBedrockBlackHoleAndGalaxyAndCountsMatchTheGrid() throws IOException {
+    void keyContainsBedrockDarkMatterBlackHoleAndGalaxyAndCountsMatchTheGrid() throws IOException {
         String recipe = compact(RECIPE);
         Map<String, String> keys = new HashMap<>();
         Matcher key = Pattern.compile("\"([A-Z])\":\\{\"item\":\"([^\"]+)\"}").matcher(recipe);
@@ -63,29 +69,28 @@ class UnstableIngotRecipeTest {
         }
         assertEquals(Map.of(
                 "B", "superbia:artificial_bedrock",
+                "D", "superbia:artificial_dark_matter",
                 "H", "superbia:tiny_artificial_blackhole",
                 "G", "superbia:galaxy_in_jar"), keys);
         assertFalse(keys.containsKey("C"), "the old copper core slot must be gone");
+        assertFalse(keys.containsKey("A"), "A is an empty slot and must not be a key");
         assertFalse(recipe.contains("_core"), "no core item may remain in the recipe");
-        assertFalse(recipe.contains("artificial_dark_matter"), "no dark matter may remain in the recipe");
 
-        Matcher pattern = Pattern.compile("\"pattern\":\\[(.*?)]").matcher(recipe);
-        assertTrue(pattern.find());
+        List<String> rows = patternRows();
         Map<Character, Integer> counts = new HashMap<>();
-        Matcher row = Pattern.compile("\"([^\"]+)\"").matcher(pattern.group(1));
-        int rows = 0;
-        while (row.find()) {
-            rows++;
-            for (char c : row.group(1).toCharArray()) {
+        for (String line : rows) {
+            for (char c : line.toCharArray()) {
                 counts.merge(c, 1, Integer::sum);
             }
         }
-        assertEquals(5, rows);
+        assertEquals(5, rows.size());
         assertEquals(24, counts.get('B'), "18 border bedrock + 6 side bedrock");
-        assertEquals(8, counts.get('H'), "two rows with four Tiny Artificial Black Holes each");
-        assertEquals(13, counts.get('G'), "two rows with three Galaxy in a Jar + one full row of seven");
+        assertEquals(8, counts.get('D'), "two side rows with four Artificial Dark Matter each");
+        assertEquals(3, counts.get('H'), "middle row with three Tiny Artificial Black Holes");
+        assertEquals(6, counts.get('G'), "two side rows with three Galaxy in a Jar each");
+        assertEquals(4, counts.get(' '), "four A positions are empty");
         assertEquals(45, counts.values().stream().mapToInt(Integer::intValue).sum());
-        assertEquals(3, counts.size(), "only B, H and G may appear in the pattern");
+        assertEquals(5, counts.size(), "only B, D, G, H and the blank A positions may appear in the pattern");
     }
 
     @Test

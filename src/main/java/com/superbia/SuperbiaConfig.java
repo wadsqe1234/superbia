@@ -53,8 +53,8 @@ public final class SuperbiaConfig {
 
         builder.comment("Dark Matter Lab").push("dark_matter_lab");
         LAB_BASE_TICKS = builder
-                .comment("Ticks per unit of dark matter (20 ticks = 1 s; default 24000 = 1200 s)")
-                .defineInRange("base_ticks", 24000, 1, 10_000_000);
+                .comment("Ticks per unit of dark matter (20 ticks = 1 s; default 6000 = 300 s)")
+                .defineInRange("base_ticks", 6000, 1, 10_000_000);
         builder.pop();
 
         builder.comment("Starter Items").push("starter");

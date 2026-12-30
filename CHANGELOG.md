@@ -3,6 +3,23 @@
 All notable changes to Superbia are documented here.
 Version 1.1.1 was the **first public release**.
 
+## [3.1.2] - 2026-12-30
+
+### Changed
+
+- **Dark Matter Laboratory production time:** Artificial Dark Matter now takes **300 seconds**
+  per unit by default instead of 1200 seconds (`dark_matter_lab.base_ticks`: 24000 → 6000 ticks).
+  The config key still overrides the cycle length at runtime; the guide text and the GUI/JEI/terminal
+  time displays now use the new default.
+
+- **Unstable Starmatter Ingot recipe rebalanced:** the Precision Matter Crafting Table recipe for
+  `superbia:unstable_superbia_ingot` (output ×1) is now a 5×9 shaped grid using 24 Artificial
+  Bedrock, 8 Artificial Dark Matter, 6 Galaxy in a Jar and 3 Tiny Artificial Black Holes, with four
+  empty slots (`A`): `BBBBBBBBB / BDGDGDGDB / BAHAHAHAB / BDGDGDGDB / BBBBBBBBB`. The old recipe used
+  8 Tiny Artificial Black Holes and 13 Galaxy in a Jar and no Artificial Dark Matter.
+
+- The mod icon was updated to the new artwork (`icon.png`).
+
 ## [3.1.1] - 2026-12-29
 
 ### Changed

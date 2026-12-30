@@ -85,6 +85,6 @@ saves/<世界名>/datapacks/<包名>/
 |---|---|---|
 | 合成配方（图案/数量） | 数据包 JSON | `/reload` |
 | 凝聚器：多少物品产出 1 个黑洞 | `config/superbia-common.toml` → `items_per_output` | 重启游戏 |
-| 实验室：每份暗物质的 tick | 同上 → `base_ticks` / `fast_ticks` | 重启游戏 |
+| 实验室：每份暗物质的 tick | 同上 → `base_ticks`（默认 6000 = 300 秒） | 重启游戏 |
 
 JEI 的机器展示文字直接读配置，所以改完配置后 JEI 显示与实际行为始终一致。

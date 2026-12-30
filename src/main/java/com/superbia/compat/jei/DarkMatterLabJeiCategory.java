@@ -16,12 +16,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 暗物质实验室：两个变体各一页
- *   ① 装人造黑洞 → 600 tick / 个
- *   ② 无催化剂   → 1200 tick / 个
+ * 暗物质实验室：单个配方页（必须放入微型人造黑洞作为催化剂）。
  *
- * 这版恢复成"每变体一页"的盒子样式（用户指定的外观），
- * 但补上了耗时文字，并用 {@code getBackground()} 精确控制面板尺寸（去掉大片空白）。
+ * <p>耗时文字读取 {@link DarkMatterLabBlockEntity#baseTicks()}（配置驱动，默认 300 秒/份）；
+ * 面板尺寸由 {@code getBackground()} 精确控制。</p>
  */
 public class DarkMatterLabJeiCategory extends AbstractMachineCategory {
     private static final int SLOT_X = PAD;
