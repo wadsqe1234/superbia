@@ -30,7 +30,29 @@ Version 1.1.1 was the **first public release**.
   lose 1 durability instead of being consumed; the skulls, base blocks and arrow are consumed
   normally.
 
+- **Artificial Bedrock Chestplate + Elytra:** two shapeless 9×9 recipes (`superbia:pride_elytra`
+  actions `install` / `remove`) merge a full-durability Elytra into an Artificial Bedrock Chestplate
+  and take it out again. The chestplate result is copied from the actual input stack, so
+  enchantments, custom names, damage and all other components survive installation and removal.
+  Target 26.1.2's native `DataComponents.GLIDER` component is added/removed as the merged marker;
+  an installed chestplate shows a gold "Elytra" / “鞘翅” line directly below its description,
+  supports gliding, and a compatibility mixin keeps gliding from consuming its durability. Removal
+  returns a fresh unenchanted full-durability Elytra through the standard remainder path.
+
 ### Changed
+
+- **Recipe API consistency:** both 9×9 recipe types now override `getRemainingItems` to mirror
+  their craft plan, and `PrideCraftingPlan.remainingItems` exposes the same explicit/automatic
+  remainders and durability-damaged tools (or an empty slot when a tool breaks) to external recipe
+  consumers.
+
+- **Starfall Bow strengthened:** the area damage radius increased from 4 to 6 blocks. After the
+  initial hit, the directly hit primary target takes two additional instances of the same damage;
+  nearby enemies still take only the original area hit. Damage from this bow's arrows now uses the
+  `superbia:bow` damage type added to `#minecraft:bypasses_armor` (the crossbow type is unchanged).
+  The guides now state that the Artificial Bedrock Chestplate can have an Elytra installed or
+  removed and use the shortened bow description (arrows bypass armor, nearby hostile creatures
+  take the same damage, and the primary target takes two additional hits).
 
 - **Dark Matter Laboratory production time:** Artificial Dark Matter now takes **300 seconds**
   per unit by default instead of 1200 seconds (`dark_matter_lab.base_ticks`: 24000 → 6000 ticks).

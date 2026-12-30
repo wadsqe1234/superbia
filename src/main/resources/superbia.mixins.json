@@ -28,6 +28,7 @@
     "MixinEnchantmentHelperDarkCrossbow",
     "MixinLivingEntityTotem",
     "MixinWolfArtificialBedrockArmor",
+    "MixinArtificialBedrockElytra",
     "LivingEntityAccessors",
     "EntityAccessors",
     "ServerLevelAccessors",

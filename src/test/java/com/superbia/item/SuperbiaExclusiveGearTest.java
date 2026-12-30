@@ -471,7 +471,7 @@ class SuperbiaExclusiveGearTest {
 
         for (String lang : new String[]{"zh_cn.json", "en_us.json"}) {
             JsonObject text = json(ASSETS.resolve("lang/" + lang));
-            assertEquals(461, text.size(), lang + " key count");
+            assertEquals(462, text.size(), lang + " key count");
             for (String id : new String[]{"superbia_spear", "superbia_nautilus_armor", "superbia_harness"}) {
                 assertTrue(text.has("item.superbia." + id), lang + " missing name for " + id);
                 assertTrue(text.has("item.superbia." + id + ".desc"), lang + " missing desc for " + id);

@@ -56,8 +56,10 @@ class GuideTextRevisionTest {
         JsonObject en = lang("en_us.json");
         String zhText = zh.get("guide.superbia.artificial_bedrock_gear.text").getAsString();
         String enText = en.get("guide.superbia.artificial_bedrock_gear.text").getAsString();
-        assertTrue(zhText.endsWith("。\n\n所有人造基岩动物铠甲都拥有较高的防护属性和无限的耐久度。"));
-        assertTrue(enText.endsWith("points.\n\nAll Artificial Bedrock animal armors have high protection and infinite durability."));
+        String zhTail = "单次最多只能对你造成 5 点伤害。人造基岩胸甲可以加装/拆除鞘翅。\n\n所有人造基岩动物铠甲都拥有较高的防护属性和无限的耐久度。";
+        String enTail = "any damage that armour can reduce is capped at 5 points. The Artificial Bedrock Chestplate can have an Elytra installed or removed.\n\nAll Artificial Bedrock animal armors have high protection and infinite durability.";
+        assertTrue(zhText.endsWith(zhTail), "zh guide must include the chestplate Elytra sentence before the animal-armor paragraph");
+        assertTrue(enText.endsWith(enTail), "en guide must include the chestplate Elytra sentence before the animal-armor paragraph");
         assertFalse(zhText.contains("人造基岩矛"), "the Artificial Bedrock Spear has no dedicated guide description");
         assertFalse(enText.contains("Artificial Bedrock Spear"), "the Artificial Bedrock Spear has no dedicated guide description");
         assertFalse(zhText.contains("10 点攻击伤害"), "the old Chinese Artificial Bedrock Spear guide line must be gone");

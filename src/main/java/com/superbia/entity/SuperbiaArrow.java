@@ -30,9 +30,11 @@ import java.util.List;
 /**
  * 傲慢之弓射出的箭。
  *
- * <p>主目标与命中位置周围 {@link SuperbiaBowItem#AOE_RADIUS} 格内的敌对生物受同一数值的伤害，
- * 各目标再按自身护甲/抗性等规则结算；伤害使用独立的非弹射物伤害来源（末影人不闪避、
- * Wither 半血不免疫）。命中方块后不可拾取、停留 20 tick 后消失；命中实体不会留下插在身上的箭。</p>
+ * <p>主目标与命中位置周围 {@link SuperbiaBowItem#AOE_RADIUS} 格内的敌对生物受同一数值的伤害；
+ * 主目标在初次命中后还会额外承受 {@link SuperbiaBowItem#PRIMARY_ECHO_HITS} 次同数值伤害，
+ * 范围目标不会获得追加伤害。伤害使用 {@code superbia:bow} 独立类型（非弹射物标签、末影人不闪避、
+ * Wither 半血不免疫），该类型通过伤害标签无视护甲，各目标再按抗性等其他规则结算。
+ * 命中方块后不可拾取、停留 20 tick 后消失；命中实体不会留下插在身上的箭。</p>
  */
 public class SuperbiaArrow extends AbstractArrow {
     /** 命中方块后停留的 tick 数。 */
@@ -154,6 +156,11 @@ public class SuperbiaArrow extends AbstractArrow {
                 this.doPostHurtEffects(living);
             }
             applyAreaDamage(serverLevel, target, hurtSource, damage, owner);
+            // 两次追加伤害只落在最初被箭直接命中的主目标上，不扩散到 applyAreaDamage 的目标。
+            // bow 伤害在 #minecraft:bypasses_cooldown 标签中，追加命中也按完整数值结算。
+            for (int i = 0; i < SuperbiaBowItem.PRIMARY_ECHO_HITS && target.isAlive(); i++) {
+                target.hurtServer(serverLevel, hurtSource, (float) damage);
+            }
             this.playSound(SoundEvents.ARROW_HIT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
             this.discard();
         } else {
@@ -162,7 +169,7 @@ public class SuperbiaArrow extends AbstractArrow {
         }
     }
 
-    /** 主目标周围 4 格内的敌对生物（不含主目标、射手、玩家与被动生物）受同数值伤害。 */
+    /** 主目标周围 {@link SuperbiaBowItem#AOE_RADIUS} 格内的敌对生物（不含主目标、射手、玩家与被动生物）受同数值伤害。 */
     private static void applyAreaDamage(ServerLevel level, Entity primary, DamageSource source, int damage, Entity owner) {
         Vec3 center = primary.position();
         double radius = SuperbiaBowItem.AOE_RADIUS;

@@ -282,6 +282,13 @@ public class PrideShapelessRecipe implements Recipe<PrideCraftingTableRecipeInpu
         return result.create();
     }
 
+    /** 26.1.2 {@code Recipe} no longer declares {@code getRemainingItems}; keep the same public view for callers. */
+    public NonNullList<ItemStack> getRemainingItems(PrideCraftingTableRecipeInput input) {
+        return plan(input)
+                .map(craftPlan -> craftPlan.remainingItems(input))
+                .orElseGet(() -> NonNullList.withSize(input.size(), ItemStack.EMPTY));
+    }
+
     @Override
     public RecipeSerializer<? extends Recipe<PrideCraftingTableRecipeInput>> getSerializer() {
         return ModRecipes.PRIDE_CRAFTING_TABLE_SHAPELESS_SERIALIZER.get();

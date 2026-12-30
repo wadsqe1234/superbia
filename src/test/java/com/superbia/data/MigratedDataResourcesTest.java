@@ -75,8 +75,8 @@ class MigratedDataResourcesTest {
     void migratedRecipesUseTypedTargetIngredients() throws IOException {
         Path root = resourceDirectory("/data/superbia/recipe");
         List<Path> recipes = jsonFiles(root);
-        // 55 previous recipes + the three new 26.1.2-exclusive Superbia gear recipes + the Nether Star recipe.
-        assertEquals(59, recipes.size());
+        // 55 previous + three 26-exclusive Superbia gear recipes + Nether Star + two Elytra recipes.
+        assertEquals(61, recipes.size());
         int itemStrings = 0;
         int tagStrings = 0;
         for (Path recipe : recipes) {
@@ -120,8 +120,8 @@ class MigratedDataResourcesTest {
     void packagedDataHasExpectedMigratedCounts() throws IOException {
         Path data = resourceDirectory("/data");
         List<Path> all = jsonFiles(data);
-        assertEquals(150, all.size());
-        assertEquals(59, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
+        assertEquals(152, all.size());
+        assertEquals(61, jsonFiles(resourceDirectory("/data/superbia/recipe")).size());
         assertEquals(10, jsonFiles(resourceDirectory("/data/superbia/tags")).size());
         assertEquals(9, jsonFiles(resourceDirectory("/data/c/tags")).size());
         assertEquals(30, jsonFiles(resourceDirectory("/data/minecraft/tags")).size());

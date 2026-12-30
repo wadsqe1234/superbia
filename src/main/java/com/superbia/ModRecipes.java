@@ -1,6 +1,7 @@
 package com.superbia;
 
 import com.superbia.recipe.PrideCraftingTableRecipe;
+import com.superbia.recipe.PrideElytraRecipe;
 import com.superbia.recipe.PrideShapelessRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -43,6 +44,11 @@ public final class ModRecipes {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PrideShapelessRecipe>> PRIDE_CRAFTING_TABLE_SHAPELESS_SERIALIZER =
             RECIPE_SERIALIZERS.register("pride_crafting_table_shapeless", () -> new RecipeSerializer<>(
                     PrideShapelessRecipe.CODEC, PrideShapelessRecipe.STREAM_CODEC));
+
+    /** Special shapeless family member: merge/remove an Elytra on the Artificial Bedrock Chestplate. */
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PrideElytraRecipe>> PRIDE_ELYTRA_SERIALIZER =
+            RECIPE_SERIALIZERS.register("pride_elytra", () -> new RecipeSerializer<>(
+                    PrideElytraRecipe.CODEC, PrideElytraRecipe.STREAM_CODEC));
 
     /** 方便泛型推断：{@code getRecipeFor} 需要具体的 {@code RecipeType<T>}。 */
     public static RecipeType<PrideCraftingTableRecipe> prideForgeType() {

@@ -6,6 +6,7 @@ import com.superbia.Superbia;
 import com.superbia.block.DriveArrayRegistrations;
 import com.superbia.block.InterfaceRegistrations;
 import com.superbia.block.ReaderRegistrations;
+import com.superbia.item.ArtificialBedrockArmorItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -158,6 +159,11 @@ public final class ItemDescriptions {
         }
         List<Component> lines = event.getToolTip();
         List<Component> described = describedLines(key);
-        lines.addAll(lines.isEmpty() ? 0 : 1, described);
+        int insert = lines.isEmpty() ? 0 : 1;
+        lines.addAll(insert, described);
+        if (ArtificialBedrockArmorItem.hasElytra(stack)) {
+            lines.add(insert + described.size(), Component.translatable(
+                    "tooltip.superbia.artificial_bedrock_chestplate.elytra").withStyle(ChatFormatting.GOLD));
+        }
     }
 }

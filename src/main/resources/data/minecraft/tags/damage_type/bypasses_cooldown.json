@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "superbia:annihilation",
-    "superbia:rift_spear"
+    "superbia:rift_spear",
+    "superbia:bow",
+    "superbia:crossbow"
   ]
 }

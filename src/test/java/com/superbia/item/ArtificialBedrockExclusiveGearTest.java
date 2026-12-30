@@ -302,7 +302,7 @@ class ArtificialBedrockExclusiveGearTest {
 
         for (String lang : new String[]{"zh_cn.json", "en_us.json"}) {
             JsonObject text = json(ASSETS.resolve("lang/" + lang));
-            assertEquals(461, text.size(), lang + " key count (451 + 6 Superbia-exclusive item keys + 2 JEI recipe keys + massive tooltip + rift spear death message)");
+            assertEquals(462, text.size(), lang + " key count (451 + 6 Superbia-exclusive item keys + 2 JEI recipe keys + massive tooltip + rift spear death message + chestplate elytra tooltip)");
             for (String id : new String[]{"artificial_bedrock_spear", "artificial_bedrock_nautilus_armor",
                     "artificial_bedrock_harness"}) {
                 assertTrue(text.has("item.superbia." + id), lang + " missing name for " + id);

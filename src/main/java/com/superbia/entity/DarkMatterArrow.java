@@ -49,7 +49,7 @@ import java.util.List;
  *       从而无视末影人的弹射物闪避与凋灵半血以下的弹射物免疫（原版这两处分别检查 IS_PROJECTILE 标签与直接实体类型）。
  *       附魔条件仍用原版 arrow 来源计算（力量/冲击等的 direct_attacker ∈ #minecraft:arrows 条件可正常工作）。</li>
  *   <li><b>穿透</b>：复用原版 AbstractArrow 的 piercingIgnoreEntityIds / piercedAndKilledEntities（通过访问器 mixin），
- *       所以多重射击与穿透附魔按原版规则同时生效；受击无敌时间由 StarfallBowArrows 事件对 crossbow 伤害清零。</li>
+ *       所以多重射击与穿透附魔按原版规则同时生效；受击无敌时间由 {@code #minecraft:bypasses_cooldown} 标签对 crossbow 伤害跳过。</li>
  *   <li>不可拾取（避免把不可用的原版箭塞回背包）；插在生物上的箭仍按原版渲染。</li>
  * </ul>
  */

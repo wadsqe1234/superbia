@@ -442,4 +442,11 @@ public class PrideCraftingTableRecipe implements Recipe<PrideCraftingTableRecipe
     public ItemStack resultStack() {
         return result.create();
     }
+
+    /** 26.1.2 {@code Recipe} no longer declares {@code getRemainingItems}; keep the same public view for callers. */
+    public NonNullList<ItemStack> getRemainingItems(PrideCraftingTableRecipeInput input) {
+        return plan(input)
+                .map(craftPlan -> craftPlan.remainingItems(input))
+                .orElseGet(() -> NonNullList.withSize(input.size(), ItemStack.EMPTY));
+    }
 }

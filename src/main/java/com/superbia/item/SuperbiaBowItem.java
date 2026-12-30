@@ -20,7 +20,8 @@ import net.minecraft.world.level.Level;
  *   <li><b>拉弓时间与动作速度都与原版一致</b>（20 tick 满弦）；</li>
  *   <li><b>满弦基础伤害 500</b>，并按蓄力比例衰减（沿用原版箭的伤害公式，暴击/力量附魔可继续堆高）；</li>
  *   <li><b>完全不需要箭</b>：不读取也不消耗背包弹药，{@link #use} 与 {@link #releaseUsing} 均已绕过弹药检查；</li>
- *   <li><b>范围伤害</b>：命中实体时，主目标周围 4 格内的敌对生物受同一数值的伤害（见 {@link SuperbiaArrow}）；</li>
+ *   <li><b>范围伤害</b>：命中实体时，主目标周围 6 格内的敌对生物受同一数值的伤害，主目标自身额外追加两次同数值伤害（见 {@link SuperbiaArrow}）；</li>
+ *   <li><b>无视护甲</b>：本弓射出的箭使用 {@code superbia:bow} 伤害类型，该类型加入原版 {@code #minecraft:bypasses_armor} 标签；</li>
  *   <li><b>箭矢外观</b>：冷钢配色、命中方块后不可拾取并在 20 tick 后消失；</li>
  *   <li>弓身（除弓弦外）有白色呼吸闪烁 + 星空叠加；</li>
  *   <li>耐久 2031、`UNBREAKABLE`，附魔台拒绝 / 铁砧可用 / 无光效。</li>
@@ -37,7 +38,10 @@ public class SuperbiaBowItem extends BowItem {
     private static final double MAX_ARROW_DAMAGE = 500.0D;
 
     /** 命中实体后的范围伤害半径（格，球面距离，以主目标实体位置为中心）。 */
-    public static final double AOE_RADIUS = 4.0D;
+    public static final double AOE_RADIUS = 6.0D;
+
+    /** 初次直接命中主目标后，额外追加的同伤害次数（只作用于该主目标，不扩散到范围目标）。 */
+    public static final int PRIMARY_ECHO_HITS = 2;
 
     public SuperbiaBowItem(Properties properties) {
         super(properties);
