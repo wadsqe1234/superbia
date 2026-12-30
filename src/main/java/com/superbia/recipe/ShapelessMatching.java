@@ -15,26 +15,50 @@ final class ShapelessMatching {
 
     /** Matrix must be square ({@code n} ingredients against {@code n} non-empty slots); n = 0 is not craftable. */
     static boolean hasPerfectMatching(boolean[][] candidates) {
+        return findPerfectMatching(candidates) != null;
+    }
+
+    /**
+     * Returns the actual assignment ({@code ingredient i -> column j}) of a perfect matching, or
+     * {@code null} when the matrix is invalid or no complete assignment exists. The search order is
+     * deterministic (ingredient order, then column order), which is important when two ingredients
+     * accept overlapping tags but carry different remainder/durability rules.
+     */
+    static int[] findPerfectMatching(boolean[][] candidates) {
         if (candidates == null) {
-            return false;
+            return null;
         }
         int n = candidates.length;
         if (n == 0) {
-            return false;
+            return null;
         }
         for (boolean[] row : candidates) {
             if (row == null || row.length != n) {
-                return false;
+                return null;
             }
         }
         int[] slotOwner = new int[n];
         Arrays.fill(slotOwner, -1);
         for (int ingredient = 0; ingredient < n; ingredient++) {
             if (!augment(ingredient, candidates, new boolean[n], slotOwner)) {
-                return false;
+                return null;
             }
         }
-        return true;
+        int[] ingredientToSlot = new int[n];
+        Arrays.fill(ingredientToSlot, -1);
+        for (int slot = 0; slot < n; slot++) {
+            int ingredient = slotOwner[slot];
+            if (ingredient < 0 || ingredient >= n || ingredientToSlot[ingredient] != -1) {
+                return null;
+            }
+            ingredientToSlot[ingredient] = slot;
+        }
+        for (int assignment : ingredientToSlot) {
+            if (assignment < 0) {
+                return null;
+            }
+        }
+        return ingredientToSlot;
     }
 
     private static boolean augment(int ingredient, boolean[][] candidates, boolean[] visitedSlots,

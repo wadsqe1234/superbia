@@ -5,6 +5,21 @@ Version 1.1.1 was the **first public release**.
 
 ## [3.1.2] - 2026-12-30
 
+### Added
+
+- **Flexible 9×9 recipe inputs:** both `superbia:pride_crafting_table` (shaped) and
+  `superbia:pride_crafting_table_shapeless` now accept two optional maps for data-pack and KubeJS
+  authors. `remainders` declares the stack returned after consuming an ingredient (shaped: keyed by
+  pattern character; shapeless: keyed by 0-based ingredient index); inputs without an explicit entry
+  automatically use vanilla's crafting remainder (for example milk buckets return empty buckets).
+  Remainders are added to the player's inventory and drop at the player when the inventory is full.
+  `durability_cost` declares how many durability points a matched tool loses instead of being
+  consumed; the tool stays in its slot, other components are preserved, the final craft may damage it
+  to 0 and break it, and Unbreaking does not reduce the cost. The two maps are mutually exclusive for
+  the same ingredient, invalid keys/indices are rejected at recipe load, and all existing recipes
+  without either field keep their previous consume-one behaviour. See the Chinese/English KubeJS and
+  data-pack guides for shaped and shapeless examples.
+
 ### Changed
 
 - **Dark Matter Laboratory production time:** Artificial Dark Matter now takes **300 seconds**

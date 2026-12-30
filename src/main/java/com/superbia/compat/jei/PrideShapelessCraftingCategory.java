@@ -10,6 +10,7 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -82,7 +83,20 @@ public class PrideShapelessCraftingCategory
                         .addInputSlot(PAD + col * CELL, PAD + row * CELL)
                         .setStandardSlotBackground();
                 if (next < ingredients.size()) {
-                    slot.addIngredients(ingredients.get(next++));
+                    int ingredientIndex = next++;
+                    slot.addIngredients(ingredients.get(ingredientIndex));
+                    int cost = recipe.durabilityCost(ingredientIndex);
+                    if (cost > 0) {
+                        slot.addRichTooltipCallback((view, tooltip) -> tooltip.add(
+                                Component.translatable("jei.superbia.pride_crafting_table.durability_cost", cost)
+                                        .withStyle(ChatFormatting.DARK_AQUA)));
+                    }
+                    var remainder = recipe.explicitRemainder(ingredientIndex);
+                    if (!remainder.isEmpty()) {
+                        slot.addRichTooltipCallback((view, tooltip) -> tooltip.add(
+                                Component.translatable("jei.superbia.pride_crafting_table.remainder",
+                                        remainder.getHoverName()).withStyle(ChatFormatting.DARK_AQUA)));
+                    }
                 }
             }
         }

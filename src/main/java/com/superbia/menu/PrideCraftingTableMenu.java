@@ -2,6 +2,7 @@ package com.superbia.menu;
 
 import com.superbia.ModMenus;
 import com.superbia.block.PrideCraftingTableBlockEntity;
+import com.superbia.recipe.PrideCraftingPlan;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -79,12 +80,19 @@ public class PrideCraftingTableMenu extends AbstractContainerMenu {
 
             @Override
             public boolean mayPickup(Player player) {
+                if (container instanceof PrideCraftingTableBlockEntity forge && forge.isServerSide()) {
+                    return forge.currentPlan() != null;
+                }
                 return true;
             }
 
             @Override
             public void onTake(Player player, ItemStack stack) {
-                consumeInputs();
+                if (container instanceof PrideCraftingTableBlockEntity forge) {
+                    forge.applyCurrentCraft(player);
+                } else {
+                    consumeInputs();
+                }
                 super.onTake(player, stack);
                 refreshResult();
             }
@@ -162,14 +170,35 @@ public class PrideCraftingTableMenu extends AbstractContainerMenu {
         ItemStack inSlot = slot.getItem();
 
         if (index == RESULT_SLOT) {
-            // shift+点击结果：先搬走产物，再扣材料
-            ItemStack out = inSlot.copy();
-            if (!this.moveItemStackTo(out, PLAYER_START, PLAYER_END, true)) {
+            if (!(container instanceof PrideCraftingTableBlockEntity forge)) {
+                // 非方块实体容器的兼容路径：先搬走产物，再按旧规则扣材料。
+                ItemStack out = inSlot.copy();
+                if (!this.moveItemStackTo(out, PLAYER_START, PLAYER_END, true)) {
+                    return ItemStack.EMPTY;
+                }
+                consumeInputs();
+                refreshResult();
+                return out.copy();
+            }
+            if (!forge.isServerSide()) {
                 return ItemStack.EMPTY;
             }
-            consumeInputs();
+            PrideCraftingPlan plan = forge.currentPlan();
+            if (plan == null) {
+                return ItemStack.EMPTY;
+            }
+            ItemStack original = inSlot.copy();
+            // Only shift-click when the whole result fits: otherwise no materials may be consumed.
+            if (playerInventoryCapacity(original) < original.getCount()) {
+                return ItemStack.EMPTY;
+            }
+            ItemStack moving = original.copy();
+            if (!this.moveItemStackTo(moving, PLAYER_START, PLAYER_END, true) || !moving.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            forge.applyCraftPlan(player, plan);
             refreshResult();
-            return out;
+            return original.copy();
         }
 
         if (index < INPUT_SLOTS) {
@@ -189,6 +218,21 @@ public class PrideCraftingTableMenu extends AbstractContainerMenu {
         }
         slot.onTake(player, inSlot);
         return inSlot.copy();
+    }
+
+    /** Number of matching items the player inventory part of this menu can still accept. */
+    private int playerInventoryCapacity(ItemStack stack) {
+        int capacity = 0;
+        int max = stack.getMaxStackSize();
+        for (int i = PLAYER_START; i < PLAYER_END; i++) {
+            ItemStack existing = this.slots.get(i).getItem();
+            if (existing.isEmpty()) {
+                capacity += max;
+            } else if (ItemStack.isSameItemSameComponents(existing, stack)) {
+                capacity += Math.max(0, Math.min(existing.getMaxStackSize(), max) - existing.getCount());
+            }
+        }
+        return capacity;
     }
 
     @Override

@@ -8,6 +8,7 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -106,6 +107,18 @@ public class PrideCraftingTableCategory implements IRecipeCategory<RecipeHolder<
                 Ingredient ingredient = recipe.ingredientFor(key);
                 if (ingredient != null) {
                     slot.addIngredients(ingredient);
+                    int cost = recipe.durabilityCost(key);
+                    if (cost > 0) {
+                        slot.addRichTooltipCallback((view, tooltip) -> tooltip.add(
+                                Component.translatable("jei.superbia.pride_crafting_table.durability_cost", cost)
+                                        .withStyle(ChatFormatting.DARK_AQUA)));
+                    }
+                    var remainder = recipe.explicitRemainder(key);
+                    if (!remainder.isEmpty()) {
+                        slot.addRichTooltipCallback((view, tooltip) -> tooltip.add(
+                                Component.translatable("jei.superbia.pride_crafting_table.remainder",
+                                        remainder.getHoverName()).withStyle(ChatFormatting.DARK_AQUA)));
+                    }
                 }
             }
         }

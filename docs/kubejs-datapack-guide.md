@@ -116,6 +116,50 @@ matched one-to-one. `result` uses the same item-stack format as shaped recipes:
 | `ingredients` | ordered list only for display; 1–81 required ingredients, matched as an unordered multiset to the non-empty slots |
 | `result` | `{ "id": "...", "count": 1 }` (same format as shaped recipes) |
 
+**Remainders and durability costs (optional fields supported by both recipe types):**
+
+- `remainders`: explicitly declares the item returned after consuming an ingredient in a matched slot. Shaped recipes
+  index it by `key` character; shapeless recipes index it by the **0-based** position in `ingredients` (as a JSON string).
+  The value is an item stack `{ "id": "...", "count": 1 }` and may include components. Each matched slot consumes one
+  ingredient and returns the declared stack once per craft.
+  - Without an entry, consumed ingredients automatically use vanilla's own crafting remainder (for example a milk bucket
+    returns an empty bucket), so cake-style vanilla ingredients need no extra configuration.
+  - An explicit entry overrides the automatic remainder for that ingredient. Remainders are added to the player's
+    inventory and drop at the player when the inventory is full; they never go back into the workbench grid.
+- `durability_cost`: changes a matched ingredient from "consume one item" to "keep the original stack and damage it by
+  N". N is a positive integer. Shaped recipes index it by `key` character; shapeless recipes index it by the 0-based
+  position in `ingredients`. The tool stays in its original slot and other components are preserved.
+  - The ingredient must be a damageable item with durability remaining. The final craft may reduce durability to 0;
+    the tool then breaks and disappears.
+  - The cost is fixed by the recipe and is not reduced by Unbreaking. The same ingredient cannot appear in both
+    `remainders` and `durability_cost`.
+
+Shaped example: Flint and Steel + Raw Iron → Iron Ingot, costing Flint and Steel 1 durability:
+
+```json
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": ["FI"],
+  "key": {
+    "F": { "item": "minecraft:flint_and_steel" },
+    "I": { "item": "minecraft:raw_iron" }
+  },
+  "durability_cost": { "F": 1 },
+  "result": { "id": "minecraft:iron_ingot", "count": 1 }
+}
+```
+
+Explicit remainder (shaped key character `M`) and shapeless 0-based index examples:
+
+```json
+"remainders": { "M": { "id": "minecraft:bucket", "count": 1 } }
+```
+
+```json
+"remainders": { "0": { "id": "minecraft:bucket", "count": 1 } },
+"durability_cost": { "1": 1 }
+```
+
 If a shaped recipe and a shapeless recipe both match the same grid, the shaped recipe wins. Use a separate recipe type
 rather than mixing `pattern`/`key` with `ingredients`.
 
@@ -272,6 +316,25 @@ event.custom({
   result: { id: 'minecraft:clock', count: 1 }
 }).id('kubejs:my_shapeless_clock')
 ```
+
+`event.custom` also accepts `remainders` and `durability_cost` directly. For example, Flint and Steel (losing 1
+durability) plus Raw Iron → Iron Ingot:
+
+```js
+event.custom({
+  type: 'superbia:pride_crafting_table',
+  pattern: ['FI'],
+  key: {
+    F: { item: 'minecraft:flint_and_steel' },
+    I: { item: 'minecraft:raw_iron' }
+  },
+  durability_cost: { F: 1 },
+  result: { id: 'minecraft:iron_ingot', count: 1 }
+}).id('kubejs:flint_iron_ingot')
+```
+
+For shapeless recipes both maps are keyed by the 0-based index in `ingredients`:
+`remainders: { '0': { id: 'minecraft:bucket', count: 1 } }` and `durability_cost: { '1': 1 }`.
 
 ### 6.2 Removing or replacing recipes
 

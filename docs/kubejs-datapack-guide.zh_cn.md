@@ -112,6 +112,41 @@ my_pack/
 | `ingredients` | 列表顺序只用于展示；1–81 个必需原料，按无序多重集合与所有非空槽做一一匹配 |
 | `result` | `{ "id": "...", "count": 1 }`（与有序配方相同的物品栈格式） |
 
+**返还物与耐久消耗（两种配方都支持的可选字段）：**
+
+- `remainders`：显式指定某格原料消耗后返还什么物品。有序配方按 `key` 字符索引，无序配方按 `ingredients` 的 **0 起索引**（JSON 字符串）索引；值是物品栈 `{ "id": "...", "count": 1 }`，可带组件。每个匹配格每次合成消耗 1 个原料，并返还指定的 1 份物品栈。
+  - 不写该字段时，被消耗的原料自动沿用原版返还物（例如牛奶桶消耗后返还空桶），所以原版蛋糕式材料不需要额外配置。
+  - 显式条目会覆盖该原料的自动返还物；返还物进入玩家背包，背包满时掉落在玩家身边，不会塞回工作台格子。
+- `durability_cost`：把某格原料从“消耗 1 个”改为“保留原物品并损失 N 点耐久”，N 为正整数。有序配方按 `key` 字符索引，无序配方按 `ingredients` 的 0 起索引；工具留在原格，其他组件保留。
+  - 匹配时该原料必须是可损坏物品且当前耐久未耗尽；允许最后一次合成把耐久扣到 0，此时工具损坏并消失。
+  - 该消耗是配方固定值，不受耐久附魔影响；同一原料不能同时出现在 `remainders` 与 `durability_cost` 中。
+
+打火石 + 粗铁 → 铁锭（消耗打火石 1 点耐久）的有序例子：
+
+```json
+{
+  "type": "superbia:pride_crafting_table",
+  "pattern": ["FI"],
+  "key": {
+    "F": { "item": "minecraft:flint_and_steel" },
+    "I": { "item": "minecraft:raw_iron" }
+  },
+  "durability_cost": { "F": 1 },
+  "result": { "id": "minecraft:iron_ingot", "count": 1 }
+}
+```
+
+显式返还物（有序按字符 `M`）与无序索引（0 起）示例：
+
+```json
+"remainders": { "M": { "id": "minecraft:bucket", "count": 1 } }
+```
+
+```json
+"remainders": { "0": { "id": "minecraft:bucket", "count": 1 } },
+"durability_cost": { "1": 1 }
+```
+
 如果同一盘材料同时满足有序配方与无序配方，优先采用有序配方。无序配方必须使用独立类型，不要把 `pattern`/`key` 与 `ingredients` 混写。
 
 ### 3.2 原版有序 / 无序配方
@@ -268,6 +303,23 @@ event.custom({
   result: { id: 'minecraft:clock', count: 1 }
 }).id('kubejs:my_shapeless_clock')
 ```
+
+`event.custom` 也直接支持 `remainders` 与 `durability_cost`。例如用打火石（损失 1 点耐久）加粗铁合成铁锭：
+
+```js
+event.custom({
+  type: 'superbia:pride_crafting_table',
+  pattern: ['FI'],
+  key: {
+    F: { item: 'minecraft:flint_and_steel' },
+    I: { item: 'minecraft:raw_iron' }
+  },
+  durability_cost: { F: 1 },
+  result: { id: 'minecraft:iron_ingot', count: 1 }
+}).id('kubejs:flint_iron_ingot')
+```
+
+无序配方中这两个 map 的键是 `ingredients` 的 0 起索引：`remainders: { '0': { id: 'minecraft:bucket', count: 1 } }`、`durability_cost: { '1': 1 }`。
 
 ### 6.2 删除 / 替换配方
 

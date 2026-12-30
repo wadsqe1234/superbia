@@ -2,7 +2,10 @@ package com.superbia.recipe;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShapelessMatchingTest {
@@ -124,5 +127,22 @@ class ShapelessMatchingTest {
         }
         assertTrue(ShapelessMatching.hasPerfectMatching(forward));
         assertTrue(ShapelessMatching.hasPerfectMatching(reversed));
+    }
+
+    @Test
+    void returnsTheActualIngredientToSlotAssignment() {
+        // Ingredient 0 can use slot 0 or 1; ingredient 1 only slot 0. The augmenting path must
+        // move ingredient 0 to slot 1 so ingredient 1 gets slot 0.
+        int[] assignment = ShapelessMatching.findPerfectMatching(matrix(
+                "110",
+                "100",
+                "001"));
+        assertNotNull(assignment);
+        assertArrayEquals(new int[] {1, 0, 2}, assignment);
+
+        // Invalid or unsolvable matrices have no plan to execute.
+        assertNull(ShapelessMatching.findPerfectMatching(matrix("10", "10")));
+        assertNull(ShapelessMatching.findPerfectMatching(matrix("10", "101")));
+        assertNull(ShapelessMatching.findPerfectMatching(new boolean[0][]));
     }
 }
