@@ -63,6 +63,10 @@ Version 1.1.1 was the **first public release**.
 
 ### Changed
 
+- **Mod icon**: replaced `src/main/resources/icon.png` with the author-provided
+  `SuperbiaNewIcon.png` (1030×1017 RGB PNG, 152,361 bytes, SHA-256
+  `63A9718C6E59D8A653B15A73F72523618A41FF268A767D32BCA0064AA578A0DD`);
+  `META-INF/neoforge.mods.toml` already declares `iconFile="icon.png"`.
 - **Final 3.1.1 self-check and release cleanup**: removed 26 unreferenced internal helpers and the
   five imports their removal left unused — `PrideCompressorBlockEntity.feed/asContainer`,
   `NukeConstants.ticket/chunkTicket/ChunkTicketKey`, `NukeTicketLedger.hasOwner/ownedChunkCount/mainRefCount/chunkRefCount`,
