@@ -51,8 +51,8 @@ class GuideTextRevisionTest {
     void artificialBedrockAnimalArmorsAreCondensedIntoTheirOwnParagraph() throws IOException {
         String zh = read("zh_cn.json");
         String en = read("en_us.json");
-        String zhTail = "单次最多只能对你造成 5 点伤害。\\n\\n所有人造基岩动物铠甲都拥有较高的防护属性和无限的耐久度。\"";
-        String enTail = "any damage that armour can reduce is capped at 5 points.\\n\\nAll Artificial Bedrock animal armors have high protection and infinite durability.\"";
+        String zhTail = "单次最多只能对你造成 5 点伤害。人造基岩胸甲可以加装/拆除鞘翅。\\n\\n所有人造基岩动物铠甲都拥有较高的防护属性和无限的耐久度。\"";
+        String enTail = "any damage that armour can reduce is capped at 5 points. The Artificial Bedrock Chestplate can have an Elytra installed or removed.\\n\\nAll Artificial Bedrock animal armors have high protection and infinite durability.\"";
         assertTrue(zh.contains(zhTail), "zh animal-armor paragraph must be separate and condensed");
         assertTrue(en.contains(enTail), "en animal-armor paragraph must be separate and condensed");
         for (String removed : new String[]{"此外，钻石马铠", "人造基岩马铠提供 20 点护甲值", "人造基岩狼铠除拥有无限耐久外",
