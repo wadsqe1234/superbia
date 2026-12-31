@@ -10,6 +10,7 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * 下界高压锅的菜单：催化剂槽 + 原料槽 + 产出槽 + 玩家背包，附带压力（0..64）同步。
@@ -33,11 +34,11 @@ public class NetherPressureCoreMenu extends AbstractContainerMenu {
         this.container = container;
         this.data = data;
 
-        // 催化剂槽（26,35）：只能放远古记忆核心，且只允许 1 个
+        // 样本槽（38,30）：只能放远古残骸，且只允许 1 个
         this.addSlot(new Slot(container, NetherPressureCoreBlockEntity.SLOT_CATALYST, 38, 30) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.is(com.superbia.ModItems.PRIDE_NETHERITE_CORE.get());
+                return stack.is(Items.ANCIENT_DEBRIS);
             }
 
             @Override
@@ -46,7 +47,7 @@ public class NetherPressureCoreMenu extends AbstractContainerMenu {
             }
         });
 
-        // 原料槽（71,35）：只放下界岩 / 玄武岩 / 黑石
+        // 原料槽（90,30）：只放下界岩 / 玄武岩 / 黑石
         this.addSlot(new Slot(container, NetherPressureCoreBlockEntity.SLOT_INPUT, 90, 30) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -54,7 +55,7 @@ public class NetherPressureCoreMenu extends AbstractContainerMenu {
             }
         });
 
-        // 产出槽（125,35）：只出不进
+        // 产出槽（146,30）：只出不进
         this.addSlot(new Slot(container, NetherPressureCoreBlockEntity.SLOT_OUTPUT, 146, 30) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -109,8 +110,8 @@ public class NetherPressureCoreMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else {
-            // 背包 → 催化剂槽优先（远古记忆核心），否则原料槽
-            if (stack.is(com.superbia.ModItems.PRIDE_NETHERITE_CORE.get())) {
+            // 背包 → 样本槽优先（远古残骸），否则原料槽
+            if (stack.is(Items.ANCIENT_DEBRIS)) {
                 if (!this.moveItemStackTo(stack, CATALYST_SLOT, CATALYST_SLOT + 1, false)) {
                     return ItemStack.EMPTY;
                 }

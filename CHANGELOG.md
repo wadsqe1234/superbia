@@ -67,6 +67,13 @@ Version 1.1.1 was the **first public release**.
 
 - The mod icon was updated to the new artwork (`icon.png`).
 
+### Fixed
+
+- **Nether Pressure Cooker sample slot:** the menu's sample slot and shift-click routing still
+  checked the old Ancient Memory Core item, so Ancient Debris could not be placed even though the
+  block entity and recipes required it. Both now use `minecraft:ancient_debris`, restoring the
+  intended sample-driven operation.
+
 ## [3.1.1] - 2026-12-29
 
 ### Changed

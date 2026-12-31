@@ -76,7 +76,7 @@ public final class ModBlocks {
                             .of(com.superbia.block.DarkMatterLabBlockEntity::new, DARK_MATTER_LAB.get())
                             .build(null));
 
-    /** 下界高压锅：远古记忆核心为催化剂，投入下界岩/玄武岩/黑石累积压力，满 64 产出远古残骸。 */
+    /** 下界高压锅：远古残骸为样本（不消耗），投入下界岩/玄武岩/黑石累积压力，满 64 产出远古残骸。 */
     public static final DeferredHolder<Block, com.superbia.block.NetherPressureCoreBlock> NETHER_PRESSURE_CORE =
             BLOCKS.register("nether_pressure_core",
                     () -> new com.superbia.block.NetherPressureCoreBlock(
