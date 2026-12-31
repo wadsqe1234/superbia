@@ -1343,6 +1343,20 @@ public class StorageTerminalScreen extends AbstractContainerScreen<StorageTermin
     @Override
     public void removed() {
         super.removed();
+        // JEI replaces the current Screen while opening a recipe page and restores this instance
+        // afterwards. Keep the subscribed channel, bound-reader context and scroll position across
+        // that temporary screen switch; a real close resets them in onClose().
+        this.manageOverlay.reset();
+        this.setFocused(null);
+    }
+
+    @Override
+    public void onClose() {
+        this.resetTerminalSession();
+        super.onClose();
+    }
+
+    private void resetTerminalSession() {
         this.manageOverlay.reset();
         this.setFocused(null);
         this.state.boundMode = false;
