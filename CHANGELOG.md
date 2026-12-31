@@ -80,6 +80,16 @@ Version 1.1.1 was the **first public release**.
   surplus pressure is preserved, input consumption pauses while blocked, and processing resumes
   when output space or lava becomes available.
 
+- **Matter Compressor blocked output:** completed outputs that could not fit in a full output slot
+  were previously stored as a nearly-full progress value and were never emitted again unless more
+  input arrived. Pending outputs are now tracked explicitly, persisted, retried every server tick,
+  and emitted automatically once the output slot has room; the progress bar shows full while they wait.
+
+- **Origin Analyst slot limits:** the black-hole catalyst slot now accepts a full stack of 64 (and
+  consumes one per core) instead of being limited to one by both the menu and block entity. The
+  menu material slot now also honours the existing "same material until the current core finishes"
+  lock, matching the block entity.
+
 ## [3.1.1] - 2026-12-29
 
 ### Changed

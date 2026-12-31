@@ -125,7 +125,7 @@ public class OriginAnalystBlockEntity extends BaseContainerBlockEntity implement
                 // 已经开始加工后，只接受同一种材料
                 yield idx >= 0 && (recipeIndex < 0 || recipeIndex == idx);
             }
-            case SLOT_CATALYST -> stack.is(ModItems.TINY_BLACKHOLE.get()) && stack.getCount() <= 1;
+            case SLOT_CATALYST -> stack.is(ModItems.TINY_BLACKHOLE.get());
             default -> false;
         };
     }
