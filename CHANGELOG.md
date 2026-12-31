@@ -79,6 +79,15 @@ Version 1.1.1 was the **first public release**.
   The old recipe used 16 Artificial Dark Matter, 8 Nether Stars and 1 Tiny Artificial Black Hole
   under the old keys `X`/`S`/`O`; the new keys are `W`/`G`/`N`/`D`/`H` (`A` is never a key).
 
+### Fixed
+
+- **Nether Pressure Cooker sample slot:** the menu's sample slot and shift-click routing, the
+  block entity's sample check and insertion validation, and JEI's sample display previously still
+  referenced the old Ancient Memory Core item, so Ancient Debris could not be placed and the
+  machine never recognized a sample. All now consistently use `minecraft:ancient_debris`, restoring
+  sample-driven pressure and output (sample slot still holds one item and is not consumed; fuel and
+  output rules are unchanged).
+
 ## [3.1.1] - 2026-12-30
 
 ### Added

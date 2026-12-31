@@ -1,7 +1,6 @@
 package com.superbia.compat.jei;
 
 import com.superbia.ModBlocks;
-import com.superbia.ModItems;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
@@ -13,7 +12,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Target JEI category for the three pressure-cooker input recipes. */
+/**
+ * Target JEI category for the three pressure-cooker input recipes:
+ * 远古残骸（样本，不消耗）+ 原料 → 远古残骸。
+ */
 public class NetherPressureCoreJeiCategory implements IRecipeCategory<NetherPressureCoreJeiCategory.CookerRecipe> {
     public record CookerRecipe(ItemStack input, int points) {}
 
@@ -42,7 +44,7 @@ public class NetherPressureCoreJeiCategory implements IRecipeCategory<NetherPres
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, CookerRecipe recipe, IFocusGroup focuses) {
         builder.addInputSlot(CATALYST_X, PAD).setStandardSlotBackground()
-                .add(new ItemStack(ModItems.PRIDE_NETHERITE_CORE.get()));
+                .add(new ItemStack(Items.ANCIENT_DEBRIS));
         builder.addInputSlot(INPUT_X, PAD).setStandardSlotBackground().add(recipe.input());
         builder.addOutputSlot(OUT_X, PAD).setStandardSlotBackground().add(new ItemStack(Items.ANCIENT_DEBRIS));
     }

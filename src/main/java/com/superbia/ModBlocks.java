@@ -132,7 +132,7 @@ public final class ModBlocks {
                     () -> new BlockEntityType<>(com.superbia.block.OriginAnalystBlockEntity::new,
                             ORIGIN_ANALYST.get()));
 
-    /** Nether pressure cooker core; shell and port blocks complete the multiblock. */
+    /** Nether pressure cooker core: Ancient Debris sample (not consumed) + nether fuel, shell and port blocks complete the multiblock. */
     public static final DeferredBlock<com.superbia.block.NetherPressureCoreBlock> NETHER_PRESSURE_CORE =
             BLOCKS.registerBlock("nether_pressure_core", com.superbia.block.NetherPressureCoreBlock::new,
                     properties -> com.superbia.block.NetherPressureCoreBlock.defaultProperties());

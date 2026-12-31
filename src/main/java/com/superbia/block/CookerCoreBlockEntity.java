@@ -18,6 +18,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 /**
  * Target-API core for the nether pressure cooker. Concrete registered subclasses only supply
  * their menu factory/type; item pressure, tank, production, sync and persistence live here.
+ *
+ * <p>槽位：0 样本（远古残骸，1 个、不消耗）/ 1 原料（下界岩 +1、玄武岩/平滑玄武岩 +2、黑石 +4）/ 2 产出。
  */
 public abstract class CookerCoreBlockEntity extends BaseContainerBlockEntity implements ContainerData {
     public static final int SLOT_CATALYST = 0;
@@ -57,7 +59,7 @@ public abstract class CookerCoreBlockEntity extends BaseContainerBlockEntity imp
     }
 
     public boolean hasCatalyst() {
-        return this.items.get(SLOT_CATALYST).is(com.superbia.ModItems.PRIDE_NETHERITE_CORE.get());
+        return this.items.get(SLOT_CATALYST).is(Items.ANCIENT_DEBRIS);
     }
 
     @Override public int getContainerSize() { return SIZE; }
@@ -68,7 +70,7 @@ public abstract class CookerCoreBlockEntity extends BaseContainerBlockEntity imp
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return switch (slot) {
-            case SLOT_CATALYST -> stack.is(com.superbia.ModItems.PRIDE_NETHERITE_CORE.get());
+            case SLOT_CATALYST -> stack.is(Items.ANCIENT_DEBRIS);
             case SLOT_INPUT -> pointsOf(stack) > 0;
             default -> false;
         };
