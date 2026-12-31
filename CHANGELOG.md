@@ -96,6 +96,12 @@ Version 1.1.1 was the **first public release**.
   frozen behind the open GUI. Both proxies now return client `SUCCESS` and server `CONSUME`; the
   core and every other machine GUI block already used a sided success result.
 
+- **Storage terminal JEI lookup:** items in the storage grid are custom-rendered and are not menu
+  slots, so JEI had no clickable ingredient under the mouse and R/U did nothing there. A JEI
+  `IGuiContainerHandler` for the storage screen now exposes the hovered storage item together with
+  its 16×16 screen area through the clickable-ingredient factory; player inventory slots keep
+  vanilla JEI handling, and JEI remains an optional client-side integration.
+
 ## [3.1.1] - 2026-12-29
 
 ### Changed

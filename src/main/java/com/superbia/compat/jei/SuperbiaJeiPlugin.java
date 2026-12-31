@@ -4,17 +4,22 @@ import com.superbia.ModBlocks;
 import com.superbia.ModMenus;
 import com.superbia.ModRecipes;
 import com.superbia.Superbia;
+import com.superbia.client.storage.StorageTerminalScreen;
 import com.superbia.menu.PrideCraftingTableMenu;
 import com.superbia.recipe.PrideCraftingTableRecipe;
 import com.superbia.recipe.PrideShapelessRecipe;
+import mezz.jei.api.gui.builder.IClickableIngredientFactory;
+import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
+import mezz.jei.api.runtime.IClickableIngredient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
@@ -24,6 +29,7 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * JEI 配方显示插件。
@@ -188,6 +194,26 @@ public class SuperbiaJeiPlugin implements IModPlugin {
                 PrideCraftingTableMenu.CONTAINER_SLOTS,
                 36);
         LOGGER.info("[superbia/jei] recipe transfer handler registered for pride_crafting_table");
+    }
+
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGuiContainerHandler(StorageTerminalScreen.class,
+                new IGuiContainerHandler<StorageTerminalScreen>() {
+                    @Override
+                    public Optional<? extends IClickableIngredient<?>> getClickableIngredientUnderMouse(
+                            IClickableIngredientFactory factory, StorageTerminalScreen screen,
+                            double mouseX, double mouseY) {
+                        StorageTerminalScreen.HoveredStorageItem hovered =
+                                screen.hoveredStorageItem(mouseX, mouseY);
+                        if (hovered == null) {
+                            return Optional.empty();
+                        }
+                        return factory.createBuilder(hovered.stack())
+                                .buildWithArea(hovered.area());
+                    }
+                });
+        LOGGER.info("[superbia/jei] storage terminal clickable-item handler registered");
     }
 
     /** 只是为了让 IDE 里能一眼看到网格尺寸来源。 */
