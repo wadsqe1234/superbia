@@ -76,7 +76,7 @@ public class NetherPressureCoreMenu extends AbstractContainerMenu {
     }
 
     public int getProgress() {
-        return this.data.get(0);
+        return Math.max(0, Math.min(this.data.get(0), NetherPressureCoreBlockEntity.TARGET));
     }
 
     public boolean hasCatalyst() {

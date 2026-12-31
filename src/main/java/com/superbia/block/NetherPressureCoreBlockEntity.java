@@ -35,7 +35,7 @@ public class NetherPressureCoreBlockEntity extends BaseContainerBlockEntity impl
     public static final int SIZE = 3;
 
     /** 满压力值。 */
-    public static final int TARGET = 64;
+    public static final int TARGET = CookerProcess.TARGET;
 
     private static final int[] SLOTS_TOP = {SLOT_CATALYST, SLOT_INPUT};
     private static final int[] SLOTS_BOTTOM = {SLOT_OUTPUT};
@@ -316,30 +316,16 @@ public class NetherPressureCoreBlockEntity extends BaseContainerBlockEntity impl
             return;
         }
         ItemStack input = be.items.get(SLOT_INPUT);
-        if (input.isEmpty() || !be.hasCatalyst()) {
-            return;
-        }
-        int points = pointsOf(input);
-        if (points <= 0) {
-            return;
-        }
-        boolean changed = false;
-        for (int i = 0; i < 16 && !input.isEmpty() && be.progress < TARGET; i++) {
-            input.shrink(1);
-            be.progress += points;
-            changed = true;
-            if (be.progress >= TARGET) {
-                if (be.tryProduce()) {
-                    be.progress -= TARGET;
-                } else {
-                    be.progress = TARGET;      // 产出槽满：等待抽取
-                    break;
-                }
-            }
+        CookerProcess.Step step = CookerProcess.step(
+                be.progress, be.hasCatalyst(), input.getCount(), pointsOf(input), be::tryProduce);
+        if (step.consumed() > 0) {
+            input.shrink(step.consumed());
         }
         if (input.isEmpty()) {
             be.items.set(SLOT_INPUT, ItemStack.EMPTY);
         }
+        boolean changed = step.consumed() > 0 || step.progress() != be.progress;
+        be.progress = step.progress();
         if (changed) {
             be.setChanged();
             level.sendBlockUpdated(pos, state, state, 3);

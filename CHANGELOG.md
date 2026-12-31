@@ -74,6 +74,12 @@ Version 1.1.1 was the **first public release**.
   block entity and recipes required it. Both now use `minecraft:ancient_debris`, restoring the
   intended sample-driven operation.
 
+- **Nether Pressure Cooker progress at 64:** when production failed because the output slot was
+  full (or lava was insufficient), progress stayed at 64 and the old `progress < 64` loop never
+  attempted production again. Pending output is now retried every tick before consuming input,
+  surplus pressure is preserved, input consumption pauses while blocked, and processing resumes
+  when output space or lava becomes available.
+
 ## [3.1.1] - 2026-12-29
 
 ### Changed
