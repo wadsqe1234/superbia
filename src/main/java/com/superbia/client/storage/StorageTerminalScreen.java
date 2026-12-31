@@ -15,6 +15,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -127,6 +128,9 @@ public class StorageTerminalScreen extends AbstractContainerScreen<StorageTermin
     private long listRequestAt;
     private long connectStartedAt;
     private boolean lastChannelView;
+
+    /** A storage-grid item under the mouse and its absolute screen area, exposed to JEI. */
+    public record HoveredStorageItem(ItemStack stack, Rect2i area) {}
 
     private EditBox searchBox;
     private Button sortButton;
@@ -1032,13 +1036,37 @@ public class StorageTerminalScreen extends AbstractContainerScreen<StorageTermin
     }
 
     private StorageClientState.Row hoveredRow(double mouseX, double mouseY) {
-        if (!this.isChannelView() || this.manageOverlay.isOpen()) {
+        if (!this.isChannelView() || this.manageOverlay.isOpen() || this.sortMenuOpen) {
             return null;
         }
         double rx = mouseX - this.leftPos;
         double ry = mouseY - this.topPos;
         int index = this.cellIndexAt(rx, ry);
         return index >= 0 ? this.state.view().get(index) : null;
+    }
+
+    /**
+     * Returns the storage-grid item under the mouse with its absolute 16x16 screen area.
+     * JEI reads this through its optional GUI handler; player inventory slots keep vanilla handling.
+     */
+    public HoveredStorageItem hoveredStorageItem(double mouseX, double mouseY) {
+        StorageClientState.Row row = this.hoveredRow(mouseX, mouseY);
+        if (row == null) {
+            return null;
+        }
+        double rx = mouseX - this.leftPos;
+        double ry = mouseY - this.topPos;
+        int index = this.cellIndexAt(rx, ry);
+        if (index < 0) {
+            return null;
+        }
+        int start = this.currentRowStart();
+        int relative = index - start * this.gridCols;
+        int col = relative % this.gridCols;
+        int gridRow = relative / this.gridCols;
+        int x = this.leftPos + this.gridX + col * SLOT_PITCH;
+        int y = this.topPos + this.gridY + gridRow * SLOT_PITCH;
+        return new HoveredStorageItem(row.descriptor.copy(), new Rect2i(x, y, 16, 16));
     }
 
     // ------------------------------------------------------------------ input
