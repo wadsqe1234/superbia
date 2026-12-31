@@ -106,6 +106,12 @@ Version 1.1.1 was the **first public release**.
   menu material slot now also honours the existing "same material until the current core finishes"
   lock, matching the block entity; shift-click routes black holes to the catalyst slot first.
 
+- **Pressure Cooker shell/port right-click:** opening the formed multiblock through one of its
+  shell or port proxies returned `PASS` on the client while the server opened the menu. The client
+  therefore fell through to the held item (for example a shield or bow), and that use state stayed
+  frozen behind the open GUI. Both proxies now return client `SUCCESS` and server `CONSUME`; the
+  core and every other machine GUI block already consume GUI-open clicks on both sides.
+
 ## [3.1.1] - 2026-12-30
 
 ### Added

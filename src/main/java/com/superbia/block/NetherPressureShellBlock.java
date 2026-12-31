@@ -39,11 +39,15 @@ public class NetherPressureShellBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
+        if (level.isClientSide()) {
+            // Match the server's menu-open result so the client does not start using the held item.
+            return InteractionResult.SUCCESS;
+        }
+        if (level instanceof ServerLevel serverLevel) {
             NetherPressureCoreBlockEntity controller = NetherPressureCoreBlockEntity.findController(serverLevel, pos);
             if (controller != null && controller.isFormed()) {
                 player.openMenu(controller);
-                return InteractionResult.SUCCESS;
+                return InteractionResult.CONSUME;
             }
         }
         return InteractionResult.PASS;
