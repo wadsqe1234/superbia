@@ -2,6 +2,7 @@ package com.superbia.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -69,17 +70,21 @@ public class NetherPressureShellBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
-                                                                   Player player, BlockHitResult hit) {
-        if (!level.isClientSide() && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                               Player player, BlockHitResult hit) {
+        if (level.isClientSide()) {
+            // Match the server's menu-open result so the client does not start using the held item.
+            return InteractionResult.SUCCESS;
+        }
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             NetherPressureCoreBlockEntity controller =
                     NetherPressureCoreBlockEntity.findController(serverLevel, pos);
             if (controller != null && controller.isFormed()) {
                 player.openMenu(controller);
-                return net.minecraft.world.InteractionResult.SUCCESS;
+                return InteractionResult.CONSUME;
             }
         }
-        return net.minecraft.world.InteractionResult.PASS;
+        return InteractionResult.PASS;
     }
 
     @Override

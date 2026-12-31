@@ -69,12 +69,17 @@ public class NetherPressurePortBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hitResult) {
-        if (!level.isClientSide() && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+        if (level.isClientSide()) {
+            // Client-side prediction must consume the click here; otherwise Minecraft falls through
+            // to the held item (shield/bow/etc.) while the server opens the controller menu.
+            return InteractionResult.SUCCESS;
+        }
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             NetherPressureCoreBlockEntity controller =
                     NetherPressureCoreBlockEntity.findController(serverLevel, pos);
             if (controller != null && controller.isFormed()) {
                 player.openMenu(controller);
-                return InteractionResult.SUCCESS;
+                return InteractionResult.CONSUME;
             }
         }
         return InteractionResult.PASS;
