@@ -50,4 +50,32 @@ class StorageTerminalJeiSupportTest {
         assertFalse(screen.contains("mezz.jei"),
                 "StorageTerminalScreen must remain free of JEI types so JEI stays an optional dependency");
     }
+
+    @Test
+    void temporaryScreenRemovalKeepsTheStorageChannelButRealCloseResetsIt() throws IOException {
+        String screen = compact("src/main/java/com/superbia/client/storage/StorageTerminalScreen.java");
+        int removedStart = screen.indexOf("publicvoidremoved(){");
+        int removedEnd = screen.indexOf("publicvoidonClose(){", removedStart);
+        assertTrue(removedStart >= 0 && removedEnd > removedStart);
+        String removedBody = screen.substring(removedStart, removedEnd);
+        assertTrue(removedBody.contains("super.removed();"));
+        assertFalse(removedBody.contains("resetForChannelList"),
+                "removed() also runs when JEI replaces the screen; it must keep the channel view");
+        assertFalse(removedBody.contains("boundMode=false"));
+        assertFalse(removedBody.contains("scrollRow=0"));
+
+        assertTrue(screen.contains("publicvoidonClose(){this.resetTerminalSession();super.onClose();}"),
+                "only an explicit close may clear the terminal session");
+        int sessionStart = screen.indexOf("privatevoidresetTerminalSession(){");
+        int sessionEnd = screen.indexOf("@OverridepublicbooleanisPauseScreen", sessionStart);
+        assertTrue(sessionStart >= 0 && sessionEnd > sessionStart);
+        String sessionBody = screen.substring(sessionStart, sessionEnd);
+        assertTrue(sessionBody.contains("this.state.resetForChannelList();"));
+        assertTrue(sessionBody.contains("this.scrollRow=0;"));
+        assertTrue(sessionBody.contains("this.state.boundMode=false;"));
+        assertTrue(sessionBody.contains("this.state.boundChannelId=null;"));
+        assertTrue(sessionBody.contains("this.state.boundChannelName=null;"));
+        assertTrue(sessionBody.contains("this.channelScroll=0;"));
+        assertTrue(sessionBody.contains("this.listLoading=false;"));
+    }
 }

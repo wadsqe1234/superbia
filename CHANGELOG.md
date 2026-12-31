@@ -118,6 +118,12 @@ Version 1.1.1 was the **first public release**.
   absolute 16×16 screen area through the clickable-ingredient factory; player inventory slots keep
   vanilla JEI handling, and JEI remains an optional client-side integration.
 
+- **Storage terminal return from JEI:** opening a JEI recipe page replaces the current screen, and
+  `StorageTerminalScreen.removed()` was clearing the subscribed channel, bound-reader context and
+  scroll position. Closing JEI therefore landed on the channel list. Session reset now happens only
+  in `onClose()`; `removed()` keeps the channel state across JEI's temporary screen switch, so ESC
+  returns to the previous item-storage page.
+
 ## [3.1.1] - 2026-12-30
 
 ### Added
