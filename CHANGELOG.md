@@ -88,6 +88,24 @@ Version 1.1.1 was the **first public release**.
   sample-driven pressure and output (sample slot still holds one item and is not consumed; fuel and
   output rules are unchanged).
 
+- **Nether Pressure Cooker progress at 64:** when production failed because the output slot was
+  full (or lava was insufficient), progress stayed at 64 and the old `progress < 64` loop never
+  attempted production again. Pending output is now retried every tick before consuming input
+  (even with an empty input slot), surplus pressure (64..67) is preserved, input consumption
+  pauses while blocked, and processing resumes automatically when output space or lava becomes
+  available. The GUI clamps the displayed pressure to 0..64.
+
+- **Matter Compressor blocked output:** completed outputs that could not fit in a full output slot
+  were previously stored as a nearly-full progress value and were never emitted again unless more
+  input arrived. Pending outputs are now tracked explicitly, persisted, retried every server tick,
+  and emitted automatically once the output slot has room; the progress bar shows full while they
+  wait and the internal remainder is preserved.
+
+- **Origin Analyst slot limits:** the black-hole catalyst slot now accepts a full stack of 64 (and
+  consumes one per core) instead of being limited to one by both the menu and block entity. The
+  menu material slot now also honours the existing "same material until the current core finishes"
+  lock, matching the block entity; shift-click routes black holes to the catalyst slot first.
+
 ## [3.1.1] - 2026-12-30
 
 ### Added

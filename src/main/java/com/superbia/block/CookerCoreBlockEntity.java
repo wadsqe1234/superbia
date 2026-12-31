@@ -90,7 +90,8 @@ public abstract class CookerCoreBlockEntity extends BaseContainerBlockEntity imp
         if (!be.hasCatalyst()) return noChange(be);
         ItemStack input = be.items.get(SLOT_INPUT);
         int points = pointsOf(input);
-        if (points <= 0) return noChange(be);
+        // Keep passing empty/invalid input (points == 0): pending pressure at TARGET must still
+        // be settled even when the input slot is empty, so production retries every tick.
         CookerProcessingState.TickResult result = be.processing.tick(input.getCount(), points,
                 produced -> outputCanAccept(be.items.get(SLOT_OUTPUT), produced));
         if (result.consumed() > 0) {

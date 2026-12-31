@@ -10,6 +10,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
@@ -24,7 +25,8 @@ import net.minecraft.world.level.storage.ValueOutput;
  * <ul>
  *   <li><b>放入即计数</b>：任何物品进入输入槽立刻被"消化"，每个物品让 {@link #progress} +1（瞬间生效）；</li>
  *   <li>进度达到 {@link #target()}（默认 2560，可配置）时产出一个 {@code tiny_artificial_blackhole}，
- *       余数保留继续累积（一次投入超过目标值会连续产出多份）；</li>
+ *       余数保留继续累积（一次投入超过目标值会连续产出多份）；输出槽满时完成的产物记入待产出，
+ *       每 tick 重试，输出槽腾空后自动补发；</li>
  *   <li>输入槽对漏斗/管道开放（顶面），输出槽只出不进（底面可抽）；</li>
  *   <li>过滤：标签 {@code superbia:compressor_blacklist} 内的物品不可投入（默认包含本模组全部物品）。</li>
  * </ul>
@@ -47,8 +49,11 @@ public class PrideCompressorBlockEntity extends BaseContainerBlockEntity impleme
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
 
-    /** 当前累积进度（0..target()）。 */
+    /** 当前周期余数（0..target()-1）；完整但暂时放不下的产物记在 {@link #pendingOutputs}。 */
     private int progress;
+
+    /** 已凑齐但因输出槽已满而暂时无法发出的产物数量。 */
+    private long pendingOutputs;
 
     public PrideCompressorBlockEntity(BlockPos pos, BlockState state) {
         this(com.superbia.ModBlocks.PRIDE_COMPRESSOR_BE.get(), pos, state);
@@ -104,11 +109,10 @@ public class PrideCompressorBlockEntity extends BaseContainerBlockEntity impleme
     @Override
     public void setItem(int slot, ItemStack stack) {
         if (slot == SLOT_INPUT && !stack.isEmpty() && !isBlacklisted(stack)) {
-            int before = progress;
-            addProgress(stack.getCount());
+            boolean changed = addProgress(stack.getCount());
             items.set(SLOT_INPUT, ItemStack.EMPTY);
             setChanged();
-            if (progress != before) {
+            if (changed) {
                 this.level.updateNeighbourForOutputSignal(getBlockPos(), getBlockState().getBlock());
             }
             return;
@@ -127,19 +131,39 @@ public class PrideCompressorBlockEntity extends BaseContainerBlockEntity impleme
 
     // ------------------------------------------------------------------ 进度
 
-    private void addProgress(int count) {
+    private boolean addProgress(int count) {
         if (count <= 0) {
+            return false;
+        }
+        int beforeProgress = progress;
+        long beforePending = pendingOutputs;
+        CompressorProcess.State next = CompressorProcess.add(
+                new CompressorProcess.State(progress, pendingOutputs), count, target());
+        progress = next.progress();
+        pendingOutputs = next.pendingOutputs();
+        boolean emitted = flushPendingOutputs();
+        return emitted || progress != beforeProgress || pendingOutputs != beforePending;
+    }
+
+    /** Attempts to emit all completed outputs; stops immediately when the output slot is full. */
+    private boolean flushPendingOutputs() {
+        boolean changed = false;
+        while (pendingOutputs > 0 && tryProduceOutput()) {
+            pendingOutputs = CompressorProcess.producedOne(
+                    new CompressorProcess.State(progress, pendingOutputs)).pendingOutputs();
+            changed = true;
+        }
+        return changed;
+    }
+
+    /** Retries blocked outputs every tick; emits automatically once the output slot has room. */
+    public static void serverTick(Level level, BlockPos pos, BlockState state, PrideCompressorBlockEntity be) {
+        if (be.pendingOutputs <= 0) {
             return;
         }
-        long total = (long) progress + count;
-        long produced = total / target();
-        progress = (int) (total % target());
-        for (long i = 0; i < produced; i++) {
-            if (!tryProduceOutput()) {
-                // 输出槽满：余下的产物以进度形式"欠着"，等玩家取走后再产出
-                progress = (int) Math.min(target() - 1L, progress + target());
-                break;
-            }
+        if (be.flushPendingOutputs()) {
+            be.setChanged();
+            level.updateNeighbourForOutputSignal(pos, state.getBlock());
         }
     }
 
@@ -166,7 +190,8 @@ public class PrideCompressorBlockEntity extends BaseContainerBlockEntity impleme
 
     @Override
     public int get(int index) {
-        return progress;
+        return CompressorProcess.displayProgress(
+                new CompressorProcess.State(progress, pendingOutputs), target());
     }
 
     @Override
@@ -181,6 +206,7 @@ public class PrideCompressorBlockEntity extends BaseContainerBlockEntity impleme
         super.saveAdditional(output);
         ContainerHelper.saveAllItems(output, items);
         output.putInt("Progress", progress);
+        output.putLong("PendingOutputs", pendingOutputs);
     }
 
     @Override
@@ -189,6 +215,7 @@ public class PrideCompressorBlockEntity extends BaseContainerBlockEntity impleme
         items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input, items);
         progress = input.getIntOr("Progress", 0);
+        pendingOutputs = Math.max(0L, input.getLongOr("PendingOutputs", 0L));
     }
 
     // ------------------------------------------------------------------ 漏斗侧向
@@ -206,7 +233,8 @@ public class PrideCompressorBlockEntity extends BaseContainerBlockEntity impleme
 
     /** 供命令/调试读取。 */
     public int getProgress() {
-        return progress;
+        return CompressorProcess.displayProgress(
+                new CompressorProcess.State(progress, pendingOutputs), target());
     }
 
     /** 供命令/调试直接设置进度（仅开发环境使用）。 */

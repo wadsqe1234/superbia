@@ -76,7 +76,8 @@ public class NetherPressureCoreMenu extends AbstractContainerMenu {
     }
 
     public int getProgress() {
-        return this.data.get(0);
+        // Internal pressure may keep a 65..67 surplus while blocked; the GUI displays 0..64.
+        return Math.max(0, Math.min(this.data.get(0), CookerCoreBlockEntity.TARGET));
     }
 
     public boolean hasCatalyst() {

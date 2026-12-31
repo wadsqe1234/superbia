@@ -43,11 +43,13 @@ public class OriginAnalystMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(container, OriginAnalystBlockEntity.SLOT_INPUT, INPUT_X, INPUT_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return OriginAnalystBlockEntity.indexOfMaterial(stack.getItem()) >= 0;
+                int idx = OriginAnalystBlockEntity.indexOfMaterial(stack.getItem());
+                int active = getRecipeIndex();
+                return idx >= 0 && (active < 0 || active == idx);
             }
         });
 
-        // 黑洞槽：只能放 1 个人造黑洞，产出时消耗
+        // 黑洞槽：最多放 64 个人造黑洞，每次产出消耗 1 个
         this.addSlot(new Slot(container, OriginAnalystBlockEntity.SLOT_CATALYST, CATALYST_X, CATALYST_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -56,7 +58,7 @@ public class OriginAnalystMenu extends AbstractContainerMenu {
 
             @Override
             public int getMaxStackSize() {
-                return 1;
+                return 64;
             }
         });
 
@@ -110,7 +112,7 @@ public class OriginAnalystMenu extends AbstractContainerMenu {
                     return ItemStack.EMPTY;
                 }
             } else {
-                // 背包 → 材料槽（黑洞会走材料槽失败，再试黑洞槽）
+                // 背包 → 黑洞槽优先，失败后尝试材料槽
                 if (!this.moveItemStackTo(stack, OriginAnalystBlockEntity.SLOT_CATALYST,
                         OriginAnalystBlockEntity.SLOT_CATALYST + 1, false)
                         && !this.moveItemStackTo(stack, OriginAnalystBlockEntity.SLOT_INPUT,
